@@ -1,0 +1,144 @@
+/*
+ * jauge.css — jauge d'échéance SLA (géométrie calculée par jauge.js).
+ * Piste en --trait jusqu'à l'échéance ; remplissage dans la couleur de
+ * l'état ; encoche de seuil en --ardoise ; suspensions hachurées (motif
+ * porteur d'information, pas un décor) ; zone de dépassement au-delà de
+ * l'échéance. Seul mouvement orchestré de l'interface : le remplissage de
+ * la jauge standard au premier affichage.
+ */
+
+.jauge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espace-3);
+  min-width: 0;
+}
+
+.jauge-graphique {
+  position: relative;
+  flex: 1 1 auto;
+  display: block;
+}
+
+.jauge-compacte .jauge-graphique {
+  flex-basis: calc(var(--espace-7) * 2);
+  min-width: calc(var(--espace-7) * 1.5);
+  height: 6px;
+}
+
+.jauge-standard {
+  display: flex;
+  width: 100%;
+}
+
+.jauge-standard .jauge-graphique {
+  min-width: calc(var(--espace-7) * 3);
+  height: 10px;
+}
+
+.jauge-piste,
+.jauge-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  overflow: hidden;
+  border-radius: var(--rayon-pastille);
+}
+
+.jauge-piste {
+  background-color: var(--trait);
+}
+
+/* La zone de dépassement est séparée de la piste par un fin espace : l'échéance se lit. */
+.jauge-zone {
+  margin-left: 2px;
+  background-color: var(--temps-depasse-fond);
+}
+
+.jauge-remplissage {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  transform-origin: left center;
+}
+
+.jauge-etat-delais .jauge-remplissage,
+.jauge-etat-respecte .jauge-remplissage {
+  background-color: var(--temps-delais);
+}
+
+.jauge-etat-risque .jauge-remplissage {
+  background-color: var(--temps-risque);
+}
+
+.jauge-etat-depasse .jauge-remplissage,
+.jauge-etat-non-respecte .jauge-remplissage,
+.jauge-remplissage-zone {
+  background-color: var(--temps-depasse);
+}
+
+.jauge-etat-suspendu .jauge-remplissage {
+  background-color: var(--temps-suspendu);
+}
+
+/* Périodes suspendues : hachures en --temps-suspendu par-dessus la piste. */
+.jauge-suspension {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background-color: var(--surface);
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--temps-suspendu) 0 2px,
+    transparent 2px 5px
+  );
+}
+
+/* Encoche du seuil d'alerte. */
+.jauge-seuil {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  background-color: var(--ardoise);
+  border-radius: 1px;
+}
+
+.jauge-texte {
+  flex: 0 0 auto;
+  font-size: var(--taille-note);
+  color: var(--encre);
+  white-space: nowrap;
+}
+
+/* En taille standard, une phrase longue (« Non respecté, résolu avec… ») passe à la ligne. */
+.jauge-standard .jauge-texte {
+  flex: 0 1 auto;
+  max-width: 50%;
+  font-size: var(--taille-corps);
+  font-weight: var(--graisse-forte);
+  white-space: normal;
+}
+
+.jauge-etat-sans-objet .jauge-texte {
+  color: var(--ardoise);
+}
+
+/* Remplissage progressif de la jauge standard, au premier affichage. */
+.jauge-standard .jauge-remplissage {
+  animation: jauge-croissance var(--duree-jauge) var(--courbe-sortie) both;
+}
+
+@keyframes jauge-croissance {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jauge-standard .jauge-remplissage {
+    animation: none;
+  }
+}

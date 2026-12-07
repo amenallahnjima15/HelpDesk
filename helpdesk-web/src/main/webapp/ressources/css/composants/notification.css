@@ -1,0 +1,96 @@
+/*
+ * notification.css — notifications passagères et messages de page.
+ * La notification est une couche flottante (ombre autorisée). Le type est
+ * porté par l'icône et le texte ; le filet de gauche le redit.
+ */
+
+/* Zone des notifications passagères, en bas à droite. */
+.notifications {
+  position: fixed;
+  z-index: 30;
+  right: var(--espace-4);
+  bottom: var(--espace-4);
+  display: grid;
+  gap: var(--espace-2);
+  width: min(24rem, calc(100% - var(--espace-6)));
+}
+
+.notification {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: var(--espace-2);
+  padding: var(--espace-3) var(--espace-2) var(--espace-3) var(--espace-3);
+  color: var(--encre);
+  background-color: var(--surface);
+  border: 1px solid var(--trait);
+  border-left: 4px solid var(--encre);
+  border-radius: var(--rayon-panneau);
+  box-shadow: var(--ombre-flottant);
+}
+
+.notification-icone {
+  margin-top: 0.1em;
+}
+
+.notification-texte {
+  padding-top: 0.1em;
+}
+
+.notification-fermer {
+  margin: calc(var(--espace-1) * -1) 0;
+}
+
+.notification-erreur {
+  border-left-color: var(--erreur);
+}
+
+.notification-erreur .notification-icone {
+  color: var(--erreur);
+}
+
+.notification-information {
+  border-left-color: var(--ardoise);
+}
+
+.notification-information .notification-icone {
+  color: var(--ardoise);
+}
+
+/* Message de page : en haut du contenu, après une redirection (chapitre 9.1). */
+.message {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espace-2);
+  padding: var(--espace-3) var(--espace-4);
+  color: var(--encre);
+  background-color: var(--surface);
+  border: 1px solid var(--trait);
+  border-left: 4px solid var(--encre);
+  border-radius: var(--rayon-panneau);
+}
+
+.message .icone {
+  margin-top: 0.1em;
+}
+
+.message-erreur {
+  border-left-color: var(--erreur);
+}
+
+.message-erreur .icone {
+  color: var(--erreur);
+}
+
+.message-information {
+  border-left-color: var(--ardoise);
+}
+
+.message-information .icone {
+  color: var(--ardoise);
+}
+
+.messages {
+  display: grid;
+  gap: var(--espace-2);
+}

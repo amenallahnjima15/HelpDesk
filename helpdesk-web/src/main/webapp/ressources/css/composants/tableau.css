@@ -1,0 +1,126 @@
+/*
+ * tableau.css — tableaux de données.
+ * Cadre à défilement horizontal ; en-têtes triables ; colonnes numériques et
+ * dates à droite en chiffres tabulaires ; colonnes secondaires masquées sous
+ * 768 px (ENF-RSP-02).
+ */
+
+.tableau-cadre {
+  overflow-x: auto;
+  background-color: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-panneau);
+}
+
+.tableau {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tableau caption {
+  padding: var(--espace-3) var(--espace-4);
+  text-align: left;
+  font-weight: var(--graisse-forte);
+}
+
+.tableau th,
+.tableau td {
+  padding: var(--espace-2) var(--espace-3);
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--trait);
+}
+
+.tableau th:first-child,
+.tableau td:first-child {
+  padding-left: var(--espace-4);
+}
+
+.tableau th:last-child,
+.tableau td:last-child {
+  padding-right: var(--espace-4);
+}
+
+.tableau tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.tableau thead th {
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+  font-weight: var(--graisse-forte);
+  white-space: nowrap;
+}
+
+.tableau tbody tr:hover,
+.tableau tbody tr:has(a:focus-visible) {
+  background-color: var(--givre);
+}
+
+/* Nombres et dates. */
+.tableau .tableau-nombre {
+  text-align: right;
+  font-family: var(--police-chiffres);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Référence : lien qui ouvre la ligne. */
+.tableau-reference {
+  font-weight: var(--graisse-forte);
+  white-space: nowrap;
+}
+
+/* En-tête triable : bouton pleine cellule. */
+.tableau-tri {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espace-1);
+  margin: calc(var(--espace-1) * -1) calc(var(--espace-2) * -1);
+  padding: var(--espace-1) var(--espace-2);
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: var(--rayon-controle);
+  cursor: pointer;
+}
+
+.tableau-tri:hover {
+  color: var(--encre);
+  background-color: var(--givre);
+}
+
+.tableau-tri .icone {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* La colonne triée s'écrit à l'encre (et son icône change de forme). */
+.tableau th[aria-sort="ascending"],
+.tableau th[aria-sort="descending"] {
+  color: var(--encre);
+}
+
+.tableau-ligne-vide td {
+  padding: var(--espace-6) var(--espace-4);
+  text-align: center;
+  color: var(--ardoise);
+}
+
+.tableau-ligne-squelette:hover {
+  background-color: transparent;
+}
+
+@media (pointer: coarse) {
+  .tableau-tri {
+    min-height: 44px;
+  }
+}
+
+/* Écrans étroits : colonnes secondaires masquées. */
+@media (max-width: 767.98px) {
+  .tableau [data-secondaire] {
+    display: none;
+  }
+}

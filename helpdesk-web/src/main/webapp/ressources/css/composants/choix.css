@@ -1,0 +1,109 @@
+/*
+ * choix.css — cartes-réponses : boutons radio natifs présentés en cartes.
+ * Le radio reste dans le document (masqué visuellement) : flèches, Tab et
+ * Espace gardent leur fonctionnement natif. L'option choisie a une bordure
+ * de 2px à l'encre et une coche (pas seulement une couleur).
+ */
+
+.choix {
+  display: grid;
+  gap: var(--espace-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choix > legend {
+  margin-bottom: var(--espace-3);
+  padding: 0;
+  font-size: var(--taille-sous-titre);
+  font-weight: var(--graisse-forte);
+}
+
+.choix-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--espace-7) * 4)), 1fr));
+  gap: var(--espace-3);
+}
+
+.choix-carte {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--espace-1) var(--espace-3);
+  align-content: start;
+  padding: var(--espace-4);
+  background-color: var(--surface);
+  border: 1px solid var(--ardoise);
+  border-radius: var(--rayon-panneau);
+  cursor: pointer;
+}
+
+.choix-carte:hover {
+  background-color: var(--givre);
+}
+
+/* Le radio est masqué visuellement mais reste focalisable et annoncé. */
+.choix-carte input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+}
+
+.choix-titre {
+  font-weight: var(--graisse-forte);
+}
+
+.choix-phrase {
+  grid-column: 1;
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+}
+
+/* Indicateur : anneau vide, puis coche dans un disque à l'encre une fois choisi. */
+.choix-indicateur {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid var(--ardoise);
+  border-radius: var(--rayon-pastille);
+}
+
+.choix-indicateur .icone {
+  visibility: hidden;
+  width: 1rem;
+  height: 1rem;
+}
+
+.choix-carte:has(input:checked) {
+  padding: calc(var(--espace-4) - 1px);
+  border: 2px solid var(--encre);
+}
+
+.choix-carte:has(input:checked) .choix-indicateur {
+  color: var(--encre-inverse);
+  background-color: var(--encre);
+  border-color: var(--encre);
+}
+
+.choix-carte:has(input:checked) .choix-indicateur .icone {
+  visibility: visible;
+}
+
+.choix-carte:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.choix-carte:has(input:disabled) {
+  color: var(--ardoise);
+  background-color: var(--givre);
+  cursor: not-allowed;
+}

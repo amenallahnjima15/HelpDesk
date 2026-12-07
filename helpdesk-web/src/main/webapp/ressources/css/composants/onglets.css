@@ -1,0 +1,61 @@
+/*
+ * onglets.css — onglets (modèle ARIA). L'onglet actif est souligné d'un
+ * trait de 3px et écrit en graisse forte : pas seulement une couleur.
+ */
+
+.onglets-liste {
+  display: flex;
+  gap: var(--espace-1);
+  overflow-x: auto;
+  border-bottom: 1px solid var(--trait);
+}
+
+.onglet {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espace-2);
+  min-height: 2.5rem;
+  margin-bottom: -1px;
+  padding: 0 var(--espace-3);
+  font: inherit;
+  color: var(--ardoise);
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: var(--rayon-controle) var(--rayon-controle) 0 0;
+  cursor: pointer;
+}
+
+.onglet:hover {
+  color: var(--encre);
+  background-color: var(--givre);
+}
+
+.onglet[aria-selected="true"] {
+  color: var(--encre);
+  font-weight: var(--graisse-forte);
+  border-bottom-color: var(--encre);
+}
+
+.onglet-compteur {
+  min-width: 1.5rem;
+  padding: 0 var(--espace-1);
+  font-size: var(--taille-note);
+  font-family: var(--police-chiffres);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--encre);
+  background-color: var(--givre);
+  border-radius: var(--rayon-pastille);
+}
+
+.onglets-panneau {
+  padding: var(--espace-4) 0;
+}
+
+@media (pointer: coarse) {
+  .onglet {
+    min-height: 44px;
+  }
+}

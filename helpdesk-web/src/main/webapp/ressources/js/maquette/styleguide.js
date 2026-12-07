@@ -3,6 +3,25 @@
 // calcule les contrastes, bascule le thème et mesure les chiffres tabulaires.
 
 import { lireCouleur, versHex, rapportContraste, atteintAA } from '../noyau/contraste.js';
+import { creerIcone } from '../composants/icone.js';
+import { initialiserBascules, definirEnCours, estInactif } from '../composants/bouton.js';
+import { initialiserCompteurs } from '../composants/champ.js';
+import { creerJauge, initialiserJauges } from '../composants/jauge.js';
+import {
+  creerPastilleSla,
+  creerPastilleStatut,
+  creerPriorite,
+  creerEtiquette,
+  creerMarqueEscalade,
+  creerAvatar,
+  PRIORITES,
+} from '../composants/pastille.js';
+import { initialiserTri, afficherTri, creerLigneVide, creerLignesSquelette, CROISSANT } from '../composants/tableau.js';
+import { creerPagination } from '../composants/pagination.js';
+import { initialiserOnglets } from '../composants/onglets.js';
+import { initialiserMenu } from '../composants/menu.js';
+import { initialiserDialogues } from '../composants/dialogue.js';
+import { notifier } from '../composants/notification.js';
 
 /** Paires texte/fond contrôlées (cf. contraste.test.mjs, qui contrôle les mêmes). */
 const TEMPS = ['delais', 'risque', 'depasse', 'suspendu'];
@@ -20,7 +39,6 @@ const PAIRES = [
 ];
 
 const POLICE_TEXTE = 'Atkinson Hyperlegible Next';
-const POLICE_MONO = 'Atkinson Hyperlegible Mono';
 
 const racine = document.documentElement;
 const mediaSombre = window.matchMedia('(prefers-color-scheme: dark)');
@@ -57,10 +75,11 @@ function majEchantillons() {
 
 const formatRapport = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
-function cellule(texte, classe) {
+/** Cellule de tableau : contenu texte (inséré comme nœud texte) ou nœud. */
+function cellule(contenu, classe) {
   const td = document.createElement('td');
   if (classe) td.className = classe;
-  td.textContent = texte;
+  td.append(contenu);
   return td;
 }
 
@@ -119,7 +138,8 @@ function themeEffectif() {
 function majBascule(bouton) {
   const sombre = themeEffectif() === 'sombre';
   bouton.setAttribute('aria-pressed', String(sombre));
-  bouton.textContent = sombre ? 'Thème clair' : 'Thème sombre';
+  const libelle = bouton.querySelector('[data-libelle-theme]') ?? bouton;
+  libelle.textContent = sombre ? 'Thème clair' : 'Thème sombre';
 }
 
 function majTout(bouton) {
@@ -175,10 +195,7 @@ async function mesurerChiffres() {
   if (!etat) return;
 
   await document.fonts.ready;
-  await Promise.allSettled([
-    document.fonts.load(`400 32px "${POLICE_TEXTE}"`, '0123456789'),
-    document.fonts.load(`400 32px "${POLICE_MONO}"`, '0123456789'),
-  ]);
+  await document.fonts.load(`400 32px "${POLICE_TEXTE}"`, '0123456789').catch(() => []);
 
   if (!policeChargee(POLICE_TEXTE)) {
     etat.textContent = `Mesure impossible : la police ${POLICE_TEXTE} n'est pas chargée.`;
@@ -192,7 +209,7 @@ async function mesurerChiffres() {
 
   etat.textContent = egales
     ? 'Chiffres tabulaires disponibles'
-    : 'Chiffres tabulaires indisponibles : la variante Mono servira aux décomptes';
+    : 'Chiffres tabulaires indisponibles : les décomptes changeront de largeur';
 
   if (mesures) {
     const px = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -225,6 +242,282 @@ function demarrerDecompte() {
   }, 1000);
 }
 
+/* ---------- Icônes ---------- */
+
+/** Liste des symboles de ressources/icones/sprite.svg (cf. icones.test.mjs). */
+export const ICONES = [
+  'cercle-plein', 'pause', 'coche', 'croix', 'barre-oblique', 'horloge', 'alerte', 'exclamation',
+  'tiret', 'recherche', 'plus', 'chevron-bas', 'chevron-droite', 'chevron-gauche', 'tri', 'tri-haut',
+  'tri-bas', 'fermer', 'menu', 'utilisateur', 'filtre', 'information', 'fleche-montante', 'plus-d-actions',
+];
+
+function construireGalerieIcones() {
+  const galerie = document.querySelector('[data-galerie-icones]');
+  if (!galerie) return;
+  galerie.replaceChildren(
+    ...ICONES.map((id) => {
+      const li = document.createElement('li');
+      const nom = document.createElement('code');
+      nom.textContent = id;
+      li.append(creerIcone(id), nom);
+      return li;
+    }),
+  );
+}
+
+/* ---------- Boutons ---------- */
+
+function brancherBoutons() {
+  // Boutons de démonstration : chacun agit en affichant une notification.
+  // Un bouton aria-disabled n'exécute pas son action ; son texte l'explique.
+  for (const bouton of document.querySelectorAll('button[data-demo]')) {
+    bouton.addEventListener('click', () => notifier({ type: 'information', texte: bouton.dataset.demo }));
+  }
+
+  for (const bouton of document.querySelectorAll('button[data-demo-en-cours]')) {
+    bouton.addEventListener('click', () => {
+      if (estInactif(bouton)) return;
+      definirEnCours(bouton, true);
+      setTimeout(() => {
+        definirEnCours(bouton, false);
+        notifier({ type: 'confirmation', texte: 'Modifications enregistrées (démonstration)' });
+      }, 2000);
+    });
+  }
+
+  initialiserBascules(document);
+  document.addEventListener('bascule:changement', (evenement) => {
+    const bouton = evenement.target;
+    if (bouton.matches('[data-niveaux-de-gris]')) {
+      document.querySelector('[data-zone-gris]')?.classList.toggle('sg-gris', evenement.detail.presse);
+    } else if (bouton.dataset.demoBascule) {
+      const etat = evenement.detail.presse ? 'activé' : 'désactivé';
+      notifier({ type: 'information', texte: `Filtre « ${bouton.dataset.demoBascule} » ${etat}` });
+    }
+  });
+}
+
+/* ---------- Jauges ---------- */
+
+function brancherJauges() {
+  const corps = document.querySelector('[data-jauges-demo]');
+  if (!corps) return;
+  // Garde une copie des attributs pour pouvoir rejouer le remplissage.
+  const modele = corps.cloneNode(true);
+  initialiserJauges(corps);
+  document.querySelector('[data-rejouer-jauges]')?.addEventListener('click', () => {
+    const copie = modele.cloneNode(true);
+    corps.replaceChildren(...copie.children);
+    initialiserJauges(corps);
+  });
+}
+
+/* ---------- Tableau et pagination ---------- */
+
+/** Six tickets fictifs ; échéances au format ISO pour le tri, affichées en jj/mm/aaaa hh:mm. */
+const TICKETS = [
+  {
+    reference: 'TK-2026-000041', titre: 'Serveur de fichiers de la comptabilité inaccessible', type: 'INCIDENT',
+    priorite: 'HAUTE', statut: 'EN_COURS', sla: { etat: 'risque', consomme: 0.86, texte: '1 h 07 restantes' },
+    echeance: '2026-12-07T16:30', technicien: 'Sarra Ben Ali',
+  },
+  {
+    reference: 'TK-2026-000038', titre: "Imprimante du 2e étage bloquée en file d'attente", type: 'INCIDENT',
+    priorite: 'MOYENNE', statut: 'AFFECTE', sla: { etat: 'delais', consomme: 0.35, texte: '5 h 12 restantes' },
+    echeance: '2026-12-08T10:00', technicien: 'Youssef Trabelsi',
+  },
+  {
+    reference: 'TK-2026-000035', titre: 'Messagerie indisponible pour le service des ressources humaines', type: 'INCIDENT',
+    priorite: 'CRITIQUE', statut: 'EN_COURS', escalade: true,
+    sla: { etat: 'depasse', consomme: 1.18, texte: 'retard de 1 h 26' },
+    echeance: '2026-12-07T13:04', technicien: 'Sarra Ben Ali',
+  },
+  {
+    reference: 'TK-2026-000032', titre: "Création d'un compte pour une nouvelle recrue", type: 'DEMANDE',
+    priorite: 'BASSE', statut: 'EN_ATTENTE',
+    sla: { etat: 'suspendu', consomme: 0.6, texte: 'Suspendu depuis 14:05', segmentsSuspendus: [[0.6, 0.75]] },
+    echeance: '2026-12-09T12:00', technicien: 'Meriem Gharbi',
+  },
+  {
+    reference: 'TK-2026-000029', titre: 'Installation du logiciel de paie sur deux postes', type: 'DEMANDE',
+    priorite: 'MOYENNE', statut: 'RESOLU', sla: { etat: 'respecte', consomme: 0.9, texte: 'résolu en 7 h 12' },
+    echeance: '2026-12-05T17:00', technicien: 'Youssef Trabelsi',
+  },
+  {
+    reference: 'TK-2026-000027', titre: 'Accès VPN refusé pour un poste nomade', type: 'INCIDENT',
+    priorite: 'HAUTE', statut: 'CLOS', sla: { etat: 'non-respecte', consomme: 1.25, texte: '2 h 03 de retard' },
+    echeance: '2026-12-04T11:15', technicien: 'Meriem Gharbi',
+  },
+];
+
+const NB_COLONNES = 8;
+
+/** « 2026-12-07T16:30 » -> « 07/12/2026 16:30 ». */
+function formaterEcheance(iso) {
+  const [date, heure] = iso.split('T');
+  const [annee, mois, jour] = date.split('-');
+  return `${jour}/${mois}/${annee} ${heure}`;
+}
+
+const COMPARATEURS = {
+  reference: (a, b) => a.reference.localeCompare(b.reference),
+  priorite: (a, b) => PRIORITES[a.priorite].niveau - PRIORITES[b.priorite].niveau,
+  sla: (a, b) => a.sla.consomme - b.sla.consomme,
+  echeance: (a, b) => a.echeance.localeCompare(b.echeance),
+  technicien: (a, b) => a.technicien.localeCompare(b.technicien, 'fr'),
+};
+
+function ligneTicket(ticket) {
+  const tr = document.createElement('tr');
+
+  const lien = document.createElement('a');
+  lien.className = 'tableau-reference chiffres';
+  lien.href = '#sg-titre-tableau';
+  lien.dataset.ouvreTicket = ticket.reference;
+  lien.textContent = ticket.reference;
+
+  const titre = document.createElement('span');
+  titre.textContent = ticket.titre;
+  const celluleTitre = cellule(titre, 'sg-titre-ticket');
+  if (ticket.escalade) {
+    celluleTitre.append(' ', creerMarqueEscalade());
+  }
+
+  const sla = document.createElement('div');
+  sla.className = 'sg-cellule-sla';
+  sla.append(creerPastilleSla(ticket.sla.etat), creerJauge({ ...ticket.sla, taille: 'compacte' }));
+
+  const echeance = document.createElement('span');
+  echeance.textContent = formaterEcheance(ticket.echeance);
+
+  const technicien = document.createElement('span');
+  technicien.className = 'personne';
+  technicien.append(creerAvatar(ticket.technicien), ticket.technicien);
+
+  const type = cellule(creerEtiquette(ticket.type));
+  type.dataset.secondaire = '';
+  const celluleTechnicien = cellule(technicien);
+  celluleTechnicien.dataset.secondaire = '';
+
+  tr.append(
+    cellule(lien),
+    celluleTitre,
+    type,
+    cellule(creerPriorite(ticket.priorite)),
+    cellule(creerPastilleStatut(ticket.statut)),
+    cellule(sla),
+    cellule(echeance, 'tableau-nombre'),
+    celluleTechnicien,
+  );
+  return tr;
+}
+
+function brancherTableau() {
+  const table = document.querySelector('[data-tableau-demo]');
+  const corps = table?.querySelector('[data-corps-tableau]');
+  if (!table || !corps) return;
+
+  let tri = { cle: 'echeance', sens: CROISSANT };
+  let affichage = 'donnees';
+
+  const rendre = () => {
+    table.setAttribute('aria-busy', String(affichage === 'chargement'));
+    if (affichage === 'chargement') {
+      corps.replaceChildren(...creerLignesSquelette(NB_COLONNES, 3));
+    } else if (affichage === 'vide') {
+      corps.replaceChildren(creerLigneVide(NB_COLONNES, 'Aucun ticket'));
+    } else {
+      const comparer = COMPARATEURS[tri.cle];
+      const tries = [...TICKETS].sort((a, b) => (tri.sens === CROISSANT ? comparer(a, b) : comparer(b, a)));
+      corps.replaceChildren(...tries.map(ligneTicket));
+    }
+  };
+
+  initialiserTri(table);
+  afficherTri(table, tri.cle, tri.sens);
+  // Le tri appartient à la page : le composant ne fait qu'émettre la demande.
+  table.addEventListener('tri:demande', (evenement) => {
+    tri = evenement.detail;
+    rendre();
+  });
+
+  table.addEventListener('click', (evenement) => {
+    const lien = evenement.target.closest('[data-ouvre-ticket]');
+    if (!lien) return;
+    evenement.preventDefault();
+    notifier({ type: 'information', texte: `Fiche ${lien.dataset.ouvreTicket} : page prévue à une étape suivante` });
+  });
+
+  const choix = [...document.querySelectorAll('[data-affichage-tableau]')];
+  for (const bouton of choix) {
+    bouton.addEventListener('click', () => {
+      affichage = bouton.dataset.affichageTableau;
+      choix.forEach((b) => b.setAttribute('aria-pressed', String(b === bouton)));
+      rendre();
+    });
+  }
+
+  rendre();
+
+  // Pagination : la page courante vient de l'adresse (?page=n), comme en GET.
+  const conteneur = document.querySelector('[data-pagination-demo]');
+  if (conteneur) {
+    const parametre = Number(new URLSearchParams(window.location.search).get('page'));
+    conteneur.replaceChildren(
+      creerPagination({
+        courante: Number.isInteger(parametre) && parametre > 0 ? parametre : 5,
+        parPage: 20,
+        totalElements: 230,
+        lien: (n) => `?page=${n}#sg-titre-tableau`,
+      }),
+    );
+  }
+}
+
+/* ---------- Onglets, menu, dialogues, notifications ---------- */
+
+function brancherFlottants() {
+  document.querySelectorAll('[data-onglets]').forEach(initialiserOnglets);
+
+  for (const menu of document.querySelectorAll('[data-menu]')) {
+    initialiserMenu(menu);
+    menu.addEventListener('menu:choix', (evenement) => {
+      notifier({ type: 'information', texte: `Action « ${evenement.detail.libelle} » choisie (démonstration)` });
+    });
+  }
+
+  initialiserDialogues(document);
+  document.getElementById('sg-dialogue-annulation')?.addEventListener('dialogue:ferme', (evenement) => {
+    if (evenement.detail.valeur === 'annuler') {
+      notifier({ type: 'confirmation', texte: 'Ticket TK-2026-000041 annulé (démonstration)' });
+    }
+  });
+
+  for (const bouton of document.querySelectorAll('button[data-notifier]')) {
+    bouton.addEventListener('click', () => notifier({ type: bouton.dataset.notifier, texte: bouton.dataset.texte }));
+  }
+}
+
+/* ---------- États ---------- */
+
+function brancherEtats() {
+  const zone = document.querySelector('[data-etat-erreur-demo]');
+  if (!zone) return;
+  const vueErreur = zone.querySelector('[data-vue-erreur]');
+  const vueChargement = zone.querySelector('[data-vue-chargement]');
+  const bouton = zone.querySelector('[data-reessayer]');
+  bouton?.addEventListener('click', () => {
+    vueErreur.hidden = true;
+    vueChargement.hidden = false;
+    setTimeout(() => {
+      vueChargement.hidden = true;
+      vueErreur.hidden = false;
+      bouton.focus();
+      notifier({ type: 'erreur', texte: 'Nouvel échec simulé : la liste reste indisponible.' });
+    }, 1500);
+  });
+}
+
 /* ---------- Démarrage ---------- */
 
 export function demarrer() {
@@ -234,4 +527,11 @@ export function demarrer() {
     const etat = document.querySelector('[data-etat-chiffres]');
     if (etat) etat.textContent = `Mesure impossible : ${erreur.message}`;
   });
+  construireGalerieIcones();
+  brancherBoutons();
+  initialiserCompteurs(document);
+  brancherJauges();
+  brancherTableau();
+  brancherFlottants();
+  brancherEtats();
 }

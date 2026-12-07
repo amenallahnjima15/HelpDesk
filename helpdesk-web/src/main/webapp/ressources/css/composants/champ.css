@@ -1,0 +1,170 @@
+/*
+ * champ.css — champs de formulaire.
+ * Structure : .champ > label (+ .champ-obligatoire), .champ-aide, contrôle,
+ * .champ-erreur. L'erreur emprunte --erreur par exception documentée, et
+ * n'est jamais signalée par la seule couleur : icône, texte, bordure épaisse.
+ * Les bordures des contrôles sont en --ardoise (contraste 3:1 des composants
+ * d'interface, WCAG 1.4.11).
+ */
+
+.champ {
+  display: grid;
+  gap: var(--espace-1);
+  max-width: var(--largeur-lecture);
+}
+
+.champ > label,
+.champ-libelle {
+  font-weight: var(--graisse-forte);
+}
+
+.champ-obligatoire {
+  margin-left: var(--espace-1);
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+  font-weight: var(--graisse-normale);
+}
+
+.champ-aide,
+.champ-compteur {
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+}
+
+.champ-compteur {
+  font-family: var(--police-chiffres);
+  font-variant-numeric: tabular-nums;
+}
+
+.champ-compteur-depasse {
+  color: var(--erreur);
+  font-weight: var(--graisse-forte);
+}
+
+.champ-erreur {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espace-1);
+  color: var(--erreur);
+  font-size: var(--taille-note);
+  font-weight: var(--graisse-forte);
+}
+
+/* Contrôles texte, select et zone de texte. */
+.champ-controle {
+  width: 100%;
+  min-height: 2.25rem;
+  padding: var(--espace-1) var(--espace-3);
+  font-size: var(--taille-corps);
+  color: var(--encre);
+  background-color: var(--surface);
+  border: 1px solid var(--ardoise);
+  border-radius: var(--rayon-controle);
+}
+
+textarea.champ-controle {
+  min-height: calc(var(--espace-7) * 2.5);
+  padding-block: var(--espace-2);
+  line-height: var(--interligne-corps);
+  resize: vertical;
+}
+
+.champ-controle::placeholder {
+  color: var(--ardoise);
+  opacity: 1;
+}
+
+.champ-controle:hover:not(:disabled, [readonly]) {
+  border-color: var(--encre);
+}
+
+.champ-controle:focus-visible {
+  border-color: var(--encre);
+}
+
+.champ-controle[aria-invalid="true"] {
+  border: 2px solid var(--erreur);
+}
+
+.champ-controle:disabled {
+  color: var(--ardoise);
+  background-color: var(--givre);
+  border-color: var(--trait);
+  cursor: not-allowed;
+}
+
+/* Lecture seule : fond givre et bordure pointillée, la valeur reste à l'encre. */
+.champ-controle[readonly] {
+  background-color: var(--givre);
+  border-style: dashed;
+}
+
+/* Select natif stylé : chevron du sprite superposé. */
+.champ-select {
+  position: relative;
+}
+
+.champ-select select.champ-controle {
+  appearance: none;
+  padding-right: calc(var(--espace-3) + 1.5rem);
+  cursor: pointer;
+}
+
+.champ-select .icone {
+  position: absolute;
+  top: 50%;
+  right: var(--espace-3);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* Cases à cocher et boutons radio natifs. */
+.choix-natif {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espace-2);
+  font-weight: var(--graisse-normale);
+}
+
+.choix-natif input {
+  flex-shrink: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0.15em 0 0;
+  accent-color: var(--encre);
+}
+
+.choix-natif:has(input:disabled) {
+  color: var(--ardoise);
+}
+
+/* Groupe de champs. */
+.groupe-champs {
+  display: grid;
+  gap: var(--espace-3);
+  min-width: 0;
+  margin: 0;
+  padding: var(--espace-4);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-panneau);
+}
+
+.groupe-champs > legend {
+  padding: 0 var(--espace-1);
+  font-weight: var(--graisse-forte);
+}
+
+@media (pointer: coarse) {
+  .champ-controle {
+    min-height: 44px;
+  }
+
+  .choix-natif {
+    min-height: 44px;
+    align-items: center;
+  }
+
+  .choix-natif input {
+    margin-top: 0;
+  }
+}

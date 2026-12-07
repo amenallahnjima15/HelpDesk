@@ -1,9 +1,25 @@
 /*
  * principal.css — feuille d'entrée unique des pages.
- * Ordre : polices, jetons, base. Les feuilles des composants (étape 3)
- * et du gabarit (étape 6) s'ajouteront ici, après la base.
+ * Ordre : polices, jetons, base, puis composants. Le gabarit (étape 6)
+ * s'ajoutera après les composants.
  */
 
 @import url('polices.css');
 @import url('jetons.css');
 @import url('base.css');
+
+/* Composants de base (étape 3). */
+@import url('composants/icone.css');
+@import url('composants/bouton.css');
+@import url('composants/champ.css');
+@import url('composants/choix.css');
+@import url('composants/pastille.css');
+@import url('composants/jauge.css');
+@import url('composants/tableau.css');
+@import url('composants/pagination.css');
+@import url('composants/onglets.css');
+@import url('composants/menu.css');
+@import url('composants/dialogue.css');
+@import url('composants/notification.css');
+@import url('composants/etats.css');
+@import url('composants/avatar.css');

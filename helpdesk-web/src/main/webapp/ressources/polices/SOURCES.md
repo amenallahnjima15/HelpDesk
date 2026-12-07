@@ -22,16 +22,14 @@ Fontsource : version de police v7, modifiée le 2025-09-05.
 | `atkinson-hyperlegible-next-latin-ext-wght-italic.woff2` | 20 132 o | https://cdn.jsdelivr.net/fontsource/fonts/atkinson-hyperlegible-next:vf@5.3.1/latin-ext-wght-italic.woff2 |
 | `OFL.txt` | 4 431 o | https://raw.githubusercontent.com/googlefonts/atkinson-hyperlegible-next/main/OFL.txt |
 
-## Atkinson Hyperlegible Mono (Braille Institute)
+## Variante Mono retirée (décision DF-12)
 
-Graisses statiques 400 et 600, romain, sous-ensemble latin.
-Fontsource : version de police v8, modifiée le 2025-09-16.
-
-| Fichier | Taille | URL |
-|---|---|---|
-| `atkinson-hyperlegible-mono-latin-400-normal.woff2` | 10 056 o | https://cdn.jsdelivr.net/fontsource/fonts/atkinson-hyperlegible-mono@5.3.1/latin-400-normal.woff2 |
-| `atkinson-hyperlegible-mono-latin-600-normal.woff2` | 10 040 o | https://cdn.jsdelivr.net/fontsource/fonts/atkinson-hyperlegible-mono@5.3.1/latin-600-normal.woff2 |
-| `OFL.txt` | 4 436 o | https://raw.githubusercontent.com/googlefonts/atkinson-hyperlegible-next-mono/main/OFL.txt |
+Atkinson Hyperlegible Mono avait été téléchargée à l'étape 2 en secours
+pour les décomptes. La mesure ayant montré que les chiffres tabulaires
+d'Atkinson Hyperlegible Next sont disponibles, le dossier
+`atkinson-hyperlegible-mono/` et ses `@font-face` ont été supprimés à
+l'étape 3. Les noms de jetons affichés sur /styleguide utilisent les
+polices à chasse fixe du système (jeton `--police-code`), sans fichier.
 
 ## Sous-ensembles (unicode-range, repris de l'API Fontsource)
 

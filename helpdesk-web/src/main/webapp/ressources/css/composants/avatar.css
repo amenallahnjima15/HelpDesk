@@ -1,0 +1,33 @@
+/*
+ * avatar.css — initiales sur fond givre, texte à l'encre. Le nom complet
+ * reste toujours écrit à côté : l'avatar est masqué aux lecteurs d'écran.
+ */
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  font-size: var(--taille-note);
+  font-weight: var(--graisse-forte);
+  line-height: 1;
+  color: var(--encre);
+  background-color: var(--givre);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-pastille);
+}
+
+.avatar-grand {
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: var(--taille-corps);
+}
+
+.personne {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espace-2);
+  white-space: nowrap;
+}

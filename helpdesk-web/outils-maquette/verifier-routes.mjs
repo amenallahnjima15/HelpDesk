@@ -34,12 +34,13 @@ function typeDe(chemin) {
   if (/\.css$/i.test(chemin)) return 'css';
   if (/\.m?js$/i.test(chemin)) return 'js';
   if (/\.html?$/i.test(chemin)) return 'html';
+  if (/\.svg$/i.test(chemin)) return 'svg';
   return 'autre';
 }
 
 /** Retire les commentaires selon le type de contenu. */
 function sansCommentaires(texte, type) {
-  if (type === 'html') return texte.replace(/<!--[\s\S]*?-->/g, '');
+  if (type === 'html' || type === 'svg') return texte.replace(/<!--[\s\S]*?-->/g, '');
   const sansBlocs = texte.replace(/\/\*[\s\S]*?\*\//g, '');
   if (type !== 'js') return sansBlocs;
   // Commentaire de ligne : « // » qui n'est pas précédé de « : » (cas de « https:// »).
@@ -60,6 +61,7 @@ function references(texte, type, depuis) {
   const ajouter = (ref) => {
     const r = ref.trim();
     if (!r || /^(data:|https?:|\/\/|#|mailto:)/i.test(r)) return;
+    // La partie #… (symbole d'un sprite, ancre) et ?… ne font pas partie du fichier.
     trouvees.add(resoudre(r.split(/[?#]/, 1)[0], depuis));
   };
   const code = sansCommentaires(texte, type);
@@ -73,8 +75,15 @@ function references(texte, type, depuis) {
     for (const m of code.matchAll(/\bimport\s*\(?\s*["']([^"']+)["']/g)) ajouter(m[1]);
     // Valeurs d'une table de contrôleurs chargés à la demande (app.js).
     for (const m of code.matchAll(/["'](\.{1,2}\/[^"']+\.m?js)["']/g)) ajouter(m[1]);
+    // Adresses absolues écrites dans le code (ex. sprite d'icônes dans icone.js).
+    for (const m of code.matchAll(/["'`](\/ressources\/[^"'`#?$]+)/g)) ajouter(m[1]);
   }
   return [...trouvees];
+}
+
+/** Symboles du sprite cités par une page : « sprite.svg#id » -> id. */
+function symbolesCites(html) {
+  return [...sansCommentaires(html, 'html').matchAll(/\/ressources\/icones\/sprite\.svg#([\w-]+)/g)].map((m) => m[1]);
 }
 
 /**
@@ -131,10 +140,25 @@ try {
     const rep = await requeteBrute(port, chemin);
     noter('ressource', chemin, rep.statut === 200, `${rep.statut}, citée par ${depuis}`);
     const type = typeDe(chemin);
-    if (rep.statut === 200 && (type === 'css' || type === 'js')) {
+    if (rep.statut === 200 && (type === 'css' || type === 'js' || type === 'svg')) {
       contenus.push({ adresse: chemin, type, corps: rep.corps });
-      references(rep.corps, type, chemin).forEach((r) => citer(r, chemin));
+      if (type !== 'svg') references(rep.corps, type, chemin).forEach((r) => citer(r, chemin));
     }
+  }
+
+  // Chaque symbole cité par une page existe dans le sprite.
+  const sprite = contenus.find((c) => c.adresse === '/ressources/icones/sprite.svg');
+  const pages = contenus.filter((c) => c.type === 'html');
+  const cites = new Set(pages.flatMap((p) => symbolesCites(p.corps)));
+  if (cites.size > 0) {
+    const definis = new Set(sprite ? [...sprite.corps.matchAll(/<symbol\b[^>]*\bid="([\w-]+)"/g)].map((m) => m[1]) : []);
+    const absents = [...cites].filter((id) => !definis.has(id));
+    noter(
+      'symboles du sprite',
+      '/ressources/icones/sprite.svg',
+      absents.length === 0,
+      absents.length ? `absents : ${absents.join(', ')}` : `${cites.size} symboles cités, tous définis`,
+    );
   }
 
   for (const { adresse, type, corps } of contenus) {

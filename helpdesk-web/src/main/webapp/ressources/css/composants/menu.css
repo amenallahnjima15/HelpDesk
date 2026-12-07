@@ -1,0 +1,59 @@
+/*
+ * menu.css — menu déroulant d'actions. Couche flottante : ombre autorisée.
+ */
+
+.menu {
+  position: relative;
+  display: inline-block;
+}
+
+.menu-liste {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + var(--espace-1));
+  left: 0;
+  min-width: calc(var(--espace-7) * 4);
+  margin: 0;
+  padding: var(--espace-1);
+  list-style: none;
+  background-color: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-panneau);
+  box-shadow: var(--ombre-flottant);
+}
+
+.menu-liste[hidden] {
+  display: none;
+}
+
+.menu-element {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-2);
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0 var(--espace-3);
+  font: inherit;
+  text-align: left;
+  color: var(--encre);
+  background: none;
+  border: 0;
+  border-radius: var(--rayon-controle);
+  cursor: pointer;
+}
+
+.menu-element:hover,
+.menu-element:focus-visible {
+  background-color: var(--givre);
+}
+
+/* Bouton déclencheur : le chevron pivote quand le menu est ouvert. */
+[aria-haspopup="menu"][aria-expanded="true"] .menu-chevron {
+  transform: rotate(180deg);
+}
+
+@media (pointer: coarse) {
+  .menu-element {
+    min-height: 44px;
+  }
+}

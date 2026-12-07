@@ -5,6 +5,8 @@
 
 .sg {
   display: grid;
+  /* minmax(0, 1fr) : les sections peuvent rétrécir sous la largeur de leur contenu (360 px). */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--espace-5);
   max-width: calc(var(--largeur-lecture) * 1.5);
   margin-inline: auto;
@@ -14,6 +16,7 @@
 /* Chaque section est un panneau posé sur le givre, sans ombre. */
 .sg-section {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--espace-4);
   padding: var(--espace-5);
   background-color: var(--surface);
@@ -30,23 +33,26 @@
   font-size: var(--taille-note);
 }
 
-/* a) Bascule de thème (outil de la maquette ; les vrais boutons viennent à l'étape 3). */
-.sg-bascule {
-  justify-self: start;
-  padding: var(--espace-2) var(--espace-4);
-  font-weight: var(--graisse-forte);
-  color: var(--encre);
-  background-color: var(--surface);
-  border: 1px solid var(--encre);
-  border-radius: var(--rayon-controle);
-  cursor: pointer;
-  transition: background-color var(--duree-courte) var(--courbe-sortie),
-    color var(--duree-courte) var(--courbe-sortie);
+/* Noms de jetons et extraits de code : polices à chasse fixe du système. */
+.sg code,
+.sg kbd {
+  font-family: var(--police-code);
+  font-size: 0.9em;
 }
 
-.sg-bascule[aria-pressed="true"] {
-  color: var(--encre-inverse);
-  background-color: var(--encre);
+.sg kbd {
+  padding: 0 var(--espace-1);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-controle);
+}
+
+/* Sommaire. */
+.sg-sommaire-liste {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--espace-7) * 4)), 1fr));
+  gap: var(--espace-1) var(--espace-4);
+  margin: 0;
+  padding-left: var(--espace-5);
 }
 
 /* b) Échantillons de couleur. */
@@ -214,10 +220,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.sg-decompte-mono {
-  font-family: var(--police-mono);
-}
-
 .sg-decompte-proportionnel {
   font-family: var(--police-texte);
   font-variant-numeric: proportional-nums;
@@ -281,4 +283,139 @@
   border: 1px solid var(--trait);
   border-radius: var(--rayon-panneau);
   box-shadow: var(--ombre-flottant);
+}
+
+/* ---------- Sections des composants (étape 3) ---------- */
+
+/* Icônes. */
+.sg-icones {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--espace-7) * 3)), 1fr));
+  gap: var(--espace-2);
+  padding: 0;
+  list-style: none;
+}
+
+.sg-icones li {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-2);
+  padding: var(--espace-2);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-controle);
+}
+
+.sg-icones .icone {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* Rangées d'exemples (pastilles, avatars). */
+.sg-rangee {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-3);
+  padding: 0;
+  list-style: none;
+}
+
+.sg-pastilles {
+  display: grid;
+  gap: var(--espace-3);
+}
+
+/* Vérification ENF-ACC-02 : la section reste lisible sans couleur. */
+.sg-gris {
+  filter: grayscale(1);
+}
+
+/* Formulaire de démonstration. */
+.sg-formulaire {
+  display: grid;
+  gap: var(--espace-4);
+}
+
+.sg-champs-ligne {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--espace-7) * 4)), 1fr));
+  gap: var(--espace-4);
+}
+
+/* Jauges : la colonne standard reçoit l'essentiel de la largeur. */
+.sg-tableau-jauges {
+  min-width: calc(var(--espace-7) * 14);
+}
+
+.sg-tableau-jauges th[scope="row"] {
+  font-weight: var(--graisse-normale);
+  white-space: nowrap;
+}
+
+.sg-tableau-jauges {
+  table-layout: fixed;
+}
+
+.sg-tableau-jauges th:first-child {
+  width: 22%;
+}
+
+.sg-tableau-jauges th:nth-child(2) {
+  width: 36%;
+}
+
+/* Les titres de ticket ne s'écrasent pas : le cadre défile plutôt. */
+.sg-titre-ticket {
+  min-width: calc(var(--espace-7) * 4.5);
+}
+
+/* Cellule « État SLA » du tableau : pastille au-dessus de la jauge compacte. */
+.sg-cellule-sla {
+  display: grid;
+  justify-items: start;
+  gap: var(--espace-1);
+  min-width: calc(var(--espace-7) * 5);
+}
+
+/* États. */
+.sg-etats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--espace-7) * 5)), 1fr));
+  gap: var(--espace-4);
+}
+
+.sg-etat-cadre {
+  display: grid;
+  align-content: start;
+  gap: var(--espace-2);
+  padding: var(--espace-4);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-panneau);
+}
+
+.sg-squelette {
+  display: grid;
+  gap: var(--espace-3);
+  padding: var(--espace-4) 0;
+}
+
+/* Un display explicite l'emporterait sur l'attribut hidden : on le rétablit. */
+.sg-squelette[hidden] {
+  display: none;
+}
+
+/* Raccourcis clavier (dialogue d'information). */
+.sg-raccourcis {
+  display: grid;
+  gap: var(--espace-2);
+}
+
+.sg-raccourcis div {
+  display: grid;
+  grid-template-columns: calc(var(--espace-7) * 2) 1fr;
+  gap: var(--espace-3);
+}
+
+.sg-raccourcis dd {
+  margin: 0;
 }

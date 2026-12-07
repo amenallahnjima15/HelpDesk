@@ -1,0 +1,23 @@
+/*
+ * icone.css — icônes du sprite (ressources/icones/sprite.svg).
+ * Taille relative au texte voisin ; couleur héritée (currentColor).
+ */
+
+.icone {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 1.25em;
+  height: 1.25em;
+  vertical-align: -0.25em;
+}
+
+.icone-petite {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+}
+
+.icone-grande {
+  width: 2rem;
+  height: 2rem;
+}

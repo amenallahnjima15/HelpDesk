@@ -1,0 +1,73 @@
+/*
+ * etats.css — état vide, état d'erreur, squelette de chargement.
+ * Le squelette pulse discrètement (opacité) et se fige sous
+ * prefers-reduced-motion.
+ */
+
+.etat-vide,
+.etat-erreur {
+  display: grid;
+  justify-items: center;
+  gap: var(--espace-3);
+  padding: var(--espace-6) var(--espace-4);
+  text-align: center;
+}
+
+/* Le display: grid ci-dessus l'emporterait sur l'attribut hidden. */
+.etat-vide[hidden],
+.etat-erreur[hidden] {
+  display: none;
+}
+
+.etat-vide .icone,
+.etat-erreur .icone {
+  width: 2rem;
+  height: 2rem;
+  color: var(--ardoise);
+}
+
+.etat-titre {
+  font-weight: var(--graisse-forte);
+}
+
+.etat-phrase {
+  color: var(--ardoise);
+}
+
+.etat-erreur .icone {
+  color: var(--erreur);
+}
+
+/* Squelette de chargement. */
+.squelette {
+  display: block;
+  background-color: var(--trait);
+  border-radius: var(--rayon-controle);
+  animation: squelette-pulsation calc(var(--duree-jauge) * 5) ease-in-out infinite alternate;
+}
+
+.squelette-ligne {
+  height: 0.75rem;
+  width: 80%;
+}
+
+.squelette-titre {
+  height: 1.25rem;
+  width: 45%;
+}
+
+@keyframes squelette-pulsation {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .squelette {
+    animation: none;
+  }
+}

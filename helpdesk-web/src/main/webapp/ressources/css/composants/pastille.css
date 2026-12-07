@@ -1,0 +1,127 @@
+/*
+ * pastille.css — état SLA, statut, priorité, type, escalade.
+ * Seule la pastille d'état SLA est teintée. Chaque marque porte une icône
+ * ou un glyphe ET un libellé : lisible en niveaux de gris (ENF-ACC-02).
+ */
+
+.pastille,
+.marque-escalade {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espace-1);
+  font-size: var(--taille-note);
+  line-height: var(--interligne-titre);
+  white-space: nowrap;
+}
+
+.pastille {
+  min-height: 1.5rem;
+  padding: 0 var(--espace-2);
+  border: 1px solid transparent;
+  border-radius: var(--rayon-pastille);
+}
+
+.pastille .icone,
+.marque-escalade .icone {
+  width: 1em;
+  height: 1em;
+  vertical-align: 0;
+}
+
+/* État SLA : la seule pastille teintée. */
+.pastille-sla {
+  font-weight: var(--graisse-forte);
+}
+
+.pastille-sla-delais,
+.pastille-sla-respecte {
+  color: var(--temps-delais);
+  background-color: var(--temps-delais-fond);
+}
+
+.pastille-sla-risque {
+  color: var(--temps-risque);
+  background-color: var(--temps-risque-fond);
+}
+
+.pastille-sla-depasse,
+.pastille-sla-non-respecte {
+  color: var(--temps-depasse);
+  background-color: var(--temps-depasse-fond);
+}
+
+.pastille-sla-suspendu {
+  color: var(--temps-suspendu);
+  background-color: var(--temps-suspendu-fond);
+}
+
+.pastille-sla-sans-objet {
+  color: var(--ardoise);
+  border-color: var(--trait);
+}
+
+/* Statut : à l'encre, contour discret. */
+.pastille-statut {
+  color: var(--encre);
+  border-color: var(--trait);
+  font-weight: var(--graisse-normale);
+}
+
+.pastille-statut-clos {
+  font-weight: var(--graisse-forte);
+}
+
+/* Priorité : quatre barres de hauteur croissante, sans couleur. */
+.priorite {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espace-2);
+  white-space: nowrap;
+}
+
+.priorite-barres {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 0.875rem;
+}
+
+.priorite-barre {
+  width: 3px;
+  background-color: var(--trait);
+  border-radius: 1px;
+}
+
+.priorite-barre:nth-child(1) { height: 25%; }
+.priorite-barre:nth-child(2) { height: 50%; }
+.priorite-barre:nth-child(3) { height: 75%; }
+.priorite-barre:nth-child(4) { height: 100%; }
+
+.priorite[data-niveau="1"] .priorite-barre:nth-child(-n + 1),
+.priorite[data-niveau="2"] .priorite-barre:nth-child(-n + 2),
+.priorite[data-niveau="3"] .priorite-barre:nth-child(-n + 3),
+.priorite[data-niveau="4"] .priorite-barre {
+  background-color: var(--encre);
+}
+
+.priorite[data-niveau="4"] {
+  font-weight: var(--graisse-forte);
+}
+
+/* Type de ticket. */
+.etiquette {
+  display: inline-block;
+  padding: 0 var(--espace-2);
+  font-size: var(--taille-note);
+  line-height: 1.5rem;
+  color: var(--encre);
+  background-color: var(--givre);
+  border-radius: var(--rayon-controle);
+  white-space: nowrap;
+}
+
+/* Escalade. */
+.marque-escalade {
+  color: var(--encre);
+  font-weight: var(--graisse-forte);
+}

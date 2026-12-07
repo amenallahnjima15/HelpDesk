@@ -1,0 +1,48 @@
+/*
+ * dialogue.css — dialogue modal (<dialog> natif). Couche flottante : ombre
+ * autorisée. Le voile reprend le givre du thème (clair ou sombre).
+ */
+
+.dialogue {
+  width: min(32rem, calc(100% - var(--espace-6)));
+  max-height: calc(100% - var(--espace-6));
+  padding: 0;
+  color: var(--encre);
+  background-color: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-panneau);
+  box-shadow: var(--ombre-flottant);
+}
+
+.dialogue::backdrop {
+  background-color: color-mix(in srgb, var(--givre) 72%, transparent);
+  backdrop-filter: blur(2px);
+}
+
+.dialogue-formulaire {
+  display: grid;
+  gap: var(--espace-4);
+  padding: var(--espace-5);
+}
+
+.dialogue-entete {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espace-3);
+}
+
+.dialogue-entete h2 {
+  font-size: var(--taille-sous-titre);
+}
+
+.dialogue-entete .bouton-icone {
+  margin: calc(var(--espace-2) * -1) calc(var(--espace-2) * -1) 0 0;
+}
+
+.dialogue-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--espace-2);
+}

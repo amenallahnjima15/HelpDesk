@@ -1,0 +1,179 @@
+/*
+ * bouton.css — boutons : principal, secondaire, discret, danger.
+ * Le bouton danger emprunte --erreur par exception documentée : une action
+ * destructrice demande, comme une erreur de saisie, une attention particulière.
+ * Focus : contour global de base.css.
+ */
+
+.bouton-principal,
+.bouton-secondaire,
+.bouton-discret,
+.bouton-danger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espace-2);
+  min-height: 2.25rem;
+  padding: 0 var(--espace-4);
+  font-family: inherit;
+  font-size: var(--taille-corps);
+  font-weight: var(--graisse-forte);
+  line-height: var(--interligne-titre);
+  text-decoration: none;
+  text-transform: none;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  border-radius: var(--rayon-controle);
+  cursor: pointer;
+  transition: background-color var(--duree-courte) var(--courbe-sortie),
+    border-color var(--duree-courte) var(--courbe-sortie);
+}
+
+/* Variantes. */
+.bouton-principal {
+  color: var(--encre-inverse);
+  background-color: var(--encre);
+  border-color: var(--encre);
+}
+
+.bouton-principal:hover {
+  background-color: color-mix(in srgb, var(--encre) 86%, var(--surface));
+}
+
+.bouton-principal:active {
+  background-color: color-mix(in srgb, var(--encre) 74%, var(--surface));
+}
+
+.bouton-secondaire {
+  color: var(--encre);
+  background-color: var(--surface);
+  border-color: var(--trait);
+}
+
+.bouton-secondaire:hover {
+  background-color: var(--givre);
+  border-color: var(--ardoise);
+}
+
+.bouton-discret {
+  color: var(--encre);
+  background-color: transparent;
+}
+
+.bouton-discret:hover {
+  background-color: var(--givre);
+}
+
+.bouton-secondaire:active,
+.bouton-discret:active {
+  background-color: var(--trait);
+}
+
+.bouton-danger {
+  color: var(--erreur);
+  background-color: var(--surface);
+  border-color: var(--erreur);
+}
+
+.bouton-danger:hover {
+  background-color: var(--temps-depasse-fond);
+}
+
+.bouton-danger:active {
+  background-color: color-mix(in srgb, var(--erreur) 20%, var(--surface));
+}
+
+/* Taille compacte, pour les lignes de tableau. */
+.bouton-compact {
+  min-height: 2rem;
+  padding: 0 var(--espace-3);
+  gap: var(--espace-1);
+}
+
+/* Icône seule : carré ; l'aria-label est obligatoire. */
+.bouton-icone {
+  min-width: 2.25rem;
+  padding: 0;
+}
+
+.bouton-icone.bouton-compact {
+  min-width: 2rem;
+}
+
+/* Cibles tactiles d'au moins 44 px (ENF-RSP-03). */
+@media (pointer: coarse) {
+  .bouton-principal,
+  .bouton-secondaire,
+  .bouton-discret,
+  .bouton-danger,
+  .bouton-compact {
+    min-height: 44px;
+  }
+
+  .bouton-icone,
+  .bouton-icone.bouton-compact {
+    min-width: 44px;
+  }
+}
+
+/* Désactivé : attribut disabled ou aria-disabled="true" (ce dernier reste focalisable). */
+:is(.bouton-principal, .bouton-secondaire, .bouton-discret, .bouton-danger):is(:disabled, [aria-disabled="true"]) {
+  color: var(--ardoise);
+  background-color: var(--givre);
+  border-color: var(--trait);
+  cursor: not-allowed;
+}
+
+/* En cours : indicateur de chargement avant le texte, texte conservé. */
+:is(.bouton-principal, .bouton-secondaire, .bouton-discret, .bouton-danger)[aria-busy="true"] {
+  cursor: progress;
+}
+
+:is(.bouton-principal, .bouton-secondaire, .bouton-discret, .bouton-danger)[aria-busy="true"]::before {
+  content: "";
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--rayon-pastille);
+  animation: bouton-rotation calc(var(--duree-jauge) * 3) linear infinite;
+}
+
+@keyframes bouton-rotation {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.bouton-principal, .bouton-secondaire, .bouton-discret, .bouton-danger)[aria-busy="true"]::before {
+    animation: none;
+    border-right-color: currentColor;
+    border-style: dotted;
+  }
+}
+
+/* Bascule : l'état pressé est signalé par une coche et une bordure épaisse, pas seulement par la couleur. */
+.bouton-bascule-coche {
+  display: none;
+}
+
+[aria-pressed="true"] > .bouton-bascule-coche {
+  display: inline-block;
+}
+
+.bouton-secondaire[aria-pressed="true"],
+.bouton-discret[aria-pressed="true"] {
+  background-color: var(--givre);
+  border-color: var(--encre);
+  box-shadow: inset 0 0 0 1px var(--encre);
+}
+
+/* Groupe de boutons. */
+.groupe-boutons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-2);
+}

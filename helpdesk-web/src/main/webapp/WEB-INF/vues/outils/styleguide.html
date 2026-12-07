@@ -17,8 +17,35 @@
     <section class="sg-section sg-ouverture" aria-labelledby="sg-titre">
       <h1 id="sg-titre">Référence de design</h1>
       <p>Jetons, police et base typographique de HelpDesk SLA. La couleur est réservée au temps : seules les échéances en portent une.</p>
-      <button type="button" class="sg-bascule" aria-pressed="false" data-bascule-theme>Thème sombre</button>
+      <div class="groupe-boutons">
+        <button type="button" class="bouton-secondaire" aria-pressed="false" data-bascule-theme>
+          <svg class="icone bouton-bascule-coche" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#coche"></use></svg>
+          <span data-libelle-theme>Thème sombre</span>
+        </button>
+      </div>
     </section>
+
+    <nav class="sg-section sg-sommaire" aria-labelledby="sg-titre-sommaire">
+      <h2 id="sg-titre-sommaire">Sommaire</h2>
+      <ol class="sg-sommaire-liste">
+        <li><a href="#sg-titre-couleurs">Couleurs</a></li>
+        <li><a href="#sg-titre-contrastes">Contrastes</a></li>
+        <li><a href="#sg-titre-typo">Typographie</a></li>
+        <li><a href="#sg-titre-chiffres">Chiffres tabulaires</a></li>
+        <li><a href="#sg-titre-espaces">Espacements, rayons et ombre</a></li>
+        <li><a href="#sg-titre-icones">Icônes</a></li>
+        <li><a href="#sg-titre-boutons">Boutons</a></li>
+        <li><a href="#sg-titre-champs">Champs</a></li>
+        <li><a href="#sg-titre-choix">Cartes-réponses</a></li>
+        <li><a href="#sg-titre-pastilles">Pastilles</a></li>
+        <li><a href="#sg-titre-jauge">Jauge d'échéance</a></li>
+        <li><a href="#sg-titre-tableau">Tableau et pagination</a></li>
+        <li><a href="#sg-titre-onglets">Onglets</a></li>
+        <li><a href="#sg-titre-flottants">Menu, dialogue et notifications</a></li>
+        <li><a href="#sg-titre-messages">Messages et états</a></li>
+        <li><a href="#sg-titre-avatars">Avatars</a></li>
+      </ol>
+    </nav>
 
     <!-- b) Couleurs : valeurs lues dans les styles calculés par styleguide.js -->
     <section class="sg-section" aria-labelledby="sg-titre-couleurs">
@@ -157,33 +184,33 @@
 
       <dl class="sg-niveaux">
         <div class="sg-niveau">
-          <dt class="sg-note">Page · 1,9375 rem (31 px) · graisse 700 · interligne 1,25</dt>
+          <dt class="sg-note">Page,1,9375 rem (31 px),graisse 700,interligne 1,25</dt>
           <dd class="sg-niveau-page">Serveur de fichiers de la comptabilité inaccessible</dd>
         </div>
         <div class="sg-niveau">
-          <dt class="sg-note">Section · 1,35 rem (21,6 px) · graisse 600 · interligne 1,25</dt>
+          <dt class="sg-note">Section,1,35 rem (21,6 px),graisse 600,interligne 1,25</dt>
           <dd class="sg-niveau-section chiffres">TK-2026-000041</dd>
         </div>
         <div class="sg-niveau">
-          <dt class="sg-note">Sous-titre · 1,125 rem (18 px) · graisse 600 · interligne 1,25</dt>
+          <dt class="sg-note">Sous-titre,1,125 rem (18 px),graisse 600,interligne 1,25</dt>
           <dd class="sg-niveau-sous-titre chiffres">3 h 20 restantes</dd>
         </div>
         <div class="sg-niveau">
-          <dt class="sg-note">Corps · 0,9375 rem (15 px) · graisse 400 · interligne 1,5</dt>
+          <dt class="sg-note">Corps,0,9375 rem (15 px),graisse 400,interligne 1,5</dt>
           <dd class="sg-niveau-corps"><p>Depuis ce matin 8 h 15, les postes du service comptabilité n'accèdent plus au partage réseau du serveur de fichiers. Le message « chemin réseau introuvable » s'affiche à chaque tentative, alors que les autres partages fonctionnent normalement. La clôture mensuelle doit être transmise avant 17 h : trois personnes sont bloquées et ne peuvent ni consulter ni enregistrer les pièces justificatives.</p></dd>
         </div>
         <div class="sg-niveau">
-          <dt class="sg-note">Note · 0,78125 rem (12,5 px) · graisse 400 · interligne 1,5</dt>
+          <dt class="sg-note">Note,0,78125 rem (12,5 px),graisse 400,interligne 1,5</dt>
           <dd class="sg-niveau-note chiffres">retard de 1 h 05</dd>
         </div>
       </dl>
 
       <h3>Graisses et italique</h3>
       <ul class="sg-graisses" role="list">
-        <li class="sg-graisse-normale"><span class="sg-note">400 · normale</span> Serveur de fichiers de la comptabilité inaccessible</li>
-        <li class="sg-graisse-forte"><span class="sg-note">600 · forte</span> Serveur de fichiers de la comptabilité inaccessible</li>
-        <li class="sg-graisse-titre"><span class="sg-note">700 · titre</span> Serveur de fichiers de la comptabilité inaccessible</li>
-        <li class="sg-italique"><span class="sg-note">400 · italique</span> Serveur de fichiers de la comptabilité inaccessible</li>
+        <li class="sg-graisse-normale"><span class="sg-note">400,normale</span> Serveur de fichiers de la comptabilité inaccessible</li>
+        <li class="sg-graisse-forte"><span class="sg-note">600,forte</span> Serveur de fichiers de la comptabilité inaccessible</li>
+        <li class="sg-graisse-titre"><span class="sg-note">700,titre</span> Serveur de fichiers de la comptabilité inaccessible</li>
+        <li class="sg-italique"><span class="sg-note">400,italique</span> Serveur de fichiers de la comptabilité inaccessible</li>
       </ul>
     </section>
 
@@ -196,15 +223,11 @@
 
       <dl class="sg-decomptes">
         <div class="sg-decompte">
-          <dt class="sg-note">Atkinson Hyperlegible Next, chiffres tabulaires (--police-chiffres)</dt>
+          <dt class="sg-note">Atkinson Hyperlegible Next avec chiffres tabulaires (--police-chiffres, tabular-nums)</dt>
           <dd class="sg-decompte-valeur sg-decompte-tabulaire" data-decompte>3 h 20 min 00 s restantes</dd>
         </div>
         <div class="sg-decompte">
-          <dt class="sg-note">Atkinson Hyperlegible Mono (--police-mono)</dt>
-          <dd class="sg-decompte-valeur sg-decompte-mono" data-decompte>3 h 20 min 00 s restantes</dd>
-        </div>
-        <div class="sg-decompte">
-          <dt class="sg-note">Pour comparaison : Atkinson Hyperlegible Next, chiffres proportionnels</dt>
+          <dt class="sg-note">Atkinson Hyperlegible Next sans chiffres tabulaires (proportional-nums)</dt>
           <dd class="sg-decompte-valeur sg-decompte-proportionnel" data-decompte>3 h 20 min 00 s restantes</dd>
         </div>
       </dl>
@@ -216,30 +239,520 @@
 
       <h3>Espacements</h3>
       <ul class="sg-espaces" role="list">
-        <li><span class="sg-barre sg-espace-1" aria-hidden="true"></span><code>--espace-1</code> <span class="sg-note">0,25 rem · 4 px</span></li>
-        <li><span class="sg-barre sg-espace-2" aria-hidden="true"></span><code>--espace-2</code> <span class="sg-note">0,5 rem · 8 px</span></li>
-        <li><span class="sg-barre sg-espace-3" aria-hidden="true"></span><code>--espace-3</code> <span class="sg-note">0,75 rem · 12 px</span></li>
-        <li><span class="sg-barre sg-espace-4" aria-hidden="true"></span><code>--espace-4</code> <span class="sg-note">1 rem · 16 px</span></li>
-        <li><span class="sg-barre sg-espace-5" aria-hidden="true"></span><code>--espace-5</code> <span class="sg-note">1,5 rem · 24 px</span></li>
-        <li><span class="sg-barre sg-espace-6" aria-hidden="true"></span><code>--espace-6</code> <span class="sg-note">2 rem · 32 px</span></li>
-        <li><span class="sg-barre sg-espace-7" aria-hidden="true"></span><code>--espace-7</code> <span class="sg-note">3 rem · 48 px</span></li>
+        <li><span class="sg-barre sg-espace-1" aria-hidden="true"></span><code>--espace-1</code> <span class="sg-note">0,25 rem,4 px</span></li>
+        <li><span class="sg-barre sg-espace-2" aria-hidden="true"></span><code>--espace-2</code> <span class="sg-note">0,5 rem,8 px</span></li>
+        <li><span class="sg-barre sg-espace-3" aria-hidden="true"></span><code>--espace-3</code> <span class="sg-note">0,75 rem,12 px</span></li>
+        <li><span class="sg-barre sg-espace-4" aria-hidden="true"></span><code>--espace-4</code> <span class="sg-note">1 rem,16 px</span></li>
+        <li><span class="sg-barre sg-espace-5" aria-hidden="true"></span><code>--espace-5</code> <span class="sg-note">1,5 rem,24 px</span></li>
+        <li><span class="sg-barre sg-espace-6" aria-hidden="true"></span><code>--espace-6</code> <span class="sg-note">2 rem,32 px</span></li>
+        <li><span class="sg-barre sg-espace-7" aria-hidden="true"></span><code>--espace-7</code> <span class="sg-note">3 rem,48 px</span></li>
       </ul>
 
       <h3>Rayons</h3>
       <ul class="sg-formes" role="list">
-        <li><span class="sg-forme sg-rayon-controle" aria-hidden="true"></span><code>--rayon-controle</code> <span class="sg-note">6 px · champs, boutons</span></li>
-        <li><span class="sg-forme sg-rayon-panneau" aria-hidden="true"></span><code>--rayon-panneau</code> <span class="sg-note">10 px · panneaux</span></li>
-        <li><span class="sg-forme sg-forme-pastille sg-rayon-pastille" aria-hidden="true"></span><code>--rayon-pastille</code> <span class="sg-note">999 px · pastilles</span></li>
+        <li><span class="sg-forme sg-rayon-controle" aria-hidden="true"></span><code>--rayon-controle</code> <span class="sg-note">6 px,champs, boutons</span></li>
+        <li><span class="sg-forme sg-rayon-panneau" aria-hidden="true"></span><code>--rayon-panneau</code> <span class="sg-note">10 px,panneaux</span></li>
+        <li><span class="sg-forme sg-forme-pastille sg-rayon-pastille" aria-hidden="true"></span><code>--rayon-pastille</code> <span class="sg-note">999 px,pastilles</span></li>
       </ul>
 
       <h3>Ombre flottante</h3>
       <div class="sg-ombre">
         <code>--ombre-flottant</code>
-        <p class="sg-note">Réservée aux couches flottantes : menus, dialogues. Les panneaux posés sur la page n'ont pas d'ombre.</p>
+        <p class="sg-note">Réservée aux couches flottantes : menus, dialogues, notifications. Les panneaux posés sur la page n'ont pas d'ombre.</p>
       </div>
     </section>
 
+    <!-- Icônes : galerie construite par styleguide.js à partir de la liste du sprite -->
+    <section class="sg-section" aria-labelledby="sg-titre-icones">
+      <h2 id="sg-titre-icones">Icônes</h2>
+      <p>Pictogrammes dessinés pour le projet : grille de 24 × 24, trait de 2, extrémités arrondies, couleur héritée du texte. Toujours accompagnés d'un texte ou d'un aria-label.</p>
+      <ul class="sg-icones" role="list" data-galerie-icones></ul>
+    </section>
+
+    <!-- Boutons -->
+    <section class="sg-section" aria-labelledby="sg-titre-boutons">
+      <h2 id="sg-titre-boutons">Boutons</h2>
+      <p>Chaque bouton de cette section agit : il affiche une notification de démonstration. Survolez, cliquez ou parcourez-les au clavier pour voir les états de survol, d'activation et de focus.</p>
+
+      <h3>Variantes</h3>
+      <div class="groupe-boutons">
+        <button type="button" class="bouton-principal" data-demo="Bouton principal activé">Prendre en charge</button>
+        <button type="button" class="bouton-secondaire" data-demo="Bouton secondaire activé">Mettre en attente</button>
+        <button type="button" class="bouton-discret" data-demo="Bouton discret activé">Ajouter un commentaire</button>
+        <button type="button" class="bouton-danger" data-demo="Bouton danger activé">Supprimer la pièce jointe</button>
+      </div>
+
+      <h3>Taille compacte, pour les lignes de tableau</h3>
+      <div class="groupe-boutons">
+        <button type="button" class="bouton-principal bouton-compact" data-demo="Bouton principal compact activé">Prendre en charge</button>
+        <button type="button" class="bouton-secondaire bouton-compact" data-demo="Bouton secondaire compact activé">Mettre en attente</button>
+        <button type="button" class="bouton-discret bouton-compact" data-demo="Bouton discret compact activé">Ajouter un commentaire</button>
+        <button type="button" class="bouton-danger bouton-compact" data-demo="Bouton danger compact activé">Supprimer</button>
+      </div>
+
+      <h3>Avec icône, et icône seule</h3>
+      <div class="groupe-boutons">
+        <button type="button" class="bouton-principal" data-demo="Nouveau ticket : formulaire prévu à une étape suivante">
+          <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#plus"></use></svg>
+          Nouveau ticket
+        </button>
+        <button type="button" class="bouton-secondaire" data-demo="Filtres : panneau prévu à une étape suivante">
+          <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#filtre"></use></svg>
+          Filtrer
+        </button>
+        <button type="button" class="bouton-secondaire bouton-icone" aria-label="Rechercher un ticket" data-demo="Recherche : prévue à une étape suivante">
+          <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#recherche"></use></svg>
+        </button>
+        <button type="button" class="bouton-discret bouton-icone bouton-compact" aria-label="Fermer le panneau" data-demo="Icône seule compacte activée">
+          <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#fermer"></use></svg>
+        </button>
+      </div>
+
+      <h3>Désactivé et en cours</h3>
+      <div class="groupe-boutons">
+        <button type="button" class="bouton-principal" disabled>Clore le ticket</button>
+        <button type="button" class="bouton-secondaire" aria-disabled="true" data-demo="Ce bouton est inactif : il reste focalisable mais n'agit pas" aria-describedby="sg-aide-inactif">Rouvrir le ticket</button>
+        <button type="button" class="bouton-principal" data-demo-en-cours>Enregistrer</button>
+      </div>
+      <p class="sg-note" id="sg-aide-inactif">« Clore le ticket » porte l'attribut disabled (hors de l'ordre de tabulation). « Rouvrir le ticket » porte aria-disabled="true" : il reste focalisable, mais n'agit pas. « Enregistrer » passe en cours pendant deux secondes : l'indicateur s'ajoute, le texte reste.</p>
+
+      <h3>Bascule</h3>
+      <div class="groupe-boutons">
+        <button type="button" class="bouton-secondaire" aria-pressed="false" data-bascule data-demo-bascule="Mes tickets seulement">
+          <svg class="icone bouton-bascule-coche" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#coche"></use></svg>
+          Mes tickets seulement
+        </button>
+        <button type="button" class="bouton-discret" aria-pressed="true" data-bascule data-demo-bascule="Masquer les tickets clos">
+          <svg class="icone bouton-bascule-coche" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#coche"></use></svg>
+          Masquer les tickets clos
+        </button>
+      </div>
+      <p class="sg-note">L'état pressé ajoute une coche et une bordure épaisse : il ne repose pas sur la seule couleur.</p>
+    </section>
+
+    <!-- Champs -->
+    <section class="sg-section" aria-labelledby="sg-titre-champs">
+      <h2 id="sg-titre-champs">Champs</h2>
+      <form class="sg-formulaire" action="#" novalidate data-formulaire-demo>
+        <div class="champ">
+          <label for="sg-titre-ticket">Titre <span class="champ-obligatoire">obligatoire</span></label>
+          <p class="champ-aide" id="sg-titre-ticket-aide">Décrivez le problème en une phrase, par exemple « Imprimante du 2e étage bloquée ».</p>
+          <input class="champ-controle" type="text" id="sg-titre-ticket" name="titre" required aria-describedby="sg-titre-ticket-aide" value="Serveur de fichiers de la comptabilité inaccessible">
+        </div>
+
+        <div class="champ">
+          <label for="sg-courriel">Adresse e-mail <span class="champ-obligatoire">obligatoire</span></label>
+          <input class="champ-controle" type="email" id="sg-courriel" name="courriel" required autocomplete="email" aria-invalid="true" aria-describedby="sg-courriel-erreur" value="amen.njima@">
+          <p class="champ-erreur" id="sg-courriel-erreur">
+            <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#exclamation"></use></svg>
+            <span>Saisissez une adresse e-mail complète, par exemple nom@esen.tn.</span>
+          </p>
+        </div>
+
+        <div class="champ">
+          <label for="sg-mot-de-passe">Mot de passe <span class="champ-obligatoire">obligatoire</span></label>
+          <input class="champ-controle" type="password" id="sg-mot-de-passe" name="motDePasse" required autocomplete="current-password">
+        </div>
+
+        <div class="sg-champs-ligne">
+          <div class="champ">
+            <label for="sg-date">Date souhaitée</label>
+            <input class="champ-controle chiffres" type="date" id="sg-date" name="dateSouhaitee" value="2026-12-09">
+          </div>
+          <div class="champ">
+            <label for="sg-postes">Nombre de postes touchés</label>
+            <input class="champ-controle chiffres" type="number" id="sg-postes" name="nombrePostes" min="1" max="500" value="3">
+          </div>
+        </div>
+
+        <div class="champ">
+          <label for="sg-categorie">Catégorie <span class="champ-obligatoire">obligatoire</span></label>
+          <div class="champ-select">
+            <select class="champ-controle" id="sg-categorie" name="categorie" required>
+              <option value="">Choisir une catégorie</option>
+              <option value="materiel">Matériel</option>
+              <option value="logiciel">Logiciel</option>
+              <option value="reseau" selected>Réseau</option>
+              <option value="messagerie">Messagerie</option>
+              <option value="acces">Accès et comptes</option>
+            </select>
+            <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg>
+          </div>
+        </div>
+
+        <div class="champ">
+          <label for="sg-description">Description <span class="champ-obligatoire">obligatoire</span></label>
+          <p class="champ-aide" id="sg-description-aide">Ce qui se passe, depuis quand, et ce que vous avez déjà essayé.</p>
+          <textarea class="champ-controle" id="sg-description" name="description" required data-compteur-max="4000" data-compteur="sg-description-compteur" aria-describedby="sg-description-aide sg-description-compteur">Depuis ce matin, le partage réseau de la comptabilité affiche « chemin réseau introuvable » sur les trois postes du service.</textarea>
+          <p class="champ-compteur" id="sg-description-compteur">0 / 4 000 caractères</p>
+        </div>
+
+        <div class="champ">
+          <label for="sg-motif">Motif de mise en attente</label>
+          <p class="champ-aide" id="sg-motif-aide">Exemple de dépassement : cette zone est limitée à 100 caractères.</p>
+          <textarea class="champ-controle" id="sg-motif" name="motif" data-compteur-max="100" data-compteur="sg-motif-compteur" aria-describedby="sg-motif-aide sg-motif-compteur">En attente du retour du fournisseur pour le remplacement du disque défectueux du serveur de fichiers, prévu jeudi.</textarea>
+          <p class="champ-compteur" id="sg-motif-compteur">0 / 100 caractères</p>
+        </div>
+
+        <div class="sg-champs-ligne">
+          <div class="champ">
+            <label for="sg-reference">Référence (désactivé)</label>
+            <input class="champ-controle chiffres" type="text" id="sg-reference" name="reference" value="TK-2026-000041" disabled>
+          </div>
+          <div class="champ">
+            <label for="sg-demandeur">Demandeur (lecture seule)</label>
+            <input class="champ-controle" type="text" id="sg-demandeur" name="demandeur" value="Amen Allah Njima" readonly>
+          </div>
+        </div>
+
+        <fieldset class="groupe-champs">
+          <legend>Prévenir par e-mail</legend>
+          <label class="choix-natif"><input type="checkbox" name="prevenir" value="commentaire" checked> À chaque nouveau commentaire</label>
+          <label class="choix-natif"><input type="checkbox" name="prevenir" value="statut"> À chaque changement de statut</label>
+          <label class="choix-natif"><input type="checkbox" name="prevenir" value="sms" disabled> Par SMS (indisponible)</label>
+        </fieldset>
+
+        <fieldset class="groupe-champs">
+          <legend>Canal de contact préféré</legend>
+          <label class="choix-natif"><input type="radio" name="canal" value="courriel" checked> E-mail</label>
+          <label class="choix-natif"><input type="radio" name="canal" value="telephone"> Téléphone</label>
+          <label class="choix-natif"><input type="radio" name="canal" value="sur-place"> Passage sur place</label>
+        </fieldset>
+      </form>
+    </section>
+
+    <!-- Cartes-réponses -->
+    <section class="sg-section" aria-labelledby="sg-titre-choix">
+      <h2 id="sg-titre-choix">Cartes-réponses</h2>
+      <p>Boutons radio natifs présentés en cartes, pour les questions de qualification de la page Nouveau ticket. Les flèches changent l'option, comme pour tout groupe de boutons radio.</p>
+      <fieldset class="choix">
+        <legend>Qui est touché ?</legend>
+        <div class="choix-options">
+          <label class="choix-carte">
+            <input type="radio" name="touche" value="moi">
+            <span class="choix-titre">Moi seulement</span>
+            <span class="choix-phrase">Le problème ne concerne que mon poste ou mon compte.</span>
+            <span class="choix-indicateur" aria-hidden="true"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#coche"></use></svg></span>
+          </label>
+          <label class="choix-carte">
+            <input type="radio" name="touche" value="plusieurs" checked>
+            <span class="choix-titre">Plusieurs personnes</span>
+            <span class="choix-phrase">Quelques collègues rencontrent le même problème.</span>
+            <span class="choix-indicateur" aria-hidden="true"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#coche"></use></svg></span>
+          </label>
+          <label class="choix-carte">
+            <input type="radio" name="touche" value="service">
+            <span class="choix-titre">Tout un service, un site ou une application partagée</span>
+            <span class="choix-phrase">Le travail de toute une équipe est bloqué.</span>
+            <span class="choix-indicateur" aria-hidden="true"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#coche"></use></svg></span>
+          </label>
+        </div>
+      </fieldset>
+    </section>
+
+    <!-- Pastilles et étiquettes -->
+    <section class="sg-section" aria-labelledby="sg-titre-pastilles">
+      <h2 id="sg-titre-pastilles">Pastilles</h2>
+      <p>Seul l'état SLA est teinté. Statut, priorité et type restent à l'encre. Chaque marque porte une icône ou un glyphe et un libellé : la bascule ci-dessous affiche la section en niveaux de gris pour le vérifier.</p>
+      <div class="groupe-boutons">
+        <button type="button" class="bouton-secondaire" aria-pressed="false" data-bascule data-niveaux-de-gris>
+          <svg class="icone bouton-bascule-coche" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#coche"></use></svg>
+          Afficher en niveaux de gris
+        </button>
+      </div>
+
+      <div class="sg-pastilles" data-zone-gris>
+        <h3>États SLA</h3>
+        <ul class="sg-rangee" role="list">
+          <li><span class="pastille pastille-sla pastille-sla-delais"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#cercle-plein"></use></svg><span>Dans les délais</span></span></li>
+          <li><span class="pastille pastille-sla pastille-sla-risque"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#alerte"></use></svg><span>À risque</span></span></li>
+          <li><span class="pastille pastille-sla pastille-sla-depasse"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#exclamation"></use></svg><span>Dépassé</span></span></li>
+          <li><span class="pastille pastille-sla pastille-sla-suspendu"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#pause"></use></svg><span>Suspendu</span></span></li>
+          <li><span class="pastille pastille-sla pastille-sla-respecte"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#coche"></use></svg><span>Respecté</span></span></li>
+          <li><span class="pastille pastille-sla pastille-sla-non-respecte"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#croix"></use></svg><span>Non respecté</span></span></li>
+          <li><span class="pastille pastille-sla pastille-sla-sans-objet"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#tiret"></use></svg><span>Sans objet</span></span></li>
+        </ul>
+
+        <h3>Statuts</h3>
+        <ul class="sg-rangee" role="list">
+          <li><span class="pastille pastille-statut pastille-statut-nouveau"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#cercle-plein"></use></svg><span>Nouveau</span></span></li>
+          <li><span class="pastille pastille-statut pastille-statut-affecte"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#cercle-plein"></use></svg><span>Affecté</span></span></li>
+          <li><span class="pastille pastille-statut pastille-statut-en-cours"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#cercle-plein"></use></svg><span>En cours</span></span></li>
+          <li><span class="pastille pastille-statut pastille-statut-rouvert"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#cercle-plein"></use></svg><span>Rouvert</span></span></li>
+          <li><span class="pastille pastille-statut pastille-statut-en-attente"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#pause"></use></svg><span>En attente</span></span></li>
+          <li><span class="pastille pastille-statut pastille-statut-resolu"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#coche"></use></svg><span>Résolu</span></span></li>
+          <li><span class="pastille pastille-statut pastille-statut-clos"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#coche"></use></svg><span>Clos</span></span></li>
+          <li><span class="pastille pastille-statut pastille-statut-annule"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#barre-oblique"></use></svg><span>Annulé</span></span></li>
+        </ul>
+
+        <h3>Priorités</h3>
+        <ul class="sg-rangee" role="list">
+          <li><span class="priorite" data-niveau="1"><span class="priorite-barres" aria-hidden="true"><span class="priorite-barre"></span><span class="priorite-barre"></span><span class="priorite-barre"></span><span class="priorite-barre"></span></span><span>Basse</span></span></li>
+          <li><span class="priorite" data-niveau="2"><span class="priorite-barres" aria-hidden="true"><span class="priorite-barre"></span><span class="priorite-barre"></span><span class="priorite-barre"></span><span class="priorite-barre"></span></span><span>Moyenne</span></span></li>
+          <li><span class="priorite" data-niveau="3"><span class="priorite-barres" aria-hidden="true"><span class="priorite-barre"></span><span class="priorite-barre"></span><span class="priorite-barre"></span><span class="priorite-barre"></span></span><span>Haute</span></span></li>
+          <li><span class="priorite" data-niveau="4"><span class="priorite-barres" aria-hidden="true"><span class="priorite-barre"></span><span class="priorite-barre"></span><span class="priorite-barre"></span><span class="priorite-barre"></span></span><span>Critique</span></span></li>
+        </ul>
+
+        <h3>Types et escalade</h3>
+        <ul class="sg-rangee" role="list">
+          <li><span class="etiquette">Incident</span></li>
+          <li><span class="etiquette">Demande</span></li>
+          <li><span class="marque-escalade"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#fleche-montante"></use></svg><span>Escaladé</span></span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Jauge d'échéance : rendue par jauge.js à partir des attributs data-* -->
+    <section class="sg-section" aria-labelledby="sg-titre-jauge">
+      <h2 id="sg-titre-jauge">Jauge d'échéance</h2>
+      <p>Élément signature de l'interface. La piste s'arrête à l'échéance ; l'encoche marque le seuil d'alerte (80 % du délai) ; les suspensions sont hachurées ; au-delà de l'échéance, une zone de dépassement se remplit jusqu'à 150 % du délai. Le texte est toujours écrit à côté.</p>
+      <div class="groupe-boutons">
+        <button type="button" class="bouton-secondaire" data-rejouer-jauges>Rejouer le remplissage</button>
+      </div>
+      <div class="sg-defilement">
+        <table class="tableau sg-tableau-jauges">
+          <caption class="visuellement-masque">Les sept états de la jauge, en tailles compacte et standard</caption>
+          <thead>
+            <tr><th scope="col">État</th><th scope="col">Compacte (ligne de liste)</th><th scope="col">Standard (fiche)</th></tr>
+          </thead>
+          <tbody data-jauges-demo>
+            <tr>
+              <th scope="row">Dans les délais, 35 %</th>
+              <td><span data-jauge data-taille="compacte" data-etat="delais" data-consomme="0.35" data-texte="5 h 12 restantes">5 h 12 restantes</span></td>
+              <td><span data-jauge data-taille="standard" data-etat="delais" data-consomme="0.35" data-texte="5 h 12 restantes">5 h 12 restantes</span></td>
+            </tr>
+            <tr>
+              <th scope="row">À risque, 86 %</th>
+              <td><span data-jauge data-taille="compacte" data-etat="risque" data-consomme="0.86" data-texte="1 h 07 restantes">1 h 07 restantes</span></td>
+              <td><span data-jauge data-taille="standard" data-etat="risque" data-consomme="0.86" data-texte="1 h 07 restantes">1 h 07 restantes</span></td>
+            </tr>
+            <tr>
+              <th scope="row">Dépassé, 118 %</th>
+              <td><span data-jauge data-taille="compacte" data-etat="depasse" data-consomme="1.18" data-texte="retard de 1 h 26">retard de 1 h 26</span></td>
+              <td><span data-jauge data-taille="standard" data-etat="depasse" data-consomme="1.18" data-texte="retard de 1 h 26">retard de 1 h 26</span></td>
+            </tr>
+            <tr>
+              <th scope="row">Suspendu, 60 %</th>
+              <td><span data-jauge data-taille="compacte" data-etat="suspendu" data-consomme="0.6" data-segments="[[0.6,0.75]]" data-texte="Suspendu depuis 14:05">Suspendu depuis 14:05</span></td>
+              <td><span data-jauge data-taille="standard" data-etat="suspendu" data-consomme="0.6" data-segments="[[0.6,0.75]]" data-texte="Suspendu depuis 14:05">Suspendu depuis 14:05</span></td>
+            </tr>
+            <tr>
+              <th scope="row">Respecté, 90 %</th>
+              <td><span data-jauge data-taille="compacte" data-etat="respecte" data-consomme="0.9" data-texte="Respecté, résolu en 7 h 12 sur 8 h">Respecté, résolu en 7 h 12 sur 8 h</span></td>
+              <td><span data-jauge data-taille="standard" data-etat="respecte" data-consomme="0.9" data-texte="Respecté, résolu en 7 h 12 sur 8 h">Respecté, résolu en 7 h 12 sur 8 h</span></td>
+            </tr>
+            <tr>
+              <th scope="row">Non respecté, 125 %</th>
+              <td><span data-jauge data-taille="compacte" data-etat="non-respecte" data-consomme="1.25" data-texte="Non respecté, résolu avec 2 h 03 de retard">Non respecté, résolu avec 2 h 03 de retard</span></td>
+              <td><span data-jauge data-taille="standard" data-etat="non-respecte" data-consomme="1.25" data-texte="Non respecté, résolu avec 2 h 03 de retard">Non respecté, résolu avec 2 h 03 de retard</span></td>
+            </tr>
+            <tr>
+              <th scope="row">Sans objet</th>
+              <td><span data-jauge data-taille="compacte" data-etat="sans-objet" data-texte="Sans objet">Sans objet</span></td>
+              <td><span data-jauge data-taille="standard" data-etat="sans-objet" data-texte="Sans objet">Sans objet</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tableau et pagination : lignes construites par styleguide.js, tri par la page -->
+    <section class="sg-section" aria-labelledby="sg-titre-tableau">
+      <h2 id="sg-titre-tableau">Tableau et pagination</h2>
+      <p>Le composant met à jour aria-sort et émet « tri:demande » ; c'est la page de démonstration qui trie. Sous 768 px, les colonnes Type et Technicien sont masquées.</p>
+      <div class="groupe-boutons" role="group" aria-label="Contenu du tableau">
+        <button type="button" class="bouton-secondaire bouton-compact" aria-pressed="true" data-affichage-tableau="donnees">Données</button>
+        <button type="button" class="bouton-secondaire bouton-compact" aria-pressed="false" data-affichage-tableau="chargement">Chargement</button>
+        <button type="button" class="bouton-secondaire bouton-compact" aria-pressed="false" data-affichage-tableau="vide">Aucun ticket</button>
+      </div>
+
+      <div class="tableau-cadre">
+        <table class="tableau" data-tableau-demo aria-busy="false">
+          <caption>File des tickets (données fictives)</caption>
+          <thead>
+            <tr>
+              <th scope="col" data-tri="reference" aria-sort="none"><button type="button" class="tableau-tri">Référence <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#tri"></use></svg></button></th>
+              <th scope="col">Titre</th>
+              <th scope="col" data-secondaire>Type</th>
+              <th scope="col" data-tri="priorite" aria-sort="none"><button type="button" class="tableau-tri">Priorité <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#tri"></use></svg></button></th>
+              <th scope="col">Statut</th>
+              <th scope="col" data-tri="sla" aria-sort="none"><button type="button" class="tableau-tri">État SLA <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#tri"></use></svg></button></th>
+              <th scope="col" class="tableau-nombre" data-tri="echeance" aria-sort="ascending"><button type="button" class="tableau-tri">Échéance <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#tri"></use></svg></button></th>
+              <th scope="col" data-secondaire data-tri="technicien" aria-sort="none"><button type="button" class="tableau-tri">Technicien <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#tri"></use></svg></button></th>
+            </tr>
+          </thead>
+          <tbody data-corps-tableau></tbody>
+        </table>
+      </div>
+      <div data-pagination-demo></div>
+    </section>
+
+    <!-- Onglets -->
+    <section class="sg-section" aria-labelledby="sg-titre-onglets">
+      <h2 id="sg-titre-onglets">Onglets</h2>
+      <p>Flèches gauche et droite pour changer d'onglet, Origine et Fin pour aller au premier ou au dernier.</p>
+      <div class="onglets">
+        <div class="onglets-liste" role="tablist" aria-label="Suivi du ticket TK-2026-000041" data-onglets>
+          <button type="button" class="onglet" role="tab" id="sg-onglet-echanges" aria-controls="sg-panneau-echanges" aria-selected="true">Échanges <span class="onglet-compteur">4</span></button>
+          <button type="button" class="onglet" role="tab" id="sg-onglet-interventions" aria-controls="sg-panneau-interventions" aria-selected="false">Interventions <span class="onglet-compteur">2</span></button>
+          <button type="button" class="onglet" role="tab" id="sg-onglet-historique" aria-controls="sg-panneau-historique" aria-selected="false">Historique</button>
+        </div>
+        <div class="onglets-panneau" role="tabpanel" id="sg-panneau-echanges" aria-labelledby="sg-onglet-echanges" tabindex="0">
+          <p>Quatre échanges entre le demandeur et le technicien. Le fil des échanges sera construit à l'étape de la fiche ticket.</p>
+        </div>
+        <div class="onglets-panneau" role="tabpanel" id="sg-panneau-interventions" aria-labelledby="sg-onglet-interventions" tabindex="0" hidden>
+          <p>Deux interventions enregistrées : diagnostic du partage réseau, puis redémarrage du service de fichiers.</p>
+        </div>
+        <div class="onglets-panneau" role="tabpanel" id="sg-panneau-historique" aria-labelledby="sg-onglet-historique" tabindex="0" hidden>
+          <p>Historique des changements de statut, de priorité et d'affectation du ticket.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Menu, dialogue et notifications -->
+    <section class="sg-section" aria-labelledby="sg-titre-flottants">
+      <h2 id="sg-titre-flottants">Menu, dialogue et notifications</h2>
+      <p>Couches flottantes : seules à porter une ombre. Échap ferme le menu et le dialogue ; le focus revient au bouton qui les a ouverts.</p>
+
+      <h3>Menu déroulant</h3>
+      <div class="menu" data-menu>
+        <button type="button" class="bouton-secondaire" aria-haspopup="menu" aria-expanded="false" aria-controls="sg-menu-actions">
+          Autres actions
+          <svg class="icone menu-chevron" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg>
+        </button>
+        <ul class="menu-liste" role="menu" id="sg-menu-actions" aria-label="Autres actions" hidden>
+          <li role="none"><button type="button" class="menu-element" role="menuitem" tabindex="-1" data-valeur="requalifier">Requalifier</button></li>
+          <li role="none"><button type="button" class="menu-element" role="menuitem" tabindex="-1" data-valeur="transferer">Transférer</button></li>
+          <li role="none"><button type="button" class="menu-element" role="menuitem" tabindex="-1" data-valeur="escalader">Escalader</button></li>
+        </ul>
+      </div>
+
+      <h3>Dialogues</h3>
+      <div class="groupe-boutons">
+        <button type="button" class="bouton-danger" data-ouvre-dialogue="sg-dialogue-annulation">Annuler le ticket…</button>
+        <button type="button" class="bouton-secondaire" data-ouvre-dialogue="sg-dialogue-raccourcis">Raccourcis clavier</button>
+      </div>
+
+      <dialog class="dialogue" id="sg-dialogue-annulation" aria-labelledby="sg-dialogue-annulation-titre" aria-describedby="sg-dialogue-annulation-texte">
+        <form class="dialogue-formulaire" method="dialog">
+          <div class="dialogue-entete">
+            <h2 id="sg-dialogue-annulation-titre">Annuler le ticket TK-2026-000041 ?</h2>
+            <button type="submit" class="bouton-discret bouton-icone" value="fermer" aria-label="Fermer">
+              <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#fermer"></use></svg>
+            </button>
+          </div>
+          <p id="sg-dialogue-annulation-texte">Le ticket passera au statut Annulé. Le demandeur en sera informé.</p>
+          <div class="dialogue-actions">
+            <button type="submit" class="bouton-secondaire" value="garder" autofocus>Garder le ticket</button>
+            <button type="submit" class="bouton-danger" value="annuler">Annuler le ticket</button>
+          </div>
+        </form>
+      </dialog>
+
+      <dialog class="dialogue" id="sg-dialogue-raccourcis" aria-labelledby="sg-dialogue-raccourcis-titre">
+        <form class="dialogue-formulaire" method="dialog">
+          <div class="dialogue-entete">
+            <h2 id="sg-dialogue-raccourcis-titre">Raccourcis clavier</h2>
+            <button type="submit" class="bouton-discret bouton-icone" value="fermer" aria-label="Fermer">
+              <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#fermer"></use></svg>
+            </button>
+          </div>
+          <dl class="sg-raccourcis">
+            <div><dt><kbd>Tab</kbd></dt><dd>Passer au contrôle suivant</dd></div>
+            <div><dt><kbd>Échap</kbd></dt><dd>Fermer un menu ou un dialogue</dd></div>
+            <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Changer d'onglet</dd></div>
+            <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Parcourir un menu ou des cartes-réponses</dd></div>
+          </dl>
+          <div class="dialogue-actions">
+            <button type="submit" class="bouton-principal" value="fermer">Fermer</button>
+          </div>
+        </form>
+      </dialog>
+
+      <h3>Notifications passagères</h3>
+      <p class="sg-note">Disparition après 5 secondes, suspendue au survol et au focus ; trois au plus à l'écran.</p>
+      <div class="groupe-boutons">
+        <button type="button" class="bouton-secondaire" data-notifier="confirmation" data-texte="Ticket mis en attente">Confirmation</button>
+        <button type="button" class="bouton-secondaire" data-notifier="erreur" data-texte="Le motif doit contenir au moins 10 caractères.">Erreur</button>
+        <button type="button" class="bouton-secondaire" data-notifier="information" data-texte="Cette page est une démonstration : les données sont fictives.">Information</button>
+      </div>
+    </section>
+
+    <!-- Messages et états -->
+    <section class="sg-section" aria-labelledby="sg-titre-messages">
+      <h2 id="sg-titre-messages">Messages et états</h2>
+
+      <h3>Messages de page</h3>
+      <p class="sg-note">Affichés en haut du contenu après une redirection (zone de messages, chapitre 9.1).</p>
+      <div class="messages">
+        <div class="message message-confirmation" role="status">
+          <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#coche"></use></svg>
+          <p>Ticket mis en attente</p>
+        </div>
+        <div class="message message-erreur" role="alert">
+          <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#exclamation"></use></svg>
+          <p>Le motif doit contenir au moins 10 caractères.</p>
+        </div>
+        <div class="message message-information" role="status">
+          <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#information"></use></svg>
+          <p>Cette page est une démonstration : les données sont fictives.</p>
+        </div>
+      </div>
+
+      <div class="sg-etats">
+        <div class="sg-etat-cadre">
+          <h3>État vide</h3>
+          <div class="etat-vide">
+            <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#coche"></use></svg>
+            <p class="etat-titre">Aucun ticket dans la file.</p>
+            <p class="etat-phrase">Les nouveaux tickets de l'équipe arriveront ici.</p>
+            <button type="button" class="bouton-principal" data-demo="File actualisée : toujours aucun ticket (démonstration)">Actualiser la file</button>
+          </div>
+        </div>
+
+        <div class="sg-etat-cadre">
+          <h3>État d'erreur</h3>
+          <div data-etat-erreur-demo>
+            <div class="etat-erreur" data-vue-erreur>
+              <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#alerte"></use></svg>
+              <p class="etat-titre">La liste n'a pas pu être chargée.</p>
+              <p class="etat-phrase">Le service ne répond pas pour le moment. Réessayez dans quelques instants.</p>
+              <button type="button" class="bouton-secondaire" data-reessayer>Réessayer</button>
+            </div>
+            <div class="sg-squelette" data-vue-chargement hidden>
+              <p class="visuellement-masque">Chargement en cours…</p>
+              <span class="squelette squelette-titre" aria-hidden="true"></span>
+              <span class="squelette squelette-ligne" aria-hidden="true"></span>
+              <span class="squelette squelette-ligne" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sg-etat-cadre">
+          <h3>Squelette de chargement</h3>
+          <div class="sg-squelette" aria-hidden="true">
+            <span class="squelette squelette-titre"></span>
+            <span class="squelette squelette-ligne"></span>
+            <span class="squelette squelette-ligne"></span>
+            <span class="squelette squelette-ligne"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Avatars -->
+    <section class="sg-section" aria-labelledby="sg-titre-avatars">
+      <h2 id="sg-titre-avatars">Avatars</h2>
+      <p>Initiales sur fond givre ; le nom complet reste toujours écrit à côté.</p>
+      <ul class="sg-rangee" role="list">
+        <li><span class="personne"><span class="avatar" aria-hidden="true">SA</span>Sarra Ben Ali</span></li>
+        <li><span class="personne"><span class="avatar avatar-grand" aria-hidden="true">AN</span>Amen Allah Njima</span></li>
+      </ul>
+    </section>
+
   </main>
+
+  <div class="notifications" data-notifications role="status" aria-live="polite"></div>
 
   <!--#include file="/WEB-INF/vues/commun/pied.html" -->
 </body>
