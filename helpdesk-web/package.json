@@ -1,0 +1,15 @@
+{
+  "name": "helpdesk-web-maquette",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Maquette du frontend de HelpDesk SLA (HTML, CSS et JavaScript sans bibliothèque), future couche de vues JSP de l'application A.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node outils-maquette/serveur.mjs",
+    "test": "node --test \"src/test/js/*.test.mjs\"",
+    "verifier": "node outils-maquette/verifier-routes.mjs"
+  }
+}

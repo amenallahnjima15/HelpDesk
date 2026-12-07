@@ -1,0 +1,102 @@
+// Tests de outils-maquette/serveur.mjs, démarré sur un port libre.
+
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+
+import { creerServeur } from '../../../outils-maquette/serveur.mjs';
+
+let serveur;
+let port;
+
+/** Requête avec le chemin envoyé tel quel (fetch normaliserait « .. »). */
+function requete(chemin, methode = 'GET') {
+  return new Promise((resoudre, rejeter) => {
+    const req = http.request({ host: '127.0.0.1', port, path: chemin, method: methode }, (rep) => {
+      const morceaux = [];
+      rep.on('data', (m) => morceaux.push(m));
+      rep.on('end', () =>
+        resoudre({ statut: rep.statusCode, entetes: rep.headers, corps: Buffer.concat(morceaux).toString('utf8') }),
+      );
+    });
+    req.on('error', rejeter);
+    req.end();
+  });
+}
+
+before(async () => {
+  serveur = creerServeur({ journal: false });
+  await new Promise((resoudre) => serveur.listen(0, '127.0.0.1', resoudre));
+  port = serveur.address().port;
+});
+
+after(async () => {
+  serveur.closeAllConnections();
+  await new Promise((resoudre) => serveur.close(resoudre));
+});
+
+test('GET /styleguide : 200, HTML UTF-8, en-tête inclus, aucune directive restante', async () => {
+  const rep = await requete('/styleguide');
+  assert.equal(rep.statut, 200);
+  assert.equal(rep.entetes['content-type'], 'text/html; charset=utf-8');
+  assert.equal(rep.entetes['cache-control'], 'no-store');
+  assert.equal(rep.entetes['x-content-type-options'], 'nosniff');
+  assert.match(rep.corps, /HelpDesk SLA/);
+  assert.match(rep.corps, /Maquette du frontend/);
+  assert.match(rep.corps, /ESEN Manouba, projet JEE 2026-2027/);
+  assert.match(rep.corps, /é è à ç ô œ « »/);
+  assert.doesNotMatch(rep.corps, /#include/);
+});
+
+test('GET / : 302 vers /styleguide', async () => {
+  const rep = await requete('/');
+  assert.equal(rep.statut, 302);
+  assert.equal(rep.entetes.location, '/styleguide');
+});
+
+test('GET /ressources/css/base.css : 200 text/css', async () => {
+  const rep = await requete('/ressources/css/base.css');
+  assert.equal(rep.statut, 200);
+  assert.equal(rep.entetes['content-type'], 'text/css; charset=utf-8');
+});
+
+test('GET /ressources/js/app.js : 200 text/javascript', async () => {
+  const rep = await requete('/ressources/js/app.js');
+  assert.equal(rep.statut, 200);
+  assert.equal(rep.entetes['content-type'], 'text/javascript; charset=utf-8');
+});
+
+test('GET /WEB-INF/vues/outils/styleguide.html : 404', async () => {
+  const rep = await requete('/WEB-INF/vues/outils/styleguide.html');
+  assert.equal(rep.statut, 404);
+  assert.doesNotMatch(rep.corps, /Référence de design/);
+});
+
+test('GET /ressources/%2e%2e/WEB-INF/vues/outils/styleguide.html : 404', async () => {
+  const rep = await requete('/ressources/%2e%2e/WEB-INF/vues/outils/styleguide.html');
+  assert.equal(rep.statut, 404);
+});
+
+test('GET /ressources/../WEB-INF/... et barre oblique inverse : 404', async () => {
+  assert.equal((await requete('/ressources/../WEB-INF/vues/outils/styleguide.html')).statut, 404);
+  assert.equal((await requete('/ressources/..%5cWEB-INF/vues/outils/styleguide.html')).statut, 404);
+});
+
+test('GET /inconnu : 404 avec la page « Page introuvable »', async () => {
+  const rep = await requete('/inconnu');
+  assert.equal(rep.statut, 404);
+  assert.equal(rep.entetes['content-type'], 'text/html; charset=utf-8');
+  assert.match(rep.corps, /Page introuvable/);
+});
+
+test('POST /styleguide : 405', async () => {
+  const rep = await requete('/styleguide', 'POST');
+  assert.equal(rep.statut, 405);
+  assert.equal(rep.entetes.allow, 'GET, HEAD');
+});
+
+test('HEAD /styleguide : 200 sans corps', async () => {
+  const rep = await requete('/styleguide', 'HEAD');
+  assert.equal(rep.statut, 200);
+  assert.equal(rep.corps, '');
+});

@@ -1,0 +1,87 @@
+# HelpDesk SLA — consignes pour Claude Code
+
+## Projet
+HelpDesk SLA : gestion des incidents informatiques et suivi des
+engagements de service (SLA). Projet de fin de semestre JEE, ESEN
+Manouba, 2026-2027, réalisé par Amen Allah Njima.
+Référence : cahier des charges HelpDesk SLA v1.0 du 7 décembre 2026 et
+exigences E1 à E12 de l'enseignante. L'architecte du projet fournit un
+prompt par étape, avec les règles du cahier utiles à cette étape. Ne
+devine jamais une règle métier : demande.
+
+## Phase actuelle : maquette du frontend
+Maquette fonctionnelle en HTML, CSS et JavaScript (modules ES), sans
+bibliothèque. Elle deviendra la couche de vues JSP de l'application A
+(helpdesk-web). Données fictives ; services simulés dans le navigateur.
+
+## Règles permanentes
+1. Référence : le cahier des charges et les exigences de l'enseignante
+   priment. En cas de doute, arrête-toi et pose la question.
+2. Frontend uniquement : aucun backend, aucune API serveur, aucune base
+   de données, aucun code Java. Ni pom.xml, ni web.xml, ni classe Java
+   pendant cette phase.
+3. Zéro dépendance : aucun paquet npm, aucune bibliothèque CSS ou
+   JavaScript, aucun CDN. Node.js sert seulement aux outils de
+   helpdesk-web/outils-maquette et aux tests (node:test).
+4. Protection : ne supprime, ne déplace et ne renomme aucun fichier
+   existant sans accord explicite. N'écris jamais hors de
+   C:\JavaJEE\helpdesk-sla et ne touche pas au dossier .claude.
+5. Architecture : pages -> contrôleurs de page -> services -> domaine et
+   magasin. Une page n'accède jamais au magasin ; le domaine est fait de
+   fonctions pures ; tout ce qui n'existe que dans la maquette va dans
+   ressources/js/maquette.
+6. Vocabulaire : fichiers, fonctions et données en français, avec les
+   noms du cahier (ticket, statut, echeanceResolution, EN_ATTENTE).
+7. Affichage sûr : aucune donnée saisie insérée par innerHTML ; utilise
+   textContent ou des nœuds créés un par un.
+8. Design : uniquement les jetons de jetons.css (à partir de l'étape 2) ;
+   la couleur est réservée aux états SLA ; casse de phrase ; aucun bouton
+   décoratif présenté comme fonctionnel.
+9. Qualité : HTML sémantique, libellés associés, focus visible, largeurs
+   de 360 à 1 920 px, console sans erreur, commentaires là où une règle
+   métier n'est pas évidente.
+10. Encodage : fichiers en UTF-8 sans BOM, écrits avec ton outil
+    d'écriture de fichiers, jamais par redirection PowerShell (>,
+    Out-File, Set-Content).
+11. Commandes : si PowerShell refuse npm (stratégie d'exécution), utilise
+    npm.cmd ; ne modifie jamais la stratégie d'exécution. Ne laisse aucun
+    serveur tourner en fin d'étape.
+12. Compte rendu obligatoire à la fin de chaque étape. N'affirme jamais
+    qu'une chose fonctionne sans l'avoir vérifiée ; dis ce que tu n'as
+    pas pu vérifier.
+
+## Organisation
+helpdesk-web/                 futur projet Maven de l'application A
+  package.json                scripts de la maquette ; aucune dépendance
+  outils-maquette/            serveur local, table des routes, vérificateur
+                              (jamais livrés dans le WAR)
+  src/main/webapp/
+    WEB-INF/vues/             une page HTML par future JSP, au même endroit
+    WEB-INF/vues/commun/      fragments : en-tête, pied, messages
+    WEB-INF/vues/outils/      pages propres à la maquette (styleguide)
+    ressources/css/           feuilles de style du projet
+    ressources/js/            app.js, noyau, domaine, composants, pages
+    ressources/js/maquette/   données fictives, services simulés, panneau
+                              de démonstration : supprimé au passage aux JSP
+  src/test/js/                tests node:test
+Dossiers futurs, à ne pas créer maintenant : helpdesk-reporting, db,
+postman.
+
+## Commandes (depuis helpdesk-web)
+- npm run dev : serveur local sur http://localhost:5173
+- npm test : tests unitaires
+- npm run verifier : vérifie routes, ressources et inclusions
+
+## Correspondances avec la future version JSP
+- <!--#include file="/WEB-INF/vues/commun/x.html" --> deviendra
+  <%@ include file="/WEB-INF/vues/commun/x.jspf" %>
+- outils-maquette/routes.mjs préfigure le mapping des servlets
+  (chapitre 7.3 du cahier).
+- Les adresses (/connexion, /app/accueil, /app/tickets...) ne changent
+  jamais.
+
+## Fin de chaque étape
+- Lance npm test et npm run verifier : tout doit passer.
+- Ne laisse aucun serveur tourner.
+- Rends le compte rendu au format demandé par le prompt.
+- Fais le commit seulement si le prompt le demande, avec son message.

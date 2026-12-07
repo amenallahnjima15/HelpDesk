@@ -1,0 +1,42 @@
+/*
+ * base.css — base provisoire et neutre de la maquette.
+ * Remplacée à l'étape 2 par les jetons du système de design.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+p,
+ul {
+  margin: 0 0 1rem;
+}
+
+/* Largeur de lecture confortable, marges latérales sur petit écran. */
+.entete,
+main,
+.pied {
+  max-width: 70ch;
+  margin-inline: auto;
+  padding: 1rem;
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
