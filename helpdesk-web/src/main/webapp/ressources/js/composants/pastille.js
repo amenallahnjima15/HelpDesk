@@ -2,73 +2,77 @@
 // Règle de design : seule la pastille d'état SLA est teintée ; statut,
 // priorité et type restent à l'encre. Chaque pastille porte une icône et un
 // libellé : lisible en niveaux de gris (ENF-ACC-02).
+// Codes et libellés viennent de domaine/enumerations.js (DF-13) : ce module
+// n'ajoute que la présentation (icône, nombre de barres, classe CSS).
 // Aucun accès au DOM à l'import.
 
 import { creerIcone } from './icone.js';
+import { EtatSla, StatutTicket, Priorite, TypeTicket, libelle } from '../domaine/enumerations.js';
 
-/** États SLA : libellé et icône. Les clés sont celles de la jauge. */
-export const ETATS_SLA = {
-  delais: { libelle: 'Dans les délais', icone: 'cercle-plein' },
-  risque: { libelle: 'À risque', icone: 'alerte' },
-  depasse: { libelle: 'Dépassé', icone: 'exclamation' },
-  suspendu: { libelle: 'Suspendu', icone: 'pause' },
-  respecte: { libelle: 'Respecté', icone: 'coche' },
-  'non-respecte': { libelle: 'Non respecté', icone: 'croix' },
-  'sans-objet': { libelle: 'Sans objet', icone: 'tiret' },
-};
+/** Icône de chaque état SLA (clés = codes de EtatSla). */
+export const ICONES_SLA = Object.freeze({
+  DANS_LES_DELAIS: 'cercle-plein',
+  A_RISQUE: 'alerte',
+  DEPASSE: 'exclamation',
+  SUSPENDU: 'pause',
+  RESPECTE: 'coche',
+  NON_RESPECTE: 'croix',
+  SANS_OBJET: 'tiret',
+});
 
-/** Statuts du ticket : libellé et icône par famille. */
-export const STATUTS = {
-  NOUVEAU: { libelle: 'Nouveau', icone: 'cercle-plein' },
-  AFFECTE: { libelle: 'Affecté', icone: 'cercle-plein' },
-  EN_COURS: { libelle: 'En cours', icone: 'cercle-plein' },
-  ROUVERT: { libelle: 'Rouvert', icone: 'cercle-plein' },
-  EN_ATTENTE: { libelle: 'En attente', icone: 'pause' },
-  RESOLU: { libelle: 'Résolu', icone: 'coche' },
-  CLOS: { libelle: 'Clos', icone: 'coche' },
-  ANNULE: { libelle: 'Annulé', icone: 'barre-oblique' },
-};
+/** Icône de chaque statut, par famille (clés = codes de StatutTicket). */
+export const ICONES_STATUT = Object.freeze({
+  NOUVEAU: 'cercle-plein',
+  AFFECTE: 'cercle-plein',
+  EN_COURS: 'cercle-plein',
+  EN_ATTENTE: 'pause',
+  RESOLU: 'coche',
+  REOUVERT: 'cercle-plein',
+  CLOS: 'coche',
+  ANNULE: 'barre-oblique',
+});
 
-/** Priorités : libellé et nombre de barres actives sur quatre. */
-export const PRIORITES = {
-  BASSE: { libelle: 'Basse', niveau: 1 },
-  MOYENNE: { libelle: 'Moyenne', niveau: 2 },
-  HAUTE: { libelle: 'Haute', niveau: 3 },
-  CRITIQUE: { libelle: 'Critique', niveau: 4 },
-};
+/** Modificateur CSS d'un code : A_RISQUE -> « a-risque ». */
+export function modificateur(code) {
+  return String(code).toLowerCase().replaceAll('_', '-');
+}
 
-export const TYPES = {
-  INCIDENT: 'Incident',
-  DEMANDE: 'Demande',
-};
+/**
+ * Nombre de barres actives sur quatre : déduit de l'ordre de Priorite,
+ * de CRITIQUE (4) à BASSE (1).
+ */
+export function niveauPriorite(code) {
+  const codes = Object.keys(Priorite);
+  const rang = codes.indexOf(code);
+  if (rang < 0) throw new RangeError(`Priorité inconnue : ${String(code)}`);
+  return codes.length - rang;
+}
 
-function pastille(classes, icone, libelle) {
+function pastille(classes, icone, texteLibelle) {
   const span = document.createElement('span');
   span.className = classes;
   const texte = document.createElement('span');
-  texte.textContent = libelle;
+  texte.textContent = texteLibelle;
   span.append(creerIcone(icone), texte);
   return span;
 }
 
+/** Pastille d'état SLA ; un code inconnu est affiché « Sans objet ». */
 export function creerPastilleSla(etat) {
-  const def = ETATS_SLA[etat] ?? ETATS_SLA['sans-objet'];
-  const cle = ETATS_SLA[etat] ? etat : 'sans-objet';
-  return pastille(`pastille pastille-sla pastille-sla-${cle}`, def.icone, def.libelle);
+  const code = Object.hasOwn(EtatSla, etat) ? etat : 'SANS_OBJET';
+  return pastille(`pastille pastille-sla pastille-sla-${modificateur(code)}`, ICONES_SLA[code], EtatSla[code]);
 }
 
 export function creerPastilleStatut(statut) {
-  const def = STATUTS[statut];
-  if (!def) throw new Error(`Statut inconnu : ${statut}`);
-  return pastille(`pastille pastille-statut pastille-statut-${statut.toLowerCase().replaceAll('_', '-')}`, def.icone, def.libelle);
+  const texte = libelle(StatutTicket, statut);
+  return pastille(`pastille pastille-statut pastille-statut-${modificateur(statut)}`, ICONES_STATUT[statut], texte);
 }
 
 export function creerPriorite(priorite) {
-  const def = PRIORITES[priorite];
-  if (!def) throw new Error(`Priorité inconnue : ${priorite}`);
+  const texteLibelle = libelle(Priorite, priorite);
   const span = document.createElement('span');
   span.className = 'priorite';
-  span.dataset.niveau = String(def.niveau);
+  span.dataset.niveau = String(niveauPriorite(priorite));
   const barres = document.createElement('span');
   barres.className = 'priorite-barres';
   barres.setAttribute('aria-hidden', 'true');
@@ -78,7 +82,7 @@ export function creerPriorite(priorite) {
     barres.append(barre);
   }
   const texte = document.createElement('span');
-  texte.textContent = def.libelle;
+  texte.textContent = texteLibelle;
   span.append(barres, texte);
   return span;
 }
@@ -86,7 +90,7 @@ export function creerPriorite(priorite) {
 export function creerEtiquette(type) {
   const span = document.createElement('span');
   span.className = 'etiquette';
-  span.textContent = TYPES[type] ?? type;
+  span.textContent = libelle(TypeTicket, type);
   return span;
 }
 

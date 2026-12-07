@@ -1,0 +1,360 @@
+// sla.js — calcul des délais et des états SLA (chapitres 4.8, 4.9, 4.10).
+//
+// Composant unique du calcul des durées (RG-SLA-08) : temps calendaire
+// continu ; les heures ouvrées (EF-SLA-06) s'ajouteront ici seulement.
+// Couche domaine : fonctions pures (DF-16). L'instant courant est toujours
+// un paramètre ; aucune entrée n'est modifiée, chaque fonction renvoie un
+// nouvel objet. Instants : chaînes ISO 8601 en UTC, terminées par Z (RG-TRA-05).
+// Transposable en SlaService (méthodes de même nom).
+
+import { Priorite, MotifAttente, estCode } from './enumerations.js';
+
+const MS_PAR_MINUTE = 60000;
+const FORME_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?Z$/;
+
+/* ---------- Instants ---------- */
+
+/**
+ * Vrai si la valeur est un instant ISO 8601 UTC valide (« …Z ») (RG-TRA-05).
+ * @param {unknown} valeur
+ * @returns {boolean}
+ */
+export function estInstant(valeur) {
+  return typeof valeur === 'string' && FORME_INSTANT.test(valeur) && Number.isFinite(Date.parse(valeur));
+}
+
+function millisecondes(instant, nom = 'instant') {
+  if (!estInstant(instant)) throw new TypeError(`${nom} : instant ISO 8601 UTC attendu, reçu ${String(instant)}`);
+  return Date.parse(instant);
+}
+
+/** Écrit un instant en ISO 8601 UTC, sans millisecondes nulles. */
+function versInstant(ms) {
+  return new Date(ms).toISOString().replace('.000Z', 'Z');
+}
+
+/**
+ * Instant décalé d'un nombre entier de minutes (RG-SLA-03 à RG-SLA-07).
+ * @param {string} instant ISO 8601 UTC
+ * @param {number} minutes entier, positif ou négatif
+ * @returns {string} ISO 8601 UTC
+ */
+export function ajouterMinutes(instant, minutes) {
+  if (!Number.isInteger(minutes)) throw new TypeError(`Nombre entier de minutes attendu, reçu ${String(minutes)}`);
+  return versInstant(millisecondes(instant) + minutes * MS_PAR_MINUTE);
+}
+
+/**
+ * Compare deux instants : négatif si a < b, 0 si égaux, positif si a > b.
+ * Sert aux règles « au plus tard » et « postérieur » du 4.9 et du 4.10.
+ * @param {string} a
+ * @param {string} b
+ * @returns {number}
+ */
+export function comparerInstants(a, b) {
+  return Math.sign(millisecondes(a, 'a') - millisecondes(b, 'b'));
+}
+
+/**
+ * Durée en minutes entières, arrondie à la minute inférieure (RG-SLA-10) :
+ * Math.floor((fin − debut) / 60000). 59 s -> 0 ; 119 s -> 1.
+ * @param {string} debut ISO 8601 UTC
+ * @param {string} fin ISO 8601 UTC
+ * @returns {number}
+ */
+export function dureeMinutes(debut, fin) {
+  return Math.floor((millisecondes(fin, 'fin') - millisecondes(debut, 'debut')) / MS_PAR_MINUTE);
+}
+
+/* ---------- Politiques SLA ---------- */
+
+/**
+ * Politiques de départ (tableau du 4.8), une par priorité (RG-REF-07).
+ * Champs nommés comme la table politique_sla (5.2).
+ */
+export const POLITIQUES_DEPART = Object.freeze({
+  CRITIQUE: Object.freeze({ priorite: 'CRITIQUE', delaiPriseEnChargeMin: 30, delaiResolutionMin: 240, seuilAlertePct: 80 }),
+  HAUTE: Object.freeze({ priorite: 'HAUTE', delaiPriseEnChargeMin: 60, delaiResolutionMin: 480, seuilAlertePct: 80 }),
+  MOYENNE: Object.freeze({ priorite: 'MOYENNE', delaiPriseEnChargeMin: 240, delaiResolutionMin: 1440, seuilAlertePct: 80 }),
+  BASSE: Object.freeze({ priorite: 'BASSE', delaiPriseEnChargeMin: 480, delaiResolutionMin: 4320, seuilAlertePct: 80 }),
+});
+
+const SEUIL_MIN = 50;
+const SEUIL_MAX = 95;
+
+/**
+ * Contrôle un jeu de politiques (RG-SLA-09, RG-REF-07) :
+ * - délai de prise en charge entier strictement positif ;
+ * - délai de résolution strictement supérieur au délai de prise en charge ;
+ * - seuil d'alerte entier entre 50 et 95 ;
+ * - délais non décroissants de Critique à Basse ;
+ * - exactement une politique par priorité.
+ * @param {Record<string, object>|object[]} politiques objet indexé par priorité
+ *   (comme POLITIQUES_DEPART) ou liste de politiques portant leur priorité
+ * @returns {{ priorite: string|null, champ: string|null, regle: string, message: string }[]}
+ *   liste vide si tout est cohérent
+ */
+export function validerPolitiques(politiques) {
+  const erreurs = [];
+  const liste = Array.isArray(politiques)
+    ? politiques
+    : Object.entries(politiques ?? {}).map(([priorite, p]) => ({ priorite, ...p }));
+  const parPriorite = {};
+
+  for (const p of liste) {
+    if (!estCode(Priorite, p?.priorite)) {
+      erreurs.push({ priorite: null, champ: 'priorite', regle: 'RG-REF-07', message: `Priorité inconnue : ${String(p?.priorite)}.` });
+    } else if (parPriorite[p.priorite]) {
+      erreurs.push({ priorite: p.priorite, champ: 'priorite', regle: 'RG-REF-07', message: `Deux politiques pour la priorité ${Priorite[p.priorite]}.` });
+    } else {
+      parPriorite[p.priorite] = p;
+    }
+  }
+
+  for (const [code, nom] of Object.entries(Priorite)) {
+    const p = parPriorite[code];
+    if (!p) {
+      erreurs.push({ priorite: code, champ: null, regle: 'RG-REF-07', message: `Il manque la politique de la priorité ${nom}.` });
+      continue;
+    }
+    const { delaiPriseEnChargeMin: pec, delaiResolutionMin: res, seuilAlertePct: seuil } = p;
+    if (!Number.isInteger(pec) || pec <= 0) {
+      erreurs.push({ priorite: code, champ: 'delaiPriseEnChargeMin', regle: 'RG-SLA-09', message: `${nom} : le délai de prise en charge doit être un nombre entier de minutes strictement positif.` });
+    }
+    if (!Number.isInteger(res) || !(res > pec)) {
+      erreurs.push({ priorite: code, champ: 'delaiResolutionMin', regle: 'RG-SLA-09', message: `${nom} : le délai de résolution doit être un nombre entier de minutes supérieur au délai de prise en charge.` });
+    }
+    if (!Number.isInteger(seuil) || seuil < SEUIL_MIN || seuil > SEUIL_MAX) {
+      erreurs.push({ priorite: code, champ: 'seuilAlertePct', regle: 'RG-SLA-09', message: `${nom} : le seuil d'alerte doit être un entier compris entre ${SEUIL_MIN} et ${SEUIL_MAX} %.` });
+    }
+  }
+
+  // Les délais ne décroissent pas de Critique à Basse (RG-SLA-09) : chaque
+  // priorité accorde au moins autant de temps que la précédente, plus forte.
+  const ordre = Object.keys(Priorite).filter((code) => parPriorite[code]);
+  for (let i = 1; i < ordre.length; i += 1) {
+    const forte = parPriorite[ordre[i - 1]];
+    const faible = parPriorite[ordre[i]];
+    for (const [champ, nomDelai] of [['delaiPriseEnChargeMin', 'prise en charge'], ['delaiResolutionMin', 'résolution']]) {
+      if (Number.isFinite(forte[champ]) && Number.isFinite(faible[champ]) && faible[champ] < forte[champ]) {
+        erreurs.push({
+          priorite: ordre[i],
+          champ,
+          regle: 'RG-SLA-09',
+          message: `${Priorite[ordre[i]]} : le délai de ${nomDelai} ne peut pas être inférieur à celui de la priorité ${Priorite[ordre[i - 1]]}.`,
+        });
+      }
+    }
+  }
+  return erreurs;
+}
+
+/* ---------- Échéances ---------- */
+
+/**
+ * Échéances d'un ticket (RG-SLA-03 à RG-SLA-05) :
+ * - prise en charge = création + délai de prise en charge ;
+ * - résolution = création + délai de résolution + suspensions cumulées ;
+ * - alerte = échéance de résolution − Math.floor(délai × (100 − seuil) / 100).
+ * @param {{ dateCreation: string, delaiPriseEnChargeMin: number, delaiResolutionMin: number,
+ *   seuilAlerte: number, suspensionCumuleeMin?: number }} parametres
+ * @returns {{ echeancePriseEnCharge: string, echeanceResolution: string, dateAlerteResolution: string }}
+ */
+export function calculerEcheances({ dateCreation, delaiPriseEnChargeMin, delaiResolutionMin, seuilAlerte, suspensionCumuleeMin = 0 }) {
+  if (!Number.isInteger(seuilAlerte)) throw new TypeError(`Seuil d'alerte entier attendu, reçu ${String(seuilAlerte)}`);
+  const echeanceResolution = ajouterMinutes(dateCreation, delaiResolutionMin + suspensionCumuleeMin);
+  const avanceAlerte = Math.floor((delaiResolutionMin * (100 - seuilAlerte)) / 100);
+  return {
+    echeancePriseEnCharge: ajouterMinutes(dateCreation, delaiPriseEnChargeMin),
+    echeanceResolution,
+    dateAlerteResolution: ajouterMinutes(echeanceResolution, -avanceAlerte),
+  };
+}
+
+/**
+ * Fige sur le ticket les délais d'une politique et recalcule ses échéances
+ * depuis la date de création, suspensions conservées (RG-SLA-02, RG-PRI-06).
+ * @param {object} ticket
+ * @param {{ id?: number, delaiPriseEnChargeMin: number, delaiResolutionMin: number, seuilAlertePct: number }} politique
+ * @returns {object} nouveau ticket
+ */
+export function appliquerPolitique(ticket, politique) {
+  return {
+    ...ticket,
+    politiqueSlaId: politique.id ?? ticket.politiqueSlaId ?? null,
+    delaiPriseEnChargeMin: politique.delaiPriseEnChargeMin,
+    delaiResolutionMin: politique.delaiResolutionMin,
+    ...calculerEcheances({
+      dateCreation: ticket.dateCreation,
+      delaiPriseEnChargeMin: politique.delaiPriseEnChargeMin,
+      delaiResolutionMin: politique.delaiResolutionMin,
+      seuilAlerte: politique.seuilAlertePct,
+      suspensionCumuleeMin: ticket.suspensionCumuleeMin ?? 0,
+    }),
+  };
+}
+
+/* ---------- Suspensions ---------- */
+
+/**
+ * Début d'une suspension de l'horloge de résolution (RG-SLA-06, RG-STA-05).
+ * @param {object} ticket
+ * @param {string} instant début de la suspension
+ * @param {string} motif code de MotifAttente
+ * @returns {object} nouveau ticket (debutSuspension, motifAttente renseignés)
+ */
+export function debuterSuspension(ticket, instant, motif) {
+  millisecondes(instant);
+  if (ticket.debutSuspension) throw new Error('Une suspension est déjà en cours.');
+  if (!estCode(MotifAttente, motif)) throw new RangeError(`Motif d'attente inconnu : ${String(motif)}`);
+  return { ...ticket, debutSuspension: instant, motifAttente: motif };
+}
+
+/** Ajoute d minutes aux suspensions et recule l'échéance et l'alerte de d (RG-SLA-07). */
+function reculerEcheances(ticket, d) {
+  return {
+    ...ticket,
+    suspensionCumuleeMin: (ticket.suspensionCumuleeMin ?? 0) + d,
+    echeanceResolution: ajouterMinutes(ticket.echeanceResolution, d),
+    dateAlerteResolution: ajouterMinutes(ticket.dateAlerteResolution, d),
+  };
+}
+
+/**
+ * Fin de la suspension en cours, de durée d (RG-SLA-07) : la durée cumulée
+ * augmente de d ; l'échéance de résolution et la date d'alerte reculent de d.
+ * @param {object} ticket
+ * @param {string} instant fin de la suspension
+ * @returns {object} nouveau ticket, sans suspension en cours
+ */
+export function terminerSuspension(ticket, instant) {
+  if (!ticket.debutSuspension) throw new Error('Aucune suspension en cours.');
+  const d = Math.max(0, dureeMinutes(ticket.debutSuspension, instant));
+  return { ...reculerEcheances(ticket, d), debutSuspension: null, motifAttente: null };
+}
+
+/**
+ * Réouverture après contestation (RG-CLO-05, RG-SLA-06) : la durée écoulée
+ * depuis la résolution s'ajoute aux suspensions et recule les échéances ; la
+ * solution, la date et le constat de résolution sont réinitialisés.
+ * @param {object} ticket ticket Résolu
+ * @param {string} instant instant de la réouverture
+ * @returns {object} nouveau ticket
+ */
+export function reprendreApresReouverture(ticket, instant) {
+  if (!ticket.dateResolution) throw new Error('Le ticket n’a pas de date de résolution.');
+  const d = Math.max(0, dureeMinutes(ticket.dateResolution, instant));
+  return {
+    ...reculerEcheances(ticket, d),
+    solution: null,
+    dateResolution: null,
+    dureeResolutionMin: null,
+    resolutionDansDelai: null,
+    // À confirmer : le motif de dépassement justifie la résolution annulée ;
+    // il est réinitialisé avec elle (RG-CLO-05 ne le cite pas).
+    motifDepassement: null,
+  };
+}
+
+/* ---------- États (4.9) ---------- */
+
+const estAvantOuEgal = (a, b) => comparerInstants(a, b) <= 0;
+const estApres = (a, b) => comparerInstants(a, b) > 0;
+
+/**
+ * État de l'engagement de résolution : premier cas vérifié du tableau
+ * « Résolution » du 4.9 (RG-ECH-02). « Postérieur » = strictement après :
+ * à l'instant exact de l'échéance, le ticket n'est pas Dépassé ; à l'instant
+ * exact de l'alerte, il est À risque.
+ * @param {object} ticket
+ * @param {string} maintenant instant courant
+ * @returns {string} code de EtatSla
+ */
+export function etatResolution(ticket, maintenant) {
+  millisecondes(maintenant, 'maintenant');
+  const { statut } = ticket;
+  if (statut === 'ANNULE') return 'SANS_OBJET'; // 1
+  if (statut === 'RESOLU' || statut === 'CLOS') {
+    return estAvantOuEgal(ticket.dateResolution, ticket.echeanceResolution) ? 'RESPECTE' : 'NON_RESPECTE'; // 2, 3
+  }
+  if (statut === 'EN_ATTENTE') return 'SUSPENDU'; // 4
+  if (estApres(maintenant, ticket.echeanceResolution)) return 'DEPASSE'; // 5
+  if (!estApres(ticket.dateAlerteResolution, maintenant)) return 'A_RISQUE'; // 6 : égal ou postérieur
+  return 'DANS_LES_DELAIS'; // 7
+}
+
+/**
+ * État de l'engagement de prise en charge : premier cas vérifié du tableau
+ * « Prise en charge » du 4.9 (RG-ECH-03). L'horloge de prise en charge
+ * n'est jamais suspendue (RG-SLA-06).
+ * @param {object} ticket
+ * @param {string} maintenant instant courant
+ * @returns {string} code de EtatSla
+ */
+export function etatPriseEnCharge(ticket, maintenant) {
+  millisecondes(maintenant, 'maintenant');
+  const prise = ticket.datePriseEnCharge;
+  if (ticket.statut === 'ANNULE' && !prise) return 'SANS_OBJET'; // 1
+  if (prise) return estAvantOuEgal(prise, ticket.echeancePriseEnCharge) ? 'RESPECTE' : 'NON_RESPECTE'; // 2, 3
+  if (estApres(maintenant, ticket.echeancePriseEnCharge)) return 'DEPASSE'; // 4
+  return 'DANS_LES_DELAIS'; // 5
+}
+
+/**
+ * Temps restant avant une échéance, en minutes signées (RG-ECH-04) :
+ * positif = temps restant, négatif = retard. Arrondi à la minute inférieure
+ * (RG-SLA-10) : 30 s de retard donnent -1, comme l'état Dépassé.
+ * @param {string} echeance
+ * @param {string} maintenant
+ * @returns {number}
+ */
+export function tempsRestant(echeance, maintenant) {
+  return dureeMinutes(maintenant, echeance);
+}
+
+/**
+ * Vrai si une résolution à cet instant serait hors délai (RG-VIO-02, RG-VIO-03).
+ * @param {object} ticket
+ * @param {string} instant
+ * @returns {boolean}
+ */
+export function estHorsDelai(ticket, instant) {
+  return estApres(instant, ticket.echeanceResolution);
+}
+
+/* ---------- Constats (4.10) ---------- */
+
+/**
+ * Constat de première prise en charge (RG-VIO-01) : date, durée depuis la
+ * création, respect si la date est antérieure ou égale à l'échéance. Unique :
+ * un ticket déjà constaté est renvoyé tel quel.
+ * @param {object} ticket
+ * @param {string} instant
+ * @returns {object} nouveau ticket (ou le même s'il était déjà constaté)
+ */
+export function constatPriseEnCharge(ticket, instant) {
+  if (ticket.datePriseEnCharge) return ticket;
+  return {
+    ...ticket,
+    datePriseEnCharge: instant,
+    dureePriseEnChargeMin: dureeMinutes(ticket.dateCreation, instant),
+    priseEnChargeDansDelai: estAvantOuEgal(instant, ticket.echeancePriseEnCharge),
+  };
+}
+
+/**
+ * Constat de résolution (RG-VIO-02) : date, durée nette (durée depuis la
+ * création moins les suspensions), respect si la date est antérieure ou égale
+ * à l'échéance de résolution. Remplace le constat d'une résolution précédente.
+ * @param {object} ticket
+ * @param {string} instant
+ * @returns {object} nouveau ticket
+ */
+export function constatResolution(ticket, instant) {
+  return {
+    ...ticket,
+    dateResolution: instant,
+    dureeResolutionMin: dureeMinutes(ticket.dateCreation, instant) - (ticket.suspensionCumuleeMin ?? 0),
+    resolutionDansDelai: estAvantOuEgal(instant, ticket.echeanceResolution),
+  };
+}

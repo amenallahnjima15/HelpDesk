@@ -1,5 +1,5 @@
 // Tests transverses des composants : import sans DOM, sprite d'icônes,
-// fonctions pures (compteur, tri, initiales).
+// fonctions pures (compteur, tri, initiales), vocabulaire unique (DF-13).
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,8 +11,9 @@ import { spawnSync } from 'node:child_process';
 import { RACINE_WEBAPP } from '../../../outils-maquette/serveur.mjs';
 import { texteCompteur } from '../../main/webapp/ressources/js/composants/champ.js';
 import { sensSuivant, CROISSANT, DECROISSANT } from '../../main/webapp/ressources/js/composants/tableau.js';
-import { initiales, ETATS_SLA, STATUTS } from '../../main/webapp/ressources/js/composants/pastille.js';
-import { ETATS_JAUGE } from '../../main/webapp/ressources/js/composants/jauge.js';
+import { initiales, ICONES_SLA, ICONES_STATUT, modificateur, niveauPriorite } from '../../main/webapp/ressources/js/composants/pastille.js';
+import { ETATS_JAUGE, LIBELLES_ETATS } from '../../main/webapp/ressources/js/composants/jauge.js';
+import { EtatSla, StatutTicket, Priorite } from '../../main/webapp/ressources/js/domaine/enumerations.js';
 
 const DOSSIER_COMPOSANTS = path.join(RACINE_WEBAPP, 'ressources', 'js', 'composants');
 const SPRITE = path.join(RACINE_WEBAPP, 'ressources', 'icones', 'sprite.svg');
@@ -78,13 +79,61 @@ test('les icônes citées par les pages et les scripts existent dans le sprite',
     for (const m of code.matchAll(/creerIcone\(\s*'([\w-]+)'/g)) cites.add(m[1]);
     for (const m of code.matchAll(/icone:\s*'([\w-]+)'/g)) cites.add(m[1]);
   }
-  for (const def of [...Object.values(ETATS_SLA), ...Object.values(STATUTS)]) cites.add(def.icone);
+  for (const id of [...Object.values(ICONES_SLA), ...Object.values(ICONES_STATUT)]) cites.add(id);
   assert.ok(cites.size >= 15, `icônes citées : ${cites.size}`);
   assert.deepEqual([...cites].filter((id) => !definis.has(id)), []);
 });
 
-test('états SLA : mêmes clés pour la pastille et la jauge', () => {
-  assert.deepEqual(Object.keys(ETATS_SLA).sort(), [...ETATS_JAUGE].sort());
+test('A1 : pastille et jauge prennent les codes et libellés de enumerations.js', () => {
+  assert.deepEqual(Object.keys(ICONES_SLA).sort(), Object.keys(EtatSla).sort());
+  assert.deepEqual([...ETATS_JAUGE].sort(), Object.keys(EtatSla).sort());
+  assert.deepEqual(Object.keys(ICONES_STATUT).sort(), Object.keys(StatutTicket).sort());
+  assert.equal(LIBELLES_ETATS.A_RISQUE, 'à risque');
+  assert.equal(modificateur('A_RISQUE'), 'a-risque');
+  assert.equal(modificateur('DANS_LES_DELAIS'), 'dans-les-delais');
+  assert.deepEqual(Object.keys(Priorite).map(niveauPriorite), [4, 3, 2, 1]);
+  // pastille.js ne déclare plus de libellé : aucune chaîne de libellé de statut ou d'état.
+  const source = readFileSync(path.join(DOSSIER_COMPOSANTS, 'pastille.js'), 'utf8');
+  for (const texte of [...Object.values(StatutTicket), ...Object.values(EtatSla)]) {
+    assert.ok(!source.includes(`'${texte}'`), `libellé recopié dans pastille.js : ${texte}`);
+  }
+});
+
+test('A1 : chaque modificateur d\'état SLA a sa règle CSS (pastille et jauge)', () => {
+  const css = (nom) => readFileSync(path.join(RACINE_WEBAPP, 'ressources', 'css', 'composants', nom), 'utf8');
+  const pastille = css('pastille.css');
+  const jauge = css('jauge.css');
+  for (const code of Object.keys(EtatSla)) {
+    assert.ok(pastille.includes(`.pastille-sla-${modificateur(code)}`), `pastille-sla-${modificateur(code)}`);
+  }
+  for (const code of ['DANS_LES_DELAIS', 'A_RISQUE', 'DEPASSE', 'SUSPENDU', 'RESPECTE', 'NON_RESPECTE']) {
+    assert.ok(jauge.includes(`.jauge-etat-${modificateur(code)} `), `jauge-etat-${modificateur(code)}`);
+  }
+});
+
+test('A1 : l\'ancien code du statut Rouvert a disparu de helpdesk-web (code REOUVERT)', () => {
+  const interdit = ['R', 'OUVERT'].join(''); // construit pour ne pas se trouver lui-même
+  const racine = path.resolve(RACINE_WEBAPP, '..', '..', '..');
+  const fichiers = readdirSync(racine, { recursive: true })
+    .map(String)
+    .filter((f) => !/(^|[\\/])(node_modules|target)([\\/]|$)/.test(f))
+    .filter((f) => /\.(js|mjs|css|html|json|md|svg)$/.test(f));
+  assert.ok(fichiers.length > 40, `fichiers parcourus : ${fichiers.length}`);
+  const fautifs = fichiers.filter((f) => {
+    const contenu = readFileSync(path.join(racine, f), 'utf8');
+    return contenu.includes(interdit) || contenu.includes(`statut-${interdit.toLowerCase()}`);
+  });
+  assert.deepEqual(fautifs, []);
+});
+
+test('A3 : bouton de thème à libellé fixe « Thème sombre », état dans aria-pressed', () => {
+  const page = readFileSync(path.join(RACINE_WEBAPP, 'WEB-INF', 'vues', 'outils', 'styleguide.html'), 'utf8');
+  const bouton = page.match(/<button[^>]*data-bascule-theme[^>]*>([\s\S]*?)<\/button>/);
+  assert.ok(bouton, 'bouton de thème absent');
+  assert.match(bouton[0], /aria-pressed="false"/);
+  assert.equal(bouton[1].replace(/<svg[\s\S]*?<\/svg>/, '').trim(), 'Thème sombre');
+  const controleur = readFileSync(path.join(RACINE_WEBAPP, 'ressources', 'js', 'maquette', 'styleguide.js'), 'utf8');
+  assert.ok(!controleur.includes('Thème clair'), 'le contrôleur change encore le libellé');
 });
 
 test('compteur de caractères : « 120 / 4 000 caractères », dépassement signalé en texte', () => {

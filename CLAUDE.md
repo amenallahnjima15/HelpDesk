@@ -80,6 +80,21 @@ postman.
 - Les adresses (/connexion, /app/accueil, /app/tickets...) ne changent
   jamais.
 
+## Domaine et vocabulaire
+1. docs/cahier-extrait-frontend.md fait foi pour les identifiants (EF,
+   RG, PG, T1 à T15), les valeurs et le vocabulaire. Lecture seule : ne le
+   modifie jamais.
+2. Codes et libellés (statuts, priorités, états SLA, motifs...) viennent
+   uniquement de ressources/js/domaine/enumerations.js (DF-13) ; aucune
+   page, aucun composant ne les recopie.
+3. Domaine pur (DF-16) : dans domaine/, ni Date.now(), ni new Date() sans
+   argument, ni Math.random, localStorage, document, window, fetch.
+   L'instant courant arrive en paramètre ; aucune entrée n'est modifiée.
+   Instants en ISO 8601 UTC. Le domaine n'importe que le domaine.
+4. Navigateur sans tête (DF-15) : seulement avec un profil jetable dans
+   helpdesk-web/target/profil-navigateur, supprimé à la fin ; jamais
+   %TEMP%, jamais le profil de l'utilisateur ; rien hors du projet.
+
 ## Fin de chaque étape
 - Lance npm test et npm run verifier : tout doit passer.
 - Ne laisse aucun serveur tourner.

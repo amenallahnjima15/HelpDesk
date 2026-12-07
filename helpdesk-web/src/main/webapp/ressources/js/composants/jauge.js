@@ -1,16 +1,26 @@
 // jauge.js — jauge d'échéance SLA, élément signature de l'interface.
 //
-// Elle reçoit des valeurs déjà calculées (le calcul SLA viendra à l'étape 4) :
+// Elle reçoit des valeurs déjà calculées par domaine/sla.js :
 // { consomme, seuil, etat, segmentsSuspendus, texte, taille, libelle }
 // - consomme : part du délai consommée, nette des suspensions
 //   (0 = début, 1 = échéance, au-delà de 1 = dépassement) ;
 // - seuil : seuil d'alerte (0,8 par défaut) ;
-// - etat : delais, risque, depasse, suspendu, respecte, non-respecte, sans-objet ;
+// - etat : code de EtatSla (DANS_LES_DELAIS, A_RISQUE, DEPASSE, SUSPENDU,
+//   RESPECTE, NON_RESPECTE, SANS_OBJET) ;
 // - segmentsSuspendus : liste de [début, fin] en parts du délai ;
 // - texte : phrase affichée à côté (« 3 h 20 restantes ») ;
 // - taille : « compacte » (ligne de liste) ou « standard » (fiche).
 //
+// - texte : déjà mis en forme (noyau/format.js) ; libelleJauge n'écrit
+//   lui-même aucune durée.
+//
+// Repère constant (DF-14) : la zone de dépassement est toujours réservée, si
+// bien que l'échéance (fin de la piste) est au même endroit sur toutes les
+// lignes d'une liste, quel que soit le pourcentage consommé.
+//
 // geometrieJauge() est pure (testée sans DOM) ; aucun accès au DOM à l'import.
+
+import { EtatSla } from '../domaine/enumerations.js';
 
 export const SEUIL_DEFAUT = 0.8;
 
@@ -18,18 +28,18 @@ export const SEUIL_DEFAUT = 0.8;
 export const PART_ZONE_DEPASSEMENT = 0.2;
 export const CONSOMMATION_MAXIMALE = 1.5;
 
-export const ETATS_JAUGE = ['delais', 'risque', 'depasse', 'suspendu', 'respecte', 'non-respecte', 'sans-objet'];
+/** Codes des états acceptés : ceux de EtatSla. */
+export const ETATS_JAUGE = Object.freeze(Object.keys(EtatSla));
 
-/** Libellés en minuscules, pour l'aria-label (« …, dans les délais »). */
-export const LIBELLES_ETATS = {
-  delais: 'dans les délais',
-  risque: 'à risque',
-  depasse: 'dépassé',
-  suspendu: 'suspendu',
-  respecte: 'respecté',
-  'non-respecte': 'non respecté',
-  'sans-objet': 'sans objet',
-};
+/** Libellés de EtatSla en minuscules, pour l'aria-label (« …, dans les délais »). */
+export const LIBELLES_ETATS = Object.freeze(
+  Object.fromEntries(Object.entries(EtatSla).map(([code, texte]) => [code, texte.toLocaleLowerCase('fr-FR')])),
+);
+
+/** Largeur de la piste : la zone de dépassement (20 % de la piste) est toujours réservée. */
+export const LARGEUR_PISTE = 100 / (1 + PART_ZONE_DEPASSEMENT);
+
+const modificateur = (code) => code.toLowerCase().replaceAll('_', '-');
 
 const borner = (valeur, min, max) => Math.min(max, Math.max(min, valeur));
 const arrondir = (valeur) => Math.round(valeur * 1000) / 1000;
@@ -45,19 +55,22 @@ const arrondir = (valeur) => Math.round(valeur * 1000) / 1000;
  *   segments: {debut: number, largeur: number}[]
  * }}
  */
-export function geometrieJauge({ consomme = 0, seuil = SEUIL_DEFAUT, etat = 'delais', segmentsSuspendus = [] } = {}) {
-  const etatConnu = ETATS_JAUGE.includes(etat) ? etat : 'delais';
+export function geometrieJauge({ consomme = 0, seuil = SEUIL_DEFAUT, etat = 'DANS_LES_DELAIS', segmentsSuspendus = [] } = {}) {
+  const etatConnu = ETATS_JAUGE.includes(etat) ? etat : 'DANS_LES_DELAIS';
   const brut = Number.isFinite(consomme) ? consomme : 0;
   const borne = borner(brut, 0, CONSOMMATION_MAXIMALE);
 
-  if (etatConnu === 'sans-objet') {
+  const largeurPiste = LARGEUR_PISTE;
+  const largeurZone = 100 - LARGEUR_PISTE;
+
+  if (etatConnu === 'SANS_OBJET') {
     return {
       etat: etatConnu,
       consomme: 0,
       pourcentage: 0,
       depassement: false,
-      largeurPiste: 100,
-      largeurZone: 0,
+      largeurPiste: arrondir(largeurPiste),
+      largeurZone: arrondir(largeurZone),
       remplissage: 0,
       remplissageZone: 0,
       seuil: null,
@@ -65,11 +78,9 @@ export function geometrieJauge({ consomme = 0, seuil = SEUIL_DEFAUT, etat = 'del
     };
   }
 
-  // La zone de dépassement n'apparaît qu'au-delà de l'échéance ; la piste
-  // laisse alors 20 % de sa propre largeur à cette zone.
+  // La zone est réservée en permanence ; elle n'est dessinée qu'au-delà de
+  // l'échéance, et se remplit de 100 à 150 % du délai.
   const depassement = borne > 1;
-  const largeurPiste = depassement ? 100 / (1 + PART_ZONE_DEPASSEMENT) : 100;
-  const largeurZone = depassement ? 100 - largeurPiste : 0;
   const partZone = depassement ? (borne - 1) / (CONSOMMATION_MAXIMALE - 1) : 0;
 
   const segments = (Array.isArray(segmentsSuspendus) ? segmentsSuspendus : [])
@@ -92,9 +103,9 @@ export function geometrieJauge({ consomme = 0, seuil = SEUIL_DEFAUT, etat = 'del
 }
 
 /** Texte complet de l'aria-label (pur). */
-export function libelleJauge({ libelle = 'Résolution', etat = 'delais', texte = '', consomme = 0 } = {}) {
+export function libelleJauge({ libelle = 'Résolution', etat = 'DANS_LES_DELAIS', texte = '', consomme = 0 } = {}) {
   const g = geometrieJauge({ consomme, etat });
-  if (g.etat === 'sans-objet') return `${libelle} : sans objet`;
+  if (g.etat === 'SANS_OBJET') return `${libelle} : sans objet`;
   const morceaux = [`${libelle} : ${g.pourcentage} % du délai consommé`];
   if (texte) morceaux.push(texte);
   morceaux.push(LIBELLES_ETATS[g.etat]);
@@ -120,7 +131,7 @@ export function creerJauge(options = {}) {
   const g = geometrieJauge(options);
 
   const jauge = document.createElement('span');
-  jauge.className = `jauge jauge-${taille === 'standard' ? 'standard' : 'compacte'} jauge-etat-${g.etat}`;
+  jauge.className = `jauge jauge-${taille === 'standard' ? 'standard' : 'compacte'} jauge-etat-${modificateur(g.etat)}`;
 
   const graphique = document.createElement('span');
   graphique.className = 'jauge-graphique';
@@ -128,7 +139,7 @@ export function creerJauge(options = {}) {
   graphique.setAttribute('aria-label', libelleJauge(options));
 
   const piste = bloc('jauge-piste', 0, g.largeurPiste);
-  if (g.etat !== 'sans-objet') {
+  if (g.etat !== 'SANS_OBJET') {
     piste.append(bloc('jauge-remplissage', 0, (g.remplissage / g.largeurPiste) * 100));
     for (const segment of g.segments) {
       piste.append(bloc('jauge-suspension', (segment.debut / g.largeurPiste) * 100, (segment.largeur / g.largeurPiste) * 100));
@@ -148,7 +159,7 @@ export function creerJauge(options = {}) {
   libelleTexte.className = 'jauge-texte chiffres';
   // Le texte est déjà dans l'aria-label : masqué pour ne pas être lu deux fois.
   libelleTexte.setAttribute('aria-hidden', 'true');
-  libelleTexte.textContent = g.etat === 'sans-objet' ? texte || 'Sans objet' : texte;
+  libelleTexte.textContent = g.etat === 'SANS_OBJET' ? texte || EtatSla.SANS_OBJET : texte;
 
   jauge.append(graphique, libelleTexte);
   return jauge;

@@ -14,8 +14,9 @@ import {
   creerEtiquette,
   creerMarqueEscalade,
   creerAvatar,
-  PRIORITES,
+  niveauPriorite,
 } from '../composants/pastille.js';
+import { EtatSla, StatutTicket, Priorite, TypeTicket } from '../domaine/enumerations.js';
 import { initialiserTri, afficherTri, creerLigneVide, creerLignesSquelette, CROISSANT } from '../composants/tableau.js';
 import { creerPagination } from '../composants/pagination.js';
 import { initialiserOnglets } from '../composants/onglets.js';
@@ -135,11 +136,9 @@ function themeEffectif() {
   return mediaSombre.matches ? 'sombre' : 'clair';
 }
 
+/** Bouton bascule WAI-ARIA : libellé fixe « Thème sombre », état dans aria-pressed. */
 function majBascule(bouton) {
-  const sombre = themeEffectif() === 'sombre';
-  bouton.setAttribute('aria-pressed', String(sombre));
-  const libelle = bouton.querySelector('[data-libelle-theme]') ?? bouton;
-  libelle.textContent = sombre ? 'Thème clair' : 'Thème sombre';
+  bouton.setAttribute('aria-pressed', String(themeEffectif() === 'sombre'));
 }
 
 function majTout(bouton) {
@@ -251,6 +250,29 @@ export const ICONES = [
   'tri-bas', 'fermer', 'menu', 'utilisateur', 'filtre', 'information', 'fleche-montante', 'plus-d-actions',
 ];
 
+/* ---------- Pastilles ---------- */
+
+/** Rangées de pastilles construites depuis les énumérations du domaine (DF-13). */
+function construireGaleriePastilles() {
+  const rangees = {
+    sla: () => Object.keys(EtatSla).map(creerPastilleSla),
+    statut: () => Object.keys(StatutTicket).map(creerPastilleStatut),
+    priorite: () => Object.keys(Priorite).reverse().map(creerPriorite),
+    type: () => [...Object.keys(TypeTicket).map(creerEtiquette), creerMarqueEscalade()],
+  };
+  for (const liste of document.querySelectorAll('[data-galerie-pastilles]')) {
+    const construire = rangees[liste.dataset.galeriePastilles];
+    if (!construire) continue;
+    liste.replaceChildren(
+      ...construire().map((element) => {
+        const li = document.createElement('li');
+        li.append(element);
+        return li;
+      }),
+    );
+  }
+}
+
 function construireGalerieIcones() {
   const galerie = document.querySelector('[data-galerie-icones]');
   if (!galerie) return;
@@ -318,34 +340,34 @@ function brancherJauges() {
 const TICKETS = [
   {
     reference: 'TK-2026-000041', titre: 'Serveur de fichiers de la comptabilité inaccessible', type: 'INCIDENT',
-    priorite: 'HAUTE', statut: 'EN_COURS', sla: { etat: 'risque', consomme: 0.86, texte: '1 h 07 restantes' },
+    priorite: 'HAUTE', statut: 'EN_COURS', sla: { etat: 'A_RISQUE', consomme: 0.86, texte: '1 h 07 restantes' },
     echeance: '2026-12-07T16:30', technicien: 'Sarra Ben Ali',
   },
   {
     reference: 'TK-2026-000038', titre: "Imprimante du 2e étage bloquée en file d'attente", type: 'INCIDENT',
-    priorite: 'MOYENNE', statut: 'AFFECTE', sla: { etat: 'delais', consomme: 0.35, texte: '5 h 12 restantes' },
+    priorite: 'MOYENNE', statut: 'AFFECTE', sla: { etat: 'DANS_LES_DELAIS', consomme: 0.35, texte: '5 h 12 restantes' },
     echeance: '2026-12-08T10:00', technicien: 'Youssef Trabelsi',
   },
   {
     reference: 'TK-2026-000035', titre: 'Messagerie indisponible pour le service des ressources humaines', type: 'INCIDENT',
     priorite: 'CRITIQUE', statut: 'EN_COURS', escalade: true,
-    sla: { etat: 'depasse', consomme: 1.18, texte: 'retard de 1 h 26' },
+    sla: { etat: 'DEPASSE', consomme: 1.18, texte: 'retard de 1 h 26' },
     echeance: '2026-12-07T13:04', technicien: 'Sarra Ben Ali',
   },
   {
     reference: 'TK-2026-000032', titre: "Création d'un compte pour une nouvelle recrue", type: 'DEMANDE',
     priorite: 'BASSE', statut: 'EN_ATTENTE',
-    sla: { etat: 'suspendu', consomme: 0.6, texte: 'Suspendu depuis 14:05', segmentsSuspendus: [[0.6, 0.75]] },
+    sla: { etat: 'SUSPENDU', consomme: 0.6, texte: 'Suspendu depuis 14:05', segmentsSuspendus: [[0.6, 0.75]] },
     echeance: '2026-12-09T12:00', technicien: 'Meriem Gharbi',
   },
   {
     reference: 'TK-2026-000029', titre: 'Installation du logiciel de paie sur deux postes', type: 'DEMANDE',
-    priorite: 'MOYENNE', statut: 'RESOLU', sla: { etat: 'respecte', consomme: 0.9, texte: 'résolu en 7 h 12' },
+    priorite: 'MOYENNE', statut: 'RESOLU', sla: { etat: 'RESPECTE', consomme: 0.9, texte: 'résolu en 7 h 12' },
     echeance: '2026-12-05T17:00', technicien: 'Youssef Trabelsi',
   },
   {
     reference: 'TK-2026-000027', titre: 'Accès VPN refusé pour un poste nomade', type: 'INCIDENT',
-    priorite: 'HAUTE', statut: 'CLOS', sla: { etat: 'non-respecte', consomme: 1.25, texte: '2 h 03 de retard' },
+    priorite: 'HAUTE', statut: 'CLOS', sla: { etat: 'NON_RESPECTE', consomme: 1.25, texte: '2 h 03 de retard' },
     echeance: '2026-12-04T11:15', technicien: 'Meriem Gharbi',
   },
 ];
@@ -361,7 +383,7 @@ function formaterEcheance(iso) {
 
 const COMPARATEURS = {
   reference: (a, b) => a.reference.localeCompare(b.reference),
-  priorite: (a, b) => PRIORITES[a.priorite].niveau - PRIORITES[b.priorite].niveau,
+  priorite: (a, b) => niveauPriorite(a.priorite) - niveauPriorite(b.priorite),
   sla: (a, b) => a.sla.consomme - b.sla.consomme,
   echeance: (a, b) => a.echeance.localeCompare(b.echeance),
   technicien: (a, b) => a.technicien.localeCompare(b.technicien, 'fr'),
@@ -528,6 +550,7 @@ export function demarrer() {
     if (etat) etat.textContent = `Mesure impossible : ${erreur.message}`;
   });
   construireGalerieIcones();
+  construireGaleriePastilles();
   brancherBoutons();
   initialiserCompteurs(document);
   brancherJauges();

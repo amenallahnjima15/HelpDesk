@@ -33,13 +33,13 @@
   font-weight: var(--graisse-forte);
 }
 
-.pastille-sla-delais,
+.pastille-sla-dans-les-delais,
 .pastille-sla-respecte {
   color: var(--temps-delais);
   background-color: var(--temps-delais-fond);
 }
 
-.pastille-sla-risque {
+.pastille-sla-a-risque {
   color: var(--temps-risque);
   background-color: var(--temps-risque-fond);
 }

@@ -20,7 +20,7 @@
       <div class="groupe-boutons">
         <button type="button" class="bouton-secondaire" aria-pressed="false" data-bascule-theme>
           <svg class="icone bouton-bascule-coche" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#coche"></use></svg>
-          <span data-libelle-theme>Thème sombre</span>
+          Thème sombre
         </button>
       </div>
     </section>
@@ -462,50 +462,26 @@
       </div>
 
       <div class="sg-pastilles" data-zone-gris>
+        <!-- Rangées construites par styleguide.js depuis domaine/enumerations.js (DF-13) :
+             aucun libellé n'est recopié dans la page. -->
         <h3>États SLA</h3>
-        <ul class="sg-rangee" role="list">
-          <li><span class="pastille pastille-sla pastille-sla-delais"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#cercle-plein"></use></svg><span>Dans les délais</span></span></li>
-          <li><span class="pastille pastille-sla pastille-sla-risque"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#alerte"></use></svg><span>À risque</span></span></li>
-          <li><span class="pastille pastille-sla pastille-sla-depasse"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#exclamation"></use></svg><span>Dépassé</span></span></li>
-          <li><span class="pastille pastille-sla pastille-sla-suspendu"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#pause"></use></svg><span>Suspendu</span></span></li>
-          <li><span class="pastille pastille-sla pastille-sla-respecte"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#coche"></use></svg><span>Respecté</span></span></li>
-          <li><span class="pastille pastille-sla pastille-sla-non-respecte"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#croix"></use></svg><span>Non respecté</span></span></li>
-          <li><span class="pastille pastille-sla pastille-sla-sans-objet"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#tiret"></use></svg><span>Sans objet</span></span></li>
-        </ul>
+        <ul class="sg-rangee" role="list" data-galerie-pastilles="sla"></ul>
 
         <h3>Statuts</h3>
-        <ul class="sg-rangee" role="list">
-          <li><span class="pastille pastille-statut pastille-statut-nouveau"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#cercle-plein"></use></svg><span>Nouveau</span></span></li>
-          <li><span class="pastille pastille-statut pastille-statut-affecte"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#cercle-plein"></use></svg><span>Affecté</span></span></li>
-          <li><span class="pastille pastille-statut pastille-statut-en-cours"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#cercle-plein"></use></svg><span>En cours</span></span></li>
-          <li><span class="pastille pastille-statut pastille-statut-rouvert"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#cercle-plein"></use></svg><span>Rouvert</span></span></li>
-          <li><span class="pastille pastille-statut pastille-statut-en-attente"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#pause"></use></svg><span>En attente</span></span></li>
-          <li><span class="pastille pastille-statut pastille-statut-resolu"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#coche"></use></svg><span>Résolu</span></span></li>
-          <li><span class="pastille pastille-statut pastille-statut-clos"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#coche"></use></svg><span>Clos</span></span></li>
-          <li><span class="pastille pastille-statut pastille-statut-annule"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#barre-oblique"></use></svg><span>Annulé</span></span></li>
-        </ul>
+        <ul class="sg-rangee" role="list" data-galerie-pastilles="statut"></ul>
 
         <h3>Priorités</h3>
-        <ul class="sg-rangee" role="list">
-          <li><span class="priorite" data-niveau="1"><span class="priorite-barres" aria-hidden="true"><span class="priorite-barre"></span><span class="priorite-barre"></span><span class="priorite-barre"></span><span class="priorite-barre"></span></span><span>Basse</span></span></li>
-          <li><span class="priorite" data-niveau="2"><span class="priorite-barres" aria-hidden="true"><span class="priorite-barre"></span><span class="priorite-barre"></span><span class="priorite-barre"></span><span class="priorite-barre"></span></span><span>Moyenne</span></span></li>
-          <li><span class="priorite" data-niveau="3"><span class="priorite-barres" aria-hidden="true"><span class="priorite-barre"></span><span class="priorite-barre"></span><span class="priorite-barre"></span><span class="priorite-barre"></span></span><span>Haute</span></span></li>
-          <li><span class="priorite" data-niveau="4"><span class="priorite-barres" aria-hidden="true"><span class="priorite-barre"></span><span class="priorite-barre"></span><span class="priorite-barre"></span><span class="priorite-barre"></span></span><span>Critique</span></span></li>
-        </ul>
+        <ul class="sg-rangee" role="list" data-galerie-pastilles="priorite"></ul>
 
         <h3>Types et escalade</h3>
-        <ul class="sg-rangee" role="list">
-          <li><span class="etiquette">Incident</span></li>
-          <li><span class="etiquette">Demande</span></li>
-          <li><span class="marque-escalade"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#fleche-montante"></use></svg><span>Escaladé</span></span></li>
-        </ul>
+        <ul class="sg-rangee" role="list" data-galerie-pastilles="type"></ul>
       </div>
     </section>
 
     <!-- Jauge d'échéance : rendue par jauge.js à partir des attributs data-* -->
     <section class="sg-section" aria-labelledby="sg-titre-jauge">
       <h2 id="sg-titre-jauge">Jauge d'échéance</h2>
-      <p>Élément signature de l'interface. La piste s'arrête à l'échéance ; l'encoche marque le seuil d'alerte (80 % du délai) ; les suspensions sont hachurées ; au-delà de l'échéance, une zone de dépassement se remplit jusqu'à 150 % du délai. Le texte est toujours écrit à côté.</p>
+      <p>Élément signature de l'interface. La piste s'arrête à l'échéance ; l'encoche marque le seuil d'alerte (80 % du délai) ; les suspensions sont hachurées ; au-delà de l'échéance, une zone de dépassement se remplit jusqu'à 150 % du délai. Cette zone est toujours réservée : l'échéance tombe au même endroit sur chaque ligne. Le texte est toujours écrit à côté.</p>
       <div class="groupe-boutons">
         <button type="button" class="bouton-secondaire" data-rejouer-jauges>Rejouer le remplissage</button>
       </div>
@@ -518,38 +494,38 @@
           <tbody data-jauges-demo>
             <tr>
               <th scope="row">Dans les délais, 35 %</th>
-              <td><span data-jauge data-taille="compacte" data-etat="delais" data-consomme="0.35" data-texte="5 h 12 restantes">5 h 12 restantes</span></td>
-              <td><span data-jauge data-taille="standard" data-etat="delais" data-consomme="0.35" data-texte="5 h 12 restantes">5 h 12 restantes</span></td>
+              <td><span data-jauge data-taille="compacte" data-etat="DANS_LES_DELAIS" data-consomme="0.35" data-texte="5 h 12 restantes">5 h 12 restantes</span></td>
+              <td><span data-jauge data-taille="standard" data-etat="DANS_LES_DELAIS" data-consomme="0.35" data-texte="5 h 12 restantes">5 h 12 restantes</span></td>
             </tr>
             <tr>
               <th scope="row">À risque, 86 %</th>
-              <td><span data-jauge data-taille="compacte" data-etat="risque" data-consomme="0.86" data-texte="1 h 07 restantes">1 h 07 restantes</span></td>
-              <td><span data-jauge data-taille="standard" data-etat="risque" data-consomme="0.86" data-texte="1 h 07 restantes">1 h 07 restantes</span></td>
+              <td><span data-jauge data-taille="compacte" data-etat="A_RISQUE" data-consomme="0.86" data-texte="1 h 07 restantes">1 h 07 restantes</span></td>
+              <td><span data-jauge data-taille="standard" data-etat="A_RISQUE" data-consomme="0.86" data-texte="1 h 07 restantes">1 h 07 restantes</span></td>
             </tr>
             <tr>
               <th scope="row">Dépassé, 118 %</th>
-              <td><span data-jauge data-taille="compacte" data-etat="depasse" data-consomme="1.18" data-texte="retard de 1 h 26">retard de 1 h 26</span></td>
-              <td><span data-jauge data-taille="standard" data-etat="depasse" data-consomme="1.18" data-texte="retard de 1 h 26">retard de 1 h 26</span></td>
+              <td><span data-jauge data-taille="compacte" data-etat="DEPASSE" data-consomme="1.18" data-texte="retard de 1 h 26">retard de 1 h 26</span></td>
+              <td><span data-jauge data-taille="standard" data-etat="DEPASSE" data-consomme="1.18" data-texte="retard de 1 h 26">retard de 1 h 26</span></td>
             </tr>
             <tr>
               <th scope="row">Suspendu, 60 %</th>
-              <td><span data-jauge data-taille="compacte" data-etat="suspendu" data-consomme="0.6" data-segments="[[0.6,0.75]]" data-texte="Suspendu depuis 14:05">Suspendu depuis 14:05</span></td>
-              <td><span data-jauge data-taille="standard" data-etat="suspendu" data-consomme="0.6" data-segments="[[0.6,0.75]]" data-texte="Suspendu depuis 14:05">Suspendu depuis 14:05</span></td>
+              <td><span data-jauge data-taille="compacte" data-etat="SUSPENDU" data-consomme="0.6" data-segments="[[0.6,0.75]]" data-texte="Suspendu depuis 14:05">Suspendu depuis 14:05</span></td>
+              <td><span data-jauge data-taille="standard" data-etat="SUSPENDU" data-consomme="0.6" data-segments="[[0.6,0.75]]" data-texte="Suspendu depuis 14:05">Suspendu depuis 14:05</span></td>
             </tr>
             <tr>
               <th scope="row">Respecté, 90 %</th>
-              <td><span data-jauge data-taille="compacte" data-etat="respecte" data-consomme="0.9" data-texte="Respecté, résolu en 7 h 12 sur 8 h">Respecté, résolu en 7 h 12 sur 8 h</span></td>
-              <td><span data-jauge data-taille="standard" data-etat="respecte" data-consomme="0.9" data-texte="Respecté, résolu en 7 h 12 sur 8 h">Respecté, résolu en 7 h 12 sur 8 h</span></td>
+              <td><span data-jauge data-taille="compacte" data-etat="RESPECTE" data-consomme="0.9" data-texte="Respecté, résolu en 7 h 12 sur 8 h">Respecté, résolu en 7 h 12 sur 8 h</span></td>
+              <td><span data-jauge data-taille="standard" data-etat="RESPECTE" data-consomme="0.9" data-texte="Respecté, résolu en 7 h 12 sur 8 h">Respecté, résolu en 7 h 12 sur 8 h</span></td>
             </tr>
             <tr>
               <th scope="row">Non respecté, 125 %</th>
-              <td><span data-jauge data-taille="compacte" data-etat="non-respecte" data-consomme="1.25" data-texte="Non respecté, résolu avec 2 h 03 de retard">Non respecté, résolu avec 2 h 03 de retard</span></td>
-              <td><span data-jauge data-taille="standard" data-etat="non-respecte" data-consomme="1.25" data-texte="Non respecté, résolu avec 2 h 03 de retard">Non respecté, résolu avec 2 h 03 de retard</span></td>
+              <td><span data-jauge data-taille="compacte" data-etat="NON_RESPECTE" data-consomme="1.25" data-texte="Non respecté, résolu avec 2 h 03 de retard">Non respecté, résolu avec 2 h 03 de retard</span></td>
+              <td><span data-jauge data-taille="standard" data-etat="NON_RESPECTE" data-consomme="1.25" data-texte="Non respecté, résolu avec 2 h 03 de retard">Non respecté, résolu avec 2 h 03 de retard</span></td>
             </tr>
             <tr>
               <th scope="row">Sans objet</th>
-              <td><span data-jauge data-taille="compacte" data-etat="sans-objet" data-texte="Sans objet">Sans objet</span></td>
-              <td><span data-jauge data-taille="standard" data-etat="sans-objet" data-texte="Sans objet">Sans objet</span></td>
+              <td><span data-jauge data-taille="compacte" data-etat="SANS_OBJET" data-texte="Sans objet">Sans objet</span></td>
+              <td><span data-jauge data-taille="standard" data-etat="SANS_OBJET" data-texte="Sans objet">Sans objet</span></td>
             </tr>
           </tbody>
         </table>

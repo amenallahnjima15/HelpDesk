@@ -31,7 +31,10 @@
   width: 100%;
 }
 
+/* Largeur fixe, indépendante du texte : l'échéance tombe au même endroit
+   d'une jauge à l'autre (DF-14). */
 .jauge-standard .jauge-graphique {
+  flex: 0 0 60%;
   min-width: calc(var(--espace-7) * 3);
   height: 10px;
 }
@@ -63,12 +66,12 @@
   transform-origin: left center;
 }
 
-.jauge-etat-delais .jauge-remplissage,
+.jauge-etat-dans-les-delais .jauge-remplissage,
 .jauge-etat-respecte .jauge-remplissage {
   background-color: var(--temps-delais);
 }
 
-.jauge-etat-risque .jauge-remplissage {
+.jauge-etat-a-risque .jauge-remplissage {
   background-color: var(--temps-risque);
 }
 
@@ -115,8 +118,8 @@
 
 /* En taille standard, une phrase longue (« Non respecté, résolu avec… ») passe à la ligne. */
 .jauge-standard .jauge-texte {
-  flex: 0 1 auto;
-  max-width: 50%;
+  flex: 1 1 0;
+  min-width: 0;
   font-size: var(--taille-corps);
   font-weight: var(--graisse-forte);
   white-space: normal;
