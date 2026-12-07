@@ -4,24 +4,241 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Référence de design — HelpDesk SLA</title>
-  <link rel="stylesheet" href="/ressources/css/base.css">
+  <link rel="stylesheet" href="/ressources/css/principal.css">
+  <link rel="stylesheet" href="/ressources/css/maquette/styleguide.css">
   <script type="module" src="/ressources/js/app.js"></script>
 </head>
 <body data-page="styleguide">
   <!--#include file="/WEB-INF/vues/commun/entete.html" -->
 
-  <main>
-    <h1>Référence de design</h1>
-    <p>Cette page rassemblera les jetons et les composants de la maquette.</p>
+  <main class="sg">
 
-    <section aria-labelledby="titre-controle-socle">
-      <h2 id="titre-controle-socle">Contrôle du socle</h2>
-      <ul>
-        <li>En-tête inclus par le serveur : oui</li>
-        <li>JavaScript : <span data-etat-js>non chargé</span></li>
-        <li>Accents : é è à ç ô œ « »</li>
+    <!-- a) Ouverture -->
+    <section class="sg-section sg-ouverture" aria-labelledby="sg-titre">
+      <h1 id="sg-titre">Référence de design</h1>
+      <p>Jetons, police et base typographique de HelpDesk SLA. La couleur est réservée au temps : seules les échéances en portent une.</p>
+      <button type="button" class="sg-bascule" aria-pressed="false" data-bascule-theme>Thème sombre</button>
+    </section>
+
+    <!-- b) Couleurs : valeurs lues dans les styles calculés par styleguide.js -->
+    <section class="sg-section" aria-labelledby="sg-titre-couleurs">
+      <h2 id="sg-titre-couleurs">Couleurs</h2>
+
+      <h3>Encre et surfaces</h3>
+      <ul class="sg-echantillons" role="list">
+        <li class="sg-echantillon" data-jeton="--encre">
+          <span class="sg-echantillon-couleur" aria-hidden="true"></span>
+          <code class="sg-echantillon-nom">--encre</code>
+          <span class="sg-echantillon-valeur chiffres" data-valeur>lecture…</span>
+          <span class="sg-echantillon-usage">Texte, boutons principaux</span>
+        </li>
+        <li class="sg-echantillon" data-jeton="--ardoise">
+          <span class="sg-echantillon-couleur" aria-hidden="true"></span>
+          <code class="sg-echantillon-nom">--ardoise</code>
+          <span class="sg-echantillon-valeur chiffres" data-valeur>lecture…</span>
+          <span class="sg-echantillon-usage">Texte secondaire, icônes</span>
+        </li>
+        <li class="sg-echantillon" data-jeton="--givre">
+          <span class="sg-echantillon-couleur" aria-hidden="true"></span>
+          <code class="sg-echantillon-nom">--givre</code>
+          <span class="sg-echantillon-valeur chiffres" data-valeur>lecture…</span>
+          <span class="sg-echantillon-usage">Fond de l'application</span>
+        </li>
+        <li class="sg-echantillon" data-jeton="--surface">
+          <span class="sg-echantillon-couleur" aria-hidden="true"></span>
+          <code class="sg-echantillon-nom">--surface</code>
+          <span class="sg-echantillon-valeur chiffres" data-valeur>lecture…</span>
+          <span class="sg-echantillon-usage">Panneaux, tableaux, formulaires</span>
+        </li>
+        <li class="sg-echantillon" data-jeton="--trait">
+          <span class="sg-echantillon-couleur" aria-hidden="true"></span>
+          <code class="sg-echantillon-nom">--trait</code>
+          <span class="sg-echantillon-valeur chiffres" data-valeur>lecture…</span>
+          <span class="sg-echantillon-usage">Bordures, séparateurs</span>
+        </li>
+        <li class="sg-echantillon" data-jeton="--encre-inverse">
+          <span class="sg-echantillon-couleur" aria-hidden="true"></span>
+          <code class="sg-echantillon-nom">--encre-inverse</code>
+          <span class="sg-echantillon-valeur chiffres" data-valeur>lecture…</span>
+          <span class="sg-echantillon-usage">Texte posé sur un fond encre</span>
+        </li>
+        <li class="sg-echantillon" data-jeton="--focus">
+          <span class="sg-echantillon-couleur" aria-hidden="true"></span>
+          <code class="sg-echantillon-nom">--focus</code>
+          <span class="sg-echantillon-valeur chiffres" data-valeur>lecture…</span>
+          <span class="sg-echantillon-usage">Contour de focus (égal à --encre)</span>
+        </li>
+      </ul>
+
+      <h3>Couleurs du temps</h3>
+      <ul class="sg-echantillons" role="list">
+        <li class="sg-echantillon" data-jeton="--temps-delais">
+          <span class="sg-echantillon-couleur" aria-hidden="true"></span>
+          <code class="sg-echantillon-nom">--temps-delais</code>
+          <span class="sg-echantillon-valeur chiffres" data-valeur>lecture…</span>
+          <span class="sg-echantillon-usage">Dans les délais, Respecté</span>
+        </li>
+        <li class="sg-echantillon" data-jeton="--temps-delais-fond">
+          <span class="sg-echantillon-couleur" aria-hidden="true"></span>
+          <code class="sg-echantillon-nom">--temps-delais-fond</code>
+          <span class="sg-echantillon-valeur chiffres" data-valeur>lecture…</span>
+          <span class="sg-echantillon-usage">Fond teinté de « Dans les délais »</span>
+        </li>
+        <li class="sg-echantillon" data-jeton="--temps-risque">
+          <span class="sg-echantillon-couleur" aria-hidden="true"></span>
+          <code class="sg-echantillon-nom">--temps-risque</code>
+          <span class="sg-echantillon-valeur chiffres" data-valeur>lecture…</span>
+          <span class="sg-echantillon-usage">À risque</span>
+        </li>
+        <li class="sg-echantillon" data-jeton="--temps-risque-fond">
+          <span class="sg-echantillon-couleur" aria-hidden="true"></span>
+          <code class="sg-echantillon-nom">--temps-risque-fond</code>
+          <span class="sg-echantillon-valeur chiffres" data-valeur>lecture…</span>
+          <span class="sg-echantillon-usage">Fond teinté de « À risque »</span>
+        </li>
+        <li class="sg-echantillon" data-jeton="--temps-depasse">
+          <span class="sg-echantillon-couleur" aria-hidden="true"></span>
+          <code class="sg-echantillon-nom">--temps-depasse</code>
+          <span class="sg-echantillon-valeur chiffres" data-valeur>lecture…</span>
+          <span class="sg-echantillon-usage">Dépassé, Non respecté</span>
+        </li>
+        <li class="sg-echantillon" data-jeton="--temps-depasse-fond">
+          <span class="sg-echantillon-couleur" aria-hidden="true"></span>
+          <code class="sg-echantillon-nom">--temps-depasse-fond</code>
+          <span class="sg-echantillon-valeur chiffres" data-valeur>lecture…</span>
+          <span class="sg-echantillon-usage">Fond teinté de « Dépassé »</span>
+        </li>
+        <li class="sg-echantillon" data-jeton="--temps-suspendu">
+          <span class="sg-echantillon-couleur" aria-hidden="true"></span>
+          <code class="sg-echantillon-nom">--temps-suspendu</code>
+          <span class="sg-echantillon-valeur chiffres" data-valeur>lecture…</span>
+          <span class="sg-echantillon-usage">Suspendu</span>
+        </li>
+        <li class="sg-echantillon" data-jeton="--temps-suspendu-fond">
+          <span class="sg-echantillon-couleur" aria-hidden="true"></span>
+          <code class="sg-echantillon-nom">--temps-suspendu-fond</code>
+          <span class="sg-echantillon-valeur chiffres" data-valeur>lecture…</span>
+          <span class="sg-echantillon-usage">Fond teinté de « Suspendu »</span>
+        </li>
+        <li class="sg-echantillon" data-jeton="--erreur">
+          <span class="sg-echantillon-couleur" aria-hidden="true"></span>
+          <code class="sg-echantillon-nom">--erreur</code>
+          <span class="sg-echantillon-valeur chiffres" data-valeur>lecture…</span>
+          <span class="sg-echantillon-usage">Erreur de saisie : exception documentée, égale à --temps-depasse</span>
+        </li>
       </ul>
     </section>
+
+    <!-- c) Contrastes : tableau calculé par styleguide.js -->
+    <section class="sg-section" aria-labelledby="sg-titre-contrastes">
+      <h2 id="sg-titre-contrastes">Contrastes</h2>
+      <p>Rapports calculés à partir des styles calculés du thème affiché (WCAG 2.1). Le niveau AA demande au moins 4,5 pour le texte courant. Le rapport est arrondi au dixième inférieur.</p>
+      <p class="sg-note" data-resume-contrastes role="status">Calcul en cours…</p>
+      <div class="sg-defilement">
+        <table class="sg-tableau">
+          <caption class="visuellement-masque">Contrastes des paires texte et fond</caption>
+          <thead>
+            <tr>
+              <th scope="col">Texte</th>
+              <th scope="col">Fond</th>
+              <th scope="col">Rapport</th>
+              <th scope="col">Verdict</th>
+            </tr>
+          </thead>
+          <tbody data-contrastes></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- d) Typographie -->
+    <section class="sg-section" aria-labelledby="sg-titre-typo">
+      <h2 id="sg-titre-typo">Typographie</h2>
+      <p>Police unique : Atkinson Hyperlegible Next (Braille Institute, licence SIL OFL), choisie pour sa lisibilité.</p>
+
+      <dl class="sg-niveaux">
+        <div class="sg-niveau">
+          <dt class="sg-note">Page · 1,9375 rem (31 px) · graisse 700 · interligne 1,25</dt>
+          <dd class="sg-niveau-page">Serveur de fichiers de la comptabilité inaccessible</dd>
+        </div>
+        <div class="sg-niveau">
+          <dt class="sg-note">Section · 1,35 rem (21,6 px) · graisse 600 · interligne 1,25</dt>
+          <dd class="sg-niveau-section chiffres">TK-2026-000041</dd>
+        </div>
+        <div class="sg-niveau">
+          <dt class="sg-note">Sous-titre · 1,125 rem (18 px) · graisse 600 · interligne 1,25</dt>
+          <dd class="sg-niveau-sous-titre chiffres">3 h 20 restantes</dd>
+        </div>
+        <div class="sg-niveau">
+          <dt class="sg-note">Corps · 0,9375 rem (15 px) · graisse 400 · interligne 1,5</dt>
+          <dd class="sg-niveau-corps"><p>Depuis ce matin 8 h 15, les postes du service comptabilité n'accèdent plus au partage réseau du serveur de fichiers. Le message « chemin réseau introuvable » s'affiche à chaque tentative, alors que les autres partages fonctionnent normalement. La clôture mensuelle doit être transmise avant 17 h : trois personnes sont bloquées et ne peuvent ni consulter ni enregistrer les pièces justificatives.</p></dd>
+        </div>
+        <div class="sg-niveau">
+          <dt class="sg-note">Note · 0,78125 rem (12,5 px) · graisse 400 · interligne 1,5</dt>
+          <dd class="sg-niveau-note chiffres">retard de 1 h 05</dd>
+        </div>
+      </dl>
+
+      <h3>Graisses et italique</h3>
+      <ul class="sg-graisses" role="list">
+        <li class="sg-graisse-normale"><span class="sg-note">400 · normale</span> Serveur de fichiers de la comptabilité inaccessible</li>
+        <li class="sg-graisse-forte"><span class="sg-note">600 · forte</span> Serveur de fichiers de la comptabilité inaccessible</li>
+        <li class="sg-graisse-titre"><span class="sg-note">700 · titre</span> Serveur de fichiers de la comptabilité inaccessible</li>
+        <li class="sg-italique"><span class="sg-note">400 · italique</span> Serveur de fichiers de la comptabilité inaccessible</li>
+      </ul>
+    </section>
+
+    <!-- e) Chiffres tabulaires : mesure faite par styleguide.js après chargement des polices -->
+    <section class="sg-section" aria-labelledby="sg-titre-chiffres">
+      <h2 id="sg-titre-chiffres">Chiffres tabulaires</h2>
+      <p>Les décomptes comme « 3 h 20 restantes » ne doivent pas trembler quand ils changent : chaque chiffre doit occuper la même largeur.</p>
+      <p class="sg-verdict-chiffres" data-etat-chiffres role="status">Mesure en attente du chargement des polices…</p>
+      <p class="sg-note chiffres" data-mesures-chiffres></p>
+
+      <dl class="sg-decomptes">
+        <div class="sg-decompte">
+          <dt class="sg-note">Atkinson Hyperlegible Next, chiffres tabulaires (--police-chiffres)</dt>
+          <dd class="sg-decompte-valeur sg-decompte-tabulaire" data-decompte>3 h 20 min 00 s restantes</dd>
+        </div>
+        <div class="sg-decompte">
+          <dt class="sg-note">Atkinson Hyperlegible Mono (--police-mono)</dt>
+          <dd class="sg-decompte-valeur sg-decompte-mono" data-decompte>3 h 20 min 00 s restantes</dd>
+        </div>
+        <div class="sg-decompte">
+          <dt class="sg-note">Pour comparaison : Atkinson Hyperlegible Next, chiffres proportionnels</dt>
+          <dd class="sg-decompte-valeur sg-decompte-proportionnel" data-decompte>3 h 20 min 00 s restantes</dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- f) Espacements, rayons et ombre flottante -->
+    <section class="sg-section" aria-labelledby="sg-titre-espaces">
+      <h2 id="sg-titre-espaces">Espacements, rayons et ombre</h2>
+
+      <h3>Espacements</h3>
+      <ul class="sg-espaces" role="list">
+        <li><span class="sg-barre sg-espace-1" aria-hidden="true"></span><code>--espace-1</code> <span class="sg-note">0,25 rem · 4 px</span></li>
+        <li><span class="sg-barre sg-espace-2" aria-hidden="true"></span><code>--espace-2</code> <span class="sg-note">0,5 rem · 8 px</span></li>
+        <li><span class="sg-barre sg-espace-3" aria-hidden="true"></span><code>--espace-3</code> <span class="sg-note">0,75 rem · 12 px</span></li>
+        <li><span class="sg-barre sg-espace-4" aria-hidden="true"></span><code>--espace-4</code> <span class="sg-note">1 rem · 16 px</span></li>
+        <li><span class="sg-barre sg-espace-5" aria-hidden="true"></span><code>--espace-5</code> <span class="sg-note">1,5 rem · 24 px</span></li>
+        <li><span class="sg-barre sg-espace-6" aria-hidden="true"></span><code>--espace-6</code> <span class="sg-note">2 rem · 32 px</span></li>
+        <li><span class="sg-barre sg-espace-7" aria-hidden="true"></span><code>--espace-7</code> <span class="sg-note">3 rem · 48 px</span></li>
+      </ul>
+
+      <h3>Rayons</h3>
+      <ul class="sg-formes" role="list">
+        <li><span class="sg-forme sg-rayon-controle" aria-hidden="true"></span><code>--rayon-controle</code> <span class="sg-note">6 px · champs, boutons</span></li>
+        <li><span class="sg-forme sg-rayon-panneau" aria-hidden="true"></span><code>--rayon-panneau</code> <span class="sg-note">10 px · panneaux</span></li>
+        <li><span class="sg-forme sg-forme-pastille sg-rayon-pastille" aria-hidden="true"></span><code>--rayon-pastille</code> <span class="sg-note">999 px · pastilles</span></li>
+      </ul>
+
+      <h3>Ombre flottante</h3>
+      <div class="sg-ombre">
+        <code>--ombre-flottant</code>
+        <p class="sg-note">Réservée aux couches flottantes : menus, dialogues. Les panneaux posés sur la page n'ont pas d'ombre.</p>
+      </div>
+    </section>
+
   </main>
 
   <!--#include file="/WEB-INF/vues/commun/pied.html" -->

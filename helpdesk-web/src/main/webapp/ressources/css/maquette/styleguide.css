@@ -1,0 +1,284 @@
+/*
+ * styleguide.css — mise en page de /styleguide, page propre à la maquette.
+ * Supprimée au passage aux JSP. N'emploie que les jetons de jetons.css.
+ */
+
+.sg {
+  display: grid;
+  gap: var(--espace-5);
+  max-width: calc(var(--largeur-lecture) * 1.5);
+  margin-inline: auto;
+  padding: var(--espace-6) var(--espace-4) var(--espace-7);
+}
+
+/* Chaque section est un panneau posé sur le givre, sans ombre. */
+.sg-section {
+  display: grid;
+  gap: var(--espace-4);
+  padding: var(--espace-5);
+  background-color: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-panneau);
+}
+
+.sg-section h3 {
+  margin-top: var(--espace-3);
+}
+
+.sg-note {
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+}
+
+/* a) Bascule de thème (outil de la maquette ; les vrais boutons viennent à l'étape 3). */
+.sg-bascule {
+  justify-self: start;
+  padding: var(--espace-2) var(--espace-4);
+  font-weight: var(--graisse-forte);
+  color: var(--encre);
+  background-color: var(--surface);
+  border: 1px solid var(--encre);
+  border-radius: var(--rayon-controle);
+  cursor: pointer;
+  transition: background-color var(--duree-courte) var(--courbe-sortie),
+    color var(--duree-courte) var(--courbe-sortie);
+}
+
+.sg-bascule[aria-pressed="true"] {
+  color: var(--encre-inverse);
+  background-color: var(--encre);
+}
+
+/* b) Échantillons de couleur. */
+.sg-echantillons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--espace-7) * 5)), 1fr));
+  gap: var(--espace-3);
+  padding: 0;
+  list-style: none;
+}
+
+.sg-echantillon {
+  display: grid;
+  grid-template-columns: var(--espace-7) 1fr;
+  grid-template-rows: auto auto auto;
+  column-gap: var(--espace-3);
+  align-items: start;
+}
+
+.sg-echantillon-couleur {
+  grid-row: 1 / span 3;
+  width: var(--espace-7);
+  height: var(--espace-7);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-controle);
+}
+
+.sg-echantillon-nom {
+  font-weight: var(--graisse-forte);
+}
+
+.sg-echantillon-valeur,
+.sg-echantillon-usage {
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+}
+
+/* c) Tableau des contrastes. */
+.sg-defilement {
+  overflow-x: auto;
+}
+
+.sg-tableau {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.sg-tableau th,
+.sg-tableau td {
+  padding: var(--espace-2) var(--espace-3);
+  text-align: left;
+  border-bottom: 1px solid var(--trait);
+  vertical-align: middle;
+}
+
+.sg-tableau th {
+  font-weight: var(--graisse-forte);
+}
+
+.sg-tableau .sg-tableau-nombre {
+  text-align: right;
+  font-family: var(--police-chiffres);
+  font-variant-numeric: tabular-nums;
+}
+
+.sg-apercu {
+  display: inline-block;
+  min-width: var(--espace-6);
+  margin-right: var(--espace-2);
+  padding: 0 var(--espace-1);
+  text-align: center;
+  font-weight: var(--graisse-forte);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-controle);
+}
+
+/* d) Typographie : chaque niveau applique ses jetons. */
+.sg-niveaux {
+  display: grid;
+  gap: var(--espace-4);
+}
+
+.sg-niveau {
+  display: grid;
+  gap: var(--espace-1);
+  padding-bottom: var(--espace-4);
+  border-bottom: 1px solid var(--trait);
+}
+
+.sg-niveau dd {
+  margin: 0;
+}
+
+.sg-niveau-page {
+  font-size: var(--taille-page);
+  font-weight: var(--graisse-titre);
+  line-height: var(--interligne-titre);
+}
+
+.sg-niveau-section {
+  font-size: var(--taille-section);
+  font-weight: var(--graisse-forte);
+  line-height: var(--interligne-titre);
+}
+
+.sg-niveau-sous-titre {
+  font-size: var(--taille-sous-titre);
+  font-weight: var(--graisse-forte);
+  line-height: var(--interligne-titre);
+}
+
+.sg-niveau-corps {
+  font-size: var(--taille-corps);
+  line-height: var(--interligne-corps);
+}
+
+.sg-niveau-note {
+  font-size: var(--taille-note);
+  line-height: var(--interligne-corps);
+}
+
+.sg-graisses {
+  display: grid;
+  gap: var(--espace-2);
+  padding: 0;
+  list-style: none;
+  font-size: var(--taille-sous-titre);
+}
+
+.sg-graisses .sg-note {
+  display: inline-block;
+  min-width: calc(var(--espace-7) * 2);
+  font-weight: var(--graisse-normale);
+  font-style: normal;
+}
+
+.sg-graisse-normale { font-weight: var(--graisse-normale); }
+.sg-graisse-forte { font-weight: var(--graisse-forte); }
+.sg-graisse-titre { font-weight: var(--graisse-titre); }
+.sg-italique { font-style: italic; }
+
+/* e) Chiffres tabulaires et décomptes. */
+.sg-verdict-chiffres {
+  font-weight: var(--graisse-forte);
+}
+
+.sg-decomptes {
+  display: grid;
+  gap: var(--espace-4);
+}
+
+.sg-decompte {
+  display: grid;
+  gap: var(--espace-1);
+}
+
+.sg-decompte-valeur {
+  margin: 0;
+  font-size: var(--taille-section);
+  font-weight: var(--graisse-forte);
+}
+
+.sg-decompte-tabulaire {
+  font-family: var(--police-chiffres);
+  font-variant-numeric: tabular-nums;
+}
+
+.sg-decompte-mono {
+  font-family: var(--police-mono);
+}
+
+.sg-decompte-proportionnel {
+  font-family: var(--police-texte);
+  font-variant-numeric: proportional-nums;
+}
+
+/* f) Espacements, rayons, ombre. */
+.sg-espaces,
+.sg-formes {
+  display: grid;
+  gap: var(--espace-3);
+  padding: 0;
+  list-style: none;
+}
+
+.sg-espaces li,
+.sg-formes li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-3);
+}
+
+.sg-barre {
+  display: inline-block;
+  height: var(--espace-4);
+  background-color: var(--encre);
+}
+
+.sg-espace-1 { width: var(--espace-1); }
+.sg-espace-2 { width: var(--espace-2); }
+.sg-espace-3 { width: var(--espace-3); }
+.sg-espace-4 { width: var(--espace-4); }
+.sg-espace-5 { width: var(--espace-5); }
+.sg-espace-6 { width: var(--espace-6); }
+.sg-espace-7 { width: var(--espace-7); }
+
+.sg-forme {
+  display: inline-block;
+  width: var(--espace-7);
+  height: var(--espace-7);
+  background-color: var(--givre);
+  border: 1px solid var(--ardoise);
+}
+
+.sg-forme-pastille {
+  width: calc(var(--espace-7) * 2);
+  height: var(--espace-5);
+}
+
+.sg-rayon-controle { border-radius: var(--rayon-controle); }
+.sg-rayon-panneau { border-radius: var(--rayon-panneau); }
+.sg-rayon-pastille { border-radius: var(--rayon-pastille); }
+
+.sg-ombre {
+  display: grid;
+  gap: var(--espace-2);
+  max-width: calc(var(--espace-7) * 8);
+  margin: var(--espace-2) 0 var(--espace-4);
+  padding: var(--espace-4);
+  background-color: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-panneau);
+  box-shadow: var(--ombre-flottant);
+}

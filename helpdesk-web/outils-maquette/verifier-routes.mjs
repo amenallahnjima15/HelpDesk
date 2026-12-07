@@ -1,6 +1,7 @@
 // Vérificateur de la maquette : démarre le serveur sur un port libre et
-// contrôle les routes, les ressources référencées par les pages et la
-// protection de WEB-INF. Code de sortie 1 au moindre KO.
+// contrôle les routes, toutes les ressources référencées (pages, feuilles,
+// polices, scripts), la protection de WEB-INF et l'absence de toute
+// ressource externe. Code de sortie 1 au moindre KO.
 //
 // Usage (depuis helpdesk-web) : npm run verifier
 
@@ -27,14 +28,66 @@ function requeteBrute(port, chemin, methode = 'GET') {
   });
 }
 
-/** Extrait les href et src commençant par /ressources/. */
-function ressourcesReferencees(html) {
+/* ---------- Analyse des contenus ---------- */
+
+function typeDe(chemin) {
+  if (/\.css$/i.test(chemin)) return 'css';
+  if (/\.m?js$/i.test(chemin)) return 'js';
+  if (/\.html?$/i.test(chemin)) return 'html';
+  return 'autre';
+}
+
+/** Retire les commentaires selon le type de contenu. */
+function sansCommentaires(texte, type) {
+  if (type === 'html') return texte.replace(/<!--[\s\S]*?-->/g, '');
+  const sansBlocs = texte.replace(/\/\*[\s\S]*?\*\//g, '');
+  if (type !== 'js') return sansBlocs;
+  // Commentaire de ligne : « // » qui n'est pas précédé de « : » (cas de « https:// »).
+  return sansBlocs
+    .split('\n')
+    .map((ligne) => ligne.replace(/(^|[^:])\/\/.*$/, '$1'))
+    .join('\n');
+}
+
+/** Résout une référence relative par rapport au chemin du fichier qui la contient. */
+function resoudre(reference, depuis) {
+  return new URL(reference, `http://maquette.invalid${depuis}`).pathname;
+}
+
+/** Références internes d'un contenu servi : chemins absolus depuis la racine du site. */
+function references(texte, type, depuis) {
   const trouvees = new Set();
-  for (const m of html.matchAll(/\b(?:href|src)\s*=\s*["'](\/ressources\/[^"'#?]*)/g)) {
-    trouvees.add(m[1]);
+  const ajouter = (ref) => {
+    const r = ref.trim();
+    if (!r || /^(data:|https?:|\/\/|#|mailto:)/i.test(r)) return;
+    trouvees.add(resoudre(r.split(/[?#]/, 1)[0], depuis));
+  };
+  const code = sansCommentaires(texte, type);
+  if (type === 'html') {
+    for (const m of code.matchAll(/\b(?:href|src)\s*=\s*["'](\/ressources\/[^"']*)["']/g)) ajouter(m[1]);
+  } else if (type === 'css') {
+    for (const m of code.matchAll(/@import\s+(?:url\(\s*)?["']?([^"')\s;]+)["']?/g)) ajouter(m[1]);
+    for (const m of code.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)) ajouter(m[1]);
+  } else if (type === 'js') {
+    for (const m of code.matchAll(/\bfrom\s*["']([^"']+)["']/g)) ajouter(m[1]);
+    for (const m of code.matchAll(/\bimport\s*\(?\s*["']([^"']+)["']/g)) ajouter(m[1]);
+    // Valeurs d'une table de contrôleurs chargés à la demande (app.js).
+    for (const m of code.matchAll(/["'](\.{1,2}\/[^"']+\.m?js)["']/g)) ajouter(m[1]);
   }
   return [...trouvees];
 }
+
+/**
+ * Adresses externes hors commentaires. Les espaces de noms du W3C
+ * (http://www.w3.org/...) ne sont pas des ressources téléchargées.
+ */
+function adressesExternes(texte, type) {
+  return [...sansCommentaires(texte, type).matchAll(/https?:\/\/[^\s"'()<>]+/gi)]
+    .map((m) => m[0])
+    .filter((adresse) => !/^http:\/\/www\.w3\.org\//i.test(adresse));
+}
+
+/* ---------- Contrôles ---------- */
 
 const resultats = [];
 function noter(controle, adresse, ok, detail) {
@@ -46,7 +99,13 @@ await new Promise((resoudre) => serveur.listen(0, '127.0.0.1', resoudre));
 const { port } = serveur.address();
 
 try {
-  const ressources = new Set();
+  /** Contenus texte servis, à analyser : { adresse, type, corps }. */
+  const contenus = [];
+  /** File des ressources à vérifier : chemin -> fichier qui la cite. */
+  const aVerifier = new Map();
+  const citer = (chemin, depuis) => {
+    if (!aVerifier.has(chemin)) aVerifier.set(chemin, depuis);
+  };
 
   for (const route of routes) {
     const rep = await requeteBrute(port, route.adresse);
@@ -57,13 +116,30 @@ try {
       const restantes = (rep.corps.match(/<!--\s*#include/g) ?? []).length;
       const ok = rep.statut === 200 && restantes === 0;
       noter('page', route.adresse, ok, `${rep.statut}, directives restantes : ${restantes}`);
-      if (rep.statut === 200) ressourcesReferencees(rep.corps).forEach((r) => ressources.add(r));
+      if (rep.statut === 200) {
+        contenus.push({ adresse: route.adresse, type: 'html', corps: rep.corps });
+        references(rep.corps, 'html', route.adresse).forEach((r) => citer(r, route.adresse));
+      }
     }
   }
 
-  for (const ressource of ressources) {
-    const rep = await requeteBrute(port, ressource);
-    noter('ressource', ressource, rep.statut === 200, String(rep.statut));
+  // Parcours en largeur : les feuilles et scripts révèlent d'autres ressources.
+  const vues = new Set();
+  for (const [chemin, depuis] of aVerifier) {
+    if (vues.has(chemin)) continue;
+    vues.add(chemin);
+    const rep = await requeteBrute(port, chemin);
+    noter('ressource', chemin, rep.statut === 200, `${rep.statut}, citée par ${depuis}`);
+    const type = typeDe(chemin);
+    if (rep.statut === 200 && (type === 'css' || type === 'js')) {
+      contenus.push({ adresse: chemin, type, corps: rep.corps });
+      references(rep.corps, type, chemin).forEach((r) => citer(r, chemin));
+    }
+  }
+
+  for (const { adresse, type, corps } of contenus) {
+    const externes = adressesExternes(corps, type);
+    noter('aucune ressource externe', adresse, externes.length === 0, externes.length ? externes.join(', ') : 'aucune');
   }
 
   const interdites = [
@@ -84,6 +160,8 @@ try {
   serveur.closeAllConnections();
   await new Promise((resoudre) => serveur.close(resoudre));
 }
+
+/* ---------- Tableau ---------- */
 
 const largeurControle = Math.max(8, ...resultats.map((r) => r.controle.length));
 const largeurAdresse = Math.max(7, ...resultats.map((r) => r.adresse.length));

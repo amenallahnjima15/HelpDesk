@@ -1,0 +1,121 @@
+/*
+ * jetons.css — jetons du système de design de HelpDesk SLA.
+ * Seul fichier du projet qui contient des valeurs de couleur.
+ * Direction artistique : « La couleur est réservée au temps » ; l'interface
+ * est à l'encre sur un fond froid, seules les échéances SLA sont colorées.
+ */
+
+:root {
+  /* Encre et surfaces (thème clair) : texte, fonds, bordures. */
+  --encre: #172033;
+  --ardoise: #5A6478;
+  --givre: #EEF1F5;
+  --surface: #FFFFFF;
+  --trait: #D8DDE6;
+  --encre-inverse: #FFFFFF;
+
+  /* Couleurs du temps (thème clair) : états des échéances SLA. */
+  --temps-delais: #23785A;
+  --temps-risque: #9A5C00;
+  --temps-depasse: #C0362C;
+  --temps-suspendu: #5E6391;
+
+  /* Fonds teintés du temps : 12 % de la couleur sur la surface, recalculés dans chaque thème. */
+  --temps-delais-fond: color-mix(in srgb, var(--temps-delais) 12%, var(--surface));
+  --temps-risque-fond: color-mix(in srgb, var(--temps-risque) 12%, var(--surface));
+  --temps-depasse-fond: color-mix(in srgb, var(--temps-depasse) 12%, var(--surface));
+  --temps-suspendu-fond: color-mix(in srgb, var(--temps-suspendu) 12%, var(--surface));
+
+  /* Exception documentée : une erreur de saisie et un dépassement demandent tous deux une action. */
+  --erreur: var(--temps-depasse);
+  /* Contour de focus, toujours visible. */
+  --focus: var(--encre);
+
+  /* Ombre réservée aux couches flottantes (menus, dialogues), thème clair. */
+  --ombre-flottant: 0 8px 24px rgb(23 32 51 / 0.14), 0 2px 6px rgb(23 32 51 / 0.08);
+
+  /* Polices : texte, chiffres des décomptes, variante à chasse fixe. */
+  --police-texte: 'Atkinson Hyperlegible Next', system-ui, 'Segoe UI', sans-serif;
+  --police-chiffres: var(--police-texte);
+  --police-mono: 'Atkinson Hyperlegible Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  /* Tailles de texte, base 16 px. */
+  --taille-note: 0.78125rem;       /* 12,5 px */
+  --taille-corps: 0.9375rem;       /* 15 px */
+  --taille-sous-titre: 1.125rem;   /* 18 px */
+  --taille-section: 1.35rem;       /* 21,6 px */
+  --taille-page: 1.9375rem;        /* 31 px */
+
+  /* Interlignes. */
+  --interligne-corps: 1.5;
+  --interligne-titre: 1.25;
+
+  /* Graisses (la police variable couvre 200 à 800). */
+  --graisse-normale: 400;
+  --graisse-forte: 600;
+  --graisse-titre: 700;
+
+  /* Espacements : 4, 8, 12, 16, 24, 32, 48 px. */
+  --espace-1: 0.25rem;
+  --espace-2: 0.5rem;
+  --espace-3: 0.75rem;
+  --espace-4: 1rem;
+  --espace-5: 1.5rem;
+  --espace-6: 2rem;
+  --espace-7: 3rem;
+
+  /* Rayons : contrôles, panneaux, pastilles. */
+  --rayon-controle: 6px;
+  --rayon-panneau: 10px;
+  --rayon-pastille: 999px;
+
+  /* Mouvement : durées et courbe d'accélération. */
+  --duree-courte: 120ms;
+  --duree-moyenne: 200ms;
+  --duree-jauge: 300ms;
+  --courbe-sortie: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Largeur de lecture des paragraphes. */
+  --largeur-lecture: 72ch;
+}
+
+/* Thème sombre choisi explicitement. Garder identique au bloc prefers-color-scheme ci-dessous. */
+:root[data-theme="sombre"] {
+  --encre: #E7EBF3;
+  --ardoise: #9AA4B8;
+  --givre: #0F1522;
+  --surface: #172031;
+  --trait: #2A3448;
+  --encre-inverse: #0F1522;
+  --temps-delais: #4CC38A;
+  --temps-risque: #E8A33D;
+  --temps-depasse: #F06B5F;
+  --temps-suspendu: #A3A8D8;
+  --ombre-flottant: 0 8px 24px rgb(0 0 0 / 0.45), 0 0 0 1px rgb(231 235 243 / 0.06);
+}
+
+/* Thème sombre du système, sauf si la page impose le thème clair. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="clair"]) {
+    --encre: #E7EBF3;
+    --ardoise: #9AA4B8;
+    --givre: #0F1522;
+    --surface: #172031;
+    --trait: #2A3448;
+    --encre-inverse: #0F1522;
+    --temps-delais: #4CC38A;
+    --temps-risque: #E8A33D;
+    --temps-depasse: #F06B5F;
+    --temps-suspendu: #A3A8D8;
+    --ombre-flottant: 0 8px 24px rgb(0 0 0 / 0.45), 0 0 0 1px rgb(231 235 243 / 0.06);
+  }
+}
+
+/* Mouvement réduit : toutes les durées à zéro. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duree-courte: 0ms;
+    --duree-moyenne: 0ms;
+    --duree-jauge: 0ms;
+  }
+}

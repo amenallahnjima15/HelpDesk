@@ -1,8 +1,9 @@
 /*
- * base.css — base provisoire et neutre de la maquette.
- * Remplacée à l'étape 2 par les jetons du système de design.
+ * base.css — base typographique de HelpDesk SLA.
+ * N'utilise que les jetons de jetons.css : aucune valeur de couleur ici.
  */
 
+/* Reset léger. */
 *,
 *::before,
 *::after {
@@ -10,33 +11,161 @@
 }
 
 html {
+  color-scheme: light;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
 
+/* Les contrôles natifs (barres de défilement, champs) suivent le thème. */
+html[data-theme="sombre"] {
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="clair"]) {
+    color-scheme: dark;
+  }
+}
+
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  line-height: 1.5;
+  font-family: var(--police-texte);
+  font-size: var(--taille-corps);
+  font-weight: var(--graisse-normale);
+  line-height: var(--interligne-corps);
+  color: var(--encre);
+  background-color: var(--givre);
+  -webkit-font-smoothing: antialiased;
 }
 
 h1,
 h2,
+h3,
+h4,
 p,
-ul {
-  margin: 0 0 1rem;
+ul,
+ol,
+dl,
+figure,
+blockquote {
+  margin: 0;
 }
 
-/* Largeur de lecture confortable, marges latérales sur petit écran. */
-.entete,
-main,
-.pied {
-  max-width: 70ch;
-  margin-inline: auto;
-  padding: 1rem;
+/* Titres : casse de phrase, jamais de capitales décoratives. */
+h1,
+h2,
+h3,
+h4 {
+  line-height: var(--interligne-titre);
+  text-transform: none;
+  text-wrap: balance;
 }
 
+h1 {
+  font-size: var(--taille-page);
+  font-weight: var(--graisse-titre);
+}
+
+h2 {
+  font-size: var(--taille-section);
+  font-weight: var(--graisse-forte);
+}
+
+h3 {
+  font-size: var(--taille-sous-titre);
+  font-weight: var(--graisse-forte);
+}
+
+p {
+  max-width: var(--largeur-lecture);
+}
+
+small {
+  font-size: var(--taille-note);
+}
+
+/* Liens à l'encre, toujours soulignés : jamais signalés par la seule couleur. */
+a {
+  color: var(--encre);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* Focus visible : jamais supprimé. */
 :focus-visible {
-  outline: 2px solid currentColor;
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
+}
+
+::selection {
+  background-color: color-mix(in srgb, var(--encre) 16%, var(--surface));
+  color: var(--encre);
+}
+
+/* Texte réservé aux lecteurs d'écran. */
+.visuellement-masque {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Chiffres tabulaires : les décomptes ne tremblent pas quand ils changent. */
+.chiffres {
+  font-family: var(--police-chiffres);
+  font-variant-numeric: tabular-nums;
+}
+
+/* En-tête et pied provisoires : le gabarit complet vient à l'étape 6. */
+.entete,
+.pied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--espace-1) var(--espace-4);
+  padding: var(--espace-4) var(--espace-5);
+  background-color: var(--surface);
+}
+
+.entete {
+  border-bottom: 1px solid var(--trait);
+}
+
+.pied {
+  border-top: 1px solid var(--trait);
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+}
+
+.entete-nom {
+  font-weight: var(--graisse-titre);
+}
+
+.entete-mention {
+  color: var(--ardoise);
+  font-size: var(--taille-note);
 }

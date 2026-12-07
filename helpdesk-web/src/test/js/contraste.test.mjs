@@ -1,0 +1,148 @@
+// Tests de ressources/js/noyau/contraste.js, puis contrôle AA de la
+// palette de jetons.css dans les deux thèmes.
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+
+import {
+  lireCouleur,
+  versHex,
+  luminanceRelative,
+  rapportContraste,
+  melangerSrgb,
+  atteintAA,
+  SEUIL_AA,
+} from '../../main/webapp/ressources/js/noyau/contraste.js';
+import { RACINE_WEBAPP } from '../../../outils-maquette/serveur.mjs';
+
+/* ---------- Fonctions pures ---------- */
+
+test('lireCouleur : hexadécimal court, long, rgb() et color(srgb)', () => {
+  assert.deepEqual(lireCouleur('#fff'), { r: 255, g: 255, b: 255 });
+  assert.deepEqual(lireCouleur('#172033'), { r: 23, g: 32, b: 51 });
+  assert.deepEqual(lireCouleur('rgb(23, 32, 51)'), { r: 23, g: 32, b: 51 });
+  assert.deepEqual(lireCouleur('rgb(23 32 51 / 0.5)'), { r: 23, g: 32, b: 51 });
+  assert.deepEqual(lireCouleur('color(srgb 1 0 0.5)'), { r: 255, g: 0, b: 127.5 });
+  assert.equal(lireCouleur('rouge'), null);
+  assert.equal(versHex({ r: 23, g: 32, b: 51 }), '#172033');
+});
+
+test('luminance relative : noir 0, blanc 1', () => {
+  assert.equal(luminanceRelative('#000000'), 0);
+  assert.equal(luminanceRelative('#FFFFFF'), 1);
+});
+
+test('rapport de contraste : #000000 sur #FFFFFF = 21', () => {
+  assert.equal(rapportContraste('#000000', '#FFFFFF'), 21);
+  assert.equal(rapportContraste('#FFFFFF', '#000000'), 21);
+});
+
+test('rapport de contraste : #777777 sur #FFFFFF ≈ 4,48 (insuffisant)', () => {
+  const rapport = rapportContraste('#777777', '#FFFFFF');
+  assert.ok(Math.abs(rapport - 4.48) < 0.01, `rapport obtenu : ${rapport}`);
+  assert.equal(atteintAA(rapport), false);
+  assert.equal(SEUIL_AA, 4.5);
+});
+
+test('mélange sRGB à 12 %, comme color-mix(in srgb, ...)', () => {
+  const m = melangerSrgb('#000000', 0.12, '#FFFFFF');
+  assert.ok(Math.abs(m.r - 224.4) < 1e-9);
+  assert.equal(m.r, m.g);
+});
+
+/* ---------- Palette de jetons.css ---------- */
+
+const css = readFileSync(path.join(RACINE_WEBAPP, 'ressources', 'css', 'jetons.css'), 'utf8').replace(
+  /\/\*[\s\S]*?\*\//g,
+  '',
+);
+
+/** Déclarations « --nom: valeur; » du premier bloc qui suit le sélecteur. */
+function bloc(selecteur) {
+  const debut = css.indexOf(selecteur);
+  assert.notEqual(debut, -1, `bloc introuvable : ${selecteur}`);
+  const ouverture = css.indexOf('{', debut);
+  const fermeture = css.indexOf('}', ouverture);
+  const declarations = {};
+  for (const m of css.slice(ouverture + 1, fermeture).matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
+    declarations[m[1]] = m[2].trim();
+  }
+  return declarations;
+}
+
+const base = bloc(':root {');
+const sombreExplicite = bloc(':root[data-theme="sombre"]');
+const sombreSysteme = bloc(':root:not([data-theme="clair"])');
+const THEMES = { clair: base, sombre: { ...base, ...sombreExplicite } };
+
+/** Résout une valeur de jeton en couleur : #hex, var(--x), color-mix(in srgb, A p%, B). */
+function resoudre(valeur, jetons, profondeur = 0) {
+  assert.ok(profondeur < 10, `résolution trop profonde : ${valeur}`);
+  const v = valeur.trim();
+  const reference = /^var\((--[\w-]+)\)$/.exec(v);
+  if (reference) {
+    assert.ok(reference[1] in jetons, `jeton non défini : ${reference[1]}`);
+    return resoudre(jetons[reference[1]], jetons, profondeur + 1);
+  }
+  const melange = /^color-mix\(\s*in srgb\s*,\s*(.+?)\s+([\d.]+)%\s*,\s*(.+)\)$/.exec(v);
+  if (melange) {
+    return melangerSrgb(
+      resoudre(melange[1], jetons, profondeur + 1),
+      Number(melange[2]) / 100,
+      resoudre(melange[3], jetons, profondeur + 1),
+    );
+  }
+  const couleur = lireCouleur(v);
+  assert.ok(couleur, `valeur de couleur non reconnue : ${v}`);
+  return couleur;
+}
+
+const TEMPS = ['delais', 'risque', 'depasse', 'suspendu'];
+const PAIRES = [
+  ['--encre', '--surface'],
+  ['--encre', '--givre'],
+  ['--ardoise', '--surface'],
+  ['--ardoise', '--givre'],
+  ['--encre-inverse', '--encre'],
+  ...TEMPS.flatMap((t) => [
+    [`--temps-${t}`, '--surface'],
+    [`--temps-${t}`, '--givre'],
+    [`--temps-${t}`, `--temps-${t}-fond`],
+  ]),
+];
+
+test('le thème sombre explicite et celui du système sont identiques', () => {
+  assert.deepEqual(sombreSysteme, sombreExplicite);
+});
+
+test('les fonds teintés sont des mélanges sRGB de 8 à 12 % sur la surface', () => {
+  for (const t of TEMPS) {
+    const m = /^color-mix\(in srgb, var\(--temps-[\w-]+\) ([\d.]+)%, var\(--surface\)\)$/.exec(base[`--temps-${t}-fond`]);
+    assert.ok(m, `--temps-${t}-fond : forme inattendue`);
+    const part = Number(m[1]);
+    assert.ok(part >= 8 && part <= 12, `--temps-${t}-fond : ${part} %`);
+  }
+});
+
+for (const [nomTheme, jetons] of Object.entries(THEMES)) {
+  test(`thème ${nomTheme} : chaque paire texte/fond atteint 4,5`, () => {
+    const echecs = [];
+    for (const [texte, fond] of PAIRES) {
+      const rapport = rapportContraste(resoudre(`var(${texte})`, jetons), resoudre(`var(${fond})`, jetons));
+      if (!atteintAA(rapport)) echecs.push(`${texte} sur ${fond} : ${rapport.toFixed(2)}`);
+    }
+    assert.deepEqual(echecs, []);
+  });
+}
+
+// Utilisé par le compte rendu : tableau des rapports si CONTRASTES=1.
+if (process.env.CONTRASTES === '1') {
+  for (const [nomTheme, jetons] of Object.entries(THEMES)) {
+    for (const [texte, fond] of PAIRES) {
+      const rapport = rapportContraste(resoudre(`var(${texte})`, jetons), resoudre(`var(${fond})`, jetons));
+      console.log(`${nomTheme}\t${texte}\t${fond}\t${rapport.toFixed(2)}`);
+    }
+  }
+}

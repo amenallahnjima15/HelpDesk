@@ -44,7 +44,9 @@ test('GET /styleguide : 200, HTML UTF-8, en-tête inclus, aucune directive resta
   assert.match(rep.corps, /HelpDesk SLA/);
   assert.match(rep.corps, /Maquette du frontend/);
   assert.match(rep.corps, /ESEN Manouba, projet JEE 2026-2027/);
-  assert.match(rep.corps, /é è à ç ô œ « »/);
+  // Accents et guillemets français servis intacts (UTF-8 de bout en bout).
+  assert.match(rep.corps, /La couleur est réservée au temps : seules les échéances en portent une\./);
+  assert.match(rep.corps, /« chemin réseau introuvable »/);
   assert.doesNotMatch(rep.corps, /#include/);
 });
 
@@ -52,6 +54,14 @@ test('GET / : 302 vers /styleguide', async () => {
   const rep = await requete('/');
   assert.equal(rep.statut, 302);
   assert.equal(rep.entetes.location, '/styleguide');
+});
+
+test('GET d\'un fichier de police : 200 font/woff2', async () => {
+  const rep = await requete(
+    '/ressources/polices/atkinson-hyperlegible-next/atkinson-hyperlegible-next-latin-wght-normal.woff2',
+  );
+  assert.equal(rep.statut, 200);
+  assert.equal(rep.entetes['content-type'], 'font/woff2');
 });
 
 test('GET /ressources/css/base.css : 200 text/css', async () => {
