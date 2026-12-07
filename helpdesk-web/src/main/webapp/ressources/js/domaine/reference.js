@@ -4,6 +4,25 @@
 
 const FORME_REFERENCE = /^TK-\d{4}-\d{6}$/;
 
+// Fuseau de l'affichage (ENF-ERG-07). Un formateur construit une fois ; il ne
+// lit pas l'horloge : l'instant lui est toujours fourni.
+const ANNEE_TUNIS = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Tunis', year: 'numeric' });
+
+/**
+ * Année civile d'un instant dans le fuseau Africa/Tunis (RG-TIC-03, décision
+ * DF-17) : l'année de TK-AAAA-NNNNNN est celle que l'utilisateur lit sur la
+ * date de création affichée (ENF-ERG-07), pas l'année UTC. Le 31 décembre à
+ * 23 h 30 UTC, il est déjà 0 h 30 le 1er janvier à Tunis.
+ * @param {string} iso instant ISO 8601 UTC, ex. '2026-12-31T23:00:00Z'
+ * @returns {number} ex. anneeCivileTunis('2026-12-31T23:00:00Z') === 2027
+ * @throws {RangeError} si le texte n'est pas un instant lisible
+ */
+export function anneeCivileTunis(iso) {
+  const instant = typeof iso === 'string' ? new Date(iso) : new Date(NaN);
+  if (Number.isNaN(instant.getTime())) throw new RangeError(`Instant invalide : ${String(iso)}`);
+  return Number(ANNEE_TUNIS.formatToParts(instant).find((p) => p.type === 'year').value);
+}
+
 /**
  * Compose la référence d'un ticket (RG-TIC-03) : année de création et numéro
  * de séquence sur six chiffres, complété de zéros à gauche.

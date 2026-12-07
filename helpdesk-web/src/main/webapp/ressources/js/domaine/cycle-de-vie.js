@@ -8,7 +8,9 @@
 // Contrôles dans l'ordre de RG-STA-02, chacun avec son code de refus :
 // statut (STATUT_INCOMPATIBLE), rôle (ROLE_NON_AUTORISE), lien avec le ticket
 // (LIEN_ABSENT), conditions (CONDITION_NON_REMPLIE et la règle en cause).
-// La version attendue est vérifiée avant tout (RG-TIC-08, CONFLIT_VERSION).
+// Pour les actions qui modifient le ticket (ACTIONS_VERSIONNEES, décision
+// DF-18), la version attendue est vérifiée avant tout : VERSION_ABSENTE si la
+// page ne l'a pas envoyée, CONFLIT_VERSION si elle est périmée (RG-TIC-08).
 //
 // Les acteurs sont des relations au ticket : « Demandeur » = le demandeur du
 // ticket, quel que soit son rôle ; « Technicien affecté » = technicienId ;
@@ -21,7 +23,7 @@
 
 import { StatutTicket, Priorite, Impact, Urgence, MotifAttente, MotifAnnulation, STATUTS_FINALS } from './enumerations.js';
 import { calculerPriorite } from './priorite.js';
-import { formaterReference } from './reference.js';
+import { formaterReference, anneeCivileTunis } from './reference.js';
 import {
   POLITIQUES_DEPART,
   estInstant,
@@ -131,6 +133,20 @@ export const ACTIONS_EVALUEES = Object.freeze([
   'noterEnInterne',
   'enregistrerIntervention',
 ]);
+
+/**
+ * Actions qui modifient la ligne ticket (RG-TIC-08, décision DF-18) : les
+ * quinze transitions, requalifier, escalader, lever l'escalade. Elles exigent
+ * versionAttendue et augmentent la version de 1, comme @Version de JPA (E8).
+ * Commentaires, notes internes et interventions s'écrivent dans d'autres
+ * tables : sans versionAttendue, version inchangée, sauf la reprise T7
+ * déclenchée par la réponse du demandeur (RG-COM-04), qui modifie le ticket.
+ */
+export const ACTIONS_VERSIONNEES = Object.freeze(
+  Object.keys(ACTIONS).filter(
+    (code) => code !== 'declarer' && (ACTIONS[code].transitions.length > 0 || ['requalifier', 'escalader', 'leverEscalade'].includes(code)),
+  ),
+);
 
 /* ---------- Outils ---------- */
 
@@ -247,11 +263,9 @@ function controler(ticket, code, utilisateur, contexte) {
         return refus('CONDITION_NON_REMPLIE', 'RG-AFF-09', 'Un technicien ne traite pas un ticket dont il est le demandeur.');
       }
       break;
-    case 'confirmer':
-      if (delaiValidationEchu(ticket, contexte)) {
-        return refus('CONDITION_NON_REMPLIE', 'RG-CLO-02', 'Le délai de validation est échu : le ticket attend sa clôture.');
-      }
-      break;
+    // T9 (Confirmer) n'a aucune condition au 4.5 : le demandeur confirme tant
+    // que le ticket est Résolu, avant comme après le délai de validation.
+    // Seules la contestation (T11) et la clôture d'office (T10) en dépendent.
     case 'contester':
       if (delaiValidationEchu(ticket, contexte)) {
         return refus('CONDITION_NON_REMPLIE', 'RG-CLO-04', 'Le délai de validation est échu : la contestation n’est plus possible.');
@@ -344,9 +358,8 @@ const EFFETS = {
     const categorie = ctx.categories.find((c) => String(c.id) === String(d.categorieId));
     const priorite = calculerPriorite(d.impact, d.urgence);
     const politique = (ctx.politiques ?? POLITIQUES_DEPART)[priorite];
-    // À confirmer : « année de création » lue sur l'instant UTC (RG-TRA-05) ;
-    // entre 23 h et minuit le 31 décembre, Tunis est déjà dans l'année suivante.
-    const annee = Number(ctx.maintenant.slice(0, 4));
+    // Année civile de dateCreation à Tunis (RG-TIC-03, décision DF-17).
+    const annee = anneeCivileTunis(ctx.maintenant);
     const ticket = appliquerPolitique(
       {
         id: ctx.prochainId ?? null,
@@ -638,13 +651,16 @@ function commentaire(ticket, auteur, contenu, interne, ctx) {
 
 /**
  * Applique une action à un ticket (RG-STA-01, RG-STA-02, RG-TIC-08, RG-TRA-01, RG-TRA-02).
- * Vérifie la version attendue, puis le statut, le rôle, le lien et les
- * conditions ; applique les effets ; écrit l'historique. Rien n'est modifié en
- * cas de refus. Chaque succès incrémente la version du ticket (la déclaration
- * crée la version 0).
+ * Pour une action de ACTIONS_VERSIONNEES, vérifie la version attendue
+ * (VERSION_ABSENTE, puis CONFLIT_VERSION) ; puis le statut, le rôle, le lien
+ * et les conditions ; applique les effets ; écrit l'historique. Rien n'est
+ * modifié en cas de refus. Décision DF-18 : la version n'augmente de 1 que si
+ * la ligne ticket change (actions versionnées, reprise T7 par RG-COM-04) ; un
+ * commentaire ou une intervention la laisse inchangée. La déclaration crée la
+ * version 0.
  * @param {object|null} ticket ticket courant (null pour « declarer »)
  * @param {string} code clé de ACTIONS
- * @param {object} donnees saisie de PG-06 ou PG-05, avec versionAttendue
+ * @param {object} donnees saisie de PG-06 ou PG-05 ; versionAttendue pour une action versionnée
  * @param {object|null} utilisateur auteur ; null = système (moteur de surveillance)
  * @param {{ maintenant: string, interventions?: object[], equipes?: object[], utilisateurs?: object[],
  *   categories?: object[], politiques?: object, prochainNumero?: number, prochainId?: number,
@@ -655,8 +671,14 @@ function commentaire(ticket, auteur, contenu, interne, ctx) {
 export function appliquerAction(ticket, code, donnees, utilisateur, contexte) {
   verifierContexte(contexte);
   const d = donnees ?? {};
-  if (code !== 'declarer' && ticket && d.versionAttendue !== ticket.version) {
-    return refus('CONFLIT_VERSION', 'RG-TIC-08', 'Ce ticket a été modifié depuis son affichage. Rechargez la fiche, puis recommencez.');
+  if (ticket && ACTIONS_VERSIONNEES.includes(code)) {
+    // Erreur de programmation : la page doit toujours renvoyer la version affichée.
+    if (d.versionAttendue === undefined || d.versionAttendue === null) {
+      return refus('VERSION_ABSENTE', 'DF-18', `L'action « ${code} » modifie le ticket : versionAttendue est requise.`);
+    }
+    if (d.versionAttendue !== ticket.version) {
+      return refus('CONFLIT_VERSION', 'RG-TIC-08', 'Ce ticket a été modifié depuis son affichage. Rechargez la fiche, puis recommencez.');
+    }
   }
   const controle = controler(ticket, code, utilisateur, contexte);
   if (controle.erreur) return controle;
@@ -665,7 +687,11 @@ export function appliquerAction(ticket, code, donnees, utilisateur, contexte) {
   if (effet.erreur) return effet;
 
   const statutAvant = ticket?.statut ?? null;
-  const nouveau = { ...effet.ticket, version: code === 'declarer' ? 0 : ticket.version + 1 };
+  // DF-18 : seule une modification de la ligne ticket augmente la version.
+  // Les effets d'un commentaire ou d'une intervention rendent le ticket tel quel.
+  const modifie = ACTIONS_VERSIONNEES.includes(code) || effet.ticket !== ticket;
+  const nouveau =
+    code === 'declarer' ? { ...effet.ticket, version: 0 } : modifie ? { ...effet.ticket, version: ticket.version + 1 } : ticket;
   const auteurId = utilisateur?.id ?? null;
   let statutCourant = statutAvant;
   const historique = effet.lignes.map((ligne, rang) => {

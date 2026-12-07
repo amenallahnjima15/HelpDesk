@@ -10,6 +10,7 @@ import {
   TRANSITIONS,
   ACTIONS,
   ACTIONS_EVALUEES,
+  ACTIONS_VERSIONNEES,
   appliquerAction,
   evaluerActions,
   delaiValidationEchu,
@@ -167,6 +168,13 @@ test('T1 (TF-05) : service entier touché, travail arrêté -> Critique, échéa
   assert.equal(r.ticket.priorite, 'CRITIQUE');
   assert.equal(r.ticket.echeancePriseEnCharge, '2026-12-07T08:30:00Z');
   assert.equal(r.ticket.echeanceResolution, '2026-12-07T12:00:00Z');
+});
+
+test('T1 la nuit du 31 décembre : année de la référence prise à Tunis (RG-TIC-03, DF-17)', () => {
+  const r = reussir(agir(null, 'declarer', SAISIE, D1, '2026-12-31T23:30:00Z'));
+  assert.equal(r.ticket.reference, 'TK-2027-000041');
+  assert.equal(r.ticket.dateCreation, '2026-12-31T23:30:00Z', 'l\'instant stocké reste en UTC');
+  assert.equal(reussir(agir(null, 'declarer', SAISIE, D1, '2026-12-31T22:59:59Z')).ticket.reference, 'TK-2026-000041');
 });
 
 test('T2 Affecter : technicien renseigné, ligne AFFECTATION (TF-08)', () => {
@@ -360,11 +368,69 @@ test('conflit de version : refus et rien n\'est modifié (RG-TIC-08, TF-10)', ()
   const avant = JSON.stringify(nouveau);
   const e = refuser(agir(nouveau, 'sAttribuer', { versionAttendue: nouveau.version + 1 }, T11, '2026-12-07T08:30:00Z'), 'CONFLIT_VERSION', 'RG-TIC-08');
   assert.match(e.message, /Rechargez/);
-  refuser(agir(nouveau, 'sAttribuer', { versionAttendue: undefined }, T11, '2026-12-07T08:30:00Z'), 'CONFLIT_VERSION');
   assert.equal(JSON.stringify(nouveau), avant);
   // Deux techniciens s'attribuent le même ticket : le second part de la version 0, périmée.
   const premier = reussir(agir(nouveau, 'sAttribuer', {}, T10, '2026-12-07T08:30:00Z'));
   refuser(agir(premier.ticket, 'sAttribuer', { versionAttendue: 0 }, T11, '2026-12-07T08:30:05Z'), 'CONFLIT_VERSION');
+});
+
+/* ---------- Version (décision DF-18, comportement de @Version JPA) ---------- */
+
+/** Appel sans versionAttendue ajoutée d'office. */
+const brut = (ticket, action, donnees, utilisateur, maintenant) =>
+  figer(appliquerAction(ticket, action, donnees, utilisateur, contexte(maintenant)));
+
+test('ACTIONS_VERSIONNEES : les 15 transitions, requalifier, escalader, lever l\'escalade (DF-18)', () => {
+  assert.deepEqual([...ACTIONS_VERSIONNEES].sort(), [
+    'affecter', 'annuler', 'cloturerOffice', 'confirmer', 'contester', 'escalader', 'leverEscalade',
+    'mettreEnAttente', 'prendreEnCharge', 'requalifier', 'resoudre', 'sAttribuer', 'transferer',
+  ]);
+  const transitions = new Set(ACTIONS_VERSIONNEES.flatMap((c) => ACTIONS[c].transitions));
+  assert.equal(transitions.size + 1, 15, 'T2 à T15 ; T1 crée la version 0');
+  for (const c of ['commenter', 'noterEnInterne', 'enregistrerIntervention', 'declarer']) assert.ok(!ACTIONS_VERSIONNEES.includes(c), c);
+});
+
+test('transition sans versionAttendue -> VERSION_ABSENTE ; version périmée -> CONFLIT_VERSION (DF-18, RG-TIC-08)', () => {
+  const m = '2026-12-07T09:00:00Z';
+  for (const versionAttendue of [undefined, null]) {
+    const e = refuser(brut(affecte, 'prendreEnCharge', { versionAttendue }, T10, m), 'VERSION_ABSENTE', 'DF-18');
+    assert.doesNotMatch(e.message, /Rechargez/, 'erreur de programmation, pas un conflit');
+  }
+  refuser(brut(affecte, 'prendreEnCharge', {}, T10, m), 'VERSION_ABSENTE');
+  refuser(brut(enCours, 'escalader', { motif: 'Pièce à commander.' }, T10, m), 'VERSION_ABSENTE');
+  refuser(brut(affecte, 'prendreEnCharge', { versionAttendue: affecte.version - 1 }, T10, m), 'CONFLIT_VERSION', 'RG-TIC-08');
+  refuser(brut(enCours, 'requalifier', { versionAttendue: enCours.version + 1, urgence: 'FAIBLE', motif: 'Contournement trouvé.' }, T10, m), 'CONFLIT_VERSION');
+  // La déclaration n'a pas de version à fournir.
+  assert.equal(reussir(brut(null, 'declarer', SAISIE, D1, T0)).ticket.version, 0);
+});
+
+test('deux commentaires successifs sans versionAttendue : acceptés, version inchangée (DF-18)', () => {
+  for (const ticket of [nouveau, affecte, enCours, enAttente, resolu, reouvert]) {
+    const premier = reussir(brut(ticket, 'commenter', { contenu: 'Premier message.' }, R, '2026-12-08T09:00:00Z'));
+    const note = reussir(brut(premier.ticket, 'noterEnInterne', { contenu: 'Note du support.' }, R, '2026-12-08T09:01:00Z'));
+    assert.equal(premier.ticket.version, ticket.version, ticket.statut);
+    assert.equal(note.ticket.version, ticket.version, ticket.statut);
+    assert.deepEqual(premier.historique, []);
+    // Une version ancienne envoyée par la page n'y change rien.
+    reussir(brut(ticket, 'commenter', { contenu: 'Avec une vieille version.', versionAttendue: -1 }, R, '2026-12-08T09:02:00Z'));
+  }
+});
+
+test('En cours : intervention enregistrée sans versionAttendue, version inchangée (DF-18)', () => {
+  const saisie = { type: 'A_DISTANCE', dateDebut: '2026-12-07T08:30:00Z', dureeMin: 15, compteRendu: 'Prise en main à distance.' };
+  const r = reussir(brut(enCours, 'enregistrerIntervention', saisie, T10, '2026-12-07T09:30:00Z'));
+  assert.equal(r.ticket.version, enCours.version);
+  assert.equal(r.ticket.statut, 'EN_COURS');
+  assert.equal(r.interventions.length, 1);
+});
+
+test('En attente (information du demandeur) : réponse du demandeur -> T7 par le système, version + 1 ; technicien -> inchangée (RG-COM-04, DF-18)', () => {
+  const reponse = reussir(brut(enAttente, 'commenter', { contenu: 'Voici le message affiché.' }, D1, '2026-12-07T11:30:00Z'));
+  assert.equal(reponse.ticket.statut, 'EN_COURS');
+  assert.equal(reponse.ticket.version, enAttente.version + 1);
+  assert.deepEqual(reponse.historique.map((l) => [l.action, l.auteurId]), [['REPRISE', null]]);
+  const technicien = reussir(brut(enAttente, 'commenter', { contenu: 'Relance envoyée.' }, T10, '2026-12-07T11:30:00Z'));
+  assert.deepEqual([technicien.ticket.statut, technicien.ticket.version], ['EN_ATTENTE', enAttente.version]);
 });
 
 test('deuxième réouverture : une seule escalade automatique (RG-CLO-06, RG-ESC-03, RG-ESC-04, TF-36)', () => {
@@ -421,13 +487,37 @@ test('commentaires et notes internes : contenu 1 à 4 000, notes réservées au 
   refuser(agir(enCours, 'commenter', { contenu: 'Bonjour' }, D2, '2026-12-07T09:00:00Z'), 'LIEN_ABSENT');
 });
 
-test('Résolu : confirmer et contester pendant le délai de validation seulement ; clôture d\'office après (RG-CLO-02, 04, 07)', () => {
-  const limite = '2026-12-14T12:00:00Z';
-  assert.equal(delaiValidationEchu(resolu, contexte(limite)), false, 'à l\'instant exact de la limite, pas encore échu');
-  reussir(agir(resolu, 'contester', { motif: 'Le problème est revenu.' }, D1, limite));
-  refuser(agir(resolu, 'cloturerOffice', {}, R, limite), 'CONDITION_NON_REMPLIE', 'RG-CLO-07');
-  refuser(agir(resolu, 'contester', { motif: 'Le problème est revenu.' }, D1, APRES_VALIDATION), 'CONDITION_NON_REMPLIE', 'RG-CLO-04');
-  refuser(agir(resolu, 'confirmer', {}, D1, APRES_VALIDATION), 'CONDITION_NON_REMPLIE', 'RG-CLO-02');
+const AVANT_VALIDATION = '2026-12-14T12:00:00Z'; // limite exacte : pas encore échu (strictement après)
+const MOTIF_CONTESTATION = 'Le problème est revenu.';
+
+test('Résolu : confirmer avant le délai de validation -> acceptée (T9, RG-CLO-03)', () => {
+  assert.equal(delaiValidationEchu(resolu, contexte(AVANT_VALIDATION)), false);
+  verifierTransition(reussir(agir(resolu, 'confirmer', {}, D1, AVANT_VALIDATION)), 'T9');
+});
+
+test('Résolu : confirmer après le délai de validation -> acceptée (T9 sans condition au 4.5)', () => {
+  assert.equal(delaiValidationEchu(resolu, contexte(APRES_VALIDATION)), true);
+  const r = reussir(agir(resolu, 'confirmer', { noteSatisfaction: 3 }, D1, APRES_VALIDATION));
+  verifierTransition(r, 'T9');
+  assert.deepEqual([r.ticket.dateCloture, r.historique[0].action], [APRES_VALIDATION, 'CONFIRMATION']);
+  assert.ok(evaluerActions(resolu, D1, contexte(APRES_VALIDATION)).find((a) => a.action === 'confirmer').permise);
+});
+
+test('Résolu : contester avant le délai de validation -> acceptée (T11, RG-CLO-04)', () => {
+  verifierTransition(reussir(agir(resolu, 'contester', { motif: MOTIF_CONTESTATION }, D1, AVANT_VALIDATION)), 'T11');
+});
+
+test('Résolu : contester après le délai de validation -> CONDITION_NON_REMPLIE (RG-CLO-04, RG-CLO-07)', () => {
+  refuser(agir(resolu, 'contester', { motif: MOTIF_CONTESTATION }, D1, APRES_VALIDATION), 'CONDITION_NON_REMPLIE', 'RG-CLO-04');
+});
+
+test('Résolu : clôturer d\'office avant le délai de validation -> refusée (T10, RG-CLO-07)', () => {
+  refuser(agir(resolu, 'cloturerOffice', {}, R, AVANT_VALIDATION), 'CONDITION_NON_REMPLIE', 'RG-CLO-07');
+  refuser(agir(resolu, 'cloturerOffice', {}, null, AVANT_VALIDATION), 'CONDITION_NON_REMPLIE', 'RG-CLO-07');
+});
+
+test('Résolu : clôturer d\'office après le délai de validation -> acceptée (T10, RG-CLO-02 paramétrable)', () => {
+  verifierTransition(reussir(agir(resolu, 'cloturerOffice', {}, R, APRES_VALIDATION)), 'T10');
   // Paramètre de l'application : délai de validation porté à 3 jours.
   reussir(agir(resolu, 'cloturerOffice', {}, R, '2026-12-10T12:00:01Z', { parametres: { delaiValidationJours: 3 } }));
 });

@@ -3,7 +3,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { formaterReference, estReferenceValide } from '../../main/webapp/ressources/js/domaine/reference.js';
+import { formaterReference, estReferenceValide, anneeCivileTunis } from '../../main/webapp/ressources/js/domaine/reference.js';
+
+test('anneeCivileTunis : année civile à Tunis, UTC+1 (DF-17, ENF-ERG-07)', () => {
+  assert.equal(anneeCivileTunis('2026-12-31T22:59:59Z'), 2026); // 23:59:59 à Tunis
+  assert.equal(anneeCivileTunis('2026-12-31T23:00:00Z'), 2027); // minuit à Tunis
+  assert.equal(anneeCivileTunis('2026-12-07T08:00:00Z'), 2026);
+  assert.equal(anneeCivileTunis('2027-01-01T00:30:00.000Z'), 2027);
+});
+
+test('anneeCivileTunis : instant illisible refusé', () => {
+  for (const v of ['31/12/2026', '', null, undefined, 1767222000000]) {
+    assert.throws(() => anneeCivileTunis(v), RangeError, String(v));
+  }
+});
 
 test('formaterReference : six chiffres, zéros à gauche', () => {
   assert.equal(formaterReference(2026, 1), 'TK-2026-000001');
