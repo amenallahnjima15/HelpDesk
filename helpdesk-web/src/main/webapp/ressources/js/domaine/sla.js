@@ -250,7 +250,7 @@ export function reprendreApresReouverture(ticket, instant) {
     dateResolution: null,
     dureeResolutionMin: null,
     resolutionDansDelai: null,
-    // À confirmer : le motif de dépassement justifie la résolution annulée ;
+    // Décision DF-19 : le motif de dépassement justifie la résolution annulée ;
     // il est réinitialisé avec elle (RG-CLO-05 ne le cite pas).
     motifDepassement: null,
   };

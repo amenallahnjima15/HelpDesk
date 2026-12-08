@@ -41,10 +41,13 @@ export const MATRICE = Object.freeze({
   SE_CONNECTER: ligne('Se connecter, se déconnecter, changer son mot de passe', [OUI], [OUI], [OUI], [OUI]),
   DECLARER: ligne('Déclarer un ticket', [OUI], [OUI], [OUI], [OUI]),
   CONSULTER: ligne('Consulter des tickets', [SIENS], [SIENS_OU_EQUIPE], [TOUS], [SIENS]),
-  // À confirmer : la matrice donne au technicien « Sur les tickets de son
+  // Décision DF-19 : la matrice donne au technicien « Sur les tickets de son
   // équipe ». Tout compte est d'abord un collaborateur (2.2) qui voit ses
   // propres demandes : le technicien commente aussi les siennes (RG-COM-02).
   COMMENTER_PUBLIC: ligne('Publier un commentaire public', [SIENS], [SIENS_OU_EQUIPE], [TOUS], [SIENS]),
+  // Sur sa propre demande traitée hors de son équipe, le technicien n'est
+  // qu'un demandeur (2.4, RG-COM-02) : commentaire public seulement, ni note
+  // interne, ni lecture des interventions et de l'historique (portée EQUIPE).
   NOTE_INTERNE: ligne('Lire et rédiger une note interne', [NON], [EQUIPE], [TOUS], [NON]),
   LIRE_INTERVENTIONS_HISTORIQUE: ligne("Lire les interventions et l'historique", [NON], [EQUIPE], [TOUS], [NON]),
   S_ATTRIBUER: ligne("S'attribuer un ticket de la file", [NON], [EQUIPE], [NON], [NON]),

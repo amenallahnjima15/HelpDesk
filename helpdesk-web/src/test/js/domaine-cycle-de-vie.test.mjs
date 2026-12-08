@@ -675,3 +675,38 @@ test('contexte : instant courant exigé, en UTC', () => {
   assert.throws(() => appliquerAction(nouveau, 'sAttribuer', { versionAttendue: 0 }, T11, {}), TypeError);
   assert.throws(() => evaluerActions(nouveau, T11, { maintenant: '07/12/2026 09:00' }), TypeError);
 });
+
+/* ---------- Reliquats de l'étape 4 (décision DF-19) ---------- */
+
+test('A2 : requalifier sur une catégorie devenue inactive : permis si elle ne change pas, refusé vers une autre inactive (RG-PRI-05, RG-REF-05)', () => {
+  // Ticket En cours de la catégorie 9, devenue inactive après sa déclaration.
+  const surInactive = figer({ ...enCours, categorieId: 9 });
+  const r = reussir(agir(surInactive, 'requalifier', { categorieId: 9, urgence: 'FAIBLE', motif: 'Un contournement existe.' }, T10, '2026-12-07T09:00:00Z'));
+  assert.equal(r.ticket.categorieId, 9);
+  assert.equal(r.ticket.priorite, 'BASSE');
+  reussir(agir(surInactive, 'requalifier', { impact: 'ELEVE', motif: 'Tout le service est touché.' }, R, '2026-12-07T09:00:00Z'));
+  refuser(agir(enCours, 'requalifier', { categorieId: 9, motif: 'Vers une catégorie retirée.' }, T10, '2026-12-07T09:00:00Z'), 'CONDITION_NON_REMPLIE', 'RG-PRI-05');
+});
+
+test('A3 : technicien sur sa propre demande hors de son équipe : commentaire public seulement (2.4, RG-COM-02)', () => {
+  // T12 (équipe 200) déclare un ticket traité par l'équipe 100.
+  const sienne = figer({ ...enCours, demandeurId: 12 });
+  const ctx = contexte('2026-12-07T09:00:00Z');
+  const actions = Object.fromEntries(evaluerActions(sienne, T12, ctx).map((a) => [a.action, a.permise]));
+  assert.equal(actions.commenter, true);
+  assert.equal(actions.noterEnInterne, false);
+  assert.equal(actions.enregistrerIntervention, false);
+  reussir(agir(sienne, 'commenter', { contenu: 'Le problème persiste.' }, T12, '2026-12-07T09:00:00Z'));
+  refuser(agir(sienne, 'noterEnInterne', { contenu: 'Note interne.' }, T12, '2026-12-07T09:00:00Z'), 'LIEN_ABSENT', 'RG-COM-02');
+});
+
+test('A4 : la ligne RESOLUTION garde le motif de dépassement, effacé du ticket par la réouverture (RG-TRA-02, RG-CLO-05)', () => {
+  const tard = '2026-12-07T17:00:00Z'; // échéance Haute : 16 h 00
+  const motif = 'Pièce détachée livrée avec une journée de retard.';
+  const r = reussir(agir(enCours, 'resoudre', { solution: SOLUTION, motifDepassement: motif }, T10, tard));
+  assert.equal(r.historique[0].action, 'RESOLUTION');
+  assert.ok(r.historique[0].detail.includes(motif), r.historique[0].detail);
+  const rouvert = reussir(agir(r.ticket, 'contester', { motif: 'Le poste s’éteint encore.' }, D1, '2026-12-08T09:00:00Z'));
+  assert.equal(rouvert.ticket.motifDepassement, null);
+  assert.ok(r.historique[0].detail.includes(motif));
+});

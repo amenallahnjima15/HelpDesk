@@ -125,3 +125,13 @@ test('politique SLA : contrôlée avec les trois autres par sla.js (RG-SLA-09, P
   const r = V.validerPolitiqueSla({ priorite: 'HAUTE', delaiPriseEnChargeMin: 60, delaiResolutionMin: 50, seuilAlertePct: 99 }, POLITIQUES_DEPART);
   assert.deepEqual(Object.keys(r.erreurs).sort(), ['delaiResolutionMin', 'seuilAlertePct']);
 });
+
+test('A2 : requalification, la catégorie doit être active seulement si elle change (RG-PRI-05, RG-REF-05)', () => {
+  const categories = [{ id: 1, actif: true }, { id: 9, actif: false }];
+  const surInactive = { categorieId: 9, impact: 'FAIBLE', urgence: 'FAIBLE' };
+  assert.equal(V.validerRequalification({ urgence: 'ELEVEE', motif: 'Travail arrêté.' }, surInactive, { categories }).valide, true);
+  assert.equal(V.validerRequalification({ categorieId: 9, urgence: 'ELEVEE', motif: 'Travail arrêté.' }, surInactive, { categories }).valide, true);
+  const versInactive = V.validerRequalification({ categorieId: 9, motif: 'Autre catégorie.' }, { categorieId: 1, impact: 'FAIBLE', urgence: 'FAIBLE' }, { categories });
+  assert.equal(versInactive.valide, false);
+  assert.ok(versInactive.erreurs.categorieId);
+});

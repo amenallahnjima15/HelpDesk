@@ -115,7 +115,7 @@ export const ACTIONS = Object.freeze({
   annuler: action('Retirer, annuler', 'ANNULER', ['T14', 'T15'], deTransitions('T14', 'T15'), 'RG-CLO-09', 'RG-CLO-09'),
   requalifier: action('Requalifier', 'REQUALIFIER', [], ACTIFS, 'RG-PRI-05', 'RG-PRI-05'),
   transferer: action('Transférer', 'TRANSFERER', ['T13'], deTransitions('T13'), 'RG-STA-01', 'RG-ESC-01'),
-  // À confirmer : RG-ESC-02 ne liste pas les statuts. Retenu : statuts actifs
+  // Décision DF-19 : RG-ESC-02 ne liste pas les statuts. Retenu : statuts actifs
   // qui ont un technicien affecté (RG-AFF-05), donc ni Nouveau ni Résolu.
   escalader: action('Escalader', 'ESCALADER', [], ['AFFECTE', 'EN_COURS', 'EN_ATTENTE', 'REOUVERT'], 'RG-ESC-02', 'RG-ESC-02'),
   leverEscalade: action("Lever l'escalade", 'LEVER_ESCALADE', [], NON_FINALS, 'RG-STA-03', 'RG-ESC-05'),
@@ -171,7 +171,7 @@ export function limiteValidation(ticket, contexte = {}) {
 
 /**
  * Le délai de validation est-il échu (RG-CLO-02, RG-CLO-04, RG-CLO-07) ?
- * À confirmer : « échu » = strictement après la limite, comme « postérieur »
+ * Décision DF-19 : « échu » = strictement après la limite, comme « postérieur »
  * au 4.9 ; à l'instant exact de la limite, la contestation est encore possible.
  * @param {object} ticket ticket Résolu
  * @param {{ maintenant: string, parametres?: { delaiValidationJours?: number } }} contexte
@@ -471,6 +471,9 @@ const EFFETS = {
     const motifDepassement = horsDelai ? nonVide(d.motifDepassement) : null;
     return {
       ticket: { ...constatResolution(ticket, ctx.maintenant), solution, motifDepassement, statut: 'RESOLU' },
+      // Le détail de la ligne RESOLUTION garde le motif de dépassement (RG-TRA-02,
+      // colonne detail du 5.2) : la réouverture l'efface du ticket (RG-CLO-05),
+      // l'historique en reste la seule trace (RG-VIO-04).
       lignes: [{ action: 'RESOLUTION', detail: horsDelai ? `Hors délai. Motif de dépassement : ${motifDepassement}` : 'Dans les délais' }],
       commentaires: [commentaire(ticket, u, solution, false, ctx)], // RG-COM-05
     };

@@ -1,0 +1,96 @@
+// serveur.js — serveur simulé de la maquette : latence et pannes.
+//
+// Chaque service passe par appeler(operation) : l'opération s'exécute après
+// une latence de 150 à 400 ms, comme un aller-retour HTTP vers l'application A.
+// Deux pannes se simulent depuis le panneau de démonstration (étape 6) :
+// - « serveur » : toute opération est rejetée avec SERVEUR_INDISPONIBLE, avant
+//   toute écriture ;
+// - « rapports » : les opérations de reporting (étape 13) sont rejetées avec
+//   REPORTING_INDISPONIBLE, comme une application B arrêtée (TF-31, PG-08).
+// Les erreurs métier levées par l'opération sont transmises avec leur code.
+//
+// À confirmer : l'état des pannes doit persister, mais seuls magasin.js et
+// horloge.js lisent le stockage local. Retenu : il est rangé dans les
+// réglages du magasin (clé « helpdesk-maquette:reglages:v1 », distincte des
+// données), que magasin.js branche ici au chargement par brancherReglages.
+// Seuls ce module et horloge.js lisent le hasard ou l'heure réelle.
+
+const PANNES = Object.freeze(['serveur', 'rapports']);
+const LATENCE_MIN = 150;
+const LATENCE_MAX = 400;
+
+/** Erreur rendue par le serveur simulé : même forme que les refus du domaine. */
+function erreurServeur(code, message) {
+  return { code, regle: null, message };
+}
+
+/**
+ * Crée un serveur simulé.
+ * @param {{ aleatoire?: () => number, latence?: number|{ min: number, max: number },
+ *   attendre?: (ms: number) => Promise<void>, reglages?: { lire: () => object, ecrire: (v: object) => void } }} [options]
+ *   aleatoire : générateur dans [0, 1[ (injectable) ; latence : durée fixe
+ *   (0 en test) ou bornes ; attendre : temporisation (injectable)
+ */
+export function creerServeur({
+  aleatoire = Math.random,
+  latence = { min: LATENCE_MIN, max: LATENCE_MAX },
+  attendre = (ms) => new Promise((fin) => setTimeout(fin, ms)),
+  reglages = null,
+} = {}) {
+  let persistance = reglages;
+  let enMemoire = { serveur: false, rapports: false };
+
+  const etat = () => ({ ...enMemoire, ...(persistance?.lire().pannes ?? {}) });
+
+  /** Durée de la prochaine réponse, en millisecondes. */
+  function tirerLatence() {
+    if (typeof latence === 'number') return latence;
+    return latence.min + Math.floor(aleatoire() * (latence.max - latence.min + 1));
+  }
+
+  /**
+   * Exécute une opération comme une requête au serveur.
+   * @template R
+   * @param {() => R} operation corps du service (lit ou modifie le magasin)
+   * @param {{ rapports?: boolean }} [options] rapports : opération servie par l'application B
+   * @returns {Promise<R>} rejetée avec { code, regle, message, champs? }
+   */
+  async function appeler(operation, { rapports = false } = {}) {
+    await attendre(tirerLatence());
+    const pannes = etat();
+    if (pannes.serveur) throw erreurServeur('SERVEUR_INDISPONIBLE', 'Le serveur ne répond pas. Réessayez dans un instant.');
+    if (rapports && pannes.rapports) throw erreurServeur('REPORTING_INDISPONIBLE', 'Service de reporting indisponible');
+    try {
+      return await operation();
+    } catch (erreur) {
+      if (erreur && typeof erreur.code === 'string') throw erreur; // refus métier : code transmis
+      throw erreurServeur('ERREUR_INTERNE', `Erreur interne : ${erreur?.message ?? String(erreur)}`);
+    }
+  }
+
+  /**
+   * Active ou lève une panne simulée.
+   * @param {'serveur'|'rapports'} panne
+   * @param {boolean} actif
+   */
+  function definirPanne(panne, actif) {
+    if (!PANNES.includes(panne)) throw new RangeError(`Panne inconnue : ${String(panne)}`);
+    enMemoire = { ...etat(), [panne]: Boolean(actif) };
+    if (persistance) persistance.ecrire({ ...persistance.lire(), pannes: enMemoire });
+  }
+
+  /** État des pannes : { serveur, rapports }. */
+  function pannes() {
+    return etat();
+  }
+
+  /** Branche la persistance des pannes (réglages du magasin). */
+  function brancherReglages(r) {
+    persistance = r;
+  }
+
+  return Object.freeze({ appeler, definirPanne, pannes, brancherReglages });
+}
+
+/** Serveur simulé de la maquette. */
+export const serveur = creerServeur();

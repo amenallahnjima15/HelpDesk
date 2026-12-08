@@ -150,8 +150,11 @@ export function validerRequalification(saisie = {}, ticket = {}, { categories } 
   const urgence = saisie.urgence ?? ticket.urgence;
   if (!estCode(Impact, impact)) erreurs.impact = 'Impact inconnu.';
   if (!estCode(Urgence, urgence)) erreurs.urgence = 'Urgence inconnue.';
-  // À confirmer : RG-PRI-05 ne le dit pas ; par prudence, la nouvelle catégorie
+  // Décision DF-19 : RG-PRI-05 ne le dit pas ; par prudence, la nouvelle catégorie
   // doit être active, comme à la déclaration (RG-TIC-02, RG-REF-05).
+  // Ce contrôle ne vaut que si la catégorie change : requalifier l'impact ou
+  // l'urgence d'un ticket dont la catégorie est devenue inactive reste permis
+  // (RG-PRI-05, RG-REF-05 ; décision DF-19).
   if (String(categorieId) !== String(ticket.categorieId) && categories
     && !categories.some((c) => String(c.id) === String(categorieId) && c.actif !== false)) {
     erreurs.categorieId = "Cette catégorie n'existe pas ou n'est plus proposée.";

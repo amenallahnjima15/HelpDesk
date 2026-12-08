@@ -91,7 +91,11 @@ postman.
    argument, ni Math.random, localStorage, document, window, fetch.
    L'instant courant arrive en paramètre ; aucune entrée n'est modifiée.
    Instants en ISO 8601 UTC. Le domaine n'importe que le domaine.
-4. Navigateur sans tête (DF-15) : seulement avec un profil jetable dans
+4. docs/cahier-extrait-services.md (7.2 à 7.6) fait foi pour les couches,
+   les servlets, les transactions et les requêtes Q01 à Q17. Lecture seule.
+   Seul ressources/js/maquette/services accède au magasin
+   (maquette/donnees/magasin.js) ; les pages passent par les services.
+5. Navigateur sans tête (DF-15) : seulement avec un profil jetable dans
    helpdesk-web/target/profil-navigateur, supprimé à la fin ; jamais
    %TEMP%, jamais le profil de l'utilisateur ; rien hors du projet.
 

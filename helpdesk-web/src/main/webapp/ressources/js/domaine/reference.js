@@ -35,7 +35,7 @@ export function formaterReference(annee, numero) {
   if (!Number.isInteger(annee) || annee < 1000 || annee > 9999) {
     throw new RangeError(`Année invalide pour une référence : ${String(annee)}`);
   }
-  // À confirmer : une séquence PostgreSQL commence à 1 ; le format ne prévoit
+  // Décision DF-19 : une séquence PostgreSQL commence à 1 ; le format ne prévoit
   // que six chiffres, donc au plus 999 999 tickets par numérotation.
   if (!Number.isInteger(numero) || numero < 1 || numero > 999999) {
     throw new RangeError(`Numéro invalide pour une référence : ${String(numero)}`);

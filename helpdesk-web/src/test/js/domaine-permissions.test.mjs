@@ -97,3 +97,11 @@ test('voitTicket (RG-TIC-07) : les siens ; technicien, les siens et son équipe 
   assert.equal(voitTicket(A, TK), false);
   assert.equal(voitTicket(A, TK_DE_A), true);
 });
+
+test('A3 : technicien sur sa propre demande hors de son équipe = demandeur (2.4, RG-COM-02)', () => {
+  // TK_DE_T12 : demande de T12 (équipe 200), traitée par l'équipe 100.
+  assert.equal(voitTicket(T12, TK_DE_T12), true);
+  assert.equal(peut(T12, 'COMMENTER_PUBLIC', TK_DE_T12), true);
+  assert.equal(peut(T12, 'NOTE_INTERNE', TK_DE_T12), false);
+  assert.equal(peut(T12, 'LIRE_INTERVENTIONS_HISTORIQUE', TK_DE_T12), false);
+});

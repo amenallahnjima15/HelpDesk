@@ -7,7 +7,7 @@
 // Couche domaine : fonctions pures, aucun accès au navigateur (DF-16).
 
 /** Rôles applicatifs (5.4, utilisateur.role ; libellés du 2.4). */
-// À confirmer : le 2.2 nomme l'acteur « Responsable du support » ; la matrice
+// Décision DF-19 : le 2.2 nomme l'acteur « Responsable du support » ; la matrice
 // 2.4 et les menus du 9.1 disent « Responsable ». Libellé court retenu.
 export const Role = Object.freeze({
   DEMANDEUR: 'Demandeur',
