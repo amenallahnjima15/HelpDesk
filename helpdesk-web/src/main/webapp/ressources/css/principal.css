@@ -31,3 +31,4 @@
 /* Pages (étapes 7 et suivantes) : règles propres à une vue. */
 @import url('pages/accueil.css');
 @import url('pages/liste-tickets.css');
+@import url('pages/nouveau-ticket.css');

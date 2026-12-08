@@ -17,12 +17,15 @@
 // - B10 : actualisation toutes les 30 s, au retour sur l'onglet et sur signal
 //   de changement ; en pause quand l'onglet est caché ; ni focus déplacé ni
 //   annonce ; échec : lignes conservées et note ; session non prolongée.
+// Décision DF-30 : filtres rapides « À risque », « Dépassés », « Escaladés »,
+// liens vers la même vue (adresseDeListe) ; actif : aria-current="true", et
+// son lien retire le filtre.
 
 import { rechercher, agir, surveillerChangements } from '../maquette/services/tickets.js';
 import { session } from '../maquette/session.js';
 import { verifierSessionSansActivite } from '../maquette/gabarit.js';
 import {
-  ADRESSES, adresseDeListe, filtresDeListe, LIBELLES_VUES, VUE_PAR_DEFAUT, allerVersErreurInterne,
+  ADRESSES, adresseDeListe, filtresDeListe, LIBELLES_VUES, VUE_PAR_DEFAUT, VALEUR_ESCALADE, allerVersErreurInterne,
 } from '../noyau/adresse.js';
 import { zoneMessages, afficherMessage } from '../noyau/messages.js';
 import { creerPastilleStatut, creerPastilleSla, creerPriorite, creerMarqueEscalade } from '../composants/pastille.js';
@@ -121,6 +124,8 @@ function remplirFiltres(resultat) {
   }
   const texte = $('[name="texte"]', formulaire);
   if (texte) texte.value = resultat.texteSaisi;
+  $('[data-champ-escalade]', formulaire).disabled = !f.escalade;
+  remplirFiltresRapides(resultat.filtresRapides);
   afficherErreurTexte(resultat.erreurs.texte ?? null);
   for (const menu of formulaire.querySelectorAll('[data-filtre-menu]')) compterCoches(menu);
 }
@@ -139,6 +144,17 @@ function afficherErreurTexte(message) {
     zone.replaceChildren();
     zone.hidden = true;
     champ.removeAttribute('aria-invalid');
+  }
+}
+
+/** Liens des filtres rapides (DF-30) : adresse canonique, filtre actif signalé. */
+function remplirFiltresRapides(rapides) {
+  for (const { cle, actif, filtres } of rapides) {
+    const lien = $(`[data-filtre-rapide="${cle}"]`);
+    if (!lien) continue;
+    lien.href = adresseDeListe(filtres);
+    if (actif) lien.setAttribute('aria-current', 'true');
+    else lien.removeAttribute('aria-current');
   }
 }
 
@@ -161,6 +177,7 @@ function brancherFiltres(vue) {
       statuts: d.getAll('statut'),
       priorites: d.getAll('priorite'),
       etatSla: d.get('etatSla') || null,
+      escalade: d.get('escalade') === VALEUR_ESCALADE,
       texte: d.get('texte'),
       categorie: identifiant(d.get('categorie')),
       equipe: identifiant(d.get('equipe')),

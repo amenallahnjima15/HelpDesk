@@ -24,6 +24,7 @@ const CONTROLEURS = {
   connexion: './pages/connexion.js',
   accueil: './pages/accueil.js',
   'tickets-liste': './pages/tickets-liste.js',
+  'tickets-nouveau': './pages/tickets-nouveau.js',
   deconnexion: './pages/deconnexion.js',
   erreur: './pages/erreur.js',
 };

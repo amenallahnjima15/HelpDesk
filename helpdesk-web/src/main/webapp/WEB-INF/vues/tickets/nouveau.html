@@ -7,13 +7,147 @@
   <link rel="stylesheet" href="/ressources/css/principal.css">
   <script type="module" src="/ressources/js/app.js"></script>
 </head>
+<!--
+  PG-04 — Nouveau ticket (EF-TIC-01, EF-TIC-02, EF-TIC-07, EF-QUA-01 à 03,
+  CU-02), décision DF-31. Future nouveau.jsp, servie par TicketNouveauServlet :
+  - formulaire en POST vers /app/tickets/nouveau ; succès -> redirection vers
+    la fiche et message unique (7.4, E5) ; refus -> formulaire réaffiché,
+    saisie conservée, message près de chaque champ et résumé en tête (B5) ;
+  - catégories (optgroup par type), réponses des deux questions et
+    collaborateurs : <template> clonés et remplis par textContent (futurs
+    <c:forEach> et <c:out>, ENF-SEC-05) ;
+  - le collaborateur concerné est une fonction complémentaire (DF-06) réservée
+    au technicien et au responsable (futur <c:if> sur le rôle).
+  Aucune logique ici : catégories actives, politiques, contrôles et
+  enregistrement viennent du service (formulaireDeclaration, declarer).
+-->
 <body data-page="tickets-nouveau" data-acces="protege">
   <!--#include file="/WEB-INF/vues/commun/entete.html" -->
 
-  <main class="contenu" id="contenu" tabindex="-1">
+  <main class="contenu nouveau-ticket" id="contenu" tabindex="-1">
     <!--#include file="/WEB-INF/vues/commun/messages.html" -->
+
     <h1>Nouveau ticket</h1>
-    <p class="contenu-a-venir">Cette page arrive à l'étape 9.</p>
+
+    <!-- Résumé des erreurs (B5) : chaque ligne mène au champ fautif ; focus posé dessus. -->
+    <div class="resume-erreurs" role="alert" tabindex="-1" aria-labelledby="resume-erreurs-titre" data-resume-erreurs hidden>
+      <h2 class="resume-erreurs-titre" id="resume-erreurs-titre" data-resume-titre></h2>
+      <ul class="resume-erreurs-liste" data-resume-liste></ul>
+    </div>
+
+    <!-- Chargement impossible du formulaire : message écrit par le contrôleur. -->
+    <div class="nouveau-indisponible" data-indisponible hidden>
+      <div class="message message-erreur" role="alert" data-indisponible-message></div>
+      <button type="button" class="bouton-secondaire" data-reessayer>Réessayer</button>
+    </div>
+
+    <form class="formulaire-ticket" method="post" action="/app/tickets/nouveau" novalidate data-formulaire-declaration aria-busy="true">
+      <div class="champ" data-bloc="titre" data-libelle-erreur="Titre">
+        <label for="ticket-titre">Titre <span class="champ-obligatoire">obligatoire</span></label>
+        <p class="champ-aide" id="ticket-titre-aide">Résumez le problème ou la demande en une phrase.</p>
+        <input class="champ-controle" type="text" id="ticket-titre" name="titre" autocomplete="off" data-compteur-titre="120" aria-describedby="ticket-titre-aide ticket-titre-compteur ticket-titre-erreur">
+        <p class="champ-compteur" id="ticket-titre-compteur"></p>
+        <p class="champ-erreur" id="ticket-titre-erreur" data-erreur-champ="titre" hidden></p>
+      </div>
+
+      <div class="champ" data-bloc="description" data-libelle-erreur="Description">
+        <label for="ticket-description">Description <span class="champ-obligatoire">obligatoire</span></label>
+        <p class="champ-aide" id="ticket-description-aide">Ce qui se passe, depuis quand, et ce que vous avez déjà essayé.</p>
+        <textarea class="champ-controle" id="ticket-description" name="description" rows="6" data-compteur-max="4000" data-compteur="ticket-description-compteur" aria-describedby="ticket-description-aide ticket-description-compteur ticket-description-erreur"></textarea>
+        <p class="champ-compteur" id="ticket-description-compteur"></p>
+        <p class="champ-erreur" id="ticket-description-erreur" data-erreur-champ="description" hidden></p>
+      </div>
+
+      <!-- Catégorie (B1) : groupée par type (RG-TYP-02), actives seulement (RG-REF-05). -->
+      <div class="champ" data-bloc="categorieId" data-libelle-erreur="Catégorie">
+        <label for="ticket-categorie">Catégorie <span class="champ-obligatoire">obligatoire</span></label>
+        <span class="champ-select">
+          <select class="champ-controle" id="ticket-categorie" name="categorieId" data-categories aria-describedby="ticket-categorie-description ticket-categorie-aide ticket-categorie-erreur">
+            <option value="">Choisissez une catégorie</option>
+          </select>
+          <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg>
+        </span>
+        <p class="champ-aide categorie-description" id="ticket-categorie-description" data-description-categorie hidden></p>
+        <!-- Aide fixe, reformulée depuis RG-TYP-01. -->
+        <p class="champ-aide categorie-aide" id="ticket-categorie-aide"><strong>Incident</strong> : un service informatique est interrompu ou fonctionne mal. <strong>Demande</strong> : vous sollicitez un service prévu, comme un compte, un accès, une installation ou du matériel.</p>
+        <p class="champ-erreur" id="ticket-categorie-erreur" data-erreur-champ="categorieId" hidden></p>
+      </div>
+
+      <!-- Les deux questions (B2, EF-QUA-03) : textes du tableau de PG-04. -->
+      <fieldset class="choix question" id="ticket-impact" data-bloc="impact" data-libelle-erreur="Qui est touché ?" aria-describedby="ticket-impact-explication ticket-impact-erreur">
+        <legend>Qui est touché ? <span class="champ-obligatoire">obligatoire</span></legend>
+        <p class="champ-aide question-explication" id="ticket-impact-explication">Pensez au nombre de personnes gênées.</p>
+        <div class="choix-options" data-reponses="impact"></div>
+        <p class="champ-erreur" id="ticket-impact-erreur" data-erreur-champ="impact" hidden></p>
+      </fieldset>
+
+      <fieldset class="choix question" id="ticket-urgence" data-bloc="urgence" data-libelle-erreur="À quel point le travail est-il bloqué ?" aria-describedby="ticket-urgence-explication ticket-urgence-erreur">
+        <legend>À quel point le travail est-il bloqué ? <span class="champ-obligatoire">obligatoire</span></legend>
+        <p class="champ-aide question-explication" id="ticket-urgence-explication">Pensez à ce que vous pouvez encore faire en attendant.</p>
+        <div class="choix-options" data-reponses="urgence"></div>
+        <p class="champ-erreur" id="ticket-urgence-erreur" data-erreur-champ="urgence" hidden></p>
+      </fieldset>
+
+      <!-- Aperçu de la priorité (B3) : jamais saisie (RG-PRI-04) ; recalculée par le service. -->
+      <div class="apercu-priorite" aria-live="polite" aria-atomic="true" data-apercu>
+        <p class="apercu-attente" data-apercu-attente>La priorité s'affichera quand vous aurez répondu aux deux questions.</p>
+        <div class="apercu-resultat" data-apercu-resultat hidden>
+          <p class="apercu-ligne">Priorité calculée : <span data-emplacement="priorite"></span></p>
+          <p class="apercu-delais">Prise en charge sous <span class="chiffres" data-champ="priseEnCharge"></span>, résolution sous <span class="chiffres" data-champ="resolution"></span></p>
+        </div>
+      </div>
+
+      <!-- Collaborateur concerné (B7, EF-TIC-07, fonction C) : technicien et responsable. -->
+      <div class="champ" data-bloc="demandeurId" data-libelle-erreur="Collaborateur concerné" data-complementaire data-roles="TECHNICIEN RESPONSABLE">
+        <label for="ticket-collaborateur">Collaborateur concerné</label>
+        <p class="champ-aide" id="ticket-collaborateur-aide">Pour déclarer au nom d'un collaborateur : il deviendra le demandeur du ticket.</p>
+        <span class="champ-select">
+          <select class="champ-controle" id="ticket-collaborateur" name="demandeurId" data-collaborateurs aria-describedby="ticket-collaborateur-aide ticket-collaborateur-erreur">
+            <option value="">Moi-même</option>
+          </select>
+          <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg>
+        </span>
+        <p class="champ-erreur" id="ticket-collaborateur-erreur" data-erreur-champ="demandeurId" hidden></p>
+      </div>
+
+      <div class="formulaire-actions">
+        <button type="submit" class="bouton-principal" data-enregistrer>Enregistrer</button>
+        <a class="bouton-discret" href="/app/tickets?vue=mes-demandes" data-abandonner>Abandonner</a>
+      </div>
+    </form>
+
+    <!-- Abandon d'une saisie commencée (B6). -->
+    <dialog class="dialogue" id="dialogue-abandon" aria-labelledby="dialogue-abandon-titre" aria-describedby="dialogue-abandon-texte" data-dialogue-abandon>
+      <form class="dialogue-formulaire" method="dialog">
+        <h2 id="dialogue-abandon-titre">Abandonner la saisie ?</h2>
+        <p id="dialogue-abandon-texte">Les informations saisies seront perdues.</p>
+        <div class="dialogue-actions">
+          <button type="submit" class="bouton-secondaire" value="continuer" autofocus>Continuer la saisie</button>
+          <button type="submit" class="bouton-principal" value="abandonner">Abandonner</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Modèles : clonés et remplis par textContent ou par attribut (ENF-SEC-05). -->
+    <template data-modele="groupe">
+      <optgroup data-champ="groupe"></optgroup>
+    </template>
+
+    <template data-modele="option">
+      <option data-champ="option"></option>
+    </template>
+
+    <template data-modele="reponse">
+      <label class="choix-carte">
+        <input type="radio" data-champ="radio">
+        <span class="choix-titre" data-champ="texte"></span>
+        <span class="choix-indicateur" aria-hidden="true"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#coche"></use></svg></span>
+      </label>
+    </template>
+
+    <template data-modele="erreur">
+      <li><a data-champ="lien"></a></li>
+    </template>
   </main>
 
   <!--#include file="/WEB-INF/vues/commun/pied.html" -->

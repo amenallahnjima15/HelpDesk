@@ -91,6 +91,9 @@ export const LIBELLES_VUES = Object.freeze({
   tous: 'Tous les tickets',
 });
 
+/** Valeur du paramètre « escalade » du filtre rapide « Escaladés » (DF-30). */
+export const VALEUR_ESCALADE = 'oui';
+
 /** Entier écrit en chiffres (signe moins admis), sinon null. */
 const entier = (valeur) => (typeof valeur === 'string' && /^-?\d{1,9}$/.test(valeur) ? Number(valeur) : null);
 /** Identifiant d'entité : entier strictement positif, sinon null ; son existence est vérifiée par le service. */
@@ -102,7 +105,8 @@ const identifiant = (valeur) => {
 /**
  * Filtres d'une adresse de liste : vue (DF-24) ; statut et priorite,
  * répétables (:statuts de Q03 et Q05, :priorites de Q03) ; etatSla, état de
- * l'engagement de résolution (DF-26) ; texte (:motif de Q16) ; categorie,
+ * l'engagement de résolution (DF-26) ; escalade=oui, tickets escaladés
+ * seulement (filtre rapide, DF-30), toute autre valeur ignorée ; texte (:motif de Q16) ; categorie,
  * equipe, technicien, identifiants des entités (EF-TIC-05, DF-28 B5) ; page.
  * Les codes sont ceux du 5.4 ; une valeur inconnue ou illisible est ignorée
  * (PG-03) ; l'ordre des paramètres est sans effet : les codes sont rendus
@@ -111,7 +115,7 @@ const identifiant = (valeur) => {
  * telle quelle si elle est entière : le service, qui connaît la longueur
  * autorisée et le nombre de pages, les contrôle (DF-28, B5 et B6).
  * @param {string} adresse ex. /app/tickets?vue=tous&statut=NOUVEAU
- * @returns {{ vue: string|null, statuts: string[], priorites: string[], etatSla: string|null,
+ * @returns {{ vue: string|null, statuts: string[], priorites: string[], etatSla: string|null, escalade: boolean,
  *   texte: string|null, categorie: number|null, equipe: number|null, technicien: number|null, page: number|null }}
  */
 export function filtresDeListe(adresse) {
@@ -129,6 +133,7 @@ export function filtresDeListe(adresse) {
     statuts: codes('statut', StatutTicket),
     priorites: codes('priorite', Priorite),
     etatSla: estCode(EtatSla, etatSla) ? etatSla : null,
+    escalade: p.get('escalade') === VALEUR_ESCALADE,
     texte: texte === '' ? null : texte,
     categorie: identifiant(p.get('categorie')),
     equipe: identifiant(p.get('equipe')),
@@ -139,22 +144,23 @@ export function filtresDeListe(adresse) {
 
 /**
  * Adresse de liste d'après ses filtres, réciproque de filtresDeListe : ordre
- * fixe vue, statut, priorite, etatSla, texte, categorie, equipe, technicien,
- * page ; codes dans l'ordre de leur énumération ; une valeur vide ou invalide
- * est omise.
- * @param {{ vue?: string|null, statuts?: string[], priorites?: string[], etatSla?: string|null,
+ * fixe vue, statut, priorite, etatSla, escalade, texte, categorie, equipe,
+ * technicien, page ; codes dans l'ordre de leur énumération ; une valeur vide
+ * ou invalide est omise ; escalade=oui seulement si escalade vaut true.
+ * @param {{ vue?: string|null, statuts?: string[], priorites?: string[], etatSla?: string|null, escalade?: boolean,
  *   texte?: string|null, categorie?: number|null, equipe?: number|null, technicien?: number|null,
  *   page?: number|null }} [filtres]
  * @returns {string}
  */
 export function adresseDeListe({
-  vue = null, statuts = [], priorites = [], etatSla = null, texte = null, categorie = null, equipe = null, technicien = null, page = null,
+  vue = null, statuts = [], priorites = [], etatSla = null, escalade = false, texte = null, categorie = null, equipe = null, technicien = null, page = null,
 } = {}) {
   const p = new URLSearchParams();
   if (VUES_LISTE.includes(vue)) p.append('vue', vue);
   for (const code of Object.keys(StatutTicket)) if (statuts.includes(code)) p.append('statut', code);
   for (const code of Object.keys(Priorite)) if (priorites.includes(code)) p.append('priorite', code);
   if (estCode(EtatSla, etatSla)) p.append('etatSla', etatSla);
+  if (escalade === true) p.append('escalade', VALEUR_ESCALADE);
   const motif = String(texte ?? '').trim();
   if (motif !== '') p.append('texte', motif);
   for (const [nom, valeur] of [['categorie', categorie], ['equipe', equipe], ['technicien', technicien]]) {

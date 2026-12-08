@@ -10,6 +10,7 @@
 // durées déjà formatées, états SLA et libellés calculés (7.3, règle 4 des JSP).
 //
 // Requêtes du catalogue 7.6 servies ici : Q02, Q03, Q04, Q05, Q12, Q13, Q14, Q16.
+// PG-04 (déclaration, DF-31) : formulaireDeclaration et declarer.
 
 import {
   StatutTicket, Priorite, Impact, Urgence, TypeTicket, EtatSla, MotifAttente, MotifAnnulation,
@@ -18,7 +19,7 @@ import {
 import { etatResolution, etatPriseEnCharge, tempsRestant, comparerInstants, dureeMinutes } from '../../domaine/sla.js';
 import { appliquerAction, evaluerActions, ACTIONS, limiteValidation } from '../../domaine/cycle-de-vie.js';
 import { peut, voitTicket } from '../../domaine/permissions.js';
-import { longueurSaisie } from '../../domaine/validation.js';
+import { longueurSaisie, validerTicket } from '../../domaine/validation.js';
 import { formaterDateHeure, formaterHeure, formaterDuree, libelleTempsRestant } from '../../noyau/format.js';
 import { LIBELLES_VUES, VUE_PAR_DEFAUT } from '../../noyau/adresse.js';
 import { magasin as magasinParDefaut } from '../donnees/magasin.js';
@@ -235,6 +236,8 @@ function normaliserFiltres(donnees, filtres) {
       categorie: id(filtres.categorie, donnees.categories),
       equipe: def.avecEquipeEtTechnicien ? id(filtres.equipe, donnees.equipes) : null,
       technicien: def.avecEquipeEtTechnicien ? id(filtres.technicien, techniciens) : null,
+      // Filtre rapide « Escaladés » (DF-30) : sans objet dans la file (tickets Nouveau).
+      escalade: !def.sansStatut && filtres.escalade === true,
     },
     texteSaisi,
     erreurs,
@@ -266,6 +269,7 @@ export function selectionnerTickets(donnees, u, filtres, maintenant) {
     .filter((t) => f.categorie === null || t.categorieId === f.categorie)
     .filter((t) => f.equipe === null || t.equipeId === f.equipe)
     .filter((t) => f.technicien === null || t.technicienId === f.technicien)
+    .filter((t) => !f.escalade || t.escalade === true) // DF-30
     // etatSla : engagement de résolution (DF-26) ; A_RISQUE et DEPASSE
     // sont exactement les files de RG-ECH-05 (actifs non suspendus).
     .filter((t) => f.etatSla === null || etatResolution(t, maintenant) === f.etatSla)
@@ -400,7 +404,132 @@ function filtresEnLettres(donnees, f) {
   if (f.categorie !== null) morceaux.push(`catégorie : ${nom(donnees.categories, f.categorie).nom}`);
   if (f.equipe !== null) morceaux.push(`équipe : ${nom(donnees.equipes, f.equipe).nom}`);
   if (f.technicien !== null) morceaux.push(`technicien : ${nomComplet(nom(donnees.utilisateurs, f.technicien))}`);
+  if (f.escalade) morceaux.push('escaladés seulement'); // DF-30
   return morceaux;
+}
+
+/**
+ * Filtres rapides de PG-03 (décision DF-30) : chacun ajoute un filtre à ceux
+ * de l'adresse, sans toucher aux autres ; actif, son lien le retire. Absents
+ * de la file d'équipe, où ni l'état SLA ni l'escalade ne filtrent (DF-28 B5).
+ */
+const FILTRES_RAPIDES = Object.freeze([
+  { cle: 'a-risque', actif: (f) => f.etatSla === 'A_RISQUE', avec: { etatSla: 'A_RISQUE' }, sans: { etatSla: null } },
+  { cle: 'depasses', actif: (f) => f.etatSla === 'DEPASSE', avec: { etatSla: 'DEPASSE' }, sans: { etatSla: null } },
+  { cle: 'escalades', actif: (f) => f.escalade, avec: { escalade: true }, sans: { escalade: false } },
+]);
+
+/**
+ * Filtres rapides d'une liste : pour chacun, s'il est actif et les filtres
+ * de son lien (page 1). L'adresse est écrite par la page avec adresseDeListe.
+ * @returns {{ cle: string, actif: boolean, filtres: object }[]}
+ */
+function filtresRapides(f) {
+  if (VUES[f.vue].sansStatut) return [];
+  return FILTRES_RAPIDES.map((r) => {
+    const actif = r.actif(f);
+    return { cle: r.cle, actif, filtres: { ...f, ...(actif ? r.sans : r.avec), page: null } };
+  });
+}
+
+/* ---------- Déclaration (PG-04, décision DF-31) ---------- */
+
+/** Espace fine insécable des nombres, comme les compteurs de saisie (« 4 000 »). */
+const FINE = '\u202f';
+
+/**
+ * Messages de PG-04, un par champ fautif (DF-31 B5, ENF-ERG-03). Le domaine
+ * contrôle (RG-TIC-02) ; le service rend ces textes, près de chaque champ.
+ */
+export const MESSAGES_DECLARATION = Object.freeze({
+  titre: 'Le titre compte 5 à 120 caractères.',
+  description: `La description compte 20 à 4${FINE}000 caractères.`,
+  categorieId: 'Choisissez une catégorie.',
+  impact: 'Choisissez une réponse.',
+  urgence: 'Choisissez une réponse.',
+  demandeurId: 'Choisissez un collaborateur actif.',
+});
+
+/** Catégorie désactivée entre l'affichage et l'envoi (CU-02 A2, RG-REF-05). */
+export const MESSAGE_CATEGORIE_INDISPONIBLE = 'Catégorie indisponible.';
+
+/** Message d'ensemble du refus d'une saisie de PG-04 (titre du résumé des erreurs). */
+export const MESSAGE_DECLARATION_REFUSEE = 'Le ticket n’est pas enregistré. Corrigez les champs signalés :';
+
+/**
+ * Réponses des deux questions (PG-04, EF-QUA-03) : textes exacts du tableau
+ * des deux questions, dans son ordre ; la valeur enregistrée est le code.
+ */
+export const REPONSES_QUALIFICATION = Object.freeze({
+  impact: Object.freeze([
+    Object.freeze({ code: 'FAIBLE', texte: 'Moi seulement' }),
+    Object.freeze({ code: 'MOYEN', texte: 'Plusieurs personnes' }),
+    Object.freeze({ code: 'ELEVE', texte: 'Tout un service, un site ou une application partagée' }),
+  ]),
+  urgence: Object.freeze([
+    Object.freeze({ code: 'FAIBLE', texte: 'Je peux continuer à travailler' }),
+    Object.freeze({ code: 'MOYENNE', texte: 'Je travaille difficilement ou par un autre moyen' }),
+    Object.freeze({ code: 'ELEVEE', texte: 'Le travail est arrêté' }),
+  ]),
+});
+
+/** Intitulés des groupes de la liste des catégories (RG-TYP-02, DF-31 B1). */
+export const GROUPES_CATEGORIES = Object.freeze({ INCIDENT: 'Incidents', DEMANDE: 'Demandes' });
+
+const vide = (valeur) => valeur === undefined || valeur === null || String(valeur).trim() === '';
+
+/**
+ * Erreurs du domaine traduites en messages de PG-04 (DF-31 B5) : une
+ * catégorie choisie mais refusée est une catégorie désactivée entre
+ * l'affichage et l'envoi (CU-02 A2).
+ * @param {Record<string, string>} champs erreurs par champ (validerTicket, EFFETS.declarer)
+ * @param {object} saisie
+ * @returns {Record<string, string>}
+ */
+export function messagesDeclaration(champs, saisie = {}) {
+  const messages = {};
+  for (const champ of Object.keys(champs ?? {})) {
+    if (champ === 'categorieId' && !vide(saisie.categorieId)) messages[champ] = MESSAGE_CATEGORIE_INDISPONIBLE;
+    else messages[champ] = MESSAGES_DECLARATION[champ] ?? champs[champ];
+  }
+  return messages;
+}
+
+/**
+ * Contrôle de la saisie dans la page (aide à la saisie, DF-31 B5), avec les
+ * catégories affichées : mêmes règles et mêmes textes que le service, qui
+ * refait tous les contrôles à l'enregistrement.
+ * @param {object} saisie
+ * @param {{ id: number }[]} categories catégories proposées par formulaireDeclaration
+ * @returns {Record<string, string>} vide si la saisie est recevable
+ */
+export function controlerDeclaration(saisie, categories) {
+  const v = validerTicket(saisie, { categories: categories.map((c) => ({ id: c.id, actif: true })) });
+  return messagesDeclaration(v.erreurs, saisie);
+}
+
+/**
+ * Saisie du formulaire ramenée aux types du domaine : identifiants en
+ * nombres ; collaborateur vide (« Moi-même ») -> le compte connecté.
+ */
+function saisieDeclaration(saisie = {}) {
+  const nombreOuNul = (valeur) => (vide(valeur) ? null : Number(valeur));
+  const d = {
+    titre: String(saisie.titre ?? ''),
+    description: String(saisie.description ?? ''),
+    categorieId: vide(saisie.categorieId) ? null : (Number.isInteger(Number(saisie.categorieId)) ? Number(saisie.categorieId) : String(saisie.categorieId)),
+    impact: saisie.impact ?? null,
+    urgence: saisie.urgence ?? null,
+  };
+  const demandeurId = nombreOuNul(saisie.demandeurId);
+  if (demandeurId !== null) d.demandeurId = demandeurId;
+  return d;
+}
+
+/** Message de confirmation de la déclaration (DF-31 B4, CU-02). */
+export function texteDeclaration(fiche) {
+  return `Ticket ${fiche.reference} enregistré. Priorité ${fiche.prioriteLibelle} ; `
+    + `prise en charge avant ${fiche.priseEnCharge.echeanceTexte}, résolution avant ${fiche.resolution.echeanceTexte}.`;
 }
 
 /* ---------- Service ---------- */
@@ -449,7 +578,7 @@ export function creerServiceTickets({
    * Un seul appel au serveur. Vue interdite au rôle : refus ACCES_REFUSE.
    * @param {{ id: number }} utilisateur compte connecté
    * @param {{ vue?: string|null, statuts?: string[], priorites?: string[], etatSla?: string|null,
-   *   texte?: string|null, categorie?: number|null, equipe?: number|null, technicien?: number|null,
+   *   escalade?: boolean, texte?: string|null, categorie?: number|null, equipe?: number|null, technicien?: number|null,
    *   page?: number|null }} [filtres] paramètres GET lus par filtresDeListe
    * @param {number|string|null} [page] numéro de page ; à défaut, filtres.page
    * @returns {Promise<{ vue: string, libelleVue: string, requete: string, lignes: object[], page: number,
@@ -457,6 +586,7 @@ export function creerServiceTickets({
    *   erreurs: Record<string, string>, filtresTexte: string[], avecFiltres: boolean, resume: string,
    *   legende: string, entetePersonne: string, choix: { statuts: object[], priorites: object[],
    *   etatsSla: object[], categories: object[], equipes: object[], techniciens: object[] },
+   *   filtresRapides: { cle: string, actif: boolean, filtres: object }[],
    *   calculeLe: string, calculeLeTexte: string }>}
    */
   function rechercher(utilisateur, filtres = {}, page = undefined) {
@@ -496,6 +626,7 @@ export function creerServiceTickets({
         legende: [libelleVue, ...filtresTexte].join(' ; '),
         entetePersonne: VUES[f.vue].personne === 'technicien' ? 'Technicien' : 'Demandeur',
         choix: choixDeVue(donnees, f.vue),
+        filtresRapides: filtresRapides(f),
         calculeLe: maintenant,
         calculeLeTexte: formaterHeure(maintenant),
       };
@@ -588,15 +719,72 @@ export function creerServiceTickets({
   }
 
   /**
-   * T1 — Déclarer un ticket (EF-TIC-01, EF-TIC-02, RG-TIC-01 à 04) : référence,
-   * priorité, équipe, délais et échéances attribués en une seule écriture.
+   * Données du formulaire de PG-04 (DF-31) : catégories actives groupées par
+   * type, avec leur description (RG-TYP-02, RG-REF-05, B1) ; réponses des deux
+   * questions (EF-QUA-03, B2) ; politiques en vigueur et leurs durées, pour
+   * l'aperçu de la priorité (RG-SLA-01, B3) ; collaborateurs proposés à un
+   * technicien ou à un responsable (EF-TIC-07, B7), null pour les autres
+   * rôles. Un seul appel au serveur.
    * @param {{ id: number }} utilisateur
-   * @param {{ titre: string, description: string, categorieId: number, impact: string,
-   *   urgence: string, demandeurId?: number }} saisie
-   * @returns {Promise<object>} fiche du ticket créé (sans échanges)
+   * @returns {Promise<{ groupes: { type: string, libelle: string, categories: { id: number, nom: string,
+   *   description: string }[] }[], categories: object[], reponses: object, politiques: Record<string, {
+   *   delaiPriseEnChargeMin: number, delaiResolutionMin: number, priseEnChargeTexte: string,
+   *   resolutionTexte: string }>, collaborateurs: { id: number, nomComplet: string, roleLibelle: string }[]|null }>}
+   */
+  function formulaireDeclaration(utilisateur) {
+    return serveur.appeler(() => {
+      const donnees = magasin.lire();
+      const u = compteConnecte(donnees, utilisateur);
+      const actives = donnees.categories
+        .filter((c) => c.actif)
+        .sort(parNom)
+        .map((c) => ({ id: c.id, nom: c.nom, description: c.description ?? '', type: c.type }));
+      const groupes = Object.keys(TypeTicket).map((type) => ({
+        type,
+        libelle: GROUPES_CATEGORIES[type],
+        categories: actives.filter((c) => c.type === type).map(({ id, nom, description }) => ({ id, nom, description })),
+      }));
+      const politiques = Object.fromEntries(donnees.politiquesSla.map((p) => [p.priorite, {
+        delaiPriseEnChargeMin: p.delaiPriseEnChargeMin,
+        delaiResolutionMin: p.delaiResolutionMin,
+        priseEnChargeTexte: formaterDuree(p.delaiPriseEnChargeMin),
+        resolutionTexte: formaterDuree(p.delaiResolutionMin),
+      }]));
+      const support = ['TECHNICIEN', 'RESPONSABLE'].includes(u.role); // EF-TIC-07
+      const collaborateurs = support
+        ? donnees.utilisateurs
+          .filter((x) => x.actif && x.id !== u.id)
+          .sort((a, b) => a.nom.localeCompare(b.nom, 'fr') || a.prenom.localeCompare(b.prenom, 'fr'))
+          .map((x) => ({ id: x.id, nomComplet: nomComplet(x), roleLibelle: Role[x.role] }))
+        : null;
+      return { groupes, categories: actives, reponses: REPONSES_QUALIFICATION, politiques, collaborateurs };
+    });
+  }
+
+  /**
+   * T1 — Déclarer un ticket (EF-TIC-01, EF-TIC-02, RG-TIC-01 à 04, CU-02) :
+   * référence, priorité, équipe, délais et échéances attribués en une seule
+   * écriture, tout ou rien, avec sa ligne d'historique CREATION ; signal de
+   * changement après le succès. Tous les contrôles sont refaits ici. Saisie
+   * refusée : refus CONDITION_NON_REMPLIE avec un message par champ (B5) ;
+   * catégorie désactivée entre-temps : « Catégorie indisponible. » (CU-02 A2).
+   * @param {{ id: number }} utilisateur
+   * @param {{ titre: string, description: string, categorieId: number|string, impact: string,
+   *   urgence: string, demandeurId?: number|string|null }} saisie
+   * @returns {Promise<object>} fiche du ticket créé (sans échanges), avec
+   *   messageConfirmation, texte du message de B4
    */
   function declarer(utilisateur, saisie) {
-    return serveur.appeler(() => ecrire(utilisateur, null, 'declarer', saisie));
+    return serveur.appeler(() => {
+      const d = saisieDeclaration(saisie);
+      try {
+        const fiche = ecrire(utilisateur, null, 'declarer', d);
+        return { ...fiche, messageConfirmation: texteDeclaration(fiche) };
+      } catch (erreur) {
+        if (erreur?.champs) throw refus(erreur.code, erreur.regle, MESSAGE_DECLARATION_REFUSEE, messagesDeclaration(erreur.champs, d));
+        throw erreur;
+      }
+    });
   }
 
   /**
@@ -652,9 +840,11 @@ export function creerServiceTickets({
     return changements.ecouter(rappel);
   }
 
-  return Object.freeze({ rechercher, detail, declarer, agir, commenter, enregistrerIntervention, surveillerChangements });
+  return Object.freeze({ rechercher, detail, formulaireDeclaration, declarer, agir, commenter, enregistrerIntervention, surveillerChangements });
 }
 
 const service = creerServiceTickets();
 
-export const { rechercher, detail, declarer, agir, commenter, enregistrerIntervention, surveillerChangements } = service;
+export const {
+  rechercher, detail, formulaireDeclaration, declarer, agir, commenter, enregistrerIntervention, surveillerChangements,
+} = service;

@@ -173,7 +173,7 @@ test('vues /app/* : contenu masqué jusqu\'à la décision de la garde (data-acc
     '/app/admin/politiques-sla': 'Politiques SLA',
   };
   const etapes = {
-    '/app/tickets/nouveau': 9, '/app/tickets/detail': 10, '/app/tickets/action': 11,
+    '/app/tickets/detail': 10, '/app/tickets/action': 11,
     '/app/supervision': 12, '/app/rapports': 13, '/app/admin/utilisateurs': 14, '/app/admin/equipes': 14,
     '/app/admin/categories': 14, '/app/admin/politiques-sla': 14, '/app/profil': 15,
   };
@@ -204,6 +204,8 @@ test('vues : chaque champ a son libellé associé (ENF-ACC-01) ; les formulaires
         assert.match(formulaire[0], /method="get" action="\/app\/tickets"/, formulaire[0]);
         continue;
       }
+      // Formulaire d'un <dialog> (composants/dialogue.js) : jamais envoyé au serveur.
+      if (/method="dialog"/.test(formulaire[0])) continue;
       assert.match(formulaire[0], /method="post"/, `${vue} : ${formulaire[0]}`);
     }
   }

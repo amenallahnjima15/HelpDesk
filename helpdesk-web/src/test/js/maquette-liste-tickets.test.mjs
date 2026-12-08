@@ -79,7 +79,7 @@ test('adresse : texte, categorie, equipe, technicien et page lus et réécrits ;
   const a = '/app/tickets?vue=tous&statut=NOUVEAU&priorite=HAUTE&etatSla=A_RISQUE&texte=wi-fi+salle&categorie=3&equipe=2&technicien=5&page=2';
   const f = filtresDeListe(a);
   assert.deepEqual(f, {
-    vue: 'tous', statuts: ['NOUVEAU'], priorites: ['HAUTE'], etatSla: 'A_RISQUE', texte: 'wi-fi salle', categorie: 3, equipe: 2, technicien: 5, page: 2,
+    vue: 'tous', statuts: ['NOUVEAU'], priorites: ['HAUTE'], etatSla: 'A_RISQUE', escalade: false, texte: 'wi-fi salle', categorie: 3, equipe: 2, technicien: 5, page: 2,
   });
   assert.equal(adresseDeListe(f), a);
   // Ordre indifférent, blancs du texte retirés.

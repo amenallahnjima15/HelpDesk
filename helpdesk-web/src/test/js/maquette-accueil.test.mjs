@@ -78,7 +78,7 @@ async function valeurIndependante(env, utilisateur, adresse) {
 
 /** Filtres d'une adresse de liste sans paramètre (étape 8 : texte, entités et page en plus). */
 const SANS_FILTRE = Object.freeze({
-  vue: null, statuts: [], priorites: [], etatSla: null, texte: null, categorie: null, equipe: null, technicien: null, page: null,
+  vue: null, statuts: [], priorites: [], etatSla: null, escalade: false, texte: null, categorie: null, equipe: null, technicien: null, page: null,
 });
 
 test('adresse : filtresDeListe et adresseDeListe sont réciproques', () => {

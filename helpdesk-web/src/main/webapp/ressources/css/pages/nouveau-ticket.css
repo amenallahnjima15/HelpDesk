@@ -1,0 +1,186 @@
+/*
+ * nouveau-ticket.css — PG-04, nouveau ticket (étape 9, décision DF-31).
+ * Direction DF-05 : une colonne d'environ 640 px alignée à gauche ; cartes
+ * de réponse sur trois colonnes à partir de 768 px, une seule en dessous ;
+ * la carte choisie a un trait épais à l'encre et une coche (choix.css),
+ * sans couleur. L'aperçu de la priorité est un encart à l'encre : la
+ * priorité n'est pas un état SLA. Erreurs : texte près du champ et bordure
+ * épaisse, jamais la couleur seule (ENF-ACC-02). Cibles d'au moins 44 px.
+ */
+
+.nouveau-ticket {
+  justify-items: start;
+}
+
+.nouveau-ticket > h1,
+.formulaire-ticket,
+.resume-erreurs,
+.nouveau-indisponible {
+  width: 100%;
+  max-width: calc(var(--espace-4) * 40);
+}
+
+.formulaire-ticket {
+  display: grid;
+  gap: var(--espace-5);
+}
+
+.formulaire-ticket .champ {
+  max-width: none;
+}
+
+.formulaire-ticket .champ-controle {
+  min-height: calc(var(--espace-7) - var(--espace-1));
+}
+
+.formulaire-ticket textarea.champ-controle {
+  min-height: calc(var(--espace-7) * 3);
+}
+
+.champ-compteur {
+  justify-self: end;
+}
+
+/* Catégorie : description de la catégorie choisie, puis aide fixe incident/demande. */
+.categorie-description {
+  color: var(--encre);
+}
+
+/* ---------- Les deux questions ---------- */
+
+.question {
+  gap: var(--espace-2);
+}
+
+.question > legend {
+  margin-bottom: var(--espace-1);
+}
+
+.question-explication {
+  margin-bottom: var(--espace-1);
+}
+
+.question .choix-options {
+  grid-template-columns: 1fr;
+}
+
+.question .choix-carte {
+  min-height: calc(var(--espace-7) - var(--espace-1));
+  align-items: start;
+}
+
+/* Coche toujours en haut à droite, quelle que soit la longueur de la réponse. */
+.question .choix-indicateur {
+  grid-row: 1;
+}
+
+@media (min-width: 48rem) {
+  .question .choix-options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Question sans réponse : bordure épaisse de chaque carte, en plus du message. */
+.question.bloc-en-erreur .choix-carte {
+  padding: calc(var(--espace-4) - 1px);
+  border: 2px solid var(--erreur);
+}
+
+/* ---------- Aperçu de la priorité (B3) ---------- */
+
+.apercu-priorite {
+  display: grid;
+  gap: var(--espace-1);
+  padding: var(--espace-4);
+  background-color: var(--surface);
+  border: 1px solid var(--trait);
+  border-left: var(--espace-1) solid var(--encre);
+  border-radius: var(--rayon-controle);
+}
+
+.apercu-attente {
+  color: var(--ardoise);
+}
+
+.apercu-resultat {
+  display: grid;
+  gap: var(--espace-1);
+}
+
+/* L'attribut hidden doit l'emporter sur display (attente / résultat, B3). */
+.apercu-resultat[hidden],
+.apercu-attente[hidden],
+.categorie-description[hidden] {
+  display: none;
+}
+
+.apercu-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-2);
+  font-size: var(--taille-sous-titre);
+  font-weight: var(--graisse-forte);
+}
+
+.apercu-delais {
+  color: var(--ardoise);
+}
+
+/* ---------- Résumé des erreurs (B5) ---------- */
+
+.resume-erreurs {
+  display: grid;
+  gap: var(--espace-2);
+  padding: var(--espace-4);
+  background-color: var(--surface);
+  border: 1px solid var(--trait);
+  border-left: var(--espace-1) solid var(--erreur);
+  border-radius: var(--rayon-controle);
+}
+
+.resume-erreurs[hidden] {
+  display: none;
+}
+
+.resume-erreurs-titre {
+  font-size: var(--taille-corps);
+}
+
+.resume-erreurs-liste {
+  display: grid;
+  gap: var(--espace-1);
+  margin: 0;
+  padding-left: var(--espace-5);
+}
+
+.resume-erreurs-liste a {
+  display: inline-block;
+  padding-block: var(--espace-1);
+  color: var(--encre);
+  font-weight: var(--graisse-forte);
+  text-decoration: underline;
+}
+
+/* ---------- Actions ---------- */
+
+.formulaire-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-3);
+}
+
+.formulaire-actions > * {
+  min-height: calc(var(--espace-7) - var(--espace-1));
+}
+
+.nouveau-indisponible {
+  display: grid;
+  justify-items: start;
+  gap: var(--espace-3);
+}
+
+.nouveau-indisponible[hidden] {
+  display: none;
+}

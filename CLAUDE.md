@@ -126,6 +126,10 @@ postman.
    (noyau/adresse.js), réciproques ; aucune adresse de liste n'est
    assemblée à la main dans le code, et les liens écrits dans les vues
    (menu, accueil) sont vérifiés par test contre adresseDeListe.
+11. Aperçu dans une page (DF-31) : une page peut importer des fonctions
+   pures du domaine (domaine/priorite.js, domaine/enumerations.js...) pour
+   un aperçu pendant la saisie, à condition que le service recalcule tout
+   à l'enregistrement ; la page n'accède toujours pas au magasin.
 
 ## Fin de chaque étape
 - Lance npm test et npm run verifier : tout doit passer.

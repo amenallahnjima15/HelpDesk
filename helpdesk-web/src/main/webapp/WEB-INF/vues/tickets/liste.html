@@ -32,9 +32,26 @@
       <a class="bouton-secondaire" href="/app/tickets/nouveau">Déclarer un ticket</a>
     </div>
 
+    <!--
+      Filtres rapides (décision DF-30) : liens GET vers la même vue, qui
+      ajoutent un filtre sans toucher aux autres ; le filtre actif porte
+      aria-current="true" et son lien le retire. Adresses écrites par le
+      contrôleur (adresseDeListe). Absents de la file d'équipe (DF-28 B5).
+      « Escaladés » : fonction complémentaire (EF-ESC-01 à 03).
+    -->
+    <nav class="filtres-rapides" aria-label="Filtres rapides" data-vues="mes-demandes mes-tickets tous">
+      <ul class="filtres-rapides-liste">
+        <li><a class="filtre-rapide" data-filtre-rapide="a-risque">À risque</a></li>
+        <li><a class="filtre-rapide" data-filtre-rapide="depasses">Dépassés</a></li>
+        <li data-complementaire><a class="filtre-rapide" data-filtre-rapide="escalades">Escaladés</a></li>
+      </ul>
+    </nav>
+
     <!-- Filtres de PG-03, envoyés en GET (B7). Statut et Priorité : obligatoires ; les autres : complémentaires (EF-TIC-05). -->
     <form class="filtres" method="get" action="/app/tickets" data-filtres aria-label="Filtres de la liste">
       <input type="hidden" name="vue" value="mes-demandes" data-champ-vue>
+      <!-- Filtre rapide « Escaladés » actif : conservé quand on filtre (DF-30). -->
+      <input type="hidden" name="escalade" value="oui" data-champ-escalade disabled>
 
       <details class="filtre-menu" data-filtre-menu="statut" data-vues="mes-demandes mes-tickets tous">
         <summary class="filtre-bouton"><span>Statut<span class="filtre-nombre chiffres" data-nombre-coches></span></span><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg></summary>

@@ -16,6 +16,42 @@
   gap: var(--espace-3);
 }
 
+/* ---------- Filtres rapides (DF-30) ---------- */
+
+/* Liens à l'encre ; le filtre actif est souligné d'un trait épais, et
+   aria-current le dit aux lecteurs d'écran (jamais la couleur seule). */
+.filtres-rapides-liste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-1) var(--espace-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.filtre-rapide {
+  display: inline-flex;
+  align-items: center;
+  min-height: calc(var(--espace-7) - var(--espace-1));
+  padding: 0 var(--espace-3);
+  color: var(--encre);
+  font-weight: var(--graisse-forte);
+  text-decoration: none;
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-controle);
+}
+
+.filtre-rapide:hover {
+  background-color: var(--givre);
+  border-color: var(--ardoise);
+}
+
+.filtre-rapide[aria-current="true"] {
+  background-color: var(--surface);
+  border-color: var(--encre);
+  box-shadow: inset 0 calc(var(--espace-1) * -1) 0 var(--encre);
+}
+
 /* ---------- Barre de filtres ---------- */
 
 .filtres {
