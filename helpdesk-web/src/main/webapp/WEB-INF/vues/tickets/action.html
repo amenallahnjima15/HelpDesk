@@ -7,13 +7,388 @@
   <link rel="stylesheet" href="/ressources/css/principal.css">
   <script type="module" src="/ressources/js/app.js"></script>
 </head>
+<!--
+  PG-06 — Action sur un ticket (CU-03 à CU-08), décision DF-33. Future
+  action.jsp, servie par TicketActionServlet :
+  - adresse /app/tickets/action?ref=<référence>&action=<code du domaine> ;
+    ticket inexistant ou hors périmètre, code inconnu -> /erreur/404 ; action
+    non permise par le statut, le rôle ou le lien -> /erreur/403 (B1) ;
+  - un formulaire par action, marqué data-formulaire="<code>" (futur <c:if>
+    sur l'action demandée) ; le contrôleur affiche celui de l'adresse ;
+  - chaque formulaire, en POST, porte la version lue (RG-TIC-08). Succès :
+    redirection vers la fiche et message unique (7.4, E5). Refus : formulaire
+    réaffiché avec la saisie, message près du champ et résumé (ENF-ERG-03) ;
+  - listes (techniciens, équipes, catégories, motifs) : <template> clonés et
+    remplis par textContent (futurs <c:forEach> et <c:out>, ENF-SEC-05) ;
+  - fonctions complémentaires (DF-06) : data-complementaire.
+  Aucune règle ici : actions permises, conséquence, choix et contrôles
+  viennent du service (formulaireAction, agir).
+-->
 <body data-page="tickets-action" data-acces="protege">
   <!--#include file="/WEB-INF/vues/commun/entete.html" -->
 
-  <main class="contenu" id="contenu" tabindex="-1">
+  <main class="contenu action-ticket" id="contenu" tabindex="-1">
     <!--#include file="/WEB-INF/vues/commun/messages.html" -->
-    <h1>Action sur un ticket</h1>
-    <p class="contenu-a-venir">Cette page arrive à l'étape 11.</p>
+
+    <!-- Chargement impossible (panne simulée) : message écrit par le contrôleur. -->
+    <div class="action-indisponible" data-indisponible hidden>
+      <div class="message message-erreur" role="alert" data-indisponible-message></div>
+      <button type="button" class="bouton-secondaire" data-reessayer>Réessayer</button>
+    </div>
+
+    <!-- Masquée jusqu'au rendu : aucun libellé vide pendant le chargement. -->
+    <div class="action" data-action aria-busy="true" hidden>
+      <h1 class="action-titre" data-champ="libelle">Action sur un ticket</h1>
+
+      <!-- Conflit de version (RG-TIC-08, B5) : la saisie reste, la fiche est à recharger. -->
+      <div class="message message-erreur action-conflit" role="alert" tabindex="-1" data-conflit hidden>
+        <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#exclamation"></use></svg>
+        <p><span data-conflit-texte></span> <a href="/app/tickets" data-lien-fiche>Ouvrir la fiche</a></p>
+      </div>
+
+      <!-- Résumé des erreurs (B5) : chaque ligne mène au champ fautif ; focus posé dessus. -->
+      <div class="resume-erreurs" role="alert" tabindex="-1" aria-labelledby="resume-erreurs-titre" data-resume-erreurs hidden>
+        <h2 class="resume-erreurs-titre" id="resume-erreurs-titre" data-resume-titre></h2>
+        <ul class="resume-erreurs-liste" data-resume-liste></ul>
+      </div>
+
+      <!-- Rappel du ticket (B2) : référence, titre, statut, priorité, échéance de résolution. -->
+      <section class="action-rappel" aria-labelledby="action-rappel-titre">
+        <h2 class="visuellement-masque" id="action-rappel-titre">Ticket concerné</h2>
+        <p class="action-reference chiffres" data-champ="reference"></p>
+        <p class="action-ticket-titre" data-champ="titre"></p>
+        <p class="action-marques">
+          <span data-emplacement="statut"></span>
+          <span data-emplacement="priorite"></span>
+          <span data-emplacement="escalade"></span>
+        </p>
+        <div class="action-echeance">
+          <p class="action-echeance-ligne">Échéance de résolution : <span class="chiffres" data-champ="echeance"></span> <span data-emplacement="etat"></span></p>
+          <div class="action-jauge" data-emplacement="jauge"></div>
+        </div>
+      </section>
+
+      <!-- Conséquence en une phrase (B2), à l'encre : la gravité est dite par le texte. -->
+      <div class="action-consequence" aria-live="polite">
+        <p data-champ="consequence"></p>
+        <p data-consequence-transfert hidden></p>
+      </div>
+
+      <!-- Action impossible faute d'intervention (RG-INT-05, TF-13). -->
+      <div class="action-impossible" role="alert" data-raison hidden>
+        <p data-champ="raison"></p>
+        <div class="formulaire-actions">
+          <a class="bouton-principal" href="/app/tickets" data-lien-interventions>Ajouter une intervention</a>
+          <a class="bouton-discret" href="/app/tickets" data-renoncer>Renoncer</a>
+        </div>
+      </div>
+
+      <!-- ===== Affecter, réaffecter (T2, T5 ; RG-AFF-02, 06, 09 ; Q11) ===== -->
+      <form class="formulaire-action" method="post" action="/app/tickets/action" novalidate data-formulaire="affecter" hidden>
+        <input type="hidden" name="ref" data-champ-ref>
+        <input type="hidden" name="action" value="affecter">
+        <input type="hidden" name="versionAttendue" data-champ-version>
+        <fieldset class="champ-groupe" id="action-technicien" data-bloc="technicienId" data-libelle-erreur="Technicien" aria-describedby="action-technicien-aide action-technicien-erreur">
+          <legend>Technicien <span class="champ-obligatoire">obligatoire</span></legend>
+          <p class="champ-aide" id="action-technicien-aide">Les techniciens de l'équipe du ticket sont en tête. La charge compte leurs tickets Affecté, En cours, En attente et Rouvert.</p>
+          <div class="techniciens-entete" aria-hidden="true"><span>Technicien</span><span>Équipe</span><span>Charge</span></div>
+          <div class="techniciens" data-techniciens></div>
+          <p class="champ-erreur" id="action-technicien-erreur" data-erreur-champ="technicienId" hidden></p>
+        </fieldset>
+        <div class="formulaire-actions">
+          <button type="submit" class="bouton-principal" data-envoi></button>
+          <a class="bouton-discret" href="/app/tickets" data-renoncer>Renoncer</a>
+        </div>
+      </form>
+
+      <!-- ===== Actions sans champ : m'attribuer (T3), prendre en charge, reprendre (T4, T7, T12) ===== -->
+      <form class="formulaire-action" method="post" action="/app/tickets/action" novalidate data-formulaire="sAttribuer" hidden>
+        <input type="hidden" name="ref" data-champ-ref>
+        <input type="hidden" name="action" value="sAttribuer">
+        <input type="hidden" name="versionAttendue" data-champ-version>
+        <div class="formulaire-actions">
+          <button type="submit" class="bouton-principal" data-envoi></button>
+          <a class="bouton-discret" href="/app/tickets" data-renoncer>Renoncer</a>
+        </div>
+      </form>
+
+      <form class="formulaire-action" method="post" action="/app/tickets/action" novalidate data-formulaire="prendreEnCharge" hidden>
+        <input type="hidden" name="ref" data-champ-ref>
+        <input type="hidden" name="action" value="prendreEnCharge">
+        <input type="hidden" name="versionAttendue" data-champ-version>
+        <div class="formulaire-actions">
+          <button type="submit" class="bouton-principal" data-envoi></button>
+          <a class="bouton-discret" href="/app/tickets" data-renoncer>Renoncer</a>
+        </div>
+      </form>
+
+      <!-- ===== Mettre en attente (T6 ; RG-STA-05) ===== -->
+      <form class="formulaire-action" method="post" action="/app/tickets/action" novalidate data-formulaire="mettreEnAttente" hidden>
+        <input type="hidden" name="ref" data-champ-ref>
+        <input type="hidden" name="action" value="mettreEnAttente">
+        <input type="hidden" name="versionAttendue" data-champ-version>
+        <fieldset class="champ-groupe" id="action-motif-attente" data-bloc="motifAttente" data-libelle-erreur="Motif de l'attente" aria-describedby="action-motif-attente-erreur">
+          <legend>Motif de l'attente <span class="champ-obligatoire">obligatoire</span></legend>
+          <div class="choix-natifs" data-options-radio="motifsAttente" data-nom="motifAttente"></div>
+          <p class="champ-erreur" id="action-motif-attente-erreur" data-erreur-champ="motifAttente" hidden></p>
+        </fieldset>
+        <div class="champ" data-bloc="message" data-libelle-erreur="Message au demandeur">
+          <label for="action-message">Message au demandeur <span class="champ-obligatoire">obligatoire</span></label>
+          <p class="champ-aide" id="action-message-aide">Dites ce qui est attendu. Le message est publié dans le fil des échanges.</p>
+          <textarea class="champ-controle" id="action-message" name="message" rows="4" data-compteur-max="1000" data-compteur="action-message-compteur" aria-describedby="action-message-aide action-message-compteur action-message-erreur"></textarea>
+          <p class="champ-compteur" id="action-message-compteur"></p>
+          <p class="champ-erreur" id="action-message-erreur" data-erreur-champ="message" hidden></p>
+        </div>
+        <div class="formulaire-actions">
+          <button type="submit" class="bouton-principal" data-envoi></button>
+          <a class="bouton-discret" href="/app/tickets" data-renoncer>Renoncer</a>
+        </div>
+      </form>
+
+      <!-- ===== Résoudre (T8 ; RG-INT-05, RG-VIO-03) ===== -->
+      <form class="formulaire-action" method="post" action="/app/tickets/action" novalidate data-formulaire="resoudre" hidden>
+        <input type="hidden" name="ref" data-champ-ref>
+        <input type="hidden" name="action" value="resoudre">
+        <input type="hidden" name="versionAttendue" data-champ-version>
+        <div class="champ" data-bloc="solution" data-libelle-erreur="Solution">
+          <label for="action-solution">Solution <span class="champ-obligatoire">obligatoire</span></label>
+          <p class="champ-aide" id="action-solution-aide">Ce qui a été fait. La solution est publiée dans le fil et lue par le demandeur.</p>
+          <textarea class="champ-controle" id="action-solution" name="solution" rows="6" data-compteur-max="4000" data-compteur="action-solution-compteur" aria-describedby="action-solution-aide action-solution-compteur action-solution-erreur"></textarea>
+          <p class="champ-compteur" id="action-solution-compteur"></p>
+          <p class="champ-erreur" id="action-solution-erreur" data-erreur-champ="solution" hidden></p>
+        </div>
+        <!-- Échéance dépassée seulement (RG-VIO-03). -->
+        <div class="champ" data-bloc="motifDepassement" data-libelle-erreur="Motif de dépassement" data-bloc-depassement hidden>
+          <label for="action-depassement">Motif de dépassement <span class="champ-obligatoire">obligatoire</span></label>
+          <p class="champ-aide" id="action-depassement-aide">L'échéance de résolution est dépassée : expliquez le retard.</p>
+          <textarea class="champ-controle" id="action-depassement" name="motifDepassement" rows="3" data-compteur-max="500" data-compteur="action-depassement-compteur" aria-describedby="action-depassement-aide action-depassement-compteur action-depassement-erreur"></textarea>
+          <p class="champ-compteur" id="action-depassement-compteur"></p>
+          <p class="champ-erreur" id="action-depassement-erreur" data-erreur-champ="motifDepassement" hidden></p>
+        </div>
+        <div class="formulaire-actions">
+          <button type="submit" class="bouton-principal" data-envoi></button>
+          <a class="bouton-discret" href="/app/tickets" data-renoncer>Renoncer</a>
+        </div>
+      </form>
+
+      <!-- ===== Confirmer (T9 ; RG-CLO-03) ; note facultative, fonction C (EF-CLO-05) ===== -->
+      <form class="formulaire-action" method="post" action="/app/tickets/action" novalidate data-formulaire="confirmer" hidden>
+        <input type="hidden" name="ref" data-champ-ref>
+        <input type="hidden" name="action" value="confirmer">
+        <input type="hidden" name="versionAttendue" data-champ-version>
+        <fieldset class="champ-groupe" id="action-note" data-bloc="noteSatisfaction" data-libelle-erreur="Note de satisfaction" data-complementaire aria-describedby="action-note-aide action-note-erreur">
+          <legend>Note de satisfaction <span class="champ-obligatoire">facultative</span></legend>
+          <p class="champ-aide" id="action-note-aide">De 1 (pas du tout satisfait) à 5 (très satisfait).</p>
+          <div class="notes">
+            <label class="choix-natif"><input type="radio" name="noteSatisfaction" value="" checked> <span>Sans note</span></label>
+            <label class="choix-natif"><input type="radio" name="noteSatisfaction" value="1"> <span class="chiffres">1</span></label>
+            <label class="choix-natif"><input type="radio" name="noteSatisfaction" value="2"> <span class="chiffres">2</span></label>
+            <label class="choix-natif"><input type="radio" name="noteSatisfaction" value="3"> <span class="chiffres">3</span></label>
+            <label class="choix-natif"><input type="radio" name="noteSatisfaction" value="4"> <span class="chiffres">4</span></label>
+            <label class="choix-natif"><input type="radio" name="noteSatisfaction" value="5"> <span class="chiffres">5</span></label>
+          </div>
+          <p class="champ-erreur" id="action-note-erreur" data-erreur-champ="noteSatisfaction" hidden></p>
+        </fieldset>
+        <div class="formulaire-actions">
+          <button type="submit" class="bouton-principal" data-envoi></button>
+          <a class="bouton-discret" href="/app/tickets" data-renoncer>Renoncer</a>
+        </div>
+      </form>
+
+      <!-- ===== Contester (T11 ; RG-CLO-04 à 06) ===== -->
+      <form class="formulaire-action" method="post" action="/app/tickets/action" novalidate data-formulaire="contester" hidden>
+        <input type="hidden" name="ref" data-champ-ref>
+        <input type="hidden" name="action" value="contester">
+        <input type="hidden" name="versionAttendue" data-champ-version>
+        <div class="champ" data-bloc="motif" data-libelle-erreur="Motif de la contestation">
+          <label for="action-contestation">Motif de la contestation <span class="champ-obligatoire">obligatoire</span></label>
+          <p class="champ-aide" id="action-contestation-aide">Ce qui ne va toujours pas. Le motif est publié dans le fil des échanges.</p>
+          <textarea class="champ-controle" id="action-contestation" name="motif" rows="4" data-compteur-max="1000" data-compteur="action-contestation-compteur" aria-describedby="action-contestation-aide action-contestation-compteur action-contestation-erreur"></textarea>
+          <p class="champ-compteur" id="action-contestation-compteur"></p>
+          <p class="champ-erreur" id="action-contestation-erreur" data-erreur-champ="motif" hidden></p>
+        </div>
+        <div class="formulaire-actions">
+          <button type="submit" class="bouton-principal" data-envoi></button>
+          <a class="bouton-discret" href="/app/tickets" data-renoncer>Renoncer</a>
+        </div>
+      </form>
+
+      <!-- ===== Retirer (T14, demandeur) ou annuler (T15, responsable) ; RG-CLO-09 ; fonction C ===== -->
+      <form class="formulaire-action" method="post" action="/app/tickets/action" novalidate data-formulaire="annuler" data-complementaire hidden>
+        <input type="hidden" name="ref" data-champ-ref>
+        <input type="hidden" name="action" value="annuler">
+        <input type="hidden" name="versionAttendue" data-champ-version>
+        <!-- T14 : motif imposé, affiché en lecture. -->
+        <div class="champ" data-transition="T14">
+          <p class="champ-libelle">Motif</p>
+          <p class="action-motif-fixe" data-champ="motifRetrait"></p>
+        </div>
+        <!-- T15 : motif parmi les quatre de RG-CLO-09. -->
+        <div class="champ" data-transition="T15" data-bloc="motifAnnulation" data-libelle-erreur="Motif de l'annulation">
+          <label for="action-motif-annulation">Motif de l'annulation <span class="champ-obligatoire">obligatoire</span></label>
+          <span class="champ-select">
+            <select class="champ-controle" id="action-motif-annulation" name="motifAnnulation" data-options="motifsAnnulation" aria-describedby="action-motif-annulation-erreur">
+              <option value="">Choisissez un motif</option>
+            </select>
+            <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg>
+          </span>
+          <p class="champ-erreur" id="action-motif-annulation-erreur" data-erreur-champ="motifAnnulation" hidden></p>
+        </div>
+        <div class="champ" data-bloc="precision" data-libelle-erreur="Précision">
+          <label for="action-precision">Précision <span class="champ-obligatoire">facultative</span></label>
+          <textarea class="champ-controle" id="action-precision" name="precision" rows="3" aria-describedby="action-precision-erreur"></textarea>
+          <p class="champ-erreur" id="action-precision-erreur" data-erreur-champ="precision" hidden></p>
+        </div>
+        <div class="formulaire-actions">
+          <button type="submit" class="bouton-principal" data-envoi></button>
+          <a class="bouton-discret" href="/app/tickets" data-renoncer>Renoncer</a>
+        </div>
+      </form>
+
+      <!-- ===== Requalifier (RG-PRI-05 à 07, DF-19) ; fonction C ===== -->
+      <form class="formulaire-action" method="post" action="/app/tickets/action" novalidate data-formulaire="requalifier" data-complementaire hidden>
+        <input type="hidden" name="ref" data-champ-ref>
+        <input type="hidden" name="action" value="requalifier">
+        <input type="hidden" name="versionAttendue" data-champ-version>
+        <div class="champ" data-bloc="categorieId" data-libelle-erreur="Catégorie">
+          <label for="action-categorie">Catégorie</label>
+          <span class="champ-select">
+            <select class="champ-controle" id="action-categorie" name="categorieId" data-categories aria-describedby="action-categorie-erreur"></select>
+            <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg>
+          </span>
+          <p class="champ-erreur" id="action-categorie-erreur" data-erreur-champ="categorieId" hidden></p>
+        </div>
+        <fieldset class="choix question" id="action-impact" data-bloc="impact" data-libelle-erreur="Qui est touché ?" aria-describedby="action-impact-erreur">
+          <legend>Qui est touché ?</legend>
+          <div class="choix-options" data-reponses="impact"></div>
+          <p class="champ-erreur" id="action-impact-erreur" data-erreur-champ="impact" hidden></p>
+        </fieldset>
+        <fieldset class="choix question" id="action-urgence" data-bloc="urgence" data-libelle-erreur="À quel point le travail est-il bloqué ?" aria-describedby="action-urgence-erreur">
+          <legend>À quel point le travail est-il bloqué ?</legend>
+          <div class="choix-options" data-reponses="urgence"></div>
+          <p class="champ-erreur" id="action-urgence-erreur" data-erreur-champ="urgence" hidden></p>
+        </fieldset>
+        <!-- Aperçu (RG-PRI-06) : recalculé par le service à l'enregistrement. -->
+        <div class="apercu-priorite" aria-live="polite" aria-atomic="true" data-apercu>
+          <p class="apercu-ligne">Priorité calculée : <span data-emplacement="apercu-priorite"></span></p>
+          <p class="apercu-delais">Prise en charge avant <span class="chiffres" data-champ="apercuPriseEnCharge"></span>, résolution avant <span class="chiffres" data-champ="apercuResolution"></span></p>
+        </div>
+        <!-- Aucune valeur modifiée (RG-PRI-05) : message sans champ propre. -->
+        <p class="champ-erreur" data-bloc="requalification" data-libelle-erreur="Requalification" data-erreur-champ="requalification" hidden></p>
+        <div class="champ" data-bloc="motif" data-libelle-erreur="Motif de la requalification">
+          <label for="action-motif-requalification">Motif de la requalification <span class="champ-obligatoire">obligatoire</span></label>
+          <textarea class="champ-controle" id="action-motif-requalification" name="motif" rows="3" data-compteur-max="500" data-compteur="action-motif-requalification-compteur" aria-describedby="action-motif-requalification-compteur action-motif-requalification-erreur"></textarea>
+          <p class="champ-compteur" id="action-motif-requalification-compteur"></p>
+          <p class="champ-erreur" id="action-motif-requalification-erreur" data-erreur-champ="motif" hidden></p>
+        </div>
+        <div class="formulaire-actions">
+          <button type="submit" class="bouton-principal" data-envoi></button>
+          <a class="bouton-discret" href="/app/tickets" data-renoncer>Renoncer</a>
+        </div>
+      </form>
+
+      <!-- ===== Transférer (T13 ; RG-ESC-01) ; fonction C ===== -->
+      <form class="formulaire-action" method="post" action="/app/tickets/action" novalidate data-formulaire="transferer" data-complementaire hidden>
+        <input type="hidden" name="ref" data-champ-ref>
+        <input type="hidden" name="action" value="transferer">
+        <input type="hidden" name="versionAttendue" data-champ-version>
+        <div class="champ" data-bloc="equipeId" data-libelle-erreur="Équipe cible">
+          <label for="action-equipe">Équipe cible <span class="champ-obligatoire">obligatoire</span></label>
+          <span class="champ-select">
+            <select class="champ-controle" id="action-equipe" name="equipeId" data-options="equipes" aria-describedby="action-equipe-erreur">
+              <option value="">Choisissez une équipe</option>
+            </select>
+            <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg>
+          </span>
+          <p class="champ-erreur" id="action-equipe-erreur" data-erreur-champ="equipeId" hidden></p>
+        </div>
+        <div class="champ" data-bloc="motif" data-libelle-erreur="Motif du transfert">
+          <label for="action-motif-transfert">Motif du transfert <span class="champ-obligatoire">obligatoire</span></label>
+          <textarea class="champ-controle" id="action-motif-transfert" name="motif" rows="3" data-compteur-max="500" data-compteur="action-motif-transfert-compteur" aria-describedby="action-motif-transfert-compteur action-motif-transfert-erreur"></textarea>
+          <p class="champ-compteur" id="action-motif-transfert-compteur"></p>
+          <p class="champ-erreur" id="action-motif-transfert-erreur" data-erreur-champ="motif" hidden></p>
+        </div>
+        <div class="formulaire-actions">
+          <button type="submit" class="bouton-principal" data-envoi></button>
+          <a class="bouton-discret" href="/app/tickets" data-renoncer>Renoncer</a>
+        </div>
+      </form>
+
+      <!-- ===== Escalader (RG-ESC-02, 04) ; fonction C ===== -->
+      <form class="formulaire-action" method="post" action="/app/tickets/action" novalidate data-formulaire="escalader" data-complementaire hidden>
+        <input type="hidden" name="ref" data-champ-ref>
+        <input type="hidden" name="action" value="escalader">
+        <input type="hidden" name="versionAttendue" data-champ-version>
+        <div class="champ" data-bloc="motif" data-libelle-erreur="Motif de l'escalade">
+          <label for="action-motif-escalade">Motif de l'escalade <span class="champ-obligatoire">obligatoire</span></label>
+          <textarea class="champ-controle" id="action-motif-escalade" name="motif" rows="3" data-compteur-max="500" data-compteur="action-motif-escalade-compteur" aria-describedby="action-motif-escalade-compteur action-motif-escalade-erreur"></textarea>
+          <p class="champ-compteur" id="action-motif-escalade-compteur"></p>
+          <p class="champ-erreur" id="action-motif-escalade-erreur" data-erreur-champ="motif" hidden></p>
+        </div>
+        <div class="formulaire-actions">
+          <button type="submit" class="bouton-principal" data-envoi></button>
+          <a class="bouton-discret" href="/app/tickets" data-renoncer>Renoncer</a>
+        </div>
+      </form>
+
+      <!-- ===== Lever l'escalade (RG-ESC-05) ; fonction C ===== -->
+      <form class="formulaire-action" method="post" action="/app/tickets/action" novalidate data-formulaire="leverEscalade" data-complementaire hidden>
+        <input type="hidden" name="ref" data-champ-ref>
+        <input type="hidden" name="action" value="leverEscalade">
+        <input type="hidden" name="versionAttendue" data-champ-version>
+        <div class="champ" data-bloc="decision" data-libelle-erreur="Décision">
+          <label for="action-decision">Décision <span class="champ-obligatoire">obligatoire</span></label>
+          <p class="champ-aide" id="action-decision-aide">Ce que vous avez décidé ; la décision est consignée dans l'historique.</p>
+          <textarea class="champ-controle" id="action-decision" name="decision" rows="3" data-compteur-max="500" data-compteur="action-decision-compteur" aria-describedby="action-decision-aide action-decision-compteur action-decision-erreur"></textarea>
+          <p class="champ-compteur" id="action-decision-compteur"></p>
+          <p class="champ-erreur" id="action-decision-erreur" data-erreur-champ="decision" hidden></p>
+        </div>
+        <div class="formulaire-actions">
+          <button type="submit" class="bouton-principal" data-envoi></button>
+          <a class="bouton-discret" href="/app/tickets" data-renoncer>Renoncer</a>
+        </div>
+      </form>
+
+      <!-- ===== Clôturer d'office (T10 ; RG-CLO-07) : page de confirmation (9.1) ===== -->
+      <form class="formulaire-action" method="post" action="/app/tickets/action" novalidate data-formulaire="cloturerOffice" hidden>
+        <input type="hidden" name="ref" data-champ-ref>
+        <input type="hidden" name="action" value="cloturerOffice">
+        <input type="hidden" name="versionAttendue" data-champ-version>
+        <div class="formulaire-actions">
+          <button type="submit" class="bouton-principal" data-envoi></button>
+          <a class="bouton-discret" href="/app/tickets" data-renoncer>Renoncer</a>
+        </div>
+      </form>
+    </div>
+
+    <!-- Modèles : clonés et remplis par textContent ou par attribut (ENF-SEC-05). -->
+    <template data-modele="technicien">
+      <label class="technicien">
+        <input type="radio" name="technicienId" data-champ="radio">
+        <span class="technicien-nom" data-champ="nom"></span>
+        <span class="technicien-equipe" data-champ="equipe"></span>
+        <span class="technicien-charge chiffres"><span class="visuellement-masque">Charge : </span><span data-champ="charge"></span></span>
+      </label>
+    </template>
+
+    <template data-modele="radio">
+      <label class="choix-natif">
+        <input type="radio" data-champ="radio">
+        <span data-champ="texte"></span>
+      </label>
+    </template>
+
+    <template data-modele="reponse">
+      <label class="choix-carte">
+        <input type="radio" data-champ="radio">
+        <span class="choix-titre" data-champ="texte"></span>
+        <span class="choix-indicateur" aria-hidden="true"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#coche"></use></svg></span>
+      </label>
+    </template>
+
+    <template data-modele="erreur">
+      <li><a data-champ="lien"></a></li>
+    </template>
   </main>
 
   <!--#include file="/WEB-INF/vues/commun/pied.html" -->

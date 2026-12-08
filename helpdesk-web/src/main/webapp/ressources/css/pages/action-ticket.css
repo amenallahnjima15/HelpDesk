@@ -1,0 +1,325 @@
+/*
+ * action-ticket.css — PG-06, action sur un ticket (étape 11, décision DF-33).
+ * Direction DF-05 : page étroite et calme, en une colonne d'environ 640 px
+ * alignée à gauche :
+ * - le rappel du ticket en tête, puis la conséquence dans un encart à
+ *   l'encre, puis le formulaire et les boutons ;
+ * - même pour une action irréversible, le bouton principal reste à l'encre :
+ *   la gravité est dite par la phrase de conséquence, pas par une couleur ;
+ * - la couleur ne sert qu'à l'état SLA du rappel (jauge, pastille) ;
+ * - techniciens : nom, équipe, charge en chiffres tabulaires alignés à
+ *   droite ; la ligne choisie a un trait épais et le radio coché ;
+ * - erreurs : texte près du champ et bordure épaisse, jamais la couleur
+ *   seule (ENF-ACC-02) ; cibles d'au moins 44 px.
+ */
+
+.action-ticket {
+  justify-items: start;
+}
+
+.action-indisponible,
+.action {
+  width: 100%;
+  max-width: calc(var(--espace-4) * 40);
+}
+
+.action {
+  display: grid;
+  gap: var(--espace-5);
+  min-width: 0;
+}
+
+.action[hidden],
+.action-indisponible[hidden],
+.action-conflit[hidden],
+.action-impossible[hidden],
+.action-consequence [hidden] {
+  display: none;
+}
+
+.action-titre {
+  margin: 0;
+}
+
+/* ---------- Rappel (B2) ---------- */
+
+.action-rappel {
+  display: grid;
+  gap: var(--espace-2);
+  padding: var(--espace-4);
+  background-color: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-panneau);
+  min-width: 0;
+}
+
+.action-reference {
+  margin: 0;
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+  font-weight: var(--graisse-forte);
+}
+
+.action-ticket-titre {
+  margin: 0;
+  font-size: var(--taille-sous-titre);
+  font-weight: var(--graisse-forte);
+  line-height: var(--interligne-titre);
+  overflow-wrap: anywhere;
+}
+
+.action-marques {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-2);
+  margin: 0;
+}
+
+.action-echeance {
+  display: grid;
+  gap: var(--espace-2);
+  padding-top: var(--espace-3);
+  border-top: 1px solid var(--trait);
+}
+
+.action-echeance-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-1) var(--espace-2);
+  margin: 0;
+}
+
+.action-jauge {
+  min-width: 0;
+}
+
+/* ---------- Conséquence (B2) : encart à l'encre ---------- */
+
+.action-consequence,
+.action-impossible {
+  display: grid;
+  gap: var(--espace-2);
+  padding: var(--espace-4);
+  background-color: var(--surface);
+  border: 1px solid var(--trait);
+  border-left: var(--espace-1) solid var(--encre);
+  border-radius: var(--rayon-controle);
+}
+
+.action-consequence p,
+.action-impossible p {
+  margin: 0;
+}
+
+.action-consequence p:first-child {
+  font-weight: var(--graisse-forte);
+}
+
+/* ---------- Formulaire ---------- */
+
+.formulaire-action {
+  display: grid;
+  gap: var(--espace-5);
+  min-width: 0;
+}
+
+.formulaire-action[hidden] {
+  display: none;
+}
+
+.formulaire-action .champ {
+  max-width: none;
+}
+
+.formulaire-action .formulaire-actions,
+.action-impossible .formulaire-actions {
+  padding-top: var(--espace-2);
+}
+
+.champ-groupe {
+  display: grid;
+  gap: var(--espace-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.champ-groupe > legend {
+  margin-bottom: var(--espace-1);
+  padding: 0;
+  font-weight: var(--graisse-forte);
+}
+
+.choix-natifs,
+.notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-2) var(--espace-5);
+}
+
+.choix-natifs .choix-natif,
+.notes .choix-natif {
+  min-height: calc(var(--espace-7) - var(--espace-1));
+  align-items: center;
+}
+
+.choix-natifs .choix-natif input,
+.notes .choix-natif input {
+  margin-top: 0;
+}
+
+.action-motif-fixe {
+  margin: 0;
+  font-weight: var(--graisse-forte);
+}
+
+/* Erreur : bordure épaisse et texte près du champ, jamais la couleur seule. */
+.formulaire-action .bloc-en-erreur .champ-controle {
+  border-width: 2px;
+  border-color: var(--erreur);
+}
+
+.formulaire-action > .champ-erreur[data-bloc] {
+  margin: 0;
+}
+
+/* ---------- Techniciens (Q11, RG-AFF-06) ---------- */
+
+.techniciens-entete,
+.technicien {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) calc(var(--espace-7) + var(--espace-2));
+  align-items: center;
+  gap: var(--espace-3);
+}
+
+.techniciens-entete {
+  padding: 0 var(--espace-4);
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+  font-weight: var(--graisse-forte);
+}
+
+/* L'en-tête s'aligne sur les colonnes : une case vide à la place du radio. */
+.techniciens-entete::before {
+  content: '';
+  width: 1.125rem;
+}
+
+.techniciens-entete span:last-child,
+.technicien-charge {
+  text-align: right;
+}
+
+.techniciens {
+  display: grid;
+  gap: var(--espace-2);
+}
+
+.technicien {
+  min-height: calc(var(--espace-7) - var(--espace-1));
+  padding: var(--espace-2) var(--espace-4);
+  background-color: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-controle);
+  cursor: pointer;
+}
+
+.technicien:hover {
+  border-color: var(--ardoise);
+}
+
+.technicien input {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--encre);
+}
+
+.technicien:has(input:checked) {
+  padding: calc(var(--espace-2) - 1px) calc(var(--espace-4) - 1px);
+  border: 2px solid var(--encre);
+}
+
+.technicien:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.technicien-nom {
+  font-weight: var(--graisse-forte);
+  overflow-wrap: anywhere;
+}
+
+.technicien-equipe {
+  color: var(--ardoise);
+  overflow-wrap: anywhere;
+}
+
+.technicien-charge {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--graisse-forte);
+}
+
+.bloc-en-erreur .technicien {
+  padding: calc(var(--espace-2) - 1px) calc(var(--espace-4) - 1px);
+  border: 2px solid var(--erreur);
+}
+
+/* Étroit : l'équipe passe sous le nom, la charge reste à droite. */
+@media (max-width: 30rem) {
+  .techniciens-entete {
+    display: none;
+  }
+
+  .technicien {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'radio nom charge'
+      'radio equipe charge';
+    row-gap: 0;
+  }
+
+  .technicien input {
+    grid-area: radio;
+  }
+
+  .technicien-nom {
+    grid-area: nom;
+  }
+
+  .technicien-equipe {
+    grid-area: equipe;
+    font-size: var(--taille-note);
+  }
+
+  .technicien-charge {
+    grid-area: charge;
+  }
+}
+
+/* ---------- Résumé, conflit et indisponibilité (B5) ---------- */
+
+/* Lien en ligne : la puce reste sur la première ligne d'un message long. */
+.action .resume-erreurs-liste a {
+  display: inline;
+}
+
+.action-conflit p {
+  margin: 0;
+}
+
+.action-conflit a {
+  color: var(--encre);
+  font-weight: var(--graisse-forte);
+  text-decoration: underline;
+}
+
+.action-indisponible {
+  display: grid;
+  justify-items: start;
+  gap: var(--espace-3);
+}

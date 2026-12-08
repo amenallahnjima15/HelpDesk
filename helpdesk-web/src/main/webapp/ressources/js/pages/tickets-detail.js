@@ -66,12 +66,16 @@ export function lireRetourFiche(recherche) {
 }
 
 /**
- * Lien d'une action à champs vers PG-06 (étape 11), avec le code de ACTIONS (B8).
+ * Lien d'une action à champs vers PG-06 (DF-33 B1), avec le code de ACTIONS ;
+ * le retour de la fiche suit, pour que « Renoncer » et la redirection après
+ * l'action rendent la fiche avec son lien de retour (DF-32 B9).
  * @param {string} reference
  * @param {string} action
+ * @param {string|null} [retour] retour de la fiche, déjà nettoyé
  */
-export function adresseAction(reference, action) {
-  return `/app/tickets/action?ref=${encodeURIComponent(reference)}&action=${encodeURIComponent(action)}`;
+export function adresseAction(reference, action, retour = null) {
+  const base = `/app/tickets/action?ref=${encodeURIComponent(reference)}&action=${encodeURIComponent(action)}`;
+  return retour ? `${base}&retour=${encodeURIComponent(retour)}` : base;
 }
 
 /** Onglets de la fiche, gardés dans l'adresse (#echanges...) ; le premier est le défaut. */
@@ -296,7 +300,7 @@ function rendreActions(vue, utilisateur) {
       return formulaire;
     }
     const lien = cloner('action-lien');
-    lien.href = adresseAction(t.reference, a.action);
+    lien.href = adresseAction(t.reference, a.action, lireRetourFiche(location.search));
     lien.textContent = a.libelle;
     if (a.complementaire) lien.dataset.complementaire = '';
     return lien;
@@ -307,7 +311,7 @@ function rendreActions(vue, utilisateur) {
     for (const a of autres) {
       const li = cloner('menu-lien');
       const lien = $('[data-champ="lien"]', li);
-      lien.href = adresseAction(t.reference, a.action);
+      lien.href = adresseAction(t.reference, a.action, lireRetourFiche(location.search));
       lien.textContent = a.libelle;
       if (a.complementaire) li.dataset.complementaire = '';
       liste.append(li);

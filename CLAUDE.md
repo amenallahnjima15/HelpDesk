@@ -137,6 +137,12 @@ postman.
    (pages/tickets-detail.js), nettoyé comme celui de la garde
    (nettoyerRetour : chemin local sous /app/ seulement, jamais la fiche) ;
    absent ou refusé : /app/tickets?vue=mes-demandes.
+13. Page d'action (DF-33) : /app/tickets/action?ref=<réf>&action=<code du
+   domaine> (adresseAction, pages/tickets-detail.js). Action non permise
+   (statut, rôle, lien, condition) -> /erreur/403 ; code inconnu ou ticket
+   hors périmètre -> /erreur/404. formulaireAction rend rappel, conséquence,
+   version et choix ; agir écrit une seule fois (tout ou rien). La charge de
+   l'affectation vient de chargesTechniciens (sélection de Q11, supervision.js).
 
 ## Fin de chaque étape
 - Lance npm test et npm run verifier : tout doit passer.

@@ -12,12 +12,14 @@
 // Requêtes du catalogue 7.6 servies ici : Q02, Q03, Q04, Q05, Q12, Q13, Q14, Q16.
 // PG-04 (déclaration, DF-31) : formulaireDeclaration et declarer.
 // PG-05 (fiche, DF-32) : detail, commenter, enregistrerIntervention, agir.
+// PG-06 (actions, DF-33) : formulaireAction, agir ; charge des techniciens
+// par la sélection de Q11 (supervision.js).
 
 import {
   StatutTicket, Priorite, Impact, Urgence, TypeTicket, EtatSla, MotifAttente, MotifAnnulation,
   TypeIntervention, ActionHistorique, Role, estCode,
 } from '../../domaine/enumerations.js';
-import { etatResolution, etatPriseEnCharge, tempsRestant, comparerInstants, dureeMinutes } from '../../domaine/sla.js';
+import { etatResolution, etatPriseEnCharge, tempsRestant, comparerInstants, dureeMinutes, appliquerPolitique, estHorsDelai } from '../../domaine/sla.js';
 import { appliquerAction, evaluerActions, ACTIONS, limiteValidation } from '../../domaine/cycle-de-vie.js';
 import { peut, voitTicket } from '../../domaine/permissions.js';
 import { longueurSaisie, validerTicket } from '../../domaine/validation.js';
@@ -28,6 +30,7 @@ import { contexteDomaine, enregistrerResultat } from '../donnees/jeu-demonstrati
 import { serveur as serveurParDefaut } from '../serveur.js';
 import { horloge as horlogeParDefaut } from '../horloge.js';
 import { changements as changementsParDefaut } from '../changements.js';
+import { chargesTechniciens } from './supervision.js';
 
 /** Lignes par page des listes (EF-TIC-03, 9.1). */
 export const LIGNES_PAR_PAGE = 20;
@@ -236,6 +239,102 @@ export function presenterActions(actions) {
       sansChamp: ACTIONS_SANS_CHAMP.includes(a.action),
       complementaire: ACTIONS_COMPLEMENTAIRES.includes(a.action),
     }));
+}
+
+/* ---------- Page d'action (PG-06, décision DF-33) ---------- */
+
+/** Action inconnue à l'adresse de PG-06 : traitée comme un ticket introuvable (DF-33 B1). */
+export const ACTION_INCONNUE = Object.freeze(refus('ACTION_INCONNUE', 'RG-STA-01', 'Cette action est introuvable.'));
+
+/** Action non permise par le statut, le rôle ou le lien : page d'accès refusé (PG-06, DF-33 B1). */
+export const CODE_ACTION_NON_PERMISE = 'ACTION_NON_PERMISE';
+
+/** Refus du domaine qui signifient « action non permise » (statut, rôle, lien) : 403 (PG-06). */
+export const REFUS_NON_PERMIS = Object.freeze(['STATUT_INCOMPATIBLE', 'ROLE_NON_AUTORISE', 'LIEN_ABSENT']);
+
+/** Raison affichée quand « Résoudre » est impossible faute d'intervention (RG-INT-05, TF-13). */
+export const RAISON_SANS_INTERVENTION = 'Ce ticket ne peut pas être résolu : aucune intervention n’est enregistrée. Ajoutez d’abord une intervention depuis la fiche.';
+
+/**
+ * Conséquence de l'action en une phrase (DF-33 B2), selon la transition et le
+ * ticket. Le transfert d'équipe par l'affectation est ajouté par la page au
+ * choix du technicien (RG-AFF-02), avec texteTransfertAffectation.
+ * @param {string} code
+ * @param {string|null} transition
+ * @param {{ statut: string, technicien: { nomComplet: string }|null, nbReouvertures: number }} t vue du ticket
+ * @param {{ delaiValidationJours: number }} parametres
+ * @returns {string}
+ */
+export function texteConsequence(code, transition, t, { delaiValidationJours = 7 } = {}) {
+  switch (code) {
+    case 'affecter':
+      return transition === 'T5'
+        ? 'Le ticket passera Affecté chez le technicien choisi, qui le recevra dans « Mes tickets ».'
+        : 'Le ticket passera Affecté : le technicien choisi le recevra dans « Mes tickets ».';
+    case 'sAttribuer':
+      return 'Le ticket passera En cours et vous en deviendrez le technicien : la prise en charge sera constatée maintenant.';
+    case 'prendreEnCharge':
+      if (transition === 'T4') return 'Le ticket passera En cours : la prise en charge sera constatée maintenant.';
+      if (transition === 'T7') return 'Le ticket reprendra En cours : l’échéance de résolution reculera de la durée de l’attente.';
+      return 'Le ticket reprendra En cours chez le même technicien.';
+    case 'mettreEnAttente':
+      return 'Le ticket passera En attente : l’échéance de résolution s’arrêtera jusqu’à la reprise.';
+    case 'resoudre':
+      return `Le ticket passera Résolu : la solution sera publiée dans le fil et le demandeur aura ${delaiValidationJours} jours pour confirmer ou contester.`;
+    case 'confirmer':
+      return 'Le ticket passera Clos : il n’acceptera plus ni action ni commentaire.';
+    case 'contester': {
+      const qui = t.technicien ? ` chez ${t.technicien.nomComplet}` : '';
+      const escalade = (t.nbReouvertures ?? 0) >= 1 ? ' C’est sa deuxième réouverture : il sera escaladé au responsable.' : '';
+      return `Le ticket sera rouvert${qui} et votre motif publié dans le fil.${escalade}`;
+    }
+    case 'annuler':
+      return transition === 'T14'
+        ? 'Le ticket passera Annulé : ce retrait est définitif, le ticket n’acceptera plus ni action ni commentaire.'
+        : 'Le ticket passera Annulé : cette annulation est définitive, le ticket n’acceptera plus ni action ni commentaire.';
+    case 'requalifier':
+      return t.statut === 'NOUVEAU'
+        ? 'La priorité et les échéances seront recalculées depuis la création ; une nouvelle catégorie fera rejoindre au ticket la file de son équipe.'
+        : 'La priorité et les échéances seront recalculées depuis la création ; le statut et l’équipe ne changent pas.';
+    case 'transferer':
+      return 'Le ticket retournera Nouveau dans la file de l’équipe choisie, sans technicien ; ses échéances ne changent pas.';
+    case 'escalader':
+      return 'Le ticket sera marqué escaladé et signalé au responsable ; son statut ne change pas.';
+    case 'leverEscalade':
+      return 'La marque d’escalade sera retirée ; votre décision sera consignée dans l’historique.';
+    case 'cloturerOffice':
+      return 'Le ticket passera Clos : le délai de validation est échu ; cette clôture est définitive.';
+    default:
+      return '';
+  }
+}
+
+/** Complément de la conséquence quand le technicien choisi est d'une autre équipe (RG-AFF-02, CU-03 A2). */
+export const texteTransfertAffectation = (equipe) => `Ce technicien appartient à l’équipe ${equipe} : le ticket sera transféré à cette équipe.`;
+
+const entierOuNull = (valeur) => (valeur === undefined || valeur === null || String(valeur).trim() === '' ? null : Number(valeur));
+
+/**
+ * Saisie de PG-06 telle que la recevrait la servlet (DF-33 C) : identifiants
+ * et note convertis en nombres, champ vide de la requalification = valeur
+ * actuelle ; le reste est transmis tel quel au domaine, qui le contrôle.
+ * @param {string} code
+ * @param {object} saisie
+ * @returns {object}
+ */
+export function saisieAction(code, saisie = {}) {
+  const d = { ...saisie };
+  if ('versionAttendue' in d) d.versionAttendue = entierOuNull(d.versionAttendue);
+  if (code === 'affecter') d.technicienId = entierOuNull(d.technicienId);
+  if (code === 'transferer') d.equipeId = entierOuNull(d.equipeId);
+  if (code === 'confirmer') d.noteSatisfaction = entierOuNull(d.noteSatisfaction);
+  if (code === 'requalifier') {
+    const categorieId = entierOuNull(d.categorieId);
+    if (categorieId === null) delete d.categorieId;
+    else d.categorieId = categorieId;
+    for (const champ of ['impact', 'urgence']) if (d[champ] === '' || d[champ] === null) delete d[champ];
+  }
+  return d;
 }
 
 /** Constat d'un engagement (EF-SLA-04, DF-32 B3) : « Respecté, 09:12 », heure de Tunis. */
@@ -668,7 +767,9 @@ export function creerServiceTickets({
       const r = appliquerAction(ticket, code, saisie, u, contexteDomaine(donnees, maintenant));
       if (r.erreur) throw r.erreur;
       enregistrerResultat(donnees, r);
-      return vueFiche(donnees, r.ticket, maintenant);
+      // Le ticket peut sortir du périmètre de l'auteur (transfert par un technicien,
+      // RG-TIC-07) : la page d'action renvoie alors à la liste, pas à la fiche.
+      return { ...vueFiche(donnees, r.ticket, maintenant), resteVisible: voitTicket(u, r.ticket) };
     });
     changements.signaler('donnees'); // après l'écriture réussie : l'accueil se recalcule
     return fiche;
@@ -841,6 +942,88 @@ export function creerServiceTickets({
   }
 
   /**
+   * Données de la page d'action (PG-06, DF-33 B1 à B3), en un seul appel :
+   * rappel du ticket (avec la jauge de résolution), conséquence, version lue,
+   * choix des champs selon l'action ; raison quand l'action est permise mais
+   * impossible faute d'intervention (RG-INT-05). Refus : INTROUVABLE (ticket
+   * inexistant ou hors périmètre) et ACTION_INCONNUE -> 404 ; action non
+   * permise par le statut, le rôle, le lien ou une condition -> 403.
+   * @param {{ id: number }} utilisateur
+   * @param {string} reference
+   * @param {string} code clé de ACTIONS
+   * @returns {Promise<object>}
+   */
+  function formulaireAction(utilisateur, reference, code) {
+    return serveur.appeler(() => {
+      const donnees = magasin.lire();
+      const u = compteConnecte(donnees, utilisateur);
+      const ticket = ticketVisible(donnees, u, reference);
+      if (!Object.hasOwn(ACTIONS, String(code)) || !ACTIONS[code].pg06) throw ACTION_INCONNUE;
+      const maintenant = horloge.maintenant();
+      const evaluee = evaluerActions(ticket, u, contexteDomaine(donnees, maintenant)).find((a) => a.action === code);
+      if (!evaluee.permise) throw refus(CODE_ACTION_NON_PERMISE, evaluee.raison.regle, evaluee.raison.message);
+      const rappel = engagementsDeFiche(donnees, ticket, vueFiche(donnees, ticket, maintenant), maintenant);
+      const parametres = { delaiValidationJours: donnees.parametres?.delaiValidationJours ?? 7 };
+      const choix = {};
+      let raison = null;
+      let horsDelai = false;
+
+      if (code === 'affecter') {
+        // Q11 : charge de chaque technicien actif ; l'équipe du ticket d'abord (CU-03) ;
+        // ni le demandeur (RG-AFF-09) ni, pour une réaffectation, le technicien actuel (T5).
+        choix.techniciens = chargesTechniciens(donnees, maintenant)
+          .filter((c) => c.technicien.id !== ticket.demandeurId && c.technicien.id !== ticket.technicienId)
+          .sort((a, b) => Number(b.equipe.id === ticket.equipeId) - Number(a.equipe.id === ticket.equipeId))
+          .map((c) => ({ id: c.technicien.id, nomComplet: c.technicien.nomComplet, equipe: c.equipe, charge: c.total, memeEquipe: c.equipe.id === ticket.equipeId }));
+      }
+      if (code === 'mettreEnAttente') choix.motifsAttente = options(MotifAttente);
+      if (code === 'resoudre') {
+        horsDelai = estHorsDelai(ticket, maintenant); // RG-VIO-03
+        if (!donnees.interventions.some((i) => i.ticketId === ticket.id)) raison = { regle: 'RG-INT-05', message: RAISON_SANS_INTERVENTION };
+      }
+      if (code === 'annuler') {
+        choix.motifsAnnulation = options(MotifAnnulation);
+        choix.motifRetrait = MotifAnnulation.RETRAIT_DEMANDEUR; // T14 : motif imposé
+      }
+      if (code === 'transferer') {
+        choix.equipes = donnees.equipes.filter((e) => e.actif && e.id !== ticket.equipeId).sort(parNom).map((e) => ({ id: e.id, nom: e.nom }));
+      }
+      if (code === 'requalifier') {
+        // Catégories actives, plus l'actuelle même désactivée : la garder reste permis (DF-19).
+        const proposees = donnees.categories.filter((c) => c.actif || c.id === ticket.categorieId).sort(parNom);
+        choix.groupes = Object.keys(TypeTicket).map((type) => ({
+          type,
+          libelle: GROUPES_CATEGORIES[type],
+          categories: proposees.filter((c) => c.type === type).map((c) => ({ id: c.id, nom: c.nom })),
+        }));
+        choix.reponses = REPONSES_QUALIFICATION;
+        choix.actuel = { categorieId: ticket.categorieId, impact: ticket.impact, urgence: ticket.urgence, priorite: ticket.priorite };
+        // Aperçu (RG-PRI-06) : échéances recalculées depuis la création pour chaque priorité.
+        choix.apercu = Object.fromEntries(donnees.politiquesSla.map((p) => {
+          const recalcule = appliquerPolitique({ ...ticket, priorite: p.priorite }, p);
+          return [p.priorite, {
+            echeancePriseEnChargeTexte: texteDate(recalcule.echeancePriseEnCharge),
+            echeanceResolutionTexte: texteDate(recalcule.echeanceResolution),
+          }];
+        }));
+      }
+      return {
+        action: code,
+        libelle: evaluee.libelle,
+        transition: evaluee.transition,
+        sansChamp: ACTIONS_SANS_CHAMP.includes(code) || code === 'cloturerOffice',
+        complementaire: ACTIONS_COMPLEMENTAIRES.includes(code),
+        rappel,
+        version: ticket.version,
+        consequence: texteConsequence(code, evaluee.transition, rappel, parametres),
+        horsDelai,
+        raison,
+        choix,
+      };
+    });
+  }
+
+  /**
    * Données du formulaire de PG-04 (DF-31) : catégories actives groupées par
    * type, avec leur description (RG-TYP-02, RG-REF-05, B1) ; réponses des deux
    * questions (EF-QUA-03, B2) ; politiques en vigueur et leurs durées, pour
@@ -924,7 +1107,7 @@ export function creerServiceTickets({
       if (!Object.hasOwn(ACTIONS, action) || !ACTIONS[action].pg06) {
         throw refus('ACTION_INCONNUE', 'RG-STA-01', `Action inconnue : ${String(action)}.`);
       }
-      return ecrire(utilisateur, reference, action, donnees);
+      return ecrire(utilisateur, reference, action, saisieAction(action, donnees));
     });
   }
 
@@ -967,11 +1150,11 @@ export function creerServiceTickets({
     return changements.ecouter(rappel);
   }
 
-  return Object.freeze({ rechercher, detail, formulaireDeclaration, declarer, agir, commenter, enregistrerIntervention, surveillerChangements });
+  return Object.freeze({ rechercher, detail, formulaireDeclaration, declarer, formulaireAction, agir, commenter, enregistrerIntervention, surveillerChangements });
 }
 
 const service = creerServiceTickets();
 
 export const {
-  rechercher, detail, formulaireDeclaration, declarer, agir, commenter, enregistrerIntervention, surveillerChangements,
+  rechercher, detail, formulaireDeclaration, declarer, formulaireAction, agir, commenter, enregistrerIntervention, surveillerChangements,
 } = service;
