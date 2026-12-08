@@ -4,7 +4,9 @@
 // { consomme, seuil, etat, segmentsSuspendus, texte, taille, libelle }
 // - consomme : part du délai consommée, nette des suspensions
 //   (0 = début, 1 = échéance, au-delà de 1 = dépassement) ;
-// - seuil : seuil d'alerte (0,8 par défaut) ;
+// - seuil : seuil d'alerte (0,8 par défaut) ; null = sans repère d'alerte
+//   (engagement de prise en charge : RG-SLA-05 ne fixe d'alerte que pour la
+//   résolution) ;
 // - etat : code de EtatSla (DANS_LES_DELAIS, A_RISQUE, DEPASSE, SUSPENDU,
 //   RESPECTE, NON_RESPECTE, SANS_OBJET) ;
 // - segmentsSuspendus : liste de [début, fin] en parts du délai ;
@@ -97,7 +99,7 @@ export function geometrieJauge({ consomme = 0, seuil = SEUIL_DEFAUT, etat = 'DAN
     largeurZone: arrondir(largeurZone),
     remplissage: arrondir(Math.min(borne, 1) * largeurPiste),
     remplissageZone: arrondir(partZone * largeurZone),
-    seuil: arrondir(borner(Number(seuil), 0, 1) * largeurPiste),
+    seuil: seuil === null ? null : arrondir(borner(Number(seuil), 0, 1) * largeurPiste),
     segments,
   };
 }

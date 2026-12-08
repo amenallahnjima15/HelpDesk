@@ -20,6 +20,8 @@ import { verifierSessionSansActivite } from '../maquette/gabarit.js';
 import { creerPastilleStatut, creerPastilleSla, creerPriorite } from '../composants/pastille.js';
 import { creerJauge } from '../composants/jauge.js';
 import { creerGraphiqueBarres } from '../composants/graphique-barres.js';
+import { ADRESSES } from '../noyau/adresse.js';
+import { adresseFiche as adresseFicheAvecRetour } from './tickets-liste.js';
 
 /** Période du rafraîchissement automatique. */
 export const PERIODE_RAFRAICHISSEMENT_MS = 30000;
@@ -33,8 +35,8 @@ const LIGNES_SQUELETTE = 3;
 export const texteCalcul = (heure) => `Calculé à ${heure}`;
 export const texteEchecMiseAJour = (heure) => `Mise à jour impossible ; chiffres calculés à ${heure}.`;
 
-/** Adresse de la fiche d'un ticket (PG-05). */
-export const adresseFiche = (reference) => `/app/tickets/detail?ref=${encodeURIComponent(reference)}`;
+/** Adresse de la fiche (PG-05), avec retour vers l'accueil (DF-32 B9). */
+export const adresseFiche = (reference) => adresseFicheAvecRetour(reference, ADRESSES.accueil);
 
 /** Texte de la contestation d'une ligne à valider (RG-CLO-02). */
 export function texteContestation(ligne) {

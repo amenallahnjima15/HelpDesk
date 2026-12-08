@@ -173,7 +173,7 @@ test('vues /app/* : contenu masqué jusqu\'à la décision de la garde (data-acc
     '/app/admin/politiques-sla': 'Politiques SLA',
   };
   const etapes = {
-    '/app/tickets/detail': 10, '/app/tickets/action': 11,
+    '/app/tickets/action': 11,
     '/app/supervision': 12, '/app/rapports': 13, '/app/admin/utilisateurs': 14, '/app/admin/equipes': 14,
     '/app/admin/categories': 14, '/app/admin/politiques-sla': 14, '/app/profil': 15,
   };
@@ -182,7 +182,8 @@ test('vues /app/* : contenu masqué jusqu\'à la décision de la garde (data-acc
     const protege = /<body [^>]*data-acces="protege"/.test(html);
     assert.equal(protege, route.adresse.startsWith('/app/'), route.adresse);
     if (!route.adresse.startsWith('/app/')) continue;
-    assert.match(html, new RegExp(`<h1>${titres[route.adresse]}</h1>`), route.adresse);
+    // Titre provisoire de la vue ; la fiche le remplace par le titre du ticket (DF-32 D).
+    assert.match(html, new RegExp(`<h1( [^>]*)?>${titres[route.adresse]}</h1>`), route.adresse);
     if (etapes[route.adresse]) assert.match(html, new RegExp(`Cette page arrive à l'étape ${etapes[route.adresse]}\\.`), route.adresse);
   }
   assert.match(lire('/WEB-INF/vues/accueil.html'), /Bonjour, <span data-session-champ="prenom"><\/span>\./);

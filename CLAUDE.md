@@ -130,6 +130,13 @@ postman.
    pures du domaine (domaine/priorite.js, domaine/enumerations.js...) pour
    un aperçu pendant la saisie, à condition que le service recalcule tout
    à l'enregistrement ; la page n'accède toujours pas au magasin.
+12. Retour à la liste (DF-32 B9) : tout lien vers la fiche passe par
+   adresseFiche(référence, retour) (pages/tickets-liste.js), avec retour =
+   la page d'origine, requête comprise (la liste et l'accueil le
+   renseignent). La fiche le relit par lireRetourFiche
+   (pages/tickets-detail.js), nettoyé comme celui de la garde
+   (nettoyerRetour : chemin local sous /app/ seulement, jamais la fiche) ;
+   absent ou refusé : /app/tickets?vue=mes-demandes.
 
 ## Fin de chaque étape
 - Lance npm test et npm run verifier : tout doit passer.

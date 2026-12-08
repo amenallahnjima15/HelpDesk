@@ -1,0 +1,433 @@
+/*
+ * fiche-ticket.css — PG-05, fiche du ticket (étape 10, décision DF-32).
+ * Direction DF-05 :
+ * - bandeau en tête ; à partir de 1 024 px, panneaux « Engagements » et
+ *   « Qualification » à droite, contenu au centre ; en dessous, une seule
+ *   colonne : bandeau, engagements, qualification, contenu (B2) ;
+ * - le panneau Engagements est l'élément fort : deux jauges de même largeur,
+ *   l'échéance au même endroit (DF-14), le temps restant en grand ;
+ * - la couleur ne sert qu'aux états SLA (jauges, pastilles) ; tout le reste
+ *   est à l'encre ; panneaux séparés par des traits, aucune ombre hors du
+ *   menu « Autres actions » ; boutons d'action d'au moins 44 px ;
+ * - note interne : mention, icône et fond --surface sur la page --givre,
+ *   jamais la couleur.
+ */
+
+.fiche-ticket {
+  min-width: 0;
+}
+
+.fiche {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'bandeau'
+    'cote'
+    'principal';
+  gap: var(--espace-5);
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .fiche {
+    grid-template-columns: minmax(0, 1fr) calc(var(--espace-7) * 7);
+    grid-template-areas:
+      'bandeau bandeau'
+      'principal cote';
+    align-items: start;
+    column-gap: var(--espace-6);
+  }
+}
+
+/* ---------- Retour à la liste (B9) ---------- */
+
+.fiche-retour {
+  margin: 0;
+}
+
+.lien-retour {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espace-1);
+  min-height: calc(var(--espace-7) - var(--espace-1));
+  color: var(--encre);
+}
+
+/* ---------- Bandeau (B2) ---------- */
+
+.fiche-bandeau {
+  grid-area: bandeau;
+  display: grid;
+  gap: var(--espace-2);
+  min-width: 0;
+  padding-bottom: var(--espace-4);
+  border-bottom: 1px solid var(--trait);
+}
+
+.fiche-reference {
+  margin: 0;
+  font-size: var(--taille-note);
+  color: var(--ardoise);
+}
+
+.fiche-titre {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.fiche-marques {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-2) var(--espace-3);
+  margin: 0;
+}
+
+.fiche-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-2);
+  margin-top: var(--espace-2);
+}
+
+.action-formulaire {
+  display: contents;
+}
+
+.fiche-actions .bouton-principal,
+.fiche-actions .bouton-secondaire {
+  min-height: calc(var(--espace-7) - var(--espace-1));
+}
+
+/* ---------- Panneaux de côté ---------- */
+
+.fiche-cote {
+  grid-area: cote;
+  display: grid;
+  gap: var(--espace-5);
+  min-width: 0;
+}
+
+.fiche-panneau {
+  display: grid;
+  gap: var(--espace-4);
+  min-width: 0;
+}
+
+.fiche-panneau + .fiche-panneau {
+  padding-top: var(--espace-5);
+  border-top: 1px solid var(--trait);
+}
+
+.fiche-panneau-titre,
+.fiche-section-titre {
+  margin: 0;
+  font-size: var(--taille-sous-titre);
+}
+
+/* ---------- Engagements (B3) ---------- */
+
+.engagement {
+  display: grid;
+  gap: var(--espace-2);
+}
+
+.engagement + .engagement {
+  padding-top: var(--espace-4);
+  border-top: 1px solid var(--trait);
+}
+
+.engagement-titre {
+  margin: 0;
+  font-size: var(--taille-corps);
+  font-weight: var(--graisse-forte);
+}
+
+/* Temps restant ou retard en grand ; déjà lu dans l'aria-label de la jauge. */
+.engagement-temps {
+  margin: 0;
+  font-size: var(--taille-section);
+  font-weight: var(--graisse-titre);
+  line-height: var(--interligne-titre);
+}
+
+/* Les deux jauges occupent toute la largeur : l'échéance tombe au même endroit (DF-14). */
+.engagement .jauge-standard .jauge-graphique {
+  flex-basis: 100%;
+  min-width: 0;
+}
+
+.engagement .jauge-texte {
+  display: none;
+}
+
+/* Recalcul (toutes les 30 s, horloge) : seule l'ouverture est animée (B3). */
+.engagements[data-rafraichi] .jauge-remplissage {
+  animation: none;
+}
+
+.engagement-details,
+.qualification-liste {
+  display: grid;
+  gap: var(--espace-2);
+  margin: 0;
+}
+
+.engagement-details > div,
+.qualification-liste > div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--espace-3);
+  align-items: baseline;
+}
+
+.engagement-details dt,
+.qualification-liste dt {
+  font-size: var(--taille-note);
+  color: var(--ardoise);
+}
+
+.engagement-details dd,
+.qualification-liste dd {
+  justify-self: start;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.engagements-suspension {
+  padding-top: var(--espace-3);
+  border-top: 1px solid var(--trait);
+}
+
+.qualification-service {
+  color: var(--ardoise);
+}
+
+/* ---------- Contenu ---------- */
+
+.fiche-principal {
+  grid-area: principal;
+  display: grid;
+  gap: var(--espace-5);
+  min-width: 0;
+}
+
+.fiche-section {
+  display: grid;
+  gap: var(--espace-2);
+}
+
+.fiche-texte,
+.fil-texte {
+  margin: 0;
+  max-width: var(--largeur-lecture);
+  font-size: var(--taille-corps);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.fiche-solution {
+  padding-top: var(--espace-4);
+  border-top: 1px solid var(--trait);
+}
+
+.fiche-onglets {
+  min-width: 0;
+}
+
+/* À 360 px, les trois onglets tiennent sur la ligne sans défiler : les
+   compteurs, simple commodité, sont masqués en dessous de 480 px. */
+@media (max-width: 479.98px) {
+  .fiche-onglets .onglet {
+    padding-inline: var(--espace-2);
+  }
+
+  .fiche-onglets .onglets-liste {
+    gap: 0;
+  }
+
+  .fiche-onglets .onglet-compteur {
+    display: none;
+  }
+}
+
+.fiche-onglets .onglets-panneau {
+  display: grid;
+  gap: var(--espace-4);
+  padding-top: var(--espace-4);
+}
+
+.fiche-vide {
+  margin: 0;
+  color: var(--ardoise);
+}
+
+/* ---------- Fil des échanges (B5) ---------- */
+
+.fil,
+.interventions,
+.historique {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fil-element,
+.intervention,
+.historique-element {
+  display: grid;
+  gap: var(--espace-1);
+  padding: var(--espace-3) 0;
+  border-bottom: 1px solid var(--trait);
+}
+
+.fil-entete,
+.intervention-entete,
+.historique-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-1) var(--espace-3);
+  margin: 0;
+  font-size: var(--taille-note);
+  color: var(--ardoise);
+}
+
+.fil-auteur,
+.intervention-type {
+  font-weight: var(--graisse-forte);
+  color: var(--encre);
+}
+
+/* Note interne : mention, icône et fond légèrement différent du fond de page
+   (--givre) : la surface des panneaux, sans couleur. */
+.fil-element-interne {
+  padding-inline: var(--espace-3);
+  background-color: var(--surface);
+  border-radius: var(--rayon-controle);
+}
+
+.fil-interne {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espace-1);
+  font-weight: var(--graisse-forte);
+  color: var(--encre);
+}
+
+/* ---------- Interventions (B6) et historique (B7) ---------- */
+
+.temps-passe {
+  margin: 0;
+  font-weight: var(--graisse-forte);
+}
+
+.historique-action {
+  margin: 0;
+  font-weight: var(--graisse-forte);
+}
+
+.historique-statuts,
+.historique-detail {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.historique-detail {
+  color: var(--ardoise);
+}
+
+/* ---------- Formulaires ---------- */
+
+.formulaire-fiche {
+  display: grid;
+  gap: var(--espace-4);
+  padding-top: var(--espace-4);
+  border-top: 1px solid var(--trait);
+}
+
+.formulaire-fiche-titre {
+  margin: 0;
+  font-size: var(--taille-corps);
+}
+
+.formulaire-fiche .champ {
+  max-width: none;
+}
+
+.formulaire-fiche textarea.champ-controle {
+  min-height: calc(var(--espace-7) * 2);
+}
+
+.formulaire-fiche .champ-controle {
+  min-height: calc(var(--espace-7) - var(--espace-1));
+}
+
+.formulaire-grille {
+  display: grid;
+  gap: var(--espace-4);
+}
+
+/* Champs étirés à la même hauteur : leurs rangées restent en haut, les contrôles s'alignent. */
+.formulaire-grille .champ {
+  align-content: start;
+}
+
+@media (min-width: 768px) {
+  .formulaire-grille {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.case-note-interne {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-2);
+  min-height: calc(var(--espace-7) - var(--espace-1));
+}
+
+.case-note-interne input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+}
+
+.formulaire-fiche .champ-compteur {
+  justify-self: end;
+}
+
+.formulaire-fiche .formulaire-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-3);
+}
+
+.formulaire-fiche .formulaire-actions > * {
+  min-height: calc(var(--espace-7) - var(--espace-1));
+}
+
+/* Erreur : bordure épaisse et texte près du champ, jamais la couleur seule. */
+.formulaire-fiche .bloc-en-erreur .champ-controle {
+  border-width: 2px;
+  border-color: var(--erreur);
+}
+
+.fiche-clos {
+  margin: 0;
+  padding-top: var(--espace-4);
+  border-top: 1px solid var(--trait);
+  color: var(--ardoise);
+}
+
+.fiche-indisponible {
+  display: grid;
+  justify-items: start;
+  gap: var(--espace-3);
+}
+
+/* Un bloc masqué reste masqué, quelle que soit sa mise en page. */
+.fiche-ticket [hidden] {
+  display: none;
+}

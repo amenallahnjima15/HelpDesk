@@ -11,6 +11,7 @@
 //
 // Requêtes du catalogue 7.6 servies ici : Q02, Q03, Q04, Q05, Q12, Q13, Q14, Q16.
 // PG-04 (déclaration, DF-31) : formulaireDeclaration et declarer.
+// PG-05 (fiche, DF-32) : detail, commenter, enregistrerIntervention, agir.
 
 import {
   StatutTicket, Priorite, Impact, Urgence, TypeTicket, EtatSla, MotifAttente, MotifAnnulation,
@@ -65,6 +66,44 @@ export function compteConnecte(donnees, utilisateur) {
 /* ---------- Objets de vue ---------- */
 
 const texteDate = (iso) => (iso ? formaterDateHeure(iso) : null);
+
+/* ---------- Début d'une intervention : champ datetime-local, heure de Tunis (DF-32 B6) ---------- */
+
+// Le champ « Début » se saisit à la minute, en heure de Tunis (ENF-ERG-07) ;
+// le service le convertit en instant UTC (RG-TRA-05), comme le fera la
+// servlet en lisant le paramètre de la requête.
+const FORMAT_SAISIE = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Africa/Tunis', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+});
+const partiesTunis = (ms) => Object.fromEntries(FORMAT_SAISIE.formatToParts(ms).map(({ type, value }) => [type, value]));
+const MOTIF_SAISIE = /^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2})$/;
+
+/**
+ * Instant UTC -> valeur d'un champ datetime-local, heure de Tunis : « 2026-12-08T10:05 ».
+ * @param {string} iso
+ * @returns {string}
+ */
+export function versSaisieLocale(iso) {
+  const p = partiesTunis(Date.parse(iso));
+  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+}
+
+/**
+ * Valeur d'un champ datetime-local (heure de Tunis) -> instant ISO 8601 UTC ;
+ * null si la valeur est illisible ou n'existe pas (31 février, 25 h).
+ * @param {string} texte « AAAA-MM-JJThh:mm »
+ * @returns {string|null}
+ */
+export function depuisSaisieLocale(texte) {
+  const m = MOTIF_SAISIE.exec(String(texte ?? ''));
+  if (!m) return null;
+  const naif = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]));
+  if (!Number.isFinite(naif)) return null;
+  const p = partiesTunis(naif);
+  const decalage = Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day), Number(p.hour), Number(p.minute)) - naif;
+  const iso = new Date(naif - decalage).toISOString();
+  return versSaisieLocale(iso) === texte ? iso : null;
+}
 const nomComplet = (u) => `${u.prenom} ${u.nom}`;
 
 /**
@@ -167,6 +206,75 @@ function vueFiche(donnees, ticket, maintenant) {
 }
 
 const parIdCroissant = (a, b) => a.id - b.id;
+
+/* ---------- Fiche du ticket (PG-05, décision DF-32) ---------- */
+
+/** Actions de PG-06 lancées sans champ depuis la fiche, en POST direct (DF-32 B8). */
+export const ACTIONS_SANS_CHAMP = Object.freeze(['sAttribuer', 'prendreEnCharge']);
+
+/**
+ * Actions des fonctions complémentaires (DF-06) : requalifier (EF-QUA-04),
+ * transférer, escalader, lever l'escalade (EF-ESC-01 à 03), retirer et
+ * annuler (EF-TRT-08). Leur bouton porte data-complementaire (DF-32 B8).
+ */
+export const ACTIONS_COMPLEMENTAIRES = Object.freeze(['requalifier', 'transferer', 'escalader', 'leverEscalade', 'annuler']);
+
+/**
+ * Actions affichées sur la fiche (RG-STA-06, ENF-ERG-06) : exactement les
+ * actions de PG-06 que evaluerActions déclare permises, dans l'ordre de
+ * ACTIONS, avec leur libellé selon la transition (« Reprendre », « Retirer »).
+ * @param {object[]} actions résultat de evaluerActions
+ * @returns {{ action: string, libelle: string, transition: string|null, sansChamp: boolean, complementaire: boolean }[]}
+ */
+export function presenterActions(actions) {
+  return actions
+    .filter((a) => a.permise && ACTIONS[a.action]?.pg06)
+    .map((a) => ({
+      action: a.action,
+      libelle: a.libelle,
+      transition: a.transition,
+      sansChamp: ACTIONS_SANS_CHAMP.includes(a.action),
+      complementaire: ACTIONS_COMPLEMENTAIRES.includes(a.action),
+    }));
+}
+
+/** Constat d'un engagement (EF-SLA-04, DF-32 B3) : « Respecté, 09:12 », heure de Tunis. */
+export const texteConstat = (etatLibelle, date) => `${etatLibelle}, ${formaterHeure(date)}`;
+
+/** Libellé en mots courants d'une réponse de PG-04 (DF-32 B4). */
+const reponseEnMots = (question, code) => REPONSES_QUALIFICATION[question].find((r) => r.code === code)?.texte ?? null;
+
+/**
+ * Engagements de la fiche (EF-SLA-02, RG-ECH-04, DF-32 B3) : jauge de chaque
+ * engagement — prise en charge sans repère d'alerte (RG-SLA-05 n'en fixe que
+ * pour la résolution) —, constat une fois établi (EF-SLA-04), et réponses de
+ * la qualification en mots courants (B4).
+ */
+function engagementsDeFiche(donnees, ticket, fiche, maintenant) {
+  const chrono = donnees.historique
+    .filter((h) => h.ticketId === ticket.id)
+    .sort((a, b) => comparerInstants(a.dateAction, b.dateAction) || a.id - b.id);
+  const delaiP = ticket.delaiPriseEnChargeMin;
+  let consommeP = 0;
+  if (delaiP && ticket.datePriseEnCharge) consommeP = ticket.dureePriseEnChargeMin / delaiP;
+  else if (delaiP && fiche.priseEnCharge.tempsRestantMin !== null) consommeP = (delaiP - fiche.priseEnCharge.tempsRestantMin) / delaiP;
+  const constate = (e) => ['RESPECTE', 'NON_RESPECTE'].includes(e.etat) && e.date;
+  return {
+    ...fiche,
+    impactTexte: reponseEnMots('impact', ticket.impact),
+    urgenceTexte: reponseEnMots('urgence', ticket.urgence),
+    priseEnCharge: {
+      ...fiche.priseEnCharge,
+      constatTexte: constate(fiche.priseEnCharge) ? texteConstat(fiche.priseEnCharge.etatLibelle, fiche.priseEnCharge.date) : null,
+      jauge: { consomme: consommeP, seuil: null, segmentsSuspendus: [] },
+    },
+    resolution: {
+      ...fiche.resolution,
+      constatTexte: constate(fiche.resolution) ? texteConstat(fiche.resolution.etatLibelle, fiche.resolution.date) : null,
+      jauge: jaugeResolution(ticket, fiche, chrono, maintenant),
+    },
+  };
+}
 
 /* ---------- Recherche (Q03, Q04, Q05, Q16) ---------- */
 
@@ -706,14 +814,28 @@ export function creerServiceTickets({
             detail: h.detail,
           }));
       }
+      const actions = evaluerActions(ticket, u, contexteDomaine(donnees, maintenant));
+      const permise = (code) => actions.some((a) => a.action === code && a.permise);
       return {
-        ticket: vueFiche(donnees, ticket, maintenant),
+        ticket: engagementsDeFiche(donnees, ticket, vueFiche(donnees, ticket, maintenant), maintenant),
         commentaires,
         interventions,
         tempsPasseMin,
         tempsPasseTexte: tempsPasseMin === null ? null : formaterDuree(tempsPasseMin),
         historique,
-        actions: evaluerActions(ticket, u, contexteDomaine(donnees, maintenant)),
+        actions,
+        actionsFiche: presenterActions(actions),
+        // Formulaires de PG-05 (DF-32 B5, B6) : ouverts selon le domaine (RG-COM-02, RG-COM-03, RG-INT-02).
+        formulaireCommentaire: { ouvert: permise('commenter'), interneAutorise: permise('noterEnInterne'), clos: ['CLOS', 'ANNULE'].includes(ticket.statut) },
+        formulaireIntervention: permise('enregistrerIntervention')
+          ? {
+              // Bornes du début (RG-INT-03) en heure de Tunis, pour le champ datetime-local ; défaut : maintenant.
+              debutMin: versSaisieLocale(ticket.dateCreation),
+              debutMax: versSaisieLocale(maintenant),
+              debutDefaut: versSaisieLocale(maintenant),
+              types: options(TypeIntervention),
+            }
+          : null,
       };
     });
   }
@@ -823,10 +945,15 @@ export function creerServiceTickets({
    * @param {{ id: number }} utilisateur
    * @param {string} reference
    * @param {{ type: string, dateDebut: string, dureeMin: number|string, compteRendu: string }} saisie
+   *   dateDebut : valeur du champ datetime-local (heure de Tunis) ou instant ISO UTC
    * @returns {Promise<object>} fiche du ticket
    */
-  function enregistrerIntervention(utilisateur, reference, saisie) {
-    return serveur.appeler(() => ecrire(utilisateur, reference, 'enregistrerIntervention', saisie));
+  function enregistrerIntervention(utilisateur, reference, saisie = {}) {
+    // Début saisi dans le champ de la fiche (heure de Tunis) : converti en UTC ;
+    // un instant ISO est accepté tel quel ; illisible -> vide, refusé par le domaine.
+    const brut = String(saisie.dateDebut ?? '');
+    const dateDebut = MOTIF_SAISIE.test(brut) ? depuisSaisieLocale(brut) ?? '' : saisie.dateDebut;
+    return serveur.appeler(() => ecrire(utilisateur, reference, 'enregistrerIntervention', { ...saisie, dateDebut }));
   }
 
   /**

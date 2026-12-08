@@ -50,8 +50,17 @@ const LIGNES_SQUELETTE = 5;
 export const texteEchecMiseAJour = (heure) => `Mise à jour impossible ; liste calculée à ${heure}.`;
 export const texteAttribution = (fiche) => `Ticket ${fiche.reference} attribué : il passe ${fiche.statutLibelle}.`;
 
-/** Adresse de la fiche d'un ticket (PG-05). */
-export const adresseFiche = (reference) => `/app/tickets/detail?ref=${encodeURIComponent(reference)}`;
+/**
+ * Adresse de la fiche d'un ticket (PG-05) ; « retour » mémorise la page
+ * d'origine, requête comprise : le lien « Retour à la liste » de la fiche y
+ * ramène, filtres compris (DF-32 B9). Seule fabrique d'adresse de fiche.
+ * @param {string} reference
+ * @param {string|null} [retour] chemin d'origine (liste, accueil)
+ */
+export function adresseFiche(reference, retour = null) {
+  const base = `/app/tickets/detail?ref=${encodeURIComponent(reference)}`;
+  return retour ? `${base}&retour=${encodeURIComponent(retour)}` : base;
+}
 
 const cheminCourant = () => `${location.pathname}${location.search}`;
 const $ = (selecteur, racine = document) => racine.querySelector(selecteur);
@@ -214,7 +223,7 @@ function remplirLigne(ligne) {
   const champ = (nom) => $(`[data-champ="${nom}"]`, tr);
   const emplacement = (nom) => $(`[data-emplacement="${nom}"]`, tr);
 
-  champ('lien').href = adresseFiche(ligne.reference);
+  champ('lien').href = adresseFiche(ligne.reference, cheminCourant());
   champ('reference').textContent = ligne.reference;
   champ('titre').textContent = ligne.titre;
   if (ligne.escalade) emplacement('escalade').replaceWith(creerMarqueEscalade());
@@ -348,7 +357,7 @@ function brancherAttribution(utilisateur) {
     try {
       const fiche = await agir(utilisateur, reference, formulaire.elements.namedItem('action').value, { versionAttendue });
       session.deposerMessage('confirmation', texteAttribution(fiche));
-      location.assign(adresseFiche(fiche.reference));
+      location.assign(adresseFiche(fiche.reference, cheminCourant()));
     } catch (erreur) {
       if (erreur?.code === 'SERVEUR_INDISPONIBLE') {
         definirEnCours(bouton, false);

@@ -7,13 +7,275 @@
   <link rel="stylesheet" href="/ressources/css/principal.css">
   <script type="module" src="/ressources/js/app.js"></script>
 </head>
+<!--
+  PG-05 — Fiche du ticket (EF-TIC-06, EF-TRT-03 à 07, EF-SLA-02 à 04,
+  EF-HIS-02), décision DF-32. Future detail.jsp, servie par TicketDetailServlet
+  (Q02, Q12, Q13, Q14 en un seul appel du service, E8) :
+  - référence absente, inconnue ou hors périmètre -> /erreur/404, même
+    réponse dans tous les cas (RG-TIC-07, TF-06) ;
+  - blocs réservés au support [data-roles] (futur <c:if> sur le rôle) :
+    onglets Interventions et Historique, case « Note interne » (RG-COM-02,
+    RG-INT-07, RG-TRA-06) ; blocs selon le statut ou l'action permise
+    (futur <c:if> sur l'objet de vue) : solution, formulaires, actions ;
+  - lignes du fil, des interventions et de l'historique, et boutons
+    d'action : <template> clonés et remplis par textContent ou par attribut
+    (futurs <c:forEach> et <c:out>, ENF-SEC-05) ;
+  - chaque formulaire porte la version lue (RG-TIC-08) ; chaque POST est
+    suivi d'une redirection vers la fiche et d'un message unique (7.4, E5).
+  Aucune règle ici : états, actions permises et contrôles viennent du
+  service (detail, commenter, enregistrerIntervention, agir).
+-->
 <body data-page="tickets-detail" data-acces="protege">
   <!--#include file="/WEB-INF/vues/commun/entete.html" -->
 
-  <main class="contenu" id="contenu" tabindex="-1">
+  <main class="contenu fiche-ticket" id="contenu" tabindex="-1">
     <!--#include file="/WEB-INF/vues/commun/messages.html" -->
-    <h1>Fiche du ticket</h1>
-    <p class="contenu-a-venir">Cette page arrive à l'étape 10.</p>
+
+    <!-- Retour à la liste d'origine (DF-32 B9) : href écrit par le contrôleur d'après « retour ». -->
+    <p class="fiche-retour">
+      <a class="lien-retour" href="/app/tickets?vue=mes-demandes" data-retour>
+        <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-gauche"></use></svg>
+        Retour à la liste
+      </a>
+    </p>
+
+    <!-- Chargement impossible (panne simulée) : message écrit par le contrôleur. -->
+    <div class="fiche-indisponible" data-indisponible hidden>
+      <div class="message message-erreur" role="alert" data-indisponible-message></div>
+      <button type="button" class="bouton-secondaire" data-reessayer>Réessayer</button>
+    </div>
+
+    <!-- Masquée jusqu'au rendu : aucun libellé vide pendant le chargement. -->
+    <div class="fiche" data-fiche aria-busy="true" hidden>
+      <!-- Bandeau (B2) : référence, titre, type, priorité, statut, escalade, actions. -->
+      <header class="fiche-bandeau">
+        <p class="fiche-reference chiffres" data-champ="reference"></p>
+        <h1 class="fiche-titre" data-champ="titre">Fiche du ticket</h1>
+        <p class="fiche-marques">
+          <span data-emplacement="type"></span>
+          <span data-emplacement="priorite"></span>
+          <span data-emplacement="statut"></span>
+          <span data-emplacement="escalade"></span>
+        </p>
+        <!-- Actions permises seulement (RG-STA-06, ENF-ERG-06, B8). -->
+        <div class="fiche-actions" data-actions></div>
+      </header>
+
+      <!-- Panneaux de côté : à droite à partir de 1 024 px, sous le bandeau en dessous (B2). -->
+      <div class="fiche-cote">
+        <section class="fiche-panneau engagements" aria-labelledby="engagements-titre" data-engagements>
+          <h2 class="fiche-panneau-titre" id="engagements-titre">Engagements</h2>
+
+          <div class="engagement" data-engagement="priseEnCharge">
+            <h3 class="engagement-titre">Prise en charge</h3>
+            <!-- En grand : temps restant ou retard ; une fois constaté, le constat (« Respecté, 09:12 », B3). -->
+            <p class="engagement-temps chiffres" aria-hidden="true" data-champ="temps"></p>
+            <div class="engagement-jauge" data-emplacement="jauge"></div>
+            <dl class="engagement-details">
+              <div><dt>Échéance</dt><dd class="chiffres" data-champ="echeance"></dd></div>
+              <div><dt>État</dt><dd><span data-emplacement="etat"></span></dd></div>
+            </dl>
+          </div>
+
+          <div class="engagement" data-engagement="resolution">
+            <h3 class="engagement-titre">Résolution</h3>
+            <p class="engagement-temps chiffres" aria-hidden="true" data-champ="temps"></p>
+            <div class="engagement-jauge" data-emplacement="jauge"></div>
+            <dl class="engagement-details">
+              <div><dt>Échéance</dt><dd class="chiffres" data-champ="echeance"></dd></div>
+              <div><dt>État</dt><dd><span data-emplacement="etat"></span></dd></div>
+            </dl>
+          </div>
+
+          <dl class="engagement-details engagements-suspension">
+            <div><dt>Suspensions cumulées</dt><dd class="chiffres" data-champ="suspension"></dd></div>
+            <!-- Motif d'attente en cours (statut En attente seulement). -->
+            <div data-bloc-attente hidden><dt>Motif d'attente</dt><dd data-champ="motifAttente"></dd></div>
+          </dl>
+        </section>
+
+        <section class="fiche-panneau qualification" aria-labelledby="qualification-titre">
+          <h2 class="fiche-panneau-titre" id="qualification-titre">Qualification</h2>
+          <dl class="qualification-liste">
+            <div><dt>Catégorie</dt><dd data-champ="categorie"></dd></div>
+            <div><dt>Qui est touché ?</dt><dd data-champ="impact"></dd></div>
+            <div><dt>Blocage du travail</dt><dd data-champ="urgence"></dd></div>
+            <div><dt>Demandeur</dt><dd><span data-champ="demandeur"></span> <span class="qualification-service" data-champ="service"></span></dd></div>
+            <div><dt>Équipe</dt><dd data-champ="equipe"></dd></div>
+            <div><dt>Technicien</dt><dd data-champ="technicien"></dd></div>
+          </dl>
+        </section>
+      </div>
+
+      <div class="fiche-principal">
+        <section class="fiche-section" aria-labelledby="description-titre">
+          <h2 class="fiche-section-titre" id="description-titre">Description</h2>
+          <p class="fiche-texte" data-champ="description"></p>
+        </section>
+
+        <!-- Solution, si le ticket est résolu ou clos (RG-COM-05). -->
+        <section class="fiche-section fiche-solution" aria-labelledby="solution-titre" data-bloc-solution hidden>
+          <h2 class="fiche-section-titre" id="solution-titre">Solution</h2>
+          <p class="fiche-texte" data-champ="solution"></p>
+        </section>
+
+        <!-- Onglets (B2, D) : l'onglet actif est gardé dans l'adresse (#echanges, #interventions, #historique). -->
+        <div class="fiche-onglets">
+          <div class="onglets-liste" role="tablist" aria-label="Suivi du ticket" data-onglets>
+            <button type="button" class="onglet" role="tab" id="onglet-echanges" aria-controls="panneau-echanges" aria-selected="true" data-onglet="echanges">Échanges <span class="onglet-compteur chiffres" data-compteur="echanges"></span></button>
+            <button type="button" class="onglet" role="tab" id="onglet-interventions" aria-controls="panneau-interventions" aria-selected="false" data-onglet="interventions" data-roles="TECHNICIEN RESPONSABLE">Interventions <span class="onglet-compteur chiffres" data-compteur="interventions"></span></button>
+            <button type="button" class="onglet" role="tab" id="onglet-historique" aria-controls="panneau-historique" aria-selected="false" data-onglet="historique" data-roles="TECHNICIEN RESPONSABLE">Historique <span class="onglet-compteur chiffres" data-compteur="historique"></span></button>
+          </div>
+
+          <!-- Échanges (B5) : du plus ancien au plus récent ; notes internes pour le support seulement. -->
+          <div class="onglets-panneau" role="tabpanel" id="panneau-echanges" aria-labelledby="onglet-echanges" tabindex="0">
+            <ol class="fil" data-fil></ol>
+            <p class="fiche-vide" data-fil-vide hidden>Aucun échange pour le moment.</p>
+
+            <form class="formulaire-fiche" method="post" action="/app/tickets/commentaires" novalidate data-formulaire-commentaire hidden>
+              <input type="hidden" name="ref" data-champ-ref>
+              <input type="hidden" name="versionAttendue" data-champ-version>
+              <div class="champ" data-bloc="contenu">
+                <label for="commentaire-contenu">Votre commentaire</label>
+                <textarea class="champ-controle" id="commentaire-contenu" name="contenu" rows="4" data-compteur-max="4000" data-compteur="commentaire-compteur" aria-describedby="commentaire-compteur commentaire-erreur"></textarea>
+                <p class="champ-compteur" id="commentaire-compteur"></p>
+                <p class="champ-erreur" id="commentaire-erreur" data-erreur-champ="contenu" hidden></p>
+              </div>
+              <!-- Case réservée au support (RG-COM-02). -->
+              <div class="case-note-interne" data-roles="TECHNICIEN RESPONSABLE" data-bloc-interne>
+                <input type="checkbox" id="commentaire-interne" name="interne" value="oui">
+                <label for="commentaire-interne">Note interne, invisible du demandeur</label>
+              </div>
+              <div class="formulaire-actions">
+                <button type="submit" class="bouton-principal" data-envoi>Publier</button>
+              </div>
+            </form>
+            <!-- Ticket clos ou annulé (RG-COM-03, RG-STA-03). -->
+            <p class="fiche-clos" data-commentaire-clos hidden>Ce ticket est clos : il n'accepte plus de commentaire.</p>
+          </div>
+
+          <!-- Interventions (B6, RG-INT-06, RG-INT-07). -->
+          <div class="onglets-panneau" role="tabpanel" id="panneau-interventions" aria-labelledby="onglet-interventions" tabindex="0" data-roles="TECHNICIEN RESPONSABLE" hidden>
+            <ol class="interventions" data-interventions></ol>
+            <p class="fiche-vide" data-interventions-vide hidden>Aucune intervention enregistrée.</p>
+            <p class="temps-passe">Temps passé : <span class="chiffres" data-champ="tempsPasse"></span></p>
+
+            <!-- Technicien affecté, ticket En cours (RG-INT-02). -->
+            <form class="formulaire-fiche" method="post" action="/app/tickets/interventions" novalidate data-formulaire-intervention hidden>
+              <h3 class="formulaire-fiche-titre">Nouvelle intervention</h3>
+              <input type="hidden" name="ref" data-champ-ref>
+              <input type="hidden" name="versionAttendue" data-champ-version>
+              <div class="formulaire-grille">
+                <div class="champ" data-bloc="type">
+                  <label for="intervention-type">Type</label>
+                  <span class="champ-select">
+                    <select class="champ-controle" id="intervention-type" name="type" data-types aria-describedby="intervention-type-erreur">
+                      <option value="">Choisissez un type</option>
+                    </select>
+                    <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg>
+                  </span>
+                  <p class="champ-erreur" id="intervention-type-erreur" data-erreur-champ="type" hidden></p>
+                </div>
+                <div class="champ" data-bloc="dateDebut">
+                  <label for="intervention-debut">Début</label>
+                  <input class="champ-controle chiffres" type="datetime-local" id="intervention-debut" name="dateDebut" aria-describedby="intervention-debut-aide intervention-debut-erreur">
+                  <p class="champ-aide" id="intervention-debut-aide">Entre la création du ticket et maintenant.</p>
+                  <p class="champ-erreur" id="intervention-debut-erreur" data-erreur-champ="dateDebut" hidden></p>
+                </div>
+                <div class="champ" data-bloc="dureeMin">
+                  <label for="intervention-duree">Durée en minutes</label>
+                  <input class="champ-controle chiffres" type="number" id="intervention-duree" name="dureeMin" min="1" max="1440" step="1" inputmode="numeric" aria-describedby="intervention-duree-aide intervention-duree-erreur">
+                  <p class="champ-aide" id="intervention-duree-aide">De 1 à 1 440 minutes.</p>
+                  <p class="champ-erreur" id="intervention-duree-erreur" data-erreur-champ="dureeMin" hidden></p>
+                </div>
+              </div>
+              <div class="champ" data-bloc="compteRendu">
+                <label for="intervention-compte-rendu">Compte rendu</label>
+                <textarea class="champ-controle" id="intervention-compte-rendu" name="compteRendu" rows="4" data-compteur-max="2000" data-compteur="intervention-compteur" aria-describedby="intervention-compteur intervention-compte-rendu-erreur"></textarea>
+                <p class="champ-compteur" id="intervention-compteur"></p>
+                <p class="champ-erreur" id="intervention-compte-rendu-erreur" data-erreur-champ="compteRendu" hidden></p>
+              </div>
+              <div class="formulaire-actions">
+                <button type="submit" class="bouton-principal" data-envoi>Enregistrer l'intervention</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Historique (B7, RG-TRA-06) : du plus récent au plus ancien. -->
+          <div class="onglets-panneau" role="tabpanel" id="panneau-historique" aria-labelledby="onglet-historique" tabindex="0" data-roles="TECHNICIEN RESPONSABLE" hidden>
+            <ol class="historique" data-historique></ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modèles : clonés et remplis par textContent ou par attribut (ENF-SEC-05). -->
+    <template data-modele="commentaire">
+      <li class="fil-element">
+        <p class="fil-entete">
+          <span class="fil-auteur" data-champ="auteur"></span>
+          <time class="fil-date chiffres" data-champ="date"></time>
+          <span class="fil-interne" data-bloc-note-interne hidden>
+            <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#barre-oblique"></use></svg>
+            Note interne
+          </span>
+        </p>
+        <p class="fil-texte" data-champ="contenu"></p>
+      </li>
+    </template>
+
+    <template data-modele="intervention">
+      <li class="intervention">
+        <p class="intervention-entete">
+          <span class="intervention-type" data-champ="type"></span>
+          <span class="chiffres" data-champ="debut"></span>
+          <span class="chiffres" data-champ="duree"></span>
+          <span data-champ="technicien"></span>
+        </p>
+        <p class="fil-texte" data-champ="compteRendu"></p>
+      </li>
+    </template>
+
+    <template data-modele="historique">
+      <li class="historique-element">
+        <p class="historique-entete">
+          <time class="chiffres" data-champ="date"></time>
+          <span data-champ="auteur"></span>
+        </p>
+        <p class="historique-action" data-champ="action"></p>
+        <p class="historique-statuts" data-bloc-statuts hidden><span data-champ="statutAvant"></span> → <span data-champ="statutApres"></span></p>
+        <p class="historique-detail" data-champ="detail"></p>
+      </li>
+    </template>
+
+    <!-- Action sans champ : POST direct avec la version lue (B8, RG-TIC-08). -->
+    <template data-modele="action-formulaire">
+      <form class="action-formulaire" method="post" action="/app/tickets/action" data-formulaire-action>
+        <input type="hidden" name="ref" data-champ="ref">
+        <input type="hidden" name="action" data-champ="action">
+        <input type="hidden" name="versionAttendue" data-champ="version">
+        <button type="submit" class="bouton-principal" data-champ="libelle"></button>
+      </form>
+    </template>
+
+    <!-- Action à champs : lien vers PG-06 (étape 11). -->
+    <template data-modele="action-lien">
+      <a class="bouton-secondaire" data-champ="lien"></a>
+    </template>
+
+    <template data-modele="autres-actions">
+      <div class="menu fiche-autres-actions">
+        <button type="button" class="bouton-secondaire" id="autres-actions-bouton" aria-haspopup="menu" aria-expanded="false" aria-controls="autres-actions-menu">
+          Autres actions
+          <svg class="icone menu-chevron" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg>
+        </button>
+        <ul class="menu-liste" role="menu" id="autres-actions-menu" aria-labelledby="autres-actions-bouton" hidden data-autres-actions></ul>
+      </div>
+    </template>
+
+    <template data-modele="menu-lien">
+      <li role="none"><a class="menu-element" role="menuitem" tabindex="-1" data-champ="lien"></a></li>
+    </template>
   </main>
 
   <!--#include file="/WEB-INF/vues/commun/pied.html" -->
