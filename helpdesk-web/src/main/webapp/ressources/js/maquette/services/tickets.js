@@ -13,7 +13,7 @@
 // PG-04 (déclaration, DF-31) : formulaireDeclaration et declarer.
 // PG-05 (fiche, DF-32) : detail, commenter, enregistrerIntervention, agir.
 // PG-06 (actions, DF-33) : formulaireAction, agir ; charge des techniciens
-// par la sélection de Q11 (supervision.js).
+// par la sélection de Q11 (selections.js).
 
 import {
   StatutTicket, Priorite, Impact, Urgence, TypeTicket, EtatSla, MotifAttente, MotifAnnulation,
@@ -30,7 +30,7 @@ import { contexteDomaine, enregistrerResultat } from '../donnees/jeu-demonstrati
 import { serveur as serveurParDefaut } from '../serveur.js';
 import { horloge as horlogeParDefaut } from '../horloge.js';
 import { changements as changementsParDefaut } from '../changements.js';
-import { chargesTechniciens } from './supervision.js';
+import { chargesTechniciens, vuePersonne, nomComplet } from './selections.js';
 
 /** Lignes par page des listes (EF-TIC-03, 9.1). */
 export const LIGNES_PAR_PAGE = 20;
@@ -107,17 +107,8 @@ export function depuisSaisieLocale(texte) {
   const iso = new Date(naif - decalage).toISOString();
   return versSaisieLocale(iso) === texte ? iso : null;
 }
-const nomComplet = (u) => `${u.prenom} ${u.nom}`;
-
-/**
- * Personne affichée : identifiant, nom complet, rôle ; null si absente.
- * @param {object} donnees
- * @param {number|null} id
- */
-export function vuePersonne(donnees, id) {
-  const u = donnees.utilisateurs.find((x) => x.id === id);
-  return u ? { id: u.id, nomComplet: nomComplet(u), role: u.role, roleLibelle: Role[u.role], service: u.service ?? null } : null;
-}
+/** Personne affichée (selections.js) : réexportée pour les autres services. */
+export { vuePersonne };
 
 /** Engagement : échéance, état, temps restant ou retard (RG-ECH-01 à 04). */
 function engagement(echeance, etat, minutes, date) {
@@ -962,6 +953,12 @@ export function creerServiceTickets({
       const maintenant = horloge.maintenant();
       const evaluee = evaluerActions(ticket, u, contexteDomaine(donnees, maintenant)).find((a) => a.action === code);
       if (!evaluee.permise) throw refus(CODE_ACTION_NON_PERMISE, evaluee.raison.regle, evaluee.raison.message);
+      // DF-41 : fonction complémentaire ouverte par son adresse, réglage décoché
+      // (DF-06) : ni 403 ni rappel ; la page montre son titre, une phrase et le
+      // retour à la fiche. Les permissions restent contrôlées avant.
+      if (ACTIONS_COMPLEMENTAIRES.includes(code) && magasin.reglages.lire().complementaires === false) {
+        return { action: code, libelle: evaluee.libelle, transition: evaluee.transition, complementaire: true, masquee: true };
+      }
       const rappel = engagementsDeFiche(donnees, ticket, vueFiche(donnees, ticket, maintenant), maintenant);
       const parametres = { delaiValidationJours: donnees.parametres?.delaiValidationJours ?? 7 };
       const choix = {};
@@ -1013,6 +1010,7 @@ export function creerServiceTickets({
         transition: evaluee.transition,
         sansChamp: ACTIONS_SANS_CHAMP.includes(code) || code === 'cloturerOffice',
         complementaire: ACTIONS_COMPLEMENTAIRES.includes(code),
+        masquee: false,
         rappel,
         version: ticket.version,
         consequence: texteConsequence(code, evaluee.transition, rappel, parametres),

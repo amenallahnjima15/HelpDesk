@@ -7,13 +7,294 @@
   <link rel="stylesheet" href="/ressources/css/principal.css">
   <script type="module" src="/ressources/js/app.js"></script>
 </head>
+<!--
+  PG-07 — Supervision (CU-09), décision DF-34. Future supervision.jsp, servie
+  par SupervisionServlet (responsable seulement, 7.3) :
+  - tout est calculé à l'affichage, en un seul appel (Q06 à Q11, Q17, E8) ;
+  - ordre des blocs (B1) : escaladés en tête (RG-ESC-07), compteurs statut ×
+    priorité, cinq files, charge par technicien, politiques SLA en lecture ;
+  - chaque file a son ancre (#escalades, #retard-prise-en-charge, #a-risque,
+    #depasses, #non-affectes, #validations-echues), son nombre, au plus 20
+    lignes et son lien vers la liste complète (B3) ;
+  - lignes des tableaux : <template> clonés et remplis par textContent ou par
+    attribut (futurs <c:forEach> et <c:out>, ENF-SEC-05) ;
+  - filtre par équipe en GET (B7) ; files des escaladés et des validations
+    échues : fonctions complémentaires (data-complementaire, B8).
+  Aucune règle ici : sélections, nombres et adresses viennent du service
+  (tableauSupervision).
+-->
 <body data-page="supervision" data-acces="protege">
   <!--#include file="/WEB-INF/vues/commun/entete.html" -->
 
-  <main class="contenu" id="contenu" tabindex="-1">
+  <main class="contenu supervision" id="contenu" tabindex="-1">
     <!--#include file="/WEB-INF/vues/commun/messages.html" -->
-    <h1>Supervision</h1>
-    <p class="contenu-a-venir">Cette page arrive à l'étape 12.</p>
+
+    <div class="supervision-tete">
+      <div class="supervision-titres">
+        <h1>Supervision</h1>
+        <p class="supervision-calcul" data-calcul></p>
+      </div>
+      <!-- Filtre par équipe (PG-07, B7) : GET, paramètre equipe. -->
+      <form class="supervision-filtre" method="get" action="/app/supervision" data-filtre>
+        <div class="champ">
+          <label for="supervision-equipe">Équipe</label>
+          <span class="champ-select">
+            <select class="champ-controle" id="supervision-equipe" name="equipe" data-equipes>
+              <option value="">Toutes les équipes</option>
+            </select>
+            <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg>
+          </span>
+        </div>
+        <button type="submit" class="bouton-secondaire">Filtrer</button>
+      </form>
+    </div>
+
+    <!-- Équipe inconnue (B7) : le filtre n'est pas appliqué. -->
+    <div class="message supervision-avertissement" role="status" data-equipe-inconnue hidden>
+      <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#information"></use></svg>
+      <p data-champ="equipeInconnue"></p>
+    </div>
+
+    <!-- Échec du premier chargement : message écrit par le contrôleur. -->
+    <div class="supervision-indisponible" data-indisponible hidden>
+      <div class="message message-erreur" role="alert" data-indisponible-message></div>
+      <button type="button" class="bouton-secondaire" data-reessayer>Réessayer</button>
+    </div>
+
+    <div class="supervision-corps" data-corps aria-busy="true" hidden>
+
+      <!-- ===== Escaladés, en tête (RG-ESC-07) ; fonction C (EF-ESC-03) ===== -->
+      <section class="file" id="escalades" data-file="escalades" aria-labelledby="file-escalades-titre" data-complementaire>
+        <div class="file-tete">
+          <h2 id="file-escalades-titre">Escaladés <span class="file-nombre chiffres" data-nombre></span></h2>
+          <a class="file-lien" data-lien hidden></a>
+        </div>
+        <div class="tableau-cadre">
+          <table class="tableau file-tableau">
+            <caption class="visuellement-masque">Tickets escaladés, du plus ancien au plus récent</caption>
+            <thead>
+              <tr><th scope="col">Ticket</th><th scope="col">Priorité</th><th scope="col">Statut</th><th scope="col" data-secondaire>Équipe</th><th scope="col" data-secondaire>Technicien</th><th scope="col">Échéance de résolution</th></tr>
+            </thead>
+            <tbody data-lignes></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== Compteurs des tickets actifs, statut × priorité (Q10, EF-SUP-04, B2) ===== -->
+      <section class="supervision-bloc" aria-labelledby="compteurs-titre">
+        <h2 id="compteurs-titre">Tickets actifs</h2>
+        <div class="tableau-cadre compteurs-cadre">
+          <table class="tableau compteurs-tableau" data-compteurs>
+            <caption class="visuellement-masque">Tickets actifs par statut et par priorité</caption>
+            <thead>
+              <tr>
+                <th scope="col">Statut</th>
+                <th scope="col" class="tableau-nombre">Critique</th>
+                <th scope="col" class="tableau-nombre">Haute</th>
+                <th scope="col" class="tableau-nombre">Moyenne</th>
+                <th scope="col" class="tableau-nombre">Basse</th>
+                <th scope="col" class="tableau-nombre">Total</th>
+              </tr>
+            </thead>
+            <tbody data-lignes></tbody>
+            <tfoot data-totaux></tfoot>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== En retard de prise en charge (Q08, RG-ECH-05) ===== -->
+      <section class="file" id="retard-prise-en-charge" data-file="retard-prise-en-charge" aria-labelledby="file-retard-titre">
+        <div class="file-tete">
+          <h2 id="file-retard-titre">En retard de prise en charge <span class="file-nombre chiffres" data-nombre></span></h2>
+          <a class="file-lien" data-lien hidden></a>
+        </div>
+        <div class="tableau-cadre">
+          <table class="tableau file-tableau">
+            <caption class="visuellement-masque">Tickets Nouveau ou Affecté dont l'échéance de prise en charge est dépassée, le plus en retard en premier</caption>
+            <thead>
+              <tr><th scope="col">Ticket</th><th scope="col">Priorité</th><th scope="col">Statut</th><th scope="col" data-secondaire>Équipe</th><th scope="col" data-secondaire>Technicien</th><th scope="col">Échéance de prise en charge</th><th scope="col">Action</th></tr>
+            </thead>
+            <tbody data-lignes></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== À risque (Q06, RG-ECH-05) ===== -->
+      <section class="file" id="a-risque" data-file="a-risque" aria-labelledby="file-a-risque-titre">
+        <div class="file-tete">
+          <h2 id="file-a-risque-titre">À risque <span class="file-nombre chiffres" data-nombre></span></h2>
+          <a class="file-lien" data-lien hidden></a>
+        </div>
+        <div class="tableau-cadre">
+          <table class="tableau file-tableau">
+            <caption class="visuellement-masque">Tickets à risque, le plus proche de l'échéance en premier</caption>
+            <thead>
+              <tr><th scope="col">Ticket</th><th scope="col">Priorité</th><th scope="col">Statut</th><th scope="col" data-secondaire>Équipe</th><th scope="col" data-secondaire>Technicien</th><th scope="col">Échéance de résolution</th></tr>
+            </thead>
+            <tbody data-lignes></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== Dépassés (Q07, RG-ECH-05) ===== -->
+      <section class="file" id="depasses" data-file="depasses" aria-labelledby="file-depasses-titre">
+        <div class="file-tete">
+          <h2 id="file-depasses-titre">Dépassés <span class="file-nombre chiffres" data-nombre></span></h2>
+          <a class="file-lien" data-lien hidden></a>
+        </div>
+        <div class="tableau-cadre">
+          <table class="tableau file-tableau">
+            <caption class="visuellement-masque">Tickets dont l'échéance de résolution est dépassée, le plus en retard en premier</caption>
+            <thead>
+              <tr><th scope="col">Ticket</th><th scope="col">Priorité</th><th scope="col">Statut</th><th scope="col" data-secondaire>Équipe</th><th scope="col" data-secondaire>Technicien</th><th scope="col">Échéance de résolution</th></tr>
+            </thead>
+            <tbody data-lignes></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== Non affectés (EF-SUP-02) ===== -->
+      <section class="file" id="non-affectes" data-file="non-affectes" aria-labelledby="file-non-affectes-titre">
+        <div class="file-tete">
+          <h2 id="file-non-affectes-titre">Non affectés <span class="file-nombre chiffres" data-nombre></span></h2>
+          <a class="file-lien" data-lien hidden></a>
+        </div>
+        <div class="tableau-cadre">
+          <table class="tableau file-tableau">
+            <caption class="visuellement-masque">Tickets Nouveau sans technicien, par échéance de prise en charge</caption>
+            <thead>
+              <tr><th scope="col">Ticket</th><th scope="col">Priorité</th><th scope="col">Statut</th><th scope="col" data-secondaire>Équipe</th><th scope="col" data-secondaire>Technicien</th><th scope="col">Échéance de prise en charge</th><th scope="col">Action</th></tr>
+            </thead>
+            <tbody data-lignes></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== Résolus dont la validation est échue (Q17, RG-CLO-07) ; fonction C ===== -->
+      <section class="file" id="validations-echues" data-file="validations-echues" aria-labelledby="file-validations-titre" data-complementaire>
+        <div class="file-tete">
+          <h2 id="file-validations-titre">Résolus dont la validation est échue <span class="file-nombre chiffres" data-nombre></span></h2>
+          <a class="file-lien" data-lien hidden></a>
+        </div>
+        <div class="tableau-cadre">
+          <table class="tableau file-tableau">
+            <caption class="visuellement-masque">Tickets résolus dont le délai de validation est échu, du plus ancien au plus récent</caption>
+            <thead>
+              <tr><th scope="col">Ticket</th><th scope="col">Priorité</th><th scope="col">Statut</th><th scope="col" data-secondaire>Équipe</th><th scope="col" data-secondaire>Technicien</th><th scope="col">Limite de validation</th><th scope="col">Action</th></tr>
+            </thead>
+            <tbody data-lignes></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== Charge par technicien (Q11, EF-SUP-03, RG-AFF-06, B5) ===== -->
+      <section class="supervision-bloc" aria-labelledby="charge-titre">
+        <h2 id="charge-titre">Charge par technicien</h2>
+        <p class="supervision-aide">La charge compte les tickets Affecté, En cours, En attente et Rouvert.</p>
+        <!-- Sous 768 px, le tableau défile dans son propre cadre (ENF-RSP-02). -->
+        <div class="tableau-cadre charge-cadre" tabindex="0" role="region" aria-labelledby="charge-titre">
+          <table class="tableau charge-tableau" data-charge>
+            <caption class="visuellement-masque">Charge par technicien, par équipe puis par nom</caption>
+            <thead>
+              <tr>
+                <th scope="col">Technicien</th>
+                <th scope="col">Équipe</th>
+                <th scope="col" class="tableau-nombre">Affectés</th>
+                <th scope="col" class="tableau-nombre">En cours</th>
+                <th scope="col" class="tableau-nombre">En attente</th>
+                <th scope="col" class="tableau-nombre">Rouverts</th>
+                <th scope="col" class="tableau-nombre">Total</th>
+                <th scope="col" class="tableau-nombre">À risque</th>
+                <th scope="col" class="tableau-nombre">Dépassés</th>
+              </tr>
+            </thead>
+            <tbody data-lignes></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== Politiques SLA en vigueur, en lecture (RG-SLA-01, B6) ===== -->
+      <section class="supervision-bloc" aria-labelledby="politiques-titre">
+        <h2 id="politiques-titre">Politiques SLA en vigueur</h2>
+        <div class="tableau-cadre politiques-cadre">
+          <table class="tableau politiques-tableau" data-politiques>
+            <caption class="visuellement-masque">Délais et seuil d'alerte par priorité</caption>
+            <thead>
+              <tr>
+                <th scope="col">Priorité</th>
+                <th scope="col" class="tableau-nombre">Délai de prise en charge</th>
+                <th scope="col" class="tableau-nombre">Délai de résolution</th>
+                <th scope="col" class="tableau-nombre">Seuil d'alerte</th>
+              </tr>
+            </thead>
+            <tbody data-lignes></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- Modèles : clonés et remplis par textContent ou par attribut (ENF-SEC-05). -->
+    <template data-modele="ligne-file">
+      <tr>
+        <td class="file-ticket">
+          <a class="file-lien-ticket" data-champ="lien"><span class="file-reference chiffres" data-champ="reference"></span><span class="file-titre" data-champ="titre"></span></a>
+          <span data-emplacement="escalade"></span>
+        </td>
+        <td class="file-priorite"><span data-emplacement="priorite"></span></td>
+        <td class="file-statut"><span data-emplacement="statut"></span></td>
+        <td data-secondaire data-champ="equipe"></td>
+        <td data-secondaire data-champ="technicien"></td>
+        <td class="file-echeance">
+          <span class="file-engagement">
+            <span class="file-jauge" data-emplacement="jauge"></span>
+            <span data-emplacement="etat"></span>
+          </span>
+          <span class="file-note chiffres" data-champ="echeance"></span>
+        </td>
+      </tr>
+    </template>
+
+    <template data-modele="action">
+      <td class="file-action"><a class="bouton-secondaire file-bouton" data-champ="action"></a></td>
+    </template>
+
+    <template data-modele="ligne-vide">
+      <tr class="tableau-ligne-vide"><td data-champ="cellule">Aucun ticket.</td></tr>
+    </template>
+
+    <template data-modele="ligne-compteurs">
+      <tr>
+        <th scope="row" data-champ="statut"></th>
+        <td class="tableau-nombre" data-cellule="CRITIQUE"></td>
+        <td class="tableau-nombre" data-cellule="HAUTE"></td>
+        <td class="tableau-nombre" data-cellule="MOYENNE"></td>
+        <td class="tableau-nombre" data-cellule="BASSE"></td>
+        <td class="tableau-nombre compteurs-total" data-cellule="total"></td>
+      </tr>
+    </template>
+
+    <template data-modele="ligne-charge">
+      <tr>
+        <th scope="row" data-champ="technicien"></th>
+        <td data-champ="equipe"></td>
+        <td class="tableau-nombre" data-champ="affectes"></td>
+        <td class="tableau-nombre" data-champ="enCours"></td>
+        <td class="tableau-nombre" data-champ="enAttente"></td>
+        <td class="tableau-nombre" data-champ="rouverts"></td>
+        <td class="tableau-nombre charge-total" data-champ="total"></td>
+        <td class="tableau-nombre" data-champ="aRisque" data-etat-sla="A_RISQUE"></td>
+        <td class="tableau-nombre" data-champ="depasses" data-etat-sla="DEPASSE"></td>
+      </tr>
+    </template>
+
+    <template data-modele="ligne-politique">
+      <tr>
+        <th scope="row"><span data-emplacement="priorite"></span></th>
+        <td class="tableau-nombre" data-champ="priseEnCharge"></td>
+        <td class="tableau-nombre" data-champ="resolution"></td>
+        <td class="tableau-nombre" data-champ="seuil"></td>
+      </tr>
+    </template>
   </main>
 
   <!--#include file="/WEB-INF/vues/commun/pied.html" -->

@@ -275,8 +275,29 @@ function preparerFormulaire(formulaire, vue, { adresseRetour }) {
   initialiserCompteurs(formulaire);
 }
 
-function rendre(vue, contexte) {
+/**
+ * Fonction complémentaire masquée (DF-41) : le titre, la phrase et le lien de
+ * retour à la fiche ; tout le reste est retiré de la page.
+ */
+function rendreMasquee(vue, contexte) {
   const page = $('[data-action]');
+  texte(page, 'libelle', vue.libelle);
+  document.title = `${vue.libelle} — HelpDesk SLA`;
+  const bloc = $('[data-masquee]', page);
+  for (const enfant of [...page.children]) if (!enfant.matches('h1, [data-masquee]')) enfant.remove();
+  $('[data-lien-retour-masquee]', bloc).href = contexte.adresseRetourMasquee;
+  bloc.hidden = false;
+  page.hidden = false;
+  page.removeAttribute('aria-busy');
+}
+
+function rendre(vue, contexte) {
+  if (vue.masquee) {
+    rendreMasquee(vue, contexte);
+    return;
+  }
+  const page = $('[data-action]');
+  $('[data-masquee]', page).remove();
   texte(page, 'libelle', vue.libelle);
   document.title = `${vue.libelle} — ${vue.rappel.reference} — HelpDesk SLA`;
   rendreRappel(vue);
@@ -438,7 +459,12 @@ export async function demarrer() {
   const reference = parametres.get('ref') ?? '';
   const code = parametres.get('action') ?? '';
   const retourFiche = lireRetourFiche(location.search);
-  const contexte = { retourFiche, adresseRetour: adresseFiche(reference, retourFiche) };
+  const contexte = {
+    retourFiche,
+    adresseRetour: adresseFiche(reference, retourFiche),
+    // DF-41 : le lien « Retour à la fiche » ne garde le retour que s'il est présent.
+    adresseRetourMasquee: parametres.has('retour') ? adresseFiche(reference, retourFiche) : adresseFiche(reference),
+  };
 
   const charger = async () => {
     let vue;
@@ -459,7 +485,7 @@ export async function demarrer() {
     }
     $('[data-indisponible]').hidden = true;
     rendre(vue, contexte);
-    if (!vue.raison) brancherEnvoi($(`form[data-formulaire="${vue.action}"]`), vue, utilisateur, contexte);
+    if (!vue.raison && !vue.masquee) brancherEnvoi($(`form[data-formulaire="${vue.action}"]`), vue, utilisateur, contexte);
   };
 
   $('[data-reessayer]').addEventListener('click', charger);

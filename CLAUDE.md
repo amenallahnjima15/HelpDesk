@@ -142,7 +142,25 @@ postman.
    (statut, rôle, lien, condition) -> /erreur/403 ; code inconnu ou ticket
    hors périmètre -> /erreur/404. formulaireAction rend rappel, conséquence,
    version et choix ; agir écrit une seule fois (tout ou rien). La charge de
-   l'affectation vient de chargesTechniciens (sélection de Q11, supervision.js).
+   l'affectation vient de chargesTechniciens (sélection de Q11,
+   maquette/services/selections.js).
+14. Fonction complémentaire masquée, ouverte par son adresse (DF-41) : toute
+   page ou tout bloc complémentaire ouvert par son adresse avec le réglage
+   « complementaires » décoché montre son titre, la phrase « Cette fonction
+   complémentaire est masquée dans cette démonstration. » et un lien de
+   retour (avec le paramètre retour s'il existe), rien d'autre. Jamais de
+   page 403 pour cela (DF-06 masque, n'interdit pas) ; les permissions restent
+   contrôlées avant. Réglage recoché : la page normale revient au rechargement.
+15. Imports : aucun cycle d'import entre les modules de ressources/js
+   (contrôle permanent de npm run verifier, outils-maquette/cycles-imports.mjs).
+   Une sélection pure partagée par plusieurs services va dans
+   maquette/services/selections.js, qui n'importe aucun service.
+16. Supervision (DF-34) : ancres des files de /app/supervision, dans cet ordre
+   après les escaladés : #escalades, #retard-prise-en-charge, #a-risque,
+   #depasses, #non-affectes, #validations-echues. Le compteur « Escaladés » de
+   l'accueil mène à /app/supervision#escalades. File entière sur la page :
+   /app/supervision?file=<nom>#<ancre> (retard-prise-en-charge,
+   validations-echues), les autres files ouvrent la liste par filtresDeListe.
 
 ## Fin de chaque étape
 - Lance npm test et npm run verifier : tout doit passer.

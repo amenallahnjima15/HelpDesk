@@ -27,6 +27,7 @@ const CONTROLEURS = {
   'tickets-nouveau': './pages/tickets-nouveau.js',
   'tickets-detail': './pages/tickets-detail.js',
   'tickets-action': './pages/tickets-action.js',
+  supervision: './pages/supervision.js',
   deconnexion: './pages/deconnexion.js',
   erreur: './pages/erreur.js',
 };

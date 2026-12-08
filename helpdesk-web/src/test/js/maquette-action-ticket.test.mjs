@@ -624,3 +624,37 @@ test('adresseAction : retour de la fiche transmis (DF-33, DF-32 B9)', () => {
   assert.equal(adresseAction(ref(20), 'resoudre'), '/app/tickets/action?ref=TK-2026-000020&action=resoudre');
   assert.equal(adresseAction(ref(20), 'resoudre', '/app/tickets?vue=tous'), '/app/tickets/action?ref=TK-2026-000020&action=resoudre&retour=%2Fapp%2Ftickets%3Fvue%3Dtous');
 });
+
+/* ---------- DF-41 : fonction complémentaire masquée, ouverte par son adresse (reliquat A0.1, étape 12) ---------- */
+
+test('DF-41 : réglage décoché, une action complémentaire ouverte par son adresse est masquée, sans 403 ni rappel', async () => {
+  const env = environnement();
+  env.magasin.reglages.ecrire({ ...env.magasin.reglages.lire(), complementaires: false });
+  const f = await env.tickets.formulaireAction(TECH_EQUIPE3, ref(33), 'escalader');
+  assert.deepEqual(f, { action: 'escalader', libelle: f.libelle, transition: f.transition, complementaire: true, masquee: true });
+  assert.ok(f.libelle);
+  for (const [code, u, n] of [['requalifier', PROX2, 19], ['transferer', PROX1, 23], ['leverEscalade', RESP, 13], ['annuler', RESP, 35]]) {
+    assert.equal((await env.tickets.formulaireAction(u, ref(n), code)).masquee, true, code);
+  }
+  // Action de base : inchangée ; action non permise : toujours 403.
+  assert.equal((await env.tickets.formulaireAction(PROX2, ref(20), 'mettreEnAttente')).masquee, false);
+  assert.equal((await refus(env.tickets.formulaireAction(DEM7, ref(34), 'escalader'))).code, CODE_ACTION_NON_PERMISE);
+  // Réglage recoché : la page normale revient.
+  env.magasin.reglages.ecrire({ ...env.magasin.reglages.lire(), complementaires: true });
+  const g = await env.tickets.formulaireAction(TECH_EQUIPE3, ref(33), 'escalader');
+  assert.equal(g.masquee, false);
+  assert.ok(g.rappel);
+  assert.equal(env.ecritures.nombre, 0);
+});
+
+test('DF-41 : vue de la page d\'action, bloc masqué : titre, phrase et « Retour à la fiche », rien d\'autre', () => {
+  const html = sansCommentaires(lire('WEB-INF/vues/tickets/action.html'));
+  const bloc = html.match(/<div class="action-masquee" data-masquee hidden>([\s\S]*?)<\/div>/);
+  assert.ok(bloc, 'bloc data-masquee');
+  assert.match(bloc[1], /<p>Cette fonction complémentaire est masquée dans cette démonstration\.<\/p>/);
+  assert.match(bloc[1], /<a class="lien-retour" href="[^"]*" data-lien-retour-masquee>Retour à la fiche<\/a>/);
+  assert.equal((bloc[1].match(/<(p|a)\b/g) ?? []).length, 3, 'deux paragraphes et un lien, rien d\'autre');
+  assert.doesNotMatch(bloc[0], /data-complementaire/, 'le bloc lui-même ne se masque pas');
+  // Le bloc suit immédiatement le titre, dans le conteneur de la page.
+  assert.match(html, /<h1 class="action-titre" data-champ="libelle">Action sur un ticket<\/h1>\s*<div class="action-masquee"/);
+});

@@ -173,7 +173,7 @@ test('vues /app/* : contenu masqué jusqu\'à la décision de la garde (data-acc
     '/app/admin/politiques-sla': 'Politiques SLA',
   };
   const etapes = {
-    '/app/supervision': 12, '/app/rapports': 13, '/app/admin/utilisateurs': 14, '/app/admin/equipes': 14,
+    '/app/rapports': 13, '/app/admin/utilisateurs': 14, '/app/admin/equipes': 14,
     '/app/admin/categories': 14, '/app/admin/politiques-sla': 14, '/app/profil': 15,
   };
   for (const route of routes.filter((r) => r.vue)) {
@@ -203,6 +203,11 @@ test('vues : chaque champ a son libellé associé (ENF-ACC-01) ; les formulaires
       // Seule exception : les filtres de PG-03, envoyés en GET (PG-03, DF-28 B7).
       if (vue === '/WEB-INF/vues/tickets/liste.html' && /\bdata-filtres\b/.test(formulaire[0])) {
         assert.match(formulaire[0], /method="get" action="\/app\/tickets"/, formulaire[0]);
+        continue;
+      }
+      // Filtre par équipe de PG-07, envoyé en GET (PG-07, DF-34 B7).
+      if (vue === '/WEB-INF/vues/supervision.html' && /\bdata-filtre\b/.test(formulaire[0])) {
+        assert.match(formulaire[0], /method="get" action="\/app\/supervision"/, formulaire[0]);
         continue;
       }
       // Formulaire d'un <dialog> (composants/dialogue.js) : jamais envoyé au serveur.

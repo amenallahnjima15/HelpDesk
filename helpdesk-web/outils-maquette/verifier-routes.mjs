@@ -1,13 +1,16 @@
 // Vérificateur de la maquette : démarre le serveur sur un port libre et
 // contrôle les routes, toutes les ressources référencées (pages, feuilles,
 // polices, scripts), la protection de WEB-INF et l'absence de toute
-// ressource externe. Code de sortie 1 au moindre KO.
+// ressource externe, et l'absence de tout cycle d'import entre les modules
+// de ressources/js (lecture statique). Code de sortie 1 au moindre KO.
 //
 // Usage (depuis helpdesk-web) : npm run verifier
 
 import http from 'node:http';
+import path from 'node:path';
 
-import { creerServeur } from './serveur.mjs';
+import { creerServeur, RACINE_WEBAPP } from './serveur.mjs';
+import { lireModules, grapheImports, trouverCycles } from './cycles-imports.mjs';
 import { routes } from './routes.mjs';
 
 /**
@@ -179,6 +182,16 @@ try {
   const inconnue = '/adresse-inconnue-de-la-maquette';
   const rep = await requeteBrute(port, inconnue);
   noter('adresse inconnue', inconnue, rep.statut === 404, String(rep.statut));
+
+  // Aucun cycle d'import entre les modules de ressources/js (contrôle permanent).
+  const modules = await lireModules(path.join(RACINE_WEBAPP, 'ressources', 'js'));
+  const cycles = trouverCycles(grapheImports(modules));
+  noter(
+    "aucun cycle d'import",
+    '/ressources/js',
+    cycles.length === 0,
+    cycles.length ? cycles.map((c) => c.join(' -> ')).join(' | ') : `${Object.keys(modules).length} modules, aucun cycle`,
+  );
 } catch (erreur) {
   noter('exécution', '-', false, erreur.message);
 } finally {

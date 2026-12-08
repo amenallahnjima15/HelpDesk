@@ -1,0 +1,290 @@
+// supervision.js — contrôleur de PG-07, supervision (CU-09, décision DF-34).
+//
+// Un seul appel au service (tableauSupervision) rend compteurs, files,
+// charge et politiques ; la page les écrit dans les blocs de la vue par
+// textContent (ENF-SEC-05). Filtre par équipe et file entière lus dans
+// l'adresse (GET, B3, B7). Actualisation toutes les 30 secondes, au retour
+// sur l'onglet et sur signal de changement (horloge, données, réglages),
+// comme l'accueil (B9). Liens vers la fiche par adresseFiche, avec retour
+// vers la supervision (DF-32 B9) ; actions par adresseAction (PG-06).
+
+import { tableauSupervision, surveillerChangements } from '../maquette/services/supervision.js';
+import { session } from '../maquette/session.js';
+import { verifierSessionSansActivite } from '../maquette/gabarit.js';
+import { creerJauge } from '../composants/jauge.js';
+import { creerPastilleSla, creerPastilleStatut, creerPriorite, creerMarqueEscalade } from '../composants/pastille.js';
+import { adresseFiche } from './tickets-liste.js';
+import { adresseAction } from './tickets-detail.js';
+
+/** Période d'actualisation (B9), comme l'accueil. */
+export const PERIODE_RAFRAICHISSEMENT_MS = 30000;
+
+export const MESSAGE_INDISPONIBLE = 'Le service est momentanément indisponible. Réessayez dans un instant.';
+
+/** Ligne « calculé à » sous le titre. */
+export const texteCalcul = (heure) => `Chiffres calculés le ${heure}.`;
+
+/** Échec d'une actualisation : l'affichage précédent reste, daté. */
+export const texteEchecMiseAJour = (heure) => `Mise à jour impossible ; chiffres calculés le ${heure}.`;
+
+/** Libellés des boutons d'action des files (B4). */
+export const LIBELLES_ACTIONS = Object.freeze({ affecter: 'Affecter', cloturerOffice: 'Clôturer d’office' });
+
+/**
+ * Retour de la fiche ouverte depuis une file (DF-32 B9) : la supervision,
+ * avec son filtre et l'ancre de la file.
+ * @param {string} recherche partie « ?… » de l'adresse courante
+ * @param {string} ancre ancre de la file
+ */
+export function retourDepuisFile(recherche, ancre) {
+  return `/app/supervision${recherche ?? ''}#${ancre}`;
+}
+
+/**
+ * Paramètres GET de la page (B3, B7), tels que les lirait la servlet.
+ * @param {string} recherche
+ * @returns {{ equipe: string|null, file: string|null }}
+ */
+export function lireFiltres(recherche) {
+  const p = new URLSearchParams(recherche ?? '');
+  return { equipe: p.get('equipe'), file: p.get('file') };
+}
+
+const $ = (selecteur, racine = document) => racine.querySelector(selecteur);
+const $$ = (selecteur, racine = document) => [...racine.querySelectorAll(selecteur)];
+
+function cloner(cle) {
+  return $(`template[data-modele="${cle}"]`).content.firstElementChild.cloneNode(true);
+}
+
+function texte(racine, nom, valeur) {
+  $(`[data-champ="${nom}"]`, racine).textContent = valeur ?? '';
+}
+
+function remplacer(racine, nom, element) {
+  const emplacement = $(`[data-emplacement="${nom}"]`, racine);
+  const nouveau = element ?? document.createElement('span');
+  nouveau.dataset.emplacement = nom;
+  emplacement.replaceWith(nouveau);
+}
+
+/** Nombre : lien vers la liste qui le contient, ou texte simple s'il est nul (B2). */
+function nombreOuLien(cellule, nombre, adresse) {
+  if (adresse) {
+    const lien = document.createElement('a');
+    lien.href = adresse;
+    lien.textContent = String(nombre);
+    cellule.replaceChildren(lien);
+  } else {
+    cellule.textContent = String(nombre);
+  }
+}
+
+/* ---------- Rendu ---------- */
+
+function rendreFiltre(vue) {
+  const select = $('[data-equipes]');
+  for (const option of [...select.options].slice(1)) option.remove();
+  for (const e of vue.equipes) {
+    const option = document.createElement('option');
+    option.value = String(e.id);
+    option.textContent = e.nom;
+    select.append(option);
+  }
+  select.value = vue.filtre.equipe === null ? '' : String(vue.filtre.equipe);
+  const avertissement = $('[data-equipe-inconnue]');
+  texte(avertissement, 'equipeInconnue', vue.filtre.message);
+  avertissement.hidden = !vue.filtre.message;
+}
+
+function ligneDeFile(l, file, avecAction) {
+  const tr = cloner('ligne-file');
+  const lien = $('[data-champ="lien"]', tr);
+  const retour = retourDepuisFile(location.search, file.ancre);
+  lien.href = adresseFiche(l.reference, retour);
+  texte(tr, 'reference', l.reference);
+  texte(tr, 'titre', l.titre);
+  remplacer(tr, 'escalade', l.escalade ? creerMarqueEscalade() : null);
+  remplacer(tr, 'priorite', creerPriorite(l.priorite));
+  remplacer(tr, 'statut', creerPastilleStatut(l.statut));
+  texte(tr, 'equipe', l.equipe.nom);
+  texte(tr, 'technicien', l.technicien ?? 'Non affecté');
+  const e = l.engagement;
+  $('[data-emplacement="jauge"]', tr).replaceChildren(creerJauge({
+    consomme: e.jauge.consomme,
+    seuil: e.jauge.seuil,
+    etat: e.etat,
+    segmentsSuspendus: e.jauge.segmentsSuspendus,
+    texte: e.tempsTexte,
+    taille: 'compacte',
+    libelle: e.libelle,
+  }));
+  remplacer(tr, 'etat', creerPastilleSla(e.etat));
+  texte(tr, 'echeance', `${e.libelle} : ${e.echeanceTexte}`);
+  if (avecAction) {
+    const cellule = cloner('action');
+    const bouton = $('[data-champ="action"]', cellule);
+    if (l.action) {
+      bouton.href = adresseAction(l.reference, l.action, retour);
+      bouton.textContent = LIBELLES_ACTIONS[l.action];
+      const precision = document.createElement('span');
+      precision.className = 'visuellement-masque';
+      precision.textContent = ` le ticket ${l.reference}`;
+      bouton.append(precision);
+    } else {
+      bouton.remove();
+    }
+    tr.append(cellule);
+  }
+  return tr;
+}
+
+function rendreFile(file) {
+  const section = $(`[data-file="${file.cle}"]`);
+  $('[data-nombre]', section).textContent = `(${file.nombre})`;
+  const lien = $('[data-lien]', section);
+  lien.hidden = file.lien === null;
+  if (file.lien) {
+    lien.href = file.lien.adresse;
+    lien.textContent = file.lien.texte;
+  }
+  const colonnes = $$('thead th', section).length;
+  const avecAction = $$('thead th', section).some((th) => th.textContent === 'Action');
+  const corps = $('[data-lignes]', section);
+  if (file.lignes.length === 0) {
+    const vide = cloner('ligne-vide');
+    $('[data-champ="cellule"]', vide).colSpan = colonnes; // « Aucun ticket. » (CU-09 A1)
+    corps.replaceChildren(vide);
+  } else {
+    corps.replaceChildren(...file.lignes.map((l) => ligneDeFile(l, file, avecAction)));
+  }
+}
+
+function rendreCompteurs(c) {
+  const table = $('[data-compteurs]');
+  $('[data-lignes]', table).replaceChildren(...c.lignes.map((ligne) => {
+    const tr = cloner('ligne-compteurs');
+    texte(tr, 'statut', ligne.libelle);
+    for (const cellule of ligne.cellules) nombreOuLien($(`[data-cellule="${cellule.priorite}"]`, tr), cellule.nombre, cellule.adresse);
+    nombreOuLien($('[data-cellule="total"]', tr), ligne.total, ligne.adresse);
+    return tr;
+  }));
+  const pied = cloner('ligne-compteurs');
+  pied.classList.add('compteurs-pied');
+  texte(pied, 'statut', 'Total');
+  for (const t of c.totaux) nombreOuLien($(`[data-cellule="${t.priorite}"]`, pied), t.nombre, t.adresse);
+  nombreOuLien($('[data-cellule="total"]', pied), c.total, c.adresseTotal);
+  $('[data-totaux]', table).replaceChildren(pied);
+}
+
+function rendreCharge(charge) {
+  $('[data-charge] [data-lignes]').replaceChildren(...charge.map((c) => {
+    const tr = cloner('ligne-charge');
+    texte(tr, 'technicien', c.technicien.nomComplet);
+    texte(tr, 'equipe', c.equipe.nom);
+    for (const champ of ['affectes', 'enCours', 'enAttente', 'rouverts', 'total', 'aRisque', 'depasses']) texte(tr, champ, String(c[champ]));
+    // Couleur SLA réservée aux nombres « À risque » et « Dépassés » non nuls.
+    if (c.aRisque > 0) $('[data-champ="aRisque"]', tr).dataset.positif = '';
+    if (c.depasses > 0) $('[data-champ="depasses"]', tr).dataset.positif = '';
+    return tr;
+  }));
+}
+
+function rendrePolitiques(politiques) {
+  $('[data-politiques] [data-lignes]').replaceChildren(...politiques.map((p) => {
+    const tr = cloner('ligne-politique');
+    remplacer(tr, 'priorite', creerPriorite(p.priorite));
+    texte(tr, 'priseEnCharge', p.priseEnChargeTexte);
+    texte(tr, 'resolution', p.resolutionTexte);
+    texte(tr, 'seuil', p.seuilTexte);
+    return tr;
+  }));
+}
+
+function afficher(vue) {
+  rendreFiltre(vue);
+  $('[data-calcul]').textContent = texteCalcul(vue.calculeLeTexte);
+  rendreCompteurs(vue.compteurs);
+  for (const file of vue.files) rendreFile(file);
+  rendreCharge(vue.charge);
+  rendrePolitiques(vue.politiques);
+  $('[data-indisponible]').hidden = true;
+  const corps = $('[data-corps]');
+  corps.hidden = false;
+  corps.removeAttribute('aria-busy');
+}
+
+function afficherIndisponible() {
+  $('[data-corps]').hidden = true;
+  const bloc = $('[data-indisponible]');
+  bloc.hidden = false;
+  const message = $('[data-indisponible-message]', bloc);
+  message.textContent = '';
+  requestAnimationFrame(() => {
+    message.textContent = MESSAGE_INDISPONIBLE;
+  });
+}
+
+/** Contenu écrit après le chargement : l'ancre de l'adresse est rejointe une fois rendu. */
+function rejoindreAncre() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  if (!id) return;
+  const cible = document.getElementById(id);
+  if (cible && cible.getClientRects().length > 0) cible.scrollIntoView();
+}
+
+/* ---------- Cycle ---------- */
+
+export async function demarrer() {
+  const courante = session.lire();
+  if (!courante) return; // la garde a déjà redirigé
+  const utilisateur = { id: courante.compte.id };
+  const filtres = lireFiltres(location.search);
+  let dernier = null;
+  let enCours = null;
+  let aRefaire = false;
+
+  async function calculer({ automatique }) {
+    if (enCours) {
+      aRefaire = true;
+      return enCours;
+    }
+    enCours = (async () => {
+      try {
+        if (automatique && !verifierSessionSansActivite()) return; // redirection vers /connexion
+        const vue = await tableauSupervision(utilisateur, filtres);
+        dernier = vue;
+        afficher(vue);
+      } catch (erreur) {
+        if (erreur?.code !== 'SERVEUR_INDISPONIBLE') throw erreur; // page 500 (app.js)
+        if (dernier) $('[data-calcul]').textContent = texteEchecMiseAJour(dernier.calculeLeTexte);
+        else afficherIndisponible();
+      } finally {
+        enCours = null;
+      }
+    })();
+    await enCours;
+    if (aRefaire) {
+      aRefaire = false;
+      await calculer({ automatique: true });
+    }
+    return undefined;
+  }
+
+  const rafraichir = () => {
+    if (document.hidden) return; // en pause : refait au retour sur l'onglet
+    calculer({ automatique: true });
+  };
+
+  $('[data-reessayer]').addEventListener('click', async () => {
+    await calculer({ automatique: false });
+    rejoindreAncre();
+  });
+
+  await calculer({ automatique: false });
+  rejoindreAncre();
+
+  setInterval(rafraichir, PERIODE_RAFRAICHISSEMENT_MS);
+  document.addEventListener('visibilitychange', rafraichir);
+  surveillerChangements(rafraichir);
+}

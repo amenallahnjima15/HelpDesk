@@ -61,7 +61,10 @@ test('services et données : pas de DOM, pas de réseau ; les services passent t
   }
   // Exception : demonstration.js règle la maquette elle-même (horloge, pannes,
   // jeu) ; il doit rester utilisable pendant une panne simulée du serveur.
-  for (const f of fichiers.filter((x) => x.startsWith('maquette/services/') && x !== 'maquette/services/demonstration.js')) {
+  // selections.js n'est pas un service : sélections pures appelées par les
+  // services à l'intérieur de leur appel au serveur (reliquat A0.2, étape 12).
+  const horsServeur = ['maquette/services/demonstration.js', 'maquette/services/selections.js'];
+  for (const f of fichiers.filter((x) => x.startsWith('maquette/services/') && !horsServeur.includes(x))) {
     assert.match(source(f), /serveur\.appeler\(/, f);
   }
 });

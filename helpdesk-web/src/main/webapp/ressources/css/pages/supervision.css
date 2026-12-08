@@ -1,0 +1,391 @@
+/*
+ * supervision.css — PG-07, supervision (étape 12, décision DF-34).
+ * Direction DF-05 :
+ * - le temps porte la couleur : jauges et pastilles d'état des files ; les
+ *   compteurs statut × priorité restent à l'encre ; seuls les nombres
+ *   « À risque » et « Dépassés » non nuls de la charge prennent leur couleur ;
+ * - files en liste dense : lignes de 44 px au moins, traits entre les lignes,
+ *   en-tête de file avec son nombre ;
+ * - tableau statut × priorité compact, chiffres tabulaires alignés à droite,
+ *   totaux en graisse ;
+ * - panneaux séparés par des traits, sans ombre ;
+ * - sous 768 px : colonnes secondaires des files masquées (tableau.css), le
+ *   tableau de charge défile dans son propre cadre (ENF-RSP-02).
+ */
+
+.supervision {
+  min-width: 0;
+}
+
+.supervision-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--espace-4);
+}
+
+.supervision-titres h1 {
+  margin: 0;
+}
+
+.supervision-calcul {
+  margin: var(--espace-1) 0 0;
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+}
+
+.supervision-filtre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--espace-3);
+}
+
+.supervision-filtre .champ {
+  min-width: calc(var(--espace-7) * 5);
+}
+
+.supervision-filtre .bouton-secondaire {
+  min-height: calc(var(--espace-7) - var(--espace-1));
+}
+
+.supervision-avertissement p {
+  margin: 0;
+}
+
+.supervision-avertissement[hidden],
+.supervision-indisponible[hidden],
+.supervision-corps[hidden] {
+  display: none;
+}
+
+.supervision-indisponible {
+  display: grid;
+  justify-items: start;
+  gap: var(--espace-3);
+}
+
+.supervision-corps {
+  display: grid;
+  gap: var(--espace-6);
+  min-width: 0;
+}
+
+/* ---------- Blocs et files ---------- */
+
+.supervision-bloc,
+.file {
+  display: grid;
+  gap: var(--espace-3);
+  min-width: 0;
+}
+
+.supervision-bloc[hidden],
+.file[hidden] {
+  display: none;
+}
+
+.supervision-bloc h2,
+.file h2 {
+  margin: 0;
+  font-size: var(--taille-section);
+}
+
+.supervision-aide {
+  margin: 0;
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+}
+
+.file-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espace-2) var(--espace-4);
+}
+
+.file-nombre {
+  color: var(--ardoise);
+  font-weight: var(--graisse-forte);
+}
+
+.file-lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: calc(var(--espace-7) - var(--espace-1));
+  color: var(--encre);
+  font-weight: var(--graisse-forte);
+  text-decoration: underline;
+}
+
+.file-lien[hidden] {
+  display: none;
+}
+
+/* Lignes denses d'au moins 44 px (48 px - 4 px, en jetons). */
+.file-tableau tbody tr {
+  height: calc(var(--espace-7) - var(--espace-1));
+}
+
+.file-lien-ticket {
+  display: grid;
+  gap: var(--espace-1);
+  color: var(--encre);
+  text-decoration: none;
+}
+
+.file-lien-ticket:hover .file-titre {
+  text-decoration: underline;
+}
+
+.file-reference {
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+  font-weight: var(--graisse-forte);
+}
+
+.file-titre {
+  overflow-wrap: anywhere;
+}
+
+.file-ticket {
+  min-width: calc(var(--espace-7) * 4);
+}
+
+.file-ticket .marque-escalade {
+  margin-top: var(--espace-1);
+}
+
+.file-echeance {
+  min-width: calc(var(--espace-7) * 4);
+}
+
+.file-engagement {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-1) var(--espace-2);
+}
+
+.file-note {
+  display: block;
+  margin-top: var(--espace-1);
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+}
+
+.file-action {
+  white-space: nowrap;
+}
+
+.file-bouton {
+  min-height: calc(var(--espace-7) - var(--espace-1));
+}
+
+.file-priorite,
+.file-statut {
+  white-space: nowrap;
+}
+
+/* ---------- Compteurs statut × priorité (B2) ---------- */
+
+.compteurs-cadre,
+.politiques-cadre {
+  max-width: calc(var(--espace-7) * 14);
+}
+
+.compteurs-tableau th,
+.compteurs-tableau td {
+  padding-block: var(--espace-1);
+}
+
+.compteurs-tableau tbody th,
+.compteurs-tableau tfoot th {
+  font-weight: var(--graisse-normale);
+  text-align: left;
+}
+
+.compteurs-tableau td a {
+  display: inline-block;
+  min-width: calc(var(--espace-6) + var(--espace-2));
+  padding-block: var(--espace-2);
+  color: var(--encre);
+  font-weight: var(--graisse-forte);
+  text-decoration: underline;
+}
+
+/* Zéro : pas de lien, à l'ardoise. */
+.compteurs-tableau td:not(:has(a)) {
+  color: var(--ardoise);
+}
+
+.compteurs-total,
+.compteurs-pied > * {
+  font-weight: var(--graisse-titre);
+}
+
+.compteurs-pied > * {
+  border-top: 2px solid var(--encre);
+  border-bottom: 0;
+}
+
+.compteurs-tableau tfoot th {
+  font-weight: var(--graisse-titre);
+}
+
+/* ---------- Charge par technicien (B5) ---------- */
+
+.charge-cadre:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.charge-tableau {
+  min-width: calc(var(--espace-7) * 14);
+}
+
+.charge-tableau tbody th {
+  font-weight: var(--graisse-forte);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.charge-tableau td {
+  white-space: nowrap;
+}
+
+.charge-total {
+  font-weight: var(--graisse-titre);
+}
+
+/* Couleur SLA réservée aux nombres « À risque » et « Dépassés » non nuls. */
+.charge-tableau td[data-etat-sla="A_RISQUE"][data-positif] {
+  color: var(--temps-risque);
+  font-weight: var(--graisse-forte);
+}
+
+.charge-tableau td[data-etat-sla="DEPASSE"][data-positif] {
+  color: var(--temps-depasse);
+  font-weight: var(--graisse-forte);
+}
+
+/* ---------- Politiques (B6) ---------- */
+
+.politiques-tableau tbody th {
+  font-weight: var(--graisse-normale);
+  text-align: left;
+}
+
+/* ---------- Écrans étroits ---------- */
+
+@media (max-width: 47.99rem) {
+  .supervision-filtre,
+  .supervision-filtre .champ {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .supervision-filtre .champ {
+    flex: 1 1 auto;
+  }
+
+  /* Lignes de file en cartes, comme la liste (ENF-RSP-01) : jamais de
+     défilement horizontal ; en-têtes gardés pour les lecteurs d'écran. */
+  .file-tableau thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .file-tableau,
+  .file-tableau tbody {
+    display: block;
+  }
+
+  .file-tableau tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espace-2) var(--espace-3);
+    height: auto;
+    min-height: calc(var(--espace-7) - var(--espace-1));
+    padding: var(--espace-3) var(--espace-4);
+    border-bottom: 1px solid var(--trait);
+  }
+
+  .file-tableau tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .file-tableau td,
+  .file-tableau td:first-child,
+  .file-tableau td:last-child {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+
+  .file-tableau td.file-ticket,
+  .file-tableau td.file-echeance,
+  .file-tableau td.file-action,
+  .file-tableau .tableau-ligne-vide td {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .file-tableau .tableau-ligne-vide td {
+    padding: var(--espace-4) 0;
+  }
+
+  /* Colonnes équipe et technicien masquées (ENF-RSP-02). */
+  .file-tableau td[data-secondaire] {
+    display: none;
+  }
+
+  /* Tableau statut × priorité resserré : il tient sans défiler à 360 px. */
+  .compteurs-tableau th,
+  .compteurs-tableau td,
+  .compteurs-tableau th:first-child,
+  .compteurs-tableau td:first-child,
+  .compteurs-tableau th:last-child,
+  .compteurs-tableau td:last-child {
+    padding-inline: var(--espace-1);
+  }
+
+  .compteurs-tableau th:first-child,
+  .compteurs-tableau td:first-child {
+    padding-left: var(--espace-2);
+  }
+
+  .compteurs-tableau th:last-child,
+  .compteurs-tableau td:last-child {
+    padding-right: var(--espace-2);
+  }
+
+  .compteurs-tableau thead th {
+    white-space: normal;
+  }
+
+  /* Politiques : les durées passent à la ligne plutôt que de déborder. */
+  .politiques-tableau thead th,
+  .politiques-tableau .tableau-nombre {
+    white-space: normal;
+  }
+
+  .politiques-tableau th,
+  .politiques-tableau td,
+  .politiques-tableau th:first-child,
+  .politiques-tableau td:first-child,
+  .politiques-tableau th:last-child,
+  .politiques-tableau td:last-child {
+    padding-inline: var(--espace-2);
+  }
+
+  .compteurs-tableau td a {
+    min-width: 0;
+  }
+}

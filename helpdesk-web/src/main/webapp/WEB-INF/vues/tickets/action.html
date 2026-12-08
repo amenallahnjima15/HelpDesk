@@ -40,6 +40,13 @@
     <div class="action" data-action aria-busy="true" hidden>
       <h1 class="action-titre" data-champ="libelle">Action sur un ticket</h1>
 
+      <!-- DF-41 : fonction complémentaire masquée (réglage décoché), ouverte par son
+           adresse : le titre, cette phrase et le retour, rien d'autre (futur <c:if>). -->
+      <div class="action-masquee" data-masquee hidden>
+        <p>Cette fonction complémentaire est masquée dans cette démonstration.</p>
+        <p><a class="lien-retour" href="/app/tickets" data-lien-retour-masquee>Retour à la fiche</a></p>
+      </div>
+
       <!-- Conflit de version (RG-TIC-08, B5) : la saisie reste, la fiche est à recharger. -->
       <div class="message message-erreur action-conflit" role="alert" tabindex="-1" data-conflit hidden>
         <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#exclamation"></use></svg>
