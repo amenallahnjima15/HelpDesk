@@ -7,13 +7,238 @@
   <link rel="stylesheet" href="/ressources/css/principal.css">
   <script type="module" src="/ressources/js/app.js"></script>
 </head>
+<!--
+  PG-08 — Rapports SLA (EF-RPT-07, décision DF-35). Future rapports.jsp,
+  servie par RapportServlet (responsable seulement, 7.3), qui lit les
+  indicateurs dans l'application B (8.5) à chaque affichage :
+  - période en GET (du, au), contrôlée avant tout appel ; erreurs près des
+    champs ; par défaut, les trente derniers jours ;
+  - un appel à B par bloc : synthèse, respect par priorité, charge par
+    technicien, tickets à risque et dépassés, volumes par catégorie (C) ;
+  - sans réponse de B en 3 secondes : « Service de reporting indisponible »,
+    sans détail technique, avec « Réessayer » (TF-31) ;
+  - un taux sans valeur s'écrit « — ».
+  Fonction complémentaire (DF-06) : tout le contenu sous le titre porte
+  data-complementaire ; réglage décoché, seule reste la phrase de DF-41.
+  Lignes : <template> clonés et remplis par textContent (futurs <c:forEach>
+  et <c:out>, ENF-SEC-05). Aucune règle ici : nombres, taux et textes
+  viennent du service (services/rapports.js).
+-->
 <body data-page="rapports" data-acces="protege">
   <!--#include file="/WEB-INF/vues/commun/entete.html" -->
 
-  <main class="contenu" id="contenu" tabindex="-1">
+  <main class="contenu rapports" id="contenu" tabindex="-1">
     <!--#include file="/WEB-INF/vues/commun/messages.html" -->
+
     <h1>Rapports SLA</h1>
-    <p class="contenu-a-venir">Cette page arrive à l'étape 13.</p>
+
+    <!-- Fonction complémentaire masquée, page ouverte par son adresse (DF-41). -->
+    <div class="rapports-masquee" data-masquee hidden>
+      <p>Cette fonction complémentaire est masquée dans cette démonstration.</p>
+      <p><a class="lien-retour" href="/app/accueil">Retour à l'accueil</a></p>
+    </div>
+
+    <div class="rapports-contenu" data-contenu data-complementaire>
+      <div class="rapports-tete">
+        <!-- Période (PG-08, 8.5) : GET, paramètres du et au. -->
+        <form class="rapports-periode" method="get" action="/app/rapports" novalidate data-periode>
+          <div class="champ" data-bloc="du">
+            <label for="rapports-du">Du</label>
+            <input class="champ-controle" type="date" id="rapports-du" name="du" aria-describedby="rapports-du-erreur">
+            <p class="champ-erreur" id="rapports-du-erreur" data-erreur-champ="du" hidden></p>
+          </div>
+          <div class="champ" data-bloc="au">
+            <label for="rapports-au">Au</label>
+            <input class="champ-controle" type="date" id="rapports-au" name="au" aria-describedby="rapports-au-erreur">
+            <p class="champ-erreur" id="rapports-au-erreur" data-erreur-champ="au" hidden></p>
+          </div>
+          <button type="submit" class="bouton-secondaire">Afficher</button>
+        </form>
+        <a class="rapports-lien" href="/app/supervision">Voir la supervision</a>
+      </div>
+
+      <!-- Application B sans réponse en 3 secondes, ou arrêtée (PG-08, TF-31). -->
+      <div class="rapports-indisponible" data-indisponible hidden>
+        <p class="rapports-indisponible-message" role="alert" data-indisponible-message></p>
+        <button type="button" class="bouton-secondaire" data-reessayer>Réessayer</button>
+      </div>
+
+      <p class="rapports-attente" data-attente hidden>Lecture des indicateurs…</p>
+
+      <div class="rapports-corps" data-corps hidden>
+
+        <!-- ===== Synthèse de la période (EF-RPT-01, 8.6) ===== -->
+        <section class="rapports-bloc" aria-labelledby="synthese-titre">
+          <h2 id="synthese-titre">Synthèse <span class="rapports-periode-texte" data-champ="periodeTexte"></span></h2>
+          <ul class="synthese-bande" role="list" data-compteurs></ul>
+          <dl class="synthese-mesures" data-mesures></dl>
+        </section>
+
+        <!-- ===== Respect par priorité (EF-RPT-02) ===== -->
+        <section class="rapports-bloc" aria-labelledby="priorites-titre">
+          <h2 id="priorites-titre">Respect de la résolution par priorité</h2>
+          <div class="rapports-double">
+            <div class="tableau-cadre rapports-cadre" tabindex="0" role="region" aria-labelledby="priorites-titre">
+              <table class="tableau rapports-tableau" data-priorites>
+                <caption class="visuellement-masque">Respect de l'engagement de résolution par priorité, sur la période</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Priorité</th>
+                    <th scope="col" class="tableau-nombre">Délai cible</th>
+                    <th scope="col" class="tableau-nombre">Résolus</th>
+                    <th scope="col" class="tableau-nombre">Dans le délai</th>
+                    <th scope="col" class="tableau-nombre">Hors délai</th>
+                    <th scope="col" class="tableau-nombre">Taux de respect</th>
+                    <th scope="col" class="tableau-nombre">Délai moyen</th>
+                  </tr>
+                </thead>
+                <tbody data-lignes></tbody>
+              </table>
+            </div>
+            <div class="rapports-graphique" data-graphique="priorites" aria-label="Taux de respect de la résolution par priorité" role="group"></div>
+          </div>
+        </section>
+
+        <!-- ===== Charge par technicien (EF-RPT-03, RG-AFF-06) ===== -->
+        <section class="rapports-bloc" aria-labelledby="charge-titre">
+          <h2 id="charge-titre">Charge par technicien</h2>
+          <p class="rapports-aide">La charge compte les tickets Affecté, En cours, En attente et Rouvert, à l'instant du calcul.</p>
+          <div class="rapports-double rapports-empile">
+            <div class="tableau-cadre rapports-cadre" tabindex="0" role="region" aria-labelledby="charge-titre">
+              <table class="tableau rapports-tableau" data-charge>
+                <caption class="visuellement-masque">Charge courante par technicien</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Technicien</th>
+                    <th scope="col">Équipe</th>
+                    <th scope="col" class="tableau-nombre">Affectés</th>
+                    <th scope="col" class="tableau-nombre">En cours</th>
+                    <th scope="col" class="tableau-nombre">En attente</th>
+                    <th scope="col" class="tableau-nombre">Rouverts</th>
+                    <th scope="col" class="tableau-nombre">Charge totale</th>
+                    <th scope="col" class="tableau-nombre">À risque</th>
+                    <th scope="col" class="tableau-nombre">Dépassés</th>
+                  </tr>
+                </thead>
+                <tbody data-lignes></tbody>
+              </table>
+            </div>
+            <div class="rapports-graphique" data-graphique="charge" aria-label="Charge totale par technicien" role="group"></div>
+          </div>
+        </section>
+
+        <!-- ===== Tickets à risque et dépassés (EF-RPT-04) ===== -->
+        <section class="rapports-bloc" aria-labelledby="a-risque-titre">
+          <h2 id="a-risque-titre">Tickets à risque et dépassés <span class="rapports-nombre chiffres" data-champ="nombreARisque"></span></h2>
+          <div class="tableau-cadre">
+            <table class="tableau rapports-tableau rapports-risques" data-a-risque>
+              <caption class="visuellement-masque">Tickets actifs à risque ou dépassés, le plus en retard en premier</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Ticket</th>
+                  <th scope="col">Priorité</th>
+                  <th scope="col">Statut</th>
+                  <th scope="col" data-secondaire>Équipe</th>
+                  <th scope="col" data-secondaire>Technicien</th>
+                  <th scope="col">Échéance de résolution</th>
+                </tr>
+              </thead>
+              <tbody data-lignes></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ===== Volumes par catégorie et par type (EF-RPT-06, fonction C) ===== -->
+        <section class="rapports-bloc" aria-labelledby="volumes-titre" data-complementaire>
+          <h2 id="volumes-titre">Volumes par catégorie</h2>
+          <p class="rapports-aide">Tickets créés sur la période.</p>
+          <div class="rapports-double">
+            <div class="tableau-cadre rapports-cadre" tabindex="0" role="region" aria-labelledby="volumes-titre">
+              <table class="tableau rapports-tableau" data-volumes>
+                <caption class="visuellement-masque">Tickets créés sur la période, par catégorie et par type</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Catégorie</th>
+                    <th scope="col">Type</th>
+                    <th scope="col" class="tableau-nombre">Tickets</th>
+                    <th scope="col" class="tableau-nombre">Part</th>
+                  </tr>
+                </thead>
+                <tbody data-lignes></tbody>
+              </table>
+            </div>
+            <div class="rapports-graphique" data-graphique="volumes" aria-label="Tickets créés par catégorie" role="group"></div>
+          </div>
+        </section>
+
+        <p class="rapports-calcul" data-calcul></p>
+      </div>
+    </div>
+
+    <!-- Modèles : clonés et remplis par textContent ou par attribut (ENF-SEC-05). -->
+    <template data-modele="compteur">
+      <li class="synthese-element"><span class="synthese-valeur chiffres" data-champ="valeur"></span><span class="synthese-libelle" data-champ="libelle"></span></li>
+    </template>
+
+    <template data-modele="mesure">
+      <div class="synthese-mesure"><dt data-champ="libelle"></dt><dd class="chiffres" data-champ="valeur"></dd></div>
+    </template>
+
+    <template data-modele="ligne-priorite">
+      <tr>
+        <th scope="row"><span data-emplacement="priorite"></span></th>
+        <td class="tableau-nombre" data-champ="delaiCible"></td>
+        <td class="tableau-nombre" data-champ="resolus"></td>
+        <td class="tableau-nombre" data-champ="dansDelai"></td>
+        <td class="tableau-nombre" data-champ="horsDelai"></td>
+        <td class="tableau-nombre rapports-fort" data-champ="taux"></td>
+        <td class="tableau-nombre" data-champ="delaiMoyen"></td>
+      </tr>
+    </template>
+
+    <template data-modele="ligne-charge">
+      <tr>
+        <th scope="row" data-champ="technicien"></th>
+        <td data-champ="equipe"></td>
+        <td class="tableau-nombre" data-champ="affectes"></td>
+        <td class="tableau-nombre" data-champ="enCours"></td>
+        <td class="tableau-nombre" data-champ="enAttente"></td>
+        <td class="tableau-nombre" data-champ="rouverts"></td>
+        <td class="tableau-nombre rapports-fort" data-champ="chargeTotale"></td>
+        <td class="tableau-nombre" data-champ="aRisque"></td>
+        <td class="tableau-nombre" data-champ="depasses"></td>
+      </tr>
+    </template>
+
+    <template data-modele="ligne-risque">
+      <tr>
+        <td class="rapports-ticket">
+          <a class="rapports-lien-ticket" data-champ="lien"><span class="rapports-reference chiffres" data-champ="reference"></span><span class="rapports-titre" data-champ="titre"></span></a>
+          <span data-emplacement="escalade"></span>
+        </td>
+        <td class="rapports-priorite"><span data-emplacement="priorite"></span></td>
+        <td class="rapports-statut"><span data-emplacement="statut"></span></td>
+        <td data-secondaire data-champ="equipe"></td>
+        <td data-secondaire data-champ="technicien"></td>
+        <td class="rapports-echeance">
+          <span class="rapports-engagement"><span data-emplacement="etat"></span> <span class="chiffres" data-champ="temps"></span></span>
+          <span class="rapports-note chiffres" data-champ="echeance"></span>
+        </td>
+      </tr>
+    </template>
+
+    <template data-modele="ligne-volume">
+      <tr>
+        <th scope="row" data-champ="categorie"></th>
+        <td data-champ="type"></td>
+        <td class="tableau-nombre" data-champ="tickets"></td>
+        <td class="tableau-nombre" data-champ="part"></td>
+      </tr>
+    </template>
+
+    <template data-modele="ligne-vide">
+      <tr class="tableau-ligne-vide"><td data-champ="cellule"></td></tr>
+    </template>
   </main>
 
   <!--#include file="/WEB-INF/vues/commun/pied.html" -->

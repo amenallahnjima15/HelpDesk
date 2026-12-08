@@ -95,6 +95,12 @@ function construire() {
     cases[nom] = caseACocher;
     sPannes.append(label);
   }
+  // Rapports lents (DF-35 B3) : le reporting répond en 5 secondes, au-delà du
+  // délai de 3 secondes de PG-08.
+  const labelLents = el('label', { classe: 'choix-natif' });
+  const lents = el('input', { attributs: { type: 'checkbox', name: 'rapports-lents' } });
+  labelLents.append(lents, el('span', { texte: 'Rapports lents' }));
+  sPannes.append(labelLents);
 
   // Affichage : réglage DF-06 des fonctions complémentaires.
   const sAffichage = section('Affichage', 'panneau-demo-affichage');
@@ -138,7 +144,7 @@ function construire() {
 
   corps.append(tete, etat, sComptes, sHorloge, sPannes, sAffichage, sDonnees);
   racine.append(bascule, corps, dialogue);
-  return { racine, bascule, corps, fermer, etat, liste, instant, decalage, avances, reel, cases, complementaires, reinitialiser, dialogue };
+  return { racine, bascule, corps, fermer, etat, liste, instant, decalage, avances, reel, cases, lents, complementaires, reinitialiser, dialogue };
 }
 
 export async function installer() {
@@ -159,6 +165,7 @@ export async function installer() {
     p.decalage.textContent = e.decalageMin > 0 ? `Avance sur l'heure réelle : ${formaterDuree(e.decalageMin)}` : 'À l\'heure réelle';
     p.cases.serveur.checked = e.pannes.serveur;
     p.cases.rapports.checked = e.pannes.rapports;
+    p.lents.checked = e.rapportsLents;
     p.complementaires.checked = e.complementaires;
   }
 
@@ -250,6 +257,11 @@ export async function installer() {
       annoncer(`${libelle} ${caseACocher.checked ? 'activée' : 'levée'}.`);
     });
   }
+
+  p.lents.addEventListener('change', () => {
+    demonstration.definirRapportsLents(p.lents.checked);
+    annoncer(`Rapports lents ${p.lents.checked ? 'activés' : 'désactivés'}.`);
+  });
 
   p.reinitialiser.addEventListener('click', () => ouvrirDialogue(p.dialogue, p.reinitialiser));
   p.dialogue.addEventListener('dialogue:ferme', (evenement) => {

@@ -161,6 +161,15 @@ postman.
    l'accueil mène à /app/supervision#escalades. File entière sur la page :
    /app/supervision?file=<nom>#<ancre> (retard-prise-en-charge,
    validations-echues), les autres files ouvrent la liste par filtresDeListe.
+17. Reporting (DF-35) : maquette/services/reporting.js simule l'application B
+   (Spring Boot, lecture seule) et suit au champ près le contrat du 8.5 et les
+   définitions du 8.6 : une fonction par endpoint (synthese, slaParPriorite,
+   chargeTechniciens, ticketsARisque, sante, volumesParCategorie), qui rend
+   exactement son objet JSON ; appels par serveur.appeler(…, { rapports: true })
+   (panne « Rapports », réglage « Rapports lents »). Les pages ne l'appellent
+   jamais directement : elles passent par le client maquette/services/rapports.js
+   (accès 2.4, période contrôlée avant tout appel, délai de 3 secondes ->
+   « Service de reporting indisponible »), comme le client HTTP de l'application A.
 
 ## Fin de chaque étape
 - Lance npm test et npm run verifier : tout doit passer.

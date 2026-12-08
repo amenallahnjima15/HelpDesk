@@ -37,10 +37,16 @@ export function creerServiceDemonstration({
 
   /**
    * État de la maquette.
-   * @returns {{ instant: string, decalageMin: number, pannes: { serveur: boolean, rapports: boolean }, complementaires: boolean }}
+   * @returns {{ instant: string, decalageMin: number, pannes: { serveur: boolean, rapports: boolean }, rapportsLents: boolean, complementaires: boolean }}
    */
   function etat() {
-    return { instant: horloge.maintenant(), decalageMin: horloge.decalageMinutes(), pannes: serveur.pannes(), complementaires: complementaires() };
+    return {
+      instant: horloge.maintenant(),
+      decalageMin: horloge.decalageMinutes(),
+      pannes: serveur.pannes(),
+      rapportsLents: serveur.rapportsLents(),
+      complementaires: complementaires(),
+    };
   }
 
   /** Action du panneau : l'onglet courant et les autres sont prévenus. */
@@ -74,6 +80,16 @@ export function creerServiceDemonstration({
    */
   function definirPanne(nom, actif) {
     serveur.definirPanne(nom, actif);
+    return apres('pannes');
+  }
+
+  /**
+   * Réglage « Rapports lents » (DF-35 B3) : le reporting répond en 5 secondes,
+   * au-delà du délai de 3 secondes de PG-08.
+   * @param {boolean} actif
+   */
+  function definirRapportsLents(actif) {
+    serveur.definirRapportsLents(actif);
     return apres('pannes');
   }
 
@@ -120,6 +136,7 @@ export function creerServiceDemonstration({
     avancerHorloge,
     remettreHorloge,
     definirPanne,
+    definirRapportsLents,
     definirComplementaires,
     surveillerChangements,
     listerComptes,
@@ -134,6 +151,7 @@ export const {
   avancerHorloge,
   remettreHorloge,
   definirPanne,
+  definirRapportsLents,
   definirComplementaires,
   surveillerChangements,
   listerComptes,

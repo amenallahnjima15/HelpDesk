@@ -36,7 +36,7 @@ function environnement() {
 
 test('état initial : instant de la maquette, aucun décalage, aucune panne', () => {
   const { demonstration } = environnement();
-  assert.deepEqual(demonstration.etat(), { instant: T0, decalageMin: 0, pannes: { serveur: false, rapports: false }, complementaires: true });
+  assert.deepEqual(demonstration.etat(), { instant: T0, decalageMin: 0, pannes: { serveur: false, rapports: false }, rapportsLents: false, complementaires: true });
 });
 
 test('horloge : +15 min, +1 h, +1 jour, puis retour à l\'heure réelle', () => {
@@ -46,7 +46,7 @@ test('horloge : +15 min, +1 h, +1 jour, puis retour à l\'heure réelle', () => 
   const e = demonstration.avancerHorloge(1440);
   assert.equal(e.decalageMin, 1515);
   assert.equal(e.instant, '2026-12-09T11:15:00.000Z');
-  assert.deepEqual(demonstration.remettreHorloge(), { instant: T0, decalageMin: 0, pannes: { serveur: false, rapports: false }, complementaires: true });
+  assert.deepEqual(demonstration.remettreHorloge(), { instant: T0, decalageMin: 0, pannes: { serveur: false, rapports: false }, rapportsLents: false, complementaires: true });
   assert.throws(() => demonstration.avancerHorloge(1.5), TypeError);
 });
 

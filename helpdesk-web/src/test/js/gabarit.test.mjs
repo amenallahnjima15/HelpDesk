@@ -17,7 +17,7 @@ const ENTETE = sansCommentaires(lire('/WEB-INF/vues/commun/entete.html'));
 
 /** Entrées du menu visibles pour un rôle, dans l'ordre du fragment. */
 function menuDe(role) {
-  return [...ENTETE.matchAll(/<li data-roles="([^"]+)"><a href="([^"]+)">([^<]+)<\/a><\/li>/g)]
+  return [...ENTETE.matchAll(/<li data-roles="([^"]+)"(?: data-complementaire)?><a href="([^"]+)">([^<]+)<\/a><\/li>/g)]
     .filter((m) => m[1].split(/\s+/).includes(role))
     .map((m) => [m[3], m[2]]);
 }
@@ -52,6 +52,8 @@ test('menu du 9.1 : entrées et ordre exacts pour les quatre rôles, lus dans en
   }
   const toutes = [...ENTETE.matchAll(/<li data-roles="/g)].length;
   assert.equal(toutes, 13, 'treize entrées distinctes, chacune avec data-roles');
+  // PG-08 et EF-RPT-07 sont complémentaires (DF-35 B6) : seule l'entrée « Rapports » est masquable.
+  assert.deepEqual([...ENTETE.matchAll(/<li [^>]*data-complementaire[^>]*><a href="([^"]+)">/g)].map((m) => m[1]), ['/app/rapports']);
 });
 
 test('menu : adresses de chaque entrée ; chaque entrée est permise au rôle qui la voit (garde)', () => {
@@ -173,7 +175,7 @@ test('vues /app/* : contenu masqué jusqu\'à la décision de la garde (data-acc
     '/app/admin/politiques-sla': 'Politiques SLA',
   };
   const etapes = {
-    '/app/rapports': 13, '/app/admin/utilisateurs': 14, '/app/admin/equipes': 14,
+    '/app/admin/utilisateurs': 14, '/app/admin/equipes': 14,
     '/app/admin/categories': 14, '/app/admin/politiques-sla': 14, '/app/profil': 15,
   };
   for (const route of routes.filter((r) => r.vue)) {
@@ -208,6 +210,11 @@ test('vues : chaque champ a son libellé associé (ENF-ACC-01) ; les formulaires
       // Filtre par équipe de PG-07, envoyé en GET (PG-07, DF-34 B7).
       if (vue === '/WEB-INF/vues/supervision.html' && /\bdata-filtre\b/.test(formulaire[0])) {
         assert.match(formulaire[0], /method="get" action="\/app\/supervision"/, formulaire[0]);
+        continue;
+      }
+      // Période de PG-08, envoyée en GET (8.5, DF-35 B4).
+      if (vue === '/WEB-INF/vues/rapports.html' && /\bdata-periode\b/.test(formulaire[0])) {
+        assert.match(formulaire[0], /method="get" action="\/app\/rapports"/, formulaire[0]);
         continue;
       }
       // Formulaire d'un <dialog> (composants/dialogue.js) : jamais envoyé au serveur.

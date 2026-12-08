@@ -7,6 +7,9 @@
 //   toute écriture ;
 // - « rapports » : les opérations de reporting (étape 13) sont rejetées avec
 //   REPORTING_INDISPONIBLE, comme une application B arrêtée (TF-31, PG-08).
+// Un réglage « Rapports lents » (étape 13, DF-35 B3) porte la latence des
+// opérations de reporting à 5 secondes, pour montrer le délai de 3 secondes
+// de PG-08 ; rangé dans les réglages du magasin comme les pannes.
 // Les erreurs métier levées par l'opération sont transmises avec leur code.
 //
 // Décision DF-22 : l'état des pannes doit persister, mais seuls magasin.js et
@@ -18,6 +21,8 @@
 const PANNES = Object.freeze(['serveur', 'rapports']);
 const LATENCE_MIN = 150;
 const LATENCE_MAX = 400;
+/** Latence du reporting quand « Rapports lents » est coché (DF-35 B3). */
+export const LATENCE_RAPPORTS_LENTS = 5000;
 
 /** Erreur rendue par le serveur simulé : même forme que les refus du domaine. */
 function erreurServeur(code, message) {
@@ -39,8 +44,10 @@ export function creerServeur({
 } = {}) {
   let persistance = reglages;
   let enMemoire = { serveur: false, rapports: false };
+  let lentsEnMemoire = false;
 
   const etat = () => ({ ...enMemoire, ...(persistance?.lire().pannes ?? {}) });
+  const lents = () => persistance?.lire().rapportsLents ?? lentsEnMemoire;
 
   /** Durée de la prochaine réponse, en millisecondes. */
   function tirerLatence() {
@@ -56,7 +63,7 @@ export function creerServeur({
    * @returns {Promise<R>} rejetée avec { code, regle, message, champs? }
    */
   async function appeler(operation, { rapports = false } = {}) {
-    await attendre(tirerLatence());
+    await attendre(rapports && lents() ? LATENCE_RAPPORTS_LENTS : tirerLatence());
     const pannes = etat();
     if (pannes.serveur) throw erreurServeur('SERVEUR_INDISPONIBLE', 'Le serveur ne répond pas. Réessayez dans un instant.');
     if (rapports && pannes.rapports) throw erreurServeur('REPORTING_INDISPONIBLE', 'Service de reporting indisponible');
@@ -84,12 +91,26 @@ export function creerServeur({
     return etat();
   }
 
+  /**
+   * Réglage « Rapports lents » : latence du reporting portée à 5 secondes.
+   * @param {boolean} actif
+   */
+  function definirRapportsLents(actif) {
+    lentsEnMemoire = Boolean(actif);
+    if (persistance) persistance.ecrire({ ...persistance.lire(), rapportsLents: lentsEnMemoire });
+  }
+
+  /** État du réglage « Rapports lents ». */
+  function rapportsLents() {
+    return Boolean(lents());
+  }
+
   /** Branche la persistance des pannes (réglages du magasin). */
   function brancherReglages(r) {
     persistance = r;
   }
 
-  return Object.freeze({ appeler, definirPanne, pannes, brancherReglages });
+  return Object.freeze({ appeler, definirPanne, pannes, definirRapportsLents, rapportsLents, brancherReglages });
 }
 
 /** Serveur simulé de la maquette. */

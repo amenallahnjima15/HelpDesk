@@ -1,0 +1,390 @@
+/*
+ * rapports.css — PG-08, rapports SLA (étape 13, décision DF-35).
+ * Direction DF-05 :
+ * - bandeau de synthèse dans le style de l'accueil : un seul bandeau découpé
+ *   par des traits, nombres en chiffres tabulaires ;
+ * - graphiques à l'encre (graphique-barres.css), libellés et valeurs écrits ;
+ *   seuls les états SLA de la liste des tickets à risque portent une couleur ;
+ * - message d'indisponibilité dans un encart calme, avec « Réessayer » ;
+ * - panneaux séparés par des traits, sans ombre ; grille de 4 px, jetons seulement ;
+ * - sous 768 px : lignes des tickets à risque en cartes, tableaux larges
+ *   défilant dans leur propre cadre (ENF-RSP-02) ; jamais la page.
+ */
+
+.rapports {
+  min-width: 0;
+}
+
+.rapports-contenu[hidden],
+.rapports-masquee[hidden],
+.rapports-indisponible[hidden],
+.rapports-attente[hidden],
+.rapports-corps[hidden],
+.rapports-bloc[hidden],
+.rapports-graphique[hidden] {
+  display: none;
+}
+
+.rapports-contenu {
+  display: grid;
+  gap: var(--espace-5);
+  min-width: 0;
+}
+
+.rapports-masquee p {
+  margin: 0 0 var(--espace-3);
+}
+
+/* ---------- Période ---------- */
+
+.rapports-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--espace-4);
+}
+
+.rapports-periode {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--espace-3);
+}
+
+.rapports-periode .champ {
+  flex: 0 0 calc(var(--espace-7) * 3.5);
+  min-width: 0;
+}
+
+/* Bouton aligné sur les champs : décalé de la hauteur du libellé. */
+.rapports-periode .bouton-secondaire {
+  min-height: calc(var(--espace-7) - var(--espace-1));
+  margin-top: calc(var(--espace-5) + var(--espace-1));
+}
+
+.rapports-lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: calc(var(--espace-7) - var(--espace-1));
+  color: var(--encre);
+  font-weight: var(--graisse-forte);
+}
+
+/* ---------- Attente et indisponibilité ---------- */
+
+.rapports-attente {
+  margin: 0;
+  color: var(--ardoise);
+}
+
+.rapports-indisponible {
+  display: grid;
+  justify-items: start;
+  gap: var(--espace-3);
+  padding: var(--espace-4);
+  background-color: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-panneau);
+}
+
+.rapports-indisponible-message {
+  margin: 0;
+  font-weight: var(--graisse-forte);
+}
+
+/* ---------- Corps ---------- */
+
+.rapports-corps {
+  display: grid;
+  gap: var(--espace-6);
+  min-width: 0;
+}
+
+.rapports-bloc {
+  display: grid;
+  gap: var(--espace-3);
+  min-width: 0;
+}
+
+.rapports-bloc h2 {
+  margin: 0;
+  font-size: var(--taille-section);
+}
+
+.rapports-periode-texte,
+.rapports-nombre {
+  color: var(--ardoise);
+  font-weight: var(--graisse-forte);
+}
+
+.rapports-aide {
+  margin: 0;
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+}
+
+/* Bandeau de synthèse : un seul bandeau, découpé par des traits ; six
+   colonnes, puis trois, puis deux (un trait sépare aussi les rangées). */
+.synthese-bande {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block: 1px solid var(--trait);
+}
+
+.synthese-element {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-1);
+  min-width: 0;
+  padding: var(--espace-3) var(--espace-4) var(--espace-4);
+  border-inline-start: 1px solid var(--trait);
+}
+
+.synthese-element:first-child {
+  border-inline-start: 0;
+}
+
+.synthese-valeur {
+  font-size: var(--taille-page);
+  font-weight: var(--graisse-titre);
+  line-height: 1.2;
+}
+
+.synthese-libelle {
+  overflow-wrap: anywhere;
+}
+
+/* Quatre mesures : taux et délais moyens. */
+.synthese-mesures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--espace-7) * 4), 1fr));
+  gap: var(--espace-3);
+  margin: 0;
+}
+
+.synthese-mesure {
+  display: grid;
+  gap: var(--espace-1);
+  padding: var(--espace-3) var(--espace-4);
+  background-color: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-panneau);
+}
+
+.synthese-mesure dt {
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+  font-weight: var(--graisse-forte);
+}
+
+.synthese-mesure dd {
+  margin: 0;
+  font-size: var(--taille-section);
+  font-weight: var(--graisse-titre);
+}
+
+/* Tableau et graphique côte à côte sur grand écran ; la charge, large,
+   garde toute la largeur et son graphique passe dessous. */
+.rapports-double {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+  gap: var(--espace-4);
+}
+
+.rapports-graphique {
+  min-width: 0;
+  padding: var(--espace-2) var(--espace-3);
+  background-color: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-panneau);
+}
+
+.rapports-cadre:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.rapports-tableau tbody th {
+  font-weight: var(--graisse-normale);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.rapports-tableau td.tableau-nombre {
+  white-space: nowrap;
+}
+
+.rapports-fort {
+  font-weight: var(--graisse-titre);
+}
+
+/* Tickets à risque et dépassés : lignes de 44 px au moins. */
+.rapports-risques tbody tr {
+  height: calc(var(--espace-7) - var(--espace-1));
+}
+
+.rapports-lien-ticket {
+  display: grid;
+  gap: var(--espace-1);
+  color: var(--encre);
+  text-decoration: none;
+}
+
+.rapports-lien-ticket:hover .rapports-titre {
+  text-decoration: underline;
+}
+
+.rapports-reference {
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+  font-weight: var(--graisse-forte);
+}
+
+.rapports-titre {
+  overflow-wrap: anywhere;
+}
+
+.rapports-ticket .marque-escalade {
+  margin-top: var(--espace-1);
+}
+
+.rapports-priorite,
+.rapports-statut {
+  white-space: nowrap;
+}
+
+.rapports-engagement {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-1) var(--espace-2);
+}
+
+.rapports-note {
+  display: block;
+  margin-top: var(--espace-1);
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+}
+
+.rapports-calcul {
+  margin: 0;
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+}
+
+/* ---------- Écrans moyens et étroits ---------- */
+
+.rapports-double.rapports-empile {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.rapports-empile .rapports-graphique {
+  max-width: calc(var(--espace-7) * 14);
+}
+
+@media (max-width: 63.99rem) {
+  .rapports-double {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .synthese-bande {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .synthese-element:nth-child(3n + 1) {
+    border-inline-start: 0;
+  }
+
+  .synthese-element:nth-child(n + 4) {
+    border-top: 1px solid var(--trait);
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .rapports-periode,
+  .rapports-periode .champ {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .rapports-periode .champ {
+    flex: 1 1 calc(var(--espace-7) * 3);
+  }
+
+  .rapports-periode .bouton-secondaire {
+    margin-top: 0;
+  }
+
+  /* Tickets à risque en cartes, comme la liste (ENF-RSP-01). */
+  .rapports-risques thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .rapports-risques,
+  .rapports-risques tbody {
+    display: block;
+  }
+
+  .rapports-risques tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espace-2) var(--espace-3);
+    height: auto;
+    padding: var(--espace-3) var(--espace-4);
+    border-bottom: 1px solid var(--trait);
+  }
+
+  .rapports-risques tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .rapports-risques td,
+  .rapports-risques td:first-child,
+  .rapports-risques td:last-child {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+
+  .rapports-risques td.rapports-ticket,
+  .rapports-risques td.rapports-echeance,
+  .rapports-risques .tableau-ligne-vide td {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .rapports-risques td[data-secondaire] {
+    display: none;
+  }
+
+  .synthese-bande {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .synthese-element {
+    padding-inline: var(--espace-3);
+  }
+
+  .synthese-element:nth-child(3n + 1) {
+    border-inline-start: 1px solid var(--trait);
+  }
+
+  .synthese-element:nth-child(2n + 1) {
+    border-inline-start: 0;
+  }
+
+  .synthese-element:nth-child(n + 3) {
+    border-top: 1px solid var(--trait);
+  }
+}
