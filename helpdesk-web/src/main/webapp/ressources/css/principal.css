@@ -28,5 +28,6 @@
 /* Gabarit commun : en-tête, menu, messages, contenu, pied (étape 6). */
 @import url('gabarit.css');
 
-/* Pages (étape 7) : règles propres à une vue. */
+/* Pages (étapes 7 et suivantes) : règles propres à une vue. */
 @import url('pages/accueil.css');
+@import url('pages/liste-tickets.css');

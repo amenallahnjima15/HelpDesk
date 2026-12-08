@@ -69,7 +69,7 @@ export function estEntreeActive(href, chemin, recherche) {
   return vue === null || new URLSearchParams(recherche ?? '').get('vue') === vue;
 }
 
-/* ---------- Paramètres GET de la liste des tickets (PG-03, décision DF-26) ---------- */
+/* ---------- Paramètres GET de la liste des tickets (PG-03, décisions DF-26 et DF-28) ---------- */
 
 /** Adresse de la liste des tickets (PG-03). */
 export const ADRESSE_LISTE = '/app/tickets';
@@ -77,14 +77,42 @@ export const ADRESSE_LISTE = '/app/tickets';
 /** Valeurs du paramètre « vue » (DF-24). */
 export const VUES_LISTE = Object.freeze(['mes-demandes', 'mes-tickets', 'file-equipe', 'tous']);
 
+/** Vue retenue quand l'adresse n'en donne aucune ou une inconnue (DF-28, B1). */
+export const VUE_PAR_DEFAUT = 'mes-demandes';
+
+/**
+ * Libellé de chaque vue : titre de la page et entrée du menu (9.1, DF-28 B9).
+ * Repris tel quel par commun/entete.html (vérifié par test).
+ */
+export const LIBELLES_VUES = Object.freeze({
+  'mes-demandes': 'Mes demandes',
+  'mes-tickets': 'Mes tickets',
+  'file-equipe': 'File de mon équipe',
+  tous: 'Tous les tickets',
+});
+
+/** Entier écrit en chiffres (signe moins admis), sinon null. */
+const entier = (valeur) => (typeof valeur === 'string' && /^-?\d{1,9}$/.test(valeur) ? Number(valeur) : null);
+/** Identifiant d'entité : entier strictement positif, sinon null ; son existence est vérifiée par le service. */
+const identifiant = (valeur) => {
+  const n = entier(valeur);
+  return n !== null && n > 0 ? n : null;
+};
+
 /**
  * Filtres d'une adresse de liste : vue (DF-24) ; statut et priorite,
  * répétables (:statuts de Q03 et Q05, :priorites de Q03) ; etatSla, état de
- * l'engagement de résolution (B2). Les valeurs sont les codes du 5.4 ; une
- * valeur inconnue est ignorée (PG-03) ; l'ordre des paramètres est sans
- * effet : les codes sont rendus dans l'ordre de leur énumération, sans doublon.
+ * l'engagement de résolution (DF-26) ; texte (:motif de Q16) ; categorie,
+ * equipe, technicien, identifiants des entités (EF-TIC-05, DF-28 B5) ; page.
+ * Les codes sont ceux du 5.4 ; une valeur inconnue ou illisible est ignorée
+ * (PG-03) ; l'ordre des paramètres est sans effet : les codes sont rendus
+ * dans l'ordre de leur énumération, sans doublon. Le texte est rendu sans
+ * blancs aux extrémités, sans contrôle de longueur ; la page est rendue
+ * telle quelle si elle est entière : le service, qui connaît la longueur
+ * autorisée et le nombre de pages, les contrôle (DF-28, B5 et B6).
  * @param {string} adresse ex. /app/tickets?vue=tous&statut=NOUVEAU
- * @returns {{ vue: string|null, statuts: string[], priorites: string[], etatSla: string|null }}
+ * @returns {{ vue: string|null, statuts: string[], priorites: string[], etatSla: string|null,
+ *   texte: string|null, categorie: number|null, equipe: number|null, technicien: number|null, page: number|null }}
  */
 export function filtresDeListe(adresse) {
   const requete = String(adresse ?? '').split('#', 1)[0].split('?').slice(1).join('?');
@@ -95,26 +123,44 @@ export function filtresDeListe(adresse) {
   };
   const vue = p.get('vue');
   const etatSla = p.get('etatSla');
+  const texte = (p.get('texte') ?? '').trim();
   return {
     vue: VUES_LISTE.includes(vue) ? vue : null,
     statuts: codes('statut', StatutTicket),
     priorites: codes('priorite', Priorite),
     etatSla: estCode(EtatSla, etatSla) ? etatSla : null,
+    texte: texte === '' ? null : texte,
+    categorie: identifiant(p.get('categorie')),
+    equipe: identifiant(p.get('equipe')),
+    technicien: identifiant(p.get('technicien')),
+    page: entier(p.get('page')),
   };
 }
 
 /**
  * Adresse de liste d'après ses filtres, réciproque de filtresDeListe : ordre
- * fixe vue, statut, priorite, etatSla ; codes dans l'ordre de leur énumération.
- * @param {{ vue?: string|null, statuts?: string[], priorites?: string[], etatSla?: string|null }} [filtres]
+ * fixe vue, statut, priorite, etatSla, texte, categorie, equipe, technicien,
+ * page ; codes dans l'ordre de leur énumération ; une valeur vide ou invalide
+ * est omise.
+ * @param {{ vue?: string|null, statuts?: string[], priorites?: string[], etatSla?: string|null,
+ *   texte?: string|null, categorie?: number|null, equipe?: number|null, technicien?: number|null,
+ *   page?: number|null }} [filtres]
  * @returns {string}
  */
-export function adresseDeListe({ vue = null, statuts = [], priorites = [], etatSla = null } = {}) {
+export function adresseDeListe({
+  vue = null, statuts = [], priorites = [], etatSla = null, texte = null, categorie = null, equipe = null, technicien = null, page = null,
+} = {}) {
   const p = new URLSearchParams();
   if (VUES_LISTE.includes(vue)) p.append('vue', vue);
   for (const code of Object.keys(StatutTicket)) if (statuts.includes(code)) p.append('statut', code);
   for (const code of Object.keys(Priorite)) if (priorites.includes(code)) p.append('priorite', code);
   if (estCode(EtatSla, etatSla)) p.append('etatSla', etatSla);
+  const motif = String(texte ?? '').trim();
+  if (motif !== '') p.append('texte', motif);
+  for (const [nom, valeur] of [['categorie', categorie], ['equipe', equipe], ['technicien', technicien]]) {
+    if (identifiant(String(valeur)) !== null) p.append(nom, String(valeur));
+  }
+  if (entier(String(page)) !== null) p.append('page', String(page));
   const requete = p.toString();
   return requete ? `${ADRESSE_LISTE}?${requete}` : ADRESSE_LISTE;
 }

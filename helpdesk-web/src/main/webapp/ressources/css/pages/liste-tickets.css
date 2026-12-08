@@ -1,0 +1,368 @@
+/*
+ * liste-tickets.css — PG-03, liste des tickets (étape 8).
+ * Direction DF-05 : la couleur ne sert qu'aux états SLA (pastilles et
+ * jauges) ; priorité, statut et escalade restent à l'encre. Lignes séparées
+ * par des traits, sans ombre ; seul le menu déroulant d'un filtre flotte.
+ * Zones cliquables d'au moins 44 px (ENF-RSP-03) : 48 px - 4 px, en jetons.
+ * Sous 768 px : colonnes secondaires masquées (tableau.css, ENF-RSP-02), et
+ * chaque ligne passe en carte pour ne jamais défiler horizontalement (ENF-RSP-01).
+ */
+
+.liste-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espace-3);
+}
+
+/* ---------- Barre de filtres ---------- */
+
+.filtres {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--espace-3) var(--espace-2);
+}
+
+/* Le message du texte recherché se place sous son champ : la barre lui réserve la place. */
+.filtres:has(.filtre-erreur:not([hidden])) {
+  padding-bottom: var(--espace-6);
+}
+
+.filtre-champ {
+  position: relative;
+  display: grid;
+  gap: var(--espace-1);
+  width: calc(var(--espace-7) * 2.25);
+}
+
+.filtre-champ > label {
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+  font-weight: var(--graisse-forte);
+}
+
+.filtre-texte {
+  width: calc(var(--espace-7) * 3);
+}
+
+.filtre-champ .champ-controle {
+  min-height: calc(var(--espace-7) - var(--espace-1));
+}
+
+.filtre-champ select.champ-controle {
+  text-overflow: ellipsis;
+}
+
+.filtre-erreur {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: max-content;
+  max-width: calc(var(--espace-7) * 8);
+  margin-top: var(--espace-1);
+}
+
+/* Menus des cases à cocher (Statut, Priorité) : <details> natif. */
+.filtre-menu {
+  position: relative;
+}
+
+.filtre-bouton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espace-2);
+  min-height: calc(var(--espace-7) - var(--espace-1));
+  padding: 0 var(--espace-3);
+  color: var(--encre);
+  font-weight: var(--graisse-forte);
+  white-space: nowrap;
+  background-color: var(--surface);
+  border: 1px solid var(--ardoise);
+  border-radius: var(--rayon-controle);
+  list-style: none;
+  cursor: pointer;
+}
+
+.filtre-bouton::-webkit-details-marker {
+  display: none;
+}
+
+.filtre-bouton:hover {
+  border-color: var(--encre);
+}
+
+.filtre-menu[open] > .filtre-bouton {
+  background-color: var(--givre);
+  border-color: var(--encre);
+}
+
+.filtre-menu[open] > .filtre-bouton .icone {
+  transform: rotate(180deg);
+}
+
+.filtre-panneau {
+  position: absolute;
+  top: calc(100% + var(--espace-1));
+  left: 0;
+  z-index: 20;
+  display: grid;
+  gap: var(--espace-1);
+  min-width: calc(var(--espace-7) * 4.5);
+  margin: 0;
+  padding: var(--espace-2);
+  background-color: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-panneau);
+  box-shadow: var(--ombre-flottant);
+}
+
+.filtre-panneau > legend {
+  float: left;
+  width: 100%;
+  padding: var(--espace-1) var(--espace-2);
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+  font-weight: var(--graisse-forte);
+}
+
+.filtre-options {
+  clear: both;
+  display: grid;
+}
+
+.filtre-case {
+  align-items: center;
+  min-height: calc(var(--espace-7) - var(--espace-1));
+  padding: 0 var(--espace-2);
+  border-radius: var(--rayon-controle);
+  cursor: pointer;
+}
+
+.filtre-case input {
+  margin: 0;
+}
+
+.filtre-case:hover {
+  background-color: var(--givre);
+}
+
+.filtres-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-2);
+}
+
+.filtres-actions > * {
+  min-height: calc(var(--espace-7) - var(--espace-1));
+}
+
+/* Résumé : nombre de tickets et filtres appliqués, à droite (B7). */
+.filtres-resume {
+  flex: 1 1 calc(var(--espace-7) * 3);
+  align-self: center;
+  max-width: none;
+  margin: 0;
+  color: var(--ardoise);
+  text-align: right;
+}
+
+/* ---------- États ---------- */
+
+.liste-indisponible {
+  display: grid;
+  justify-items: start;
+  gap: var(--espace-3);
+}
+
+.liste-indisponible[hidden],
+.liste-corps[hidden] {
+  display: none;
+}
+
+.liste-corps {
+  display: grid;
+  gap: var(--espace-3);
+}
+
+.liste-note {
+  margin: 0;
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+}
+
+.liste-note[hidden] {
+  display: none;
+}
+
+/* ---------- Tableau ---------- */
+
+.liste-tableau th,
+.liste-tableau td {
+  padding-inline: var(--espace-2);
+}
+
+.liste-tableau td {
+  height: calc(var(--espace-7) - var(--espace-1)); /* hauteur minimale d'une ligne */
+}
+
+.liste-ticket {
+  min-width: calc(var(--espace-7) * 3);
+}
+
+.liste-lien {
+  display: grid;
+  gap: var(--espace-1);
+  color: var(--encre);
+  text-decoration: none;
+}
+
+.liste-reference {
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+  font-weight: var(--graisse-forte);
+}
+
+.liste-titre {
+  overflow-wrap: anywhere;
+}
+
+.liste-lien:hover .liste-titre {
+  text-decoration: underline;
+}
+
+.liste-escalade {
+  display: block;
+  margin-top: var(--espace-1);
+}
+
+.liste-priorite,
+.liste-statut {
+  white-space: nowrap;
+}
+
+/* La cellule reste une cellule de tableau (display: table-cell) : ses deux
+   engagements s'empilent comme blocs flexibles. */
+.liste-echeance {
+  min-width: calc(var(--espace-7) * 4);
+}
+
+.liste-engagement {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-1) var(--espace-2);
+}
+
+.liste-engagement + .liste-engagement {
+  margin-top: var(--espace-1);
+}
+
+.liste-engagement-detail {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-1) var(--espace-2);
+}
+
+.liste-note-echeance {
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+}
+
+.liste-personne,
+.liste-categorie {
+  overflow-wrap: anywhere;
+}
+
+.liste-action {
+  white-space: nowrap;
+}
+
+.liste-attribuer {
+  min-height: calc(var(--espace-7) - var(--espace-1));
+}
+
+.liste-vide p {
+  margin: 0;
+}
+
+/* ---------- Écrans étroits : une carte par ligne ---------- */
+
+@media (max-width: 767.98px) {
+  .filtre-champ,
+  .filtre-texte {
+    flex: 1 1 calc(var(--espace-7) * 5);
+    width: auto;
+  }
+
+  .filtre-menu {
+    flex: 1 1 calc(var(--espace-7) * 2.5);
+  }
+
+  .filtre-bouton {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .filtres-resume {
+    flex-basis: 100%;
+    text-align: left;
+  }
+
+  /* En-têtes gardés pour les lecteurs d'écran, masqués à l'œil. */
+  .liste-tableau thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .liste-tableau,
+  .liste-tableau tbody {
+    display: block;
+  }
+
+  .liste-tableau tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espace-2) var(--espace-3);
+    padding: var(--espace-3) var(--espace-4);
+    border-bottom: 1px solid var(--trait);
+  }
+
+  .liste-tableau tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .liste-tableau td,
+  .liste-tableau td:first-child,
+  .liste-tableau td:last-child {
+    display: block;
+    height: auto;
+    padding: 0;
+    border: 0;
+  }
+
+  .liste-tableau td.liste-ticket,
+  .liste-tableau td.liste-echeance,
+  .liste-tableau td.liste-action,
+  .liste-tableau .tableau-ligne-vide td,
+  .liste-tableau .tableau-ligne-squelette td {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .liste-tableau .tableau-ligne-vide td {
+    padding: var(--espace-4) 0;
+  }
+
+  /* Colonnes secondaires (ENF-RSP-02) : l'emporte sur td:last-child ci-dessus. */
+  .liste-tableau td[data-secondaire] {
+    display: none;
+  }
+}

@@ -40,7 +40,7 @@ const croissant = (valeurs) => valeurs.every((v, i) => i === 0 || comparerInstan
 
 test('Q03 — Mes demandes : les seuls tickets du demandeur, les plus récents d\'abord', async () => {
   const { tickets, magasin } = environnement();
-  const r = await tickets.rechercher(DEM1, { vue: 'mesDemandes' });
+  const r = await tickets.rechercher(DEM1, { vue: 'mes-demandes' });
   const attendus = magasin.lire().tickets.filter((t) => t.demandeurId === DEM1.id);
   assert.equal(r.requete, 'Q03');
   assert.equal(r.total, attendus.length);
@@ -50,25 +50,29 @@ test('Q03 — Mes demandes : les seuls tickets du demandeur, les plus récents d
 
 test('Q04 — File de mon équipe : tickets Nouveau de l\'équipe, par échéance de prise en charge (RG-AFF-08, TF-07)', async () => {
   const { tickets, magasin } = environnement();
-  const r = await tickets.rechercher(RESEAU, { vue: 'file' });
+  const r = await tickets.rechercher(RESEAU, { vue: 'file-equipe' });
   const attendus = magasin.lire().tickets.filter((t) => t.statut === 'NOUVEAU' && t.equipeId === 2);
   assert.equal(r.requete, 'Q04');
   assert.equal(r.total, attendus.length);
   assert.ok(r.total >= 2);
   assert.ok(r.lignes.every((l) => l.statut === 'NOUVEAU' && l.equipe.id === 2));
   assert.ok(croissant(r.lignes.map((l) => l.priseEnCharge.echeance)));
-  await assert.rejects(tickets.rechercher(DEM1, { vue: 'file' }), { code: 'ACCES_REFUSE' });
+  await assert.rejects(tickets.rechercher(DEM1, { vue: 'file-equipe' }), { code: 'ACCES_REFUSE' });
 });
 
 test('Q05 — Mes tickets : tickets affectés au technicien, par échéance de résolution (RG-AFF-08)', async () => {
   const { tickets, magasin } = environnement();
-  const r = await tickets.rechercher(APPLIS, { vue: 'mesTickets' });
+  const r = await tickets.rechercher(APPLIS, { vue: 'mes-tickets' });
   assert.equal(r.requete, 'Q05');
-  assert.equal(r.total, magasin.lire().tickets.filter((t) => t.technicienId === APPLIS.id).length);
+  // Sans statut dans l'adresse : tous sauf Clos et Annulé (DF-28, B2).
+  assert.equal(r.total, magasin.lire().tickets.filter((t) => t.technicienId === APPLIS.id && !['CLOS', 'ANNULE'].includes(t.statut)).length);
   assert.ok(croissant(r.lignes.map((l) => l.resolution.echeance)));
-  const actifs = await tickets.rechercher(APPLIS, { vue: 'mesTickets', statuts: ['AFFECTE', 'EN_COURS', 'EN_ATTENTE', 'REOUVERT'] });
+  const actifs = await tickets.rechercher(APPLIS, { vue: 'mes-tickets', statuts: ['AFFECTE', 'EN_COURS', 'EN_ATTENTE', 'REOUVERT'] });
   assert.ok(actifs.lignes.every((l) => ['AFFECTE', 'EN_COURS', 'EN_ATTENTE', 'REOUVERT'].includes(l.statut)));
-  assert.ok(actifs.total < r.total);
+  assert.ok(actifs.total <= r.total);
+  // Un statut final demandé explicitement est servi.
+  const clos = await tickets.rechercher(APPLIS, { vue: 'mes-tickets', statuts: ['CLOS'] });
+  assert.equal(clos.total, magasin.lire().tickets.filter((t) => t.technicienId === APPLIS.id && t.statut === 'CLOS').length);
 });
 
 test('Q16 — Tous les tickets : 20 lignes par page, page hors limites ramenée à la dernière (PG-03)', async () => {
@@ -77,7 +81,7 @@ test('Q16 — Tous les tickets : 20 lignes par page, page hors limites ramenée 
   const p2 = await tickets.rechercher(RESP, { vue: 'tous' }, 2);
   const p9 = await tickets.rechercher(RESP, { vue: 'tous' }, 9);
   assert.equal(LIGNES_PAR_PAGE, 20);
-  assert.deepEqual([p1.total, p1.nbPages, p1.lignes.length, p2.lignes.length], [40, 2, 20, 20]);
+  assert.deepEqual([p1.total, p1.pages, p1.lignes.length, p2.lignes.length], [40, 2, 20, 20]);
   assert.equal(p9.page, 2);
   assert.deepEqual(p9.lignes.map((l) => l.reference), p2.lignes.map((l) => l.reference));
   assert.equal((await tickets.rechercher(RESP, { vue: 'tous' }, 'x')).page, 1);
@@ -100,26 +104,28 @@ test('Q16 — recherche par mot du titre (sans casse ni accents) ou par référe
   assert.deepEqual(parRef.lignes.map((l) => l.reference), [ref]);
   // TF-28 : apostrophe et point-virgule sans erreur ni effet de bord.
   assert.equal((await tickets.rechercher(RESP, { vue: 'tous', texte: "l'imprimante; DROP" })).total, 0);
-  await assert.rejects(tickets.rechercher(RESP, { vue: 'tous', texte: 'x'.repeat(101) }), { code: 'CONDITION_NON_REMPLIE' });
+  // Plus de 100 caractères : non appliqué, message près du champ (DF-28, B5).
+  const long = await tickets.rechercher(RESP, { vue: 'tous', texte: 'x'.repeat(101) });
+  assert.deepEqual([long.total, long.erreurs.texte], [40, 'Le texte recherché compte 100 caractères au plus.']);
   // Le demandeur ne trouve que dans ses tickets.
   const autre = magasin.lire().tickets.find((t) => t.demandeurId === DEM2.id);
   assert.equal((await tickets.rechercher(DEM1, { texte: autre.reference })).total, 0);
 });
 
-test('filtres : statuts, priorités, type, équipe ; valeur inconnue ignorée (EF-TIC-04, PG-03)', async () => {
+test('filtres : statuts, priorités, catégorie, équipe ; valeur inconnue ignorée (EF-TIC-04, PG-03)', async () => {
   const { tickets, magasin } = environnement();
   const d = magasin.lire();
   const nb = (filtre) => d.tickets.filter(filtre).length;
-  const typeDe = (t) => d.categories.find((c) => c.id === t.categorieId).type;
   assert.equal((await tickets.rechercher(RESP, { vue: 'tous', statuts: ['EN_COURS'] })).total, nb((t) => t.statut === 'EN_COURS'));
   assert.equal((await tickets.rechercher(RESP, { vue: 'tous', priorites: ['CRITIQUE', 'HAUTE'] })).total, nb((t) => ['CRITIQUE', 'HAUTE'].includes(t.priorite)));
-  assert.equal((await tickets.rechercher(RESP, { vue: 'tous', type: 'DEMANDE' })).total, nb((t) => typeDe(t) === 'DEMANDE'));
-  assert.equal((await tickets.rechercher(RESP, { vue: 'tous', equipeId: 3 })).total, nb((t) => t.equipeId === 3));
+  assert.equal((await tickets.rechercher(RESP, { vue: 'tous', categorie: 6 })).total, nb((t) => t.categorieId === 6));
+  assert.equal((await tickets.rechercher(RESP, { vue: 'tous', equipe: 3 })).total, nb((t) => t.equipeId === 3));
   assert.equal((await tickets.rechercher(RESP, { vue: 'tous', etatSla: 'A_RISQUE' })).total, 3);
   // Valeurs inconnues : ignorées.
-  const r = await tickets.rechercher(RESP, { vue: 'tous', statuts: ['FERME'], priorites: 'URGENTE', type: 'AUTRE', equipeId: 99 });
+  const r = await tickets.rechercher(RESP, { vue: 'tous', statuts: ['FERME'], priorites: 'URGENTE', categorie: 99, equipe: 99 });
   assert.equal(r.total, 40);
-  assert.deepEqual([r.filtres.statuts, r.filtres.priorites, r.filtres.type, r.filtres.equipeId], [[], [], null, null]);
+  const f = r.filtresAppliques;
+  assert.deepEqual([f.statuts, f.priorites, f.categorie, f.equipe], [[], [], null, null]);
 });
 
 test('objet de vue d\'une ligne : libellés, dates formatées, états SLA et temps restant (RG-ECH-04)', async () => {

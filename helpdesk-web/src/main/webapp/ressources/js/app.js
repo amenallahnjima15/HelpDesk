@@ -23,6 +23,7 @@ const CONTROLEURS = {
   styleguide: './maquette/styleguide.js',
   connexion: './pages/connexion.js',
   accueil: './pages/accueil.js',
+  'tickets-liste': './pages/tickets-liste.js',
   deconnexion: './pages/deconnexion.js',
   erreur: './pages/erreur.js',
 };

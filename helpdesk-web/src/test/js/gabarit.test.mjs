@@ -159,7 +159,8 @@ test('vues : un seul h1 par page (la page d\'erreur : un par variante, une seule
 test('vues /app/* : contenu masqué jusqu\'à la décision de la garde (data-acces="protege") ; h1 au libellé du 9.2', () => {
   const titres = {
     '/app/accueil': 'Accueil',
-    '/app/tickets': 'Liste des tickets',
+    // PG-03 : le titre est le libellé de la vue, comme le menu (DF-28, B9) ; vue par défaut : Mes demandes.
+    '/app/tickets': 'Mes demandes',
     '/app/tickets/nouveau': 'Nouveau ticket',
     '/app/tickets/detail': 'Fiche du ticket',
     '/app/tickets/action': 'Action sur un ticket',
@@ -172,7 +173,7 @@ test('vues /app/* : contenu masqué jusqu\'à la décision de la garde (data-acc
     '/app/admin/politiques-sla': 'Politiques SLA',
   };
   const etapes = {
-    '/app/tickets': 8, '/app/tickets/nouveau': 9, '/app/tickets/detail': 10, '/app/tickets/action': 11,
+    '/app/tickets/nouveau': 9, '/app/tickets/detail': 10, '/app/tickets/action': 11,
     '/app/supervision': 12, '/app/rapports': 13, '/app/admin/utilisateurs': 14, '/app/admin/equipes': 14,
     '/app/admin/categories': 14, '/app/admin/politiques-sla': 14, '/app/profil': 15,
   };
@@ -197,7 +198,14 @@ test('vues : chaque champ a son libellé associé (ENF-ACC-01) ; les formulaires
       assert.ok(dansLabel || (id && html.includes(`<label for="${id}"`)), `${vue} : champ sans libellé ${champ[0]}`);
     }
     if (vue === '/WEB-INF/vues/outils/styleguide.html') continue; // formulaires de démonstration
-    for (const formulaire of html.matchAll(/<form\b[^>]*>/g)) assert.match(formulaire[0], /method="post"/, `${vue} : ${formulaire[0]}`);
+    for (const formulaire of html.matchAll(/<form\b[^>]*>/g)) {
+      // Seule exception : les filtres de PG-03, envoyés en GET (PG-03, DF-28 B7).
+      if (vue === '/WEB-INF/vues/tickets/liste.html' && /\bdata-filtres\b/.test(formulaire[0])) {
+        assert.match(formulaire[0], /method="get" action="\/app\/tickets"/, formulaire[0]);
+        continue;
+      }
+      assert.match(formulaire[0], /method="post"/, `${vue} : ${formulaire[0]}`);
+    }
   }
 });
 

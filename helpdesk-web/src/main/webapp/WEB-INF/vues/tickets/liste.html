@@ -3,17 +3,193 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Liste des tickets — HelpDesk SLA</title>
+  <title>Mes demandes — HelpDesk SLA</title>
   <link rel="stylesheet" href="/ressources/css/principal.css">
   <script type="module" src="/ressources/js/app.js"></script>
 </head>
+<!--
+  PG-03 — Liste des tickets (EF-TIC-03 à 05, EF-AFF-02), quatre vues selon le
+  paramètre « vue » (DF-24, DF-28) : mes-demandes, mes-tickets, file-equipe, tous.
+  Future liste.jsp, servie par TicketListeServlet :
+  - h1 et <title> : libellé de la vue (9.1, DF-28 B9), futur <c:out> ;
+  - chaque bloc [data-vues] deviendra un <c:if> sur la vue ; chaque
+    [data-complementaire], une fonction complémentaire (DF-06) ;
+  - options des filtres et lignes du tableau : <template> clonés et remplis
+    par textContent (futurs <c:forEach> et <c:out>, ENF-SEC-05) ;
+  - filtres en GET vers /app/tickets ; « M'attribuer » en POST vers
+    /app/tickets/action, puis redirection et message unique (7.4, E5).
+  Aucune logique ici : sélection, tri, pages, résumé et actions permises
+  viennent du service (maquette/services/tickets.js, rechercher).
+-->
 <body data-page="tickets-liste" data-acces="protege">
   <!--#include file="/WEB-INF/vues/commun/entete.html" -->
 
-  <main class="contenu" id="contenu" tabindex="-1">
+  <main class="contenu liste-tickets" id="contenu" tabindex="-1">
     <!--#include file="/WEB-INF/vues/commun/messages.html" -->
-    <h1>Liste des tickets</h1>
-    <p class="contenu-a-venir">Cette page arrive à l'étape 8.</p>
+
+    <div class="liste-tete">
+      <h1>Mes demandes</h1>
+      <a class="bouton-secondaire" href="/app/tickets/nouveau">Déclarer un ticket</a>
+    </div>
+
+    <!-- Filtres de PG-03, envoyés en GET (B7). Statut et Priorité : obligatoires ; les autres : complémentaires (EF-TIC-05). -->
+    <form class="filtres" method="get" action="/app/tickets" data-filtres aria-label="Filtres de la liste">
+      <input type="hidden" name="vue" value="mes-demandes" data-champ-vue>
+
+      <details class="filtre-menu" data-filtre-menu="statut" data-vues="mes-demandes mes-tickets tous">
+        <summary class="filtre-bouton"><span>Statut<span class="filtre-nombre chiffres" data-nombre-coches></span></span><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg></summary>
+        <fieldset class="filtre-panneau">
+          <legend>Statut</legend>
+          <div class="filtre-options" data-options="statuts"></div>
+        </fieldset>
+      </details>
+
+      <details class="filtre-menu" data-filtre-menu="priorite">
+        <summary class="filtre-bouton"><span>Priorité<span class="filtre-nombre chiffres" data-nombre-coches></span></span><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg></summary>
+        <fieldset class="filtre-panneau">
+          <legend>Priorité</legend>
+          <div class="filtre-options" data-options="priorites"></div>
+        </fieldset>
+      </details>
+
+      <div class="filtre-champ filtre-texte" data-complementaire>
+        <label for="filtre-texte">Rechercher</label>
+        <input class="champ-controle" type="search" id="filtre-texte" name="texte" placeholder="Référence ou mot du titre" aria-describedby="filtre-texte-erreur">
+        <p class="champ-erreur filtre-erreur" id="filtre-texte-erreur" data-erreur-champ="texte" hidden></p>
+      </div>
+
+      <div class="filtre-champ" data-complementaire>
+        <label for="filtre-categorie">Catégorie</label>
+        <span class="champ-select">
+          <select class="champ-controle" id="filtre-categorie" name="categorie" data-options="categories">
+            <option value="">Toutes</option>
+          </select>
+          <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg>
+        </span>
+      </div>
+
+      <div class="filtre-champ" data-complementaire data-vues="tous">
+        <label for="filtre-equipe">Équipe</label>
+        <span class="champ-select">
+          <select class="champ-controle" id="filtre-equipe" name="equipe" data-options="equipes">
+            <option value="">Toutes</option>
+          </select>
+          <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg>
+        </span>
+      </div>
+
+      <div class="filtre-champ" data-complementaire data-vues="tous">
+        <label for="filtre-technicien">Technicien</label>
+        <span class="champ-select">
+          <select class="champ-controle" id="filtre-technicien" name="technicien" data-options="techniciens">
+            <option value="">Tous</option>
+          </select>
+          <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg>
+        </span>
+      </div>
+
+      <div class="filtre-champ" data-complementaire data-vues="mes-demandes mes-tickets tous">
+        <label for="filtre-etat-sla">État SLA</label>
+        <span class="champ-select">
+          <select class="champ-controle" id="filtre-etat-sla" name="etatSla" data-options="etatsSla">
+            <option value="">Tous</option>
+          </select>
+          <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg>
+        </span>
+      </div>
+
+      <div class="filtres-actions">
+        <button type="submit" class="bouton-principal">Filtrer</button>
+        <a class="bouton-discret" href="/app/tickets?vue=mes-demandes" data-effacer>Effacer les filtres</a>
+      </div>
+
+      <p class="filtres-resume chiffres" data-resume></p>
+    </form>
+
+    <!-- Échec du premier chargement : message écrit par le contrôleur dans la zone role="alert". -->
+    <div class="liste-indisponible" data-indisponible hidden>
+      <div class="message message-erreur" role="alert" data-indisponible-message></div>
+      <button type="button" class="bouton-secondaire" data-reessayer>Réessayer</button>
+    </div>
+
+    <div class="liste-corps" data-corps>
+      <p class="liste-note" data-note hidden></p>
+
+      <div class="tableau-cadre liste-cadre">
+        <table class="tableau liste-tableau" data-tableau aria-busy="true">
+          <caption class="visuellement-masque" data-legende>Mes demandes</caption>
+          <thead>
+            <tr>
+              <th scope="col">Ticket</th>
+              <th scope="col">Priorité</th>
+              <th scope="col">Statut</th>
+              <th scope="col">Échéance</th>
+              <th scope="col" data-secondaire data-entete-personne>Technicien</th>
+              <th scope="col" data-secondaire>Type</th>
+              <th scope="col" data-secondaire>Catégorie</th>
+              <th scope="col" data-vues="file-equipe">Action</th>
+            </tr>
+          </thead>
+          <tbody data-lignes></tbody>
+        </table>
+      </div>
+
+      <div class="liste-pagination" data-pagination></div>
+    </div>
+
+    <!-- Modèles : clonés et remplis par textContent ou par attribut (ENF-SEC-05). -->
+    <template data-modele="case">
+      <label class="choix-natif filtre-case"><input type="checkbox" data-champ="case"><span data-champ="libelle"></span></label>
+    </template>
+
+    <template data-modele="option">
+      <option data-champ="option"></option>
+    </template>
+
+    <template data-modele="ligne">
+      <tr>
+        <td class="liste-ticket">
+          <a class="liste-lien" data-champ="lien"><span class="liste-reference chiffres" data-champ="reference"></span><span class="liste-titre" data-champ="titre"></span></a>
+          <span class="liste-escalade" data-emplacement="escalade"></span>
+        </td>
+        <td class="liste-priorite"><span data-emplacement="priorite"></span></td>
+        <td class="liste-statut"><span data-emplacement="statut"></span></td>
+        <td class="liste-echeance">
+          <span class="liste-engagement">
+            <span data-emplacement="jauge"></span>
+            <span class="liste-engagement-detail"><span data-emplacement="etat"></span> <span class="liste-note-echeance">Résolution avant <span class="chiffres" data-champ="echeance"></span></span></span>
+          </span>
+          <span class="liste-engagement liste-prise-en-charge" data-champ="prise">
+            <span class="liste-note-echeance chiffres" data-champ="priseTexte"></span> <span data-emplacement="priseEtat"></span>
+          </span>
+        </td>
+        <td class="liste-personne" data-secondaire data-champ="personne"></td>
+        <td class="liste-type" data-secondaire data-champ="type"></td>
+        <td class="liste-categorie" data-secondaire data-champ="categorie"></td>
+        <td class="liste-action" data-vues="file-equipe">
+          <form method="post" action="/app/tickets/action" data-formulaire-attribuer>
+            <input type="hidden" name="ref" data-champ="ref">
+            <input type="hidden" name="action" value="sAttribuer">
+            <input type="hidden" name="versionAttendue" data-champ="version">
+            <button type="submit" class="bouton-secondaire liste-attribuer" data-champ="attribuer">M'attribuer<span class="visuellement-masque"> le ticket <span data-champ="refBouton"></span></span></button>
+          </form>
+        </td>
+      </tr>
+    </template>
+
+    <!-- Liste vide (9.1) : une seule ligne commençant par « Aucun ticket. », puis la consigne de la vue. -->
+    <template data-modele="vide">
+      <tr class="tableau-ligne-vide liste-vide">
+        <td data-champ="cellule">
+          <p><strong>Aucun ticket.</strong>
+            <span data-vide="filtres">Aucun ticket ne correspond à ces filtres. <a data-champ="effacer">Effacer les filtres</a></span>
+            <span data-vide="mes-demandes">Vous n'avez encore déclaré aucun ticket. <a href="/app/tickets/nouveau">Déclarer un ticket</a></span>
+            <span data-vide="mes-tickets">Les tickets qui vous sont affectés apparaîtront ici.</span>
+            <span data-vide="file-equipe">Les nouveaux tickets de l'équipe arriveront ici.</span>
+          </p>
+        </td>
+      </tr>
+    </template>
   </main>
 
   <!--#include file="/WEB-INF/vues/commun/pied.html" -->

@@ -120,6 +120,12 @@ postman.
    /app/tickets, Q09 pour les escaladés, référentiels pour /app/admin) et
    vaut son nombre de lignes. Son lien est écrit dans la vue ; le service
    ne rend que la valeur (ADRESSES_COMPTEURS, vérifié par test).
+10. Liste des tickets (DF-26, DF-28) : la liste /app/tickets et tout lien
+   vers elle (menu, compteurs, pagination, filtres, « Effacer les
+   filtres ») passent par filtresDeListe et adresseDeListe
+   (noyau/adresse.js), réciproques ; aucune adresse de liste n'est
+   assemblée à la main dans le code, et les liens écrits dans les vues
+   (menu, accueil) sont vérifiés par test contre adresseDeListe.
 
 ## Fin de chaque étape
 - Lance npm test et npm run verifier : tout doit passer.

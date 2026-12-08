@@ -76,6 +76,11 @@ async function valeurIndependante(env, utilisateur, adresse) {
 
 /* ---------- noyau/adresse.js : filtresDeListe et adresseDeListe ---------- */
 
+/** Filtres d'une adresse de liste sans paramètre (étape 8 : texte, entités et page en plus). */
+const SANS_FILTRE = Object.freeze({
+  vue: null, statuts: [], priorites: [], etatSla: null, texte: null, categorie: null, equipe: null, technicien: null, page: null,
+});
+
 test('adresse : filtresDeListe et adresseDeListe sont réciproques', () => {
   const adresses = [
     ...Object.values(ADRESSES_COMPTEURS).flatMap((r) => Object.values(r)),
@@ -83,10 +88,10 @@ test('adresse : filtresDeListe et adresseDeListe sont réciproques', () => {
   ].filter((a) => a.startsWith(`${ADRESSE_LISTE}?`) || a === ADRESSE_LISTE);
   assert.ok(adresses.length >= 12);
   for (const a of adresses) assert.equal(adresseDeListe(filtresDeListe(a)), a, a);
-  const filtres = { vue: 'tous', statuts: ['NOUVEAU', 'AFFECTE'], priorites: ['HAUTE'], etatSla: 'DEPASSE' };
+  const filtres = { ...SANS_FILTRE, vue: 'tous', statuts: ['NOUVEAU', 'AFFECTE'], priorites: ['HAUTE'], etatSla: 'DEPASSE' };
   assert.deepEqual(filtresDeListe(adresseDeListe(filtres)), filtres);
   assert.equal(adresseDeListe({}), '/app/tickets');
-  assert.deepEqual(filtresDeListe('/app/tickets'), { vue: null, statuts: [], priorites: [], etatSla: null });
+  assert.deepEqual(filtresDeListe('/app/tickets'), SANS_FILTRE);
 });
 
 test('adresse : statut et priorite répétables, sans doublon, dans l\'ordre de l\'énumération', () => {
@@ -97,7 +102,7 @@ test('adresse : statut et priorite répétables, sans doublon, dans l\'ordre de 
 
 test('adresse : une valeur inconnue est ignorée (PG-03)', () => {
   const f = filtresDeListe('/app/tickets?vue=autre&statut=INCONNU&statut=RESOLU&priorite=urgente&etatSla=ROUGE');
-  assert.deepEqual(f, { vue: null, statuts: ['RESOLU'], priorites: [], etatSla: null });
+  assert.deepEqual(f, { ...SANS_FILTRE, statuts: ['RESOLU'] });
   assert.equal(adresseDeListe({ vue: 'x', statuts: ['X', 'CLOS'], etatSla: 'Y' }), '/app/tickets?statut=CLOS');
 });
 
