@@ -1,7 +1,7 @@
 /*
  * principal.css — feuille d'entrée unique des pages.
- * Ordre : polices, jetons, base, puis composants. Le gabarit (étape 6)
- * s'ajoutera après les composants.
+ * Ordre : polices, jetons, base, composants, puis gabarit (étape 6).
+ * Le panneau de démonstration charge sa propre feuille (maquette/panneau.css).
  */
 
 @import url('polices.css');
@@ -23,3 +23,6 @@
 @import url('composants/notification.css');
 @import url('composants/etats.css');
 @import url('composants/avatar.css');
+
+/* Gabarit commun : en-tête, menu, messages, contenu, pied (étape 6). */
+@import url('gabarit.css');

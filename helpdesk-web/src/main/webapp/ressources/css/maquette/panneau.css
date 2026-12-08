@@ -1,0 +1,178 @@
+/*
+ * panneau.css — panneau de démonstration (maquette seulement, absent de
+ * l'application A). Chargé par maquette/panneau-demonstration.js.
+ * Il se distingue nettement de l'application : bordure en tirets, libellé
+ * « Démonstration — absent de l'application réelle », bouton en pilule.
+ * Jetons de jetons.css uniquement ; aucune couleur propre.
+ */
+
+/* Le bouton fixe ne cache jamais la fin de la page : place réservée en bas. */
+body.avec-panneau-demo {
+  padding-bottom: calc(var(--espace-7) + var(--espace-4));
+}
+
+.panneau-demo {
+  position: fixed;
+  right: var(--espace-3);
+  bottom: var(--espace-3);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--espace-2);
+  max-width: calc(100% - var(--espace-3) * 2);
+}
+
+.panneau-demo[data-ouvert] {
+  left: var(--espace-3);
+}
+
+.panneau-demo-bascule {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espace-2);
+  min-height: 2.75rem;
+  padding: 0 var(--espace-4);
+  font-family: inherit;
+  font-size: var(--taille-note);
+  font-weight: var(--graisse-forte);
+  color: var(--encre);
+  background-color: var(--surface);
+  border: 2px dashed var(--ardoise);
+  border-radius: var(--rayon-pastille);
+  box-shadow: var(--ombre-flottant);
+  cursor: pointer;
+}
+
+.panneau-demo-bascule:hover {
+  background-color: var(--givre);
+}
+
+.panneau-demo-corps {
+  order: -1;
+  display: grid;
+  gap: var(--espace-4);
+  width: 100%;
+  max-width: calc(var(--espace-7) * 9);
+  max-height: calc(100vh - var(--espace-7) * 2);
+  max-height: calc(100dvh - var(--espace-7) * 2);
+  padding: var(--espace-4);
+  overflow-y: auto;
+  color: var(--encre);
+  background-color: var(--surface);
+  border: 2px dashed var(--ardoise);
+  border-radius: var(--rayon-panneau);
+  box-shadow: var(--ombre-flottant);
+}
+
+.panneau-demo-corps[hidden] {
+  display: none;
+}
+
+.panneau-demo-tete {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espace-2);
+}
+
+.panneau-demo-titre {
+  font-size: var(--taille-sous-titre);
+}
+
+/* Titre focalisé par programme à l'ouverture (repère pour le lecteur d'écran) :
+   ce n'est pas une commande, aucun contour. Les commandes gardent le leur. */
+.panneau-demo-titre:focus {
+  outline: none;
+}
+
+.panneau-demo-tete .bouton-icone {
+  flex-shrink: 0;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+}
+
+.panneau-demo-etat:empty {
+  display: none;
+}
+
+.panneau-demo-etat {
+  padding: var(--espace-2) var(--espace-3);
+  background-color: var(--givre);
+  border-radius: var(--rayon-controle);
+}
+
+.panneau-demo-section {
+  display: grid;
+  gap: var(--espace-2);
+  padding-top: var(--espace-3);
+  border-top: 1px dashed var(--trait);
+}
+
+.panneau-demo-section h3 {
+  font-size: var(--taille-corps);
+}
+
+.panneau-demo-note {
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+}
+
+.panneau-demo-comptes {
+  display: grid;
+  gap: var(--espace-1);
+  padding: 0;
+  list-style: none;
+}
+
+.panneau-demo-compte {
+  display: grid;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: var(--espace-2) var(--espace-3);
+  font-family: inherit;
+  text-align: left;
+  color: var(--encre);
+  background-color: var(--surface);
+  border: 1px solid var(--trait);
+  border-left: 4px solid transparent;
+  border-radius: var(--rayon-controle);
+  cursor: pointer;
+}
+
+.panneau-demo-compte:hover {
+  background-color: var(--givre);
+}
+
+.panneau-demo-compte[aria-current="true"] {
+  border-left-color: var(--encre);
+}
+
+.panneau-demo-compte-nom {
+  font-weight: var(--graisse-forte);
+}
+
+.panneau-demo-compte-detail {
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+}
+
+.panneau-demo-boutons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-2);
+}
+
+.panneau-demo-boutons button {
+  min-height: 2.75rem;
+}
+
+.panneau-demo .choix-natif {
+  min-height: 2.75rem;
+  align-items: center;
+}
+
+.panneau-demo-dialogue-titre {
+  font-size: var(--taille-sous-titre);
+}

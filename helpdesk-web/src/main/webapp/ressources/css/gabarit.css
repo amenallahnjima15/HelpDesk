@@ -1,0 +1,389 @@
+/*
+ * gabarit.css — gabarit commun : lien d'évitement, en-tête et menu du rôle,
+ * tiroir sous 768 px, zone de messages, contenu, pied (9.1, ENF-ERG-05).
+ * Direction DF-05 : l'en-tête et le menu restent à l'encre ; l'entrée active
+ * se signale par un trait et la graisse, jamais par une couleur.
+ * Largeur maximale du contenu : 75rem (calc(var(--espace-7) * 25)), centrée.
+ * Remplace les règles provisoires .entete et .pied de base.css.
+ */
+
+/* ---------- États posés par la garde et la session (maquette/gabarit.js) ---------- */
+
+/* Page protégée : rien n'est montré avant la décision de la garde (aucun affichage furtif). */
+body[data-acces="protege"]:not([data-garde="autorise"]) {
+  visibility: hidden;
+}
+
+/* Parties liées à la session : cachées tant que l'état de la session n'est pas connu. */
+body:not([data-etat-session="connecte"]) [data-session="connecte"],
+body:not([data-etat-session="anonyme"]) [data-session="anonyme"] {
+  display: none !important;
+}
+
+/* ---------- Mise en page ---------- */
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+
+.entete,
+.pied {
+  display: block;
+  padding-block: var(--espace-3);
+  padding-inline: max(var(--espace-4), calc((100% - calc(var(--espace-7) * 25)) / 2));
+}
+
+.contenu {
+  flex: 1 0 auto;
+  display: grid;
+  align-content: start;
+  gap: var(--espace-4);
+  width: 100%;
+  max-width: calc(var(--espace-7) * 25 + var(--espace-4) * 2);
+  margin-inline: auto;
+  padding: var(--espace-6) var(--espace-4);
+  min-width: 0;
+}
+
+.contenu > * {
+  min-width: 0;
+}
+
+.contenu h1 {
+  overflow-wrap: anywhere;
+}
+
+.contenu-salutation {
+  font-size: var(--taille-sous-titre);
+}
+
+.contenu-a-venir {
+  color: var(--ardoise);
+}
+
+.zone-messages:empty {
+  display: none;
+}
+
+/* ---------- Lien d'évitement ---------- */
+
+.lien-evitement {
+  position: absolute;
+  top: var(--espace-2);
+  left: var(--espace-2);
+  z-index: 50;
+  padding: var(--espace-2) var(--espace-4);
+  color: var(--encre-inverse);
+  background-color: var(--encre);
+  border-radius: var(--rayon-controle);
+  font-weight: var(--graisse-forte);
+  text-decoration: none;
+  transform: translateY(calc(-100% - var(--espace-4)));
+}
+
+.lien-evitement:focus {
+  transform: none;
+}
+
+/* ---------- En-tête ---------- */
+
+.entete {
+  position: relative;
+  background-color: var(--surface);
+  border-bottom: 1px solid var(--trait);
+}
+
+.entete-barre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espace-3);
+  min-height: 2.75rem;
+}
+
+.entete-nom {
+  font-size: var(--taille-sous-titre);
+  font-weight: var(--graisse-titre);
+  white-space: nowrap;
+}
+
+.entete-utilisateur {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-2) var(--espace-4);
+}
+
+.entete-identite {
+  display: grid;
+  line-height: var(--interligne-titre);
+}
+
+.entete-identite-nom {
+  font-weight: var(--graisse-forte);
+  overflow-wrap: anywhere;
+}
+
+.entete-identite-role {
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+}
+
+.menu-principal-liste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--espace-4);
+  padding: 0;
+  list-style: none;
+}
+
+.menu-principal a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-block: var(--espace-2);
+  color: var(--encre);
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+}
+
+.menu-principal a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Entrée active : trait à l'encre et graisse forte. */
+.menu-principal a[aria-current="page"] {
+  font-weight: var(--graisse-forte);
+  border-bottom-color: var(--encre);
+}
+
+/* ---------- Large : menu horizontal sous la barre (768 px et plus) ---------- */
+
+@media (min-width: 768px) {
+  .entete {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "nom utilisateur"
+      "menu menu";
+    align-items: center;
+    column-gap: var(--espace-4);
+    padding-bottom: 0;
+  }
+
+  .entete-barre {
+    grid-area: nom;
+  }
+
+  .entete-bouton-menu,
+  .entete-tiroir-tete {
+    display: none;
+  }
+
+  .entete-tiroir {
+    display: contents;
+  }
+
+  .entete-utilisateur {
+    grid-area: utilisateur;
+    justify-content: flex-end;
+  }
+
+  .entete-identite {
+    text-align: right;
+  }
+
+  .menu-principal {
+    grid-area: menu;
+    margin-top: var(--espace-2);
+  }
+
+  .contenu {
+    padding-inline: var(--espace-5);
+    max-width: calc(var(--espace-7) * 25 + var(--espace-5) * 2);
+  }
+}
+
+/* ---------- Étroit : tiroir (moins de 768 px) ---------- */
+
+@media (max-width: 767.98px) {
+  .entete-tiroir {
+    display: none;
+  }
+
+  .entete-tiroir[data-ouvert] {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    gap: var(--espace-4);
+    width: min(calc(var(--espace-7) * 6), calc(100% - var(--espace-7)));
+    padding: var(--espace-3) var(--espace-4) var(--espace-5);
+    overflow-y: auto;
+    background-color: var(--surface);
+    border-right: 1px solid var(--trait);
+    box-shadow: var(--ombre-flottant);
+  }
+
+  /* Voile derrière le tiroir ouvert. */
+  body[data-tiroir-ouvert]::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background-color: color-mix(in srgb, var(--givre) 72%, transparent);
+  }
+
+  .entete-tiroir-tete {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .entete-tiroir-titre {
+    font-weight: var(--graisse-titre);
+  }
+
+  .entete-bouton-fermer {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0;
+  }
+
+  .menu-principal-liste {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .menu-principal a {
+    padding-inline: var(--espace-3);
+    border-bottom: 0;
+    border-left: 3px solid transparent;
+  }
+
+  .menu-principal a[aria-current="page"] {
+    border-left-color: var(--encre);
+    background-color: var(--givre);
+  }
+
+  .entete-utilisateur {
+    flex-direction: column;
+    align-items: stretch;
+    padding-top: var(--espace-4);
+    border-top: 1px solid var(--trait);
+  }
+
+  .entete-bouton-menu,
+  .entete-deconnexion button {
+    min-height: 2.75rem;
+  }
+
+  .entete-deconnexion button {
+    width: 100%;
+  }
+}
+
+/* Écran tactile : zones cliquables d'au moins 44 px (ENF-RSP-03). */
+@media (pointer: coarse) {
+  .entete button,
+  .menu-principal a,
+  .lien-evitement,
+  .contenu button,
+  .erreur-liens a {
+    min-height: 2.75rem;
+  }
+
+  .erreur-liens a {
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+/* ---------- Connexion (PG-01) ---------- */
+
+.connexion {
+  display: grid;
+  gap: var(--espace-4);
+  width: 100%;
+  max-width: calc(var(--espace-7) * 9);
+  margin: var(--espace-4) auto 0;
+  padding: var(--espace-5);
+  background-color: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-panneau);
+}
+
+.contenu-connexion .zone-messages {
+  width: 100%;
+  max-width: calc(var(--espace-7) * 9);
+  margin-inline: auto;
+}
+
+.connexion-intro {
+  color: var(--ardoise);
+}
+
+.connexion-formulaire {
+  display: grid;
+  gap: var(--espace-4);
+}
+
+.connexion-bouton {
+  width: 100%;
+  min-height: 2.75rem;
+}
+
+.champ-erreur[hidden] {
+  display: none;
+}
+
+/* ---------- Pages d'erreur (PG-14) ---------- */
+
+/* Seule la variante du code HTTP transmis par le conteneur est montrée. */
+[data-variante-erreur] {
+  display: none;
+}
+
+body[data-code-http="403"] [data-variante-erreur="403"],
+body[data-code-http="404"] [data-variante-erreur="404"],
+body[data-code-http="500"] [data-variante-erreur="500"],
+body:not([data-code-http]) [data-variante-erreur="404"] {
+  display: grid;
+  gap: var(--espace-3);
+}
+
+.erreur-code {
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+  font-weight: var(--graisse-forte);
+}
+
+.erreur-liens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-4);
+}
+
+/* ---------- Pied ---------- */
+
+.pied {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--espace-1) var(--espace-4);
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+  background-color: var(--surface);
+  border-top: 1px solid var(--trait);
+}
+
+.pied-nom {
+  font-weight: var(--graisse-forte);
+  color: var(--encre);
+}

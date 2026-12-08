@@ -1,7 +1,8 @@
 // Garde des couches de la maquette (E4, règle 5 de CLAUDE.md) : seuls
 // maquette/services et maquette/donnees importent le magasin ; l'heure réelle
 // et le hasard ne sont lus que par l'horloge et le serveur simulé ; le
-// stockage local seulement par le magasin et l'horloge.
+// stockage local seulement par le magasin et l'horloge ; le stockage de
+// l'onglet seulement par la session simulée (DF-23).
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -46,15 +47,21 @@ test('heure réelle et hasard : seulement maquette/horloge.js et maquette/serveu
 });
 
 test('stockage local : seulement maquette/donnees/magasin.js et maquette/horloge.js', () => {
-  const fautes = fichiers.filter((f) => /localStorage|sessionStorage/.test(source(f)) && !['maquette/donnees/magasin.js', 'maquette/horloge.js'].includes(f));
+  const fautes = fichiers.filter((f) => /localStorage/.test(source(f)) && !['maquette/donnees/magasin.js', 'maquette/horloge.js'].includes(f));
   assert.deepEqual(fautes, []);
+});
+
+test('stockage de l\'onglet : seulement maquette/session.js (DF-23)', () => {
+  assert.deepEqual(fichiers.filter((f) => /sessionStorage/.test(source(f))), ['maquette/session.js']);
 });
 
 test('services et données : pas de DOM, pas de réseau ; les services passent tous par le serveur simulé', () => {
   for (const f of fichiers.filter((x) => /^maquette\/(services|donnees)\//.test(x))) {
     assert.doesNotMatch(source(f), /\bdocument\.|\bfetch\(|innerHTML/, f);
   }
-  for (const f of fichiers.filter((x) => x.startsWith('maquette/services/'))) {
+  // Exception : demonstration.js règle la maquette elle-même (horloge, pannes,
+  // jeu) ; il doit rester utilisable pendant une panne simulée du serveur.
+  for (const f of fichiers.filter((x) => x.startsWith('maquette/services/') && x !== 'maquette/services/demonstration.js')) {
     assert.match(source(f), /serveur\.appeler\(/, f);
   }
 });

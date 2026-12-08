@@ -9,7 +9,7 @@
 //   REPORTING_INDISPONIBLE, comme une application B arrêtée (TF-31, PG-08).
 // Les erreurs métier levées par l'opération sont transmises avec leur code.
 //
-// À confirmer : l'état des pannes doit persister, mais seuls magasin.js et
+// Décision DF-22 : l'état des pannes doit persister, mais seuls magasin.js et
 // horloge.js lisent le stockage local. Retenu : il est rangé dans les
 // réglages du magasin (clé « helpdesk-maquette:reglages:v1 », distincte des
 // données), que magasin.js branche ici au chargement par brancherReglages.

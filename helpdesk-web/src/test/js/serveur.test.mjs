@@ -42,18 +42,18 @@ test('GET /styleguide : 200, HTML UTF-8, en-tête inclus, aucune directive resta
   assert.equal(rep.entetes['cache-control'], 'no-store');
   assert.equal(rep.entetes['x-content-type-options'], 'nosniff');
   assert.match(rep.corps, /HelpDesk SLA/);
-  assert.match(rep.corps, /Maquette du frontend/);
-  assert.match(rep.corps, /ESEN Manouba, projet JEE 2026-2027/);
+  assert.match(rep.corps, /Aller au contenu/);
+  assert.match(rep.corps, /année universitaire 2026-2027/);
   // Accents et guillemets français servis intacts (UTF-8 de bout en bout).
   assert.match(rep.corps, /La couleur est réservée au temps : seules les échéances en portent une\./);
   assert.match(rep.corps, /« chemin réseau introuvable »/);
   assert.doesNotMatch(rep.corps, /#include/);
 });
 
-test('GET / : 302 vers /styleguide', async () => {
+test('GET / : 302 vers /app/accueil', async () => {
   const rep = await requete('/');
   assert.equal(rep.statut, 302);
-  assert.equal(rep.entetes.location, '/styleguide');
+  assert.equal(rep.entetes.location, '/app/accueil');
 });
 
 test('GET d\'un fichier de police : 200 font/woff2', async () => {
@@ -92,11 +92,32 @@ test('GET /ressources/../WEB-INF/... et barre oblique inverse : 404', async () =
   assert.equal((await requete('/ressources/..%5cWEB-INF/vues/outils/styleguide.html')).statut, 404);
 });
 
-test('GET /inconnu : 404 avec la page « Page introuvable »', async () => {
+test('GET /inconnu : 404 avec la page d\'erreur, code transmis à la vue', async () => {
   const rep = await requete('/inconnu');
   assert.equal(rep.statut, 404);
   assert.equal(rep.entetes['content-type'], 'text/html; charset=utf-8');
-  assert.match(rep.corps, /Page introuvable/);
+  assert.match(rep.corps, /<body data-code-http="404" data-page="erreur">/);
+  assert.match(rep.corps, /Page ou ticket introuvable/);
+});
+
+test('GET /erreur/403, /erreur/404, /erreur/500 : la vue d\'erreur avec le code HTTP correspondant', async () => {
+  for (const code of [403, 404, 500]) {
+    const rep = await requete(`/erreur/${code}`);
+    assert.equal(rep.statut, code);
+    assert.match(rep.corps, new RegExp(`<body data-code-http="${code}" data-page="erreur">`));
+    assert.doesNotMatch(rep.corps, /#include|\bat\s+\S+\s+\(|Error:/, 'aucun détail technique');
+  }
+});
+
+test('GET /WEB-INF/... : la page d\'erreur 404, sans la vue demandée', async () => {
+  const rep = await requete('/WEB-INF/vues/connexion.html');
+  assert.equal(rep.statut, 404);
+  assert.match(rep.corps, /data-code-http="404"/);
+  assert.doesNotMatch(rep.corps, /data-formulaire-connexion/);
+});
+
+test('POST /connexion : 405 (le formulaire est intercepté par la maquette)', async () => {
+  assert.equal((await requete('/connexion', 'POST')).statut, 405);
 });
 
 test('POST /styleguide : 405', async () => {

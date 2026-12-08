@@ -1,4 +1,54 @@
+<!--
+  En-tête commun (9.1, ENF-ERG-05). Futur commun/entete.jspf.
+  - [data-session="connecte"] : partie montrée seulement avec une session ;
+    deviendra <c:if test="${not empty sessionScope.utilisateur}">.
+  - [data-roles] : rôles qui voient l'entrée du menu (tableau du 9.1) ;
+    deviendra <c:if test="${sessionScope.utilisateur.role == '...'}">.
+  - [data-session-champ] : valeur lue dans la session ;
+    deviendra <c:out value="${sessionScope.utilisateur.nomComplet}"/>.
+  Ordre des entrées : celui du 9.1 pour chacun des quatre rôles.
+-->
+<a class="lien-evitement" href="#contenu">Aller au contenu</a>
 <header class="entete">
-  <p class="entete-nom">HelpDesk SLA</p>
-  <p class="entete-mention">Maquette du frontend</p>
+  <div class="entete-barre">
+    <p class="entete-nom">HelpDesk SLA</p>
+    <button type="button" class="entete-bouton-menu bouton-secondaire" data-session="connecte" data-ouvre-tiroir aria-expanded="false" aria-controls="entete-tiroir">
+      <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#menu"></use></svg>
+      Menu
+    </button>
+  </div>
+  <div class="entete-tiroir" id="entete-tiroir" data-session="connecte" data-tiroir>
+    <div class="entete-tiroir-tete">
+      <p class="entete-tiroir-titre">Menu</p>
+      <button type="button" class="bouton-discret entete-bouton-fermer" data-ferme-tiroir aria-label="Fermer le menu">
+        <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#fermer"></use></svg>
+      </button>
+    </div>
+    <nav class="menu-principal" aria-label="Menu principal">
+      <ul class="menu-principal-liste">
+        <li data-roles="DEMANDEUR TECHNICIEN RESPONSABLE ADMINISTRATEUR"><a href="/app/accueil">Accueil</a></li>
+        <li data-roles="TECHNICIEN"><a href="/app/tickets?vue=mes-tickets">Mes tickets</a></li>
+        <li data-roles="TECHNICIEN"><a href="/app/tickets?vue=file-equipe">File de mon équipe</a></li>
+        <li data-roles="RESPONSABLE"><a href="/app/supervision">Supervision</a></li>
+        <li data-roles="RESPONSABLE"><a href="/app/tickets?vue=tous">Tous les tickets</a></li>
+        <li data-roles="RESPONSABLE"><a href="/app/rapports">Rapports</a></li>
+        <li data-roles="ADMINISTRATEUR"><a href="/app/admin/utilisateurs">Utilisateurs</a></li>
+        <li data-roles="ADMINISTRATEUR"><a href="/app/admin/equipes">Équipes</a></li>
+        <li data-roles="ADMINISTRATEUR"><a href="/app/admin/categories">Catégories</a></li>
+        <li data-roles="ADMINISTRATEUR"><a href="/app/admin/politiques-sla">Politiques SLA</a></li>
+        <li data-roles="DEMANDEUR TECHNICIEN RESPONSABLE ADMINISTRATEUR"><a href="/app/tickets?vue=mes-demandes">Mes demandes</a></li>
+        <li data-roles="DEMANDEUR TECHNICIEN RESPONSABLE ADMINISTRATEUR"><a href="/app/tickets/nouveau">Nouveau ticket</a></li>
+        <li data-roles="DEMANDEUR TECHNICIEN RESPONSABLE ADMINISTRATEUR"><a href="/app/profil">Mon profil</a></li>
+      </ul>
+    </nav>
+    <div class="entete-utilisateur">
+      <p class="entete-identite">
+        <span class="entete-identite-nom" data-session-champ="nomComplet"></span>
+        <span class="entete-identite-role" data-session-champ="roleLibelle"></span>
+      </p>
+      <form class="entete-deconnexion" method="post" action="/deconnexion" data-formulaire-deconnexion>
+        <button type="submit" class="bouton-secondaire">Se déconnecter</button>
+      </form>
+    </div>
+  </div>
 </header>

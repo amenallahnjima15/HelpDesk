@@ -182,7 +182,7 @@ const plusRecentDAbord = (a, b) => comparerInstants(b.dateCreation, a.dateCreati
 const TRIS = Object.freeze({
   file: parEcheance('echeancePriseEnCharge'), // RG-AFF-08
   mesTickets: parEcheance('echeanceResolution'), // RG-AFF-08
-  // À confirmer : RG-AFF-08 ne fixe pas le tri de « Mes demandes » ni de
+  // Décision DF-22 : RG-AFF-08 ne fixe pas le tri de « Mes demandes » ni de
   // « Tous les tickets ». Retenu : les plus récents d'abord.
   mesDemandes: plusRecentDAbord,
   tous: plusRecentDAbord,

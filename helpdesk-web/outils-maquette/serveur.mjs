@@ -12,7 +12,7 @@ import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { routes } from './routes.mjs';
+import { routes, VUE_ERREUR } from './routes.mjs';
 import { resoudreInclusions, ErreurInclusion } from './inclusions.mjs';
 
 const ICI = path.dirname(fileURLToPath(import.meta.url));
@@ -36,22 +36,14 @@ const TYPES = {
   '.woff': 'font/woff',
 };
 
-const PAGE_INTROUVABLE = `<!DOCTYPE html>
-<html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Page introuvable — HelpDesk SLA</title>
-</head>
-<body>
-<main>
-<h1>Page introuvable</h1>
-<p>L'adresse demandée n'existe pas dans la maquette.</p>
-<p><a href="/">Retour à l'accueil</a></p>
-</main>
-</body>
-</html>
-`;
+/**
+ * Transmet le code HTTP à la page d'erreur, comme Tomcat le fait pour une
+ * page déclarée par <error-page> : la vue montre la variante de ce code
+ * (PG-14). Seul ajout du serveur au HTML d'une vue.
+ */
+function marquerCodeHttp(html, statut) {
+  return html.replace(/<body\b/,`<body data-code-http="${statut}"`);
+}
 
 function echapperHtml(texte) {
   return String(texte)
@@ -122,9 +114,17 @@ export function creerServeur({ racine = RACINE_WEBAPP, journal = true } = {}) {
         return;
       }
 
+      /** Sert une vue, fragments inclus ; une vue d'erreur reçoit son code HTTP. */
+      const servirVue = async (vue, statut = 200) => {
+        const fichierVue = path.join(racine, ...vue.split('/'));
+        const source = await readFile(fichierVue, 'utf8');
+        const html = await resoudreInclusions(source, { racine, fichier: vue });
+        envoyer(statut, TYPES['.html'], vue === VUE_ERREUR ? marquerCodeHttp(html, statut) : html);
+      };
+
       const chemin = analyserChemin(requete.url);
       if (chemin === null) {
-        envoyer(404, TYPES['.html'], PAGE_INTROUVABLE);
+        await servirVue(VUE_ERREUR, 404);
         return;
       }
 
@@ -134,10 +134,7 @@ export function creerServeur({ racine = RACINE_WEBAPP, journal = true } = {}) {
         return;
       }
       if (route?.vue) {
-        const fichierVue = path.join(racine, ...route.vue.split('/'));
-        const source = await readFile(fichierVue, 'utf8');
-        const html = await resoudreInclusions(source, { racine, fichier: route.vue });
-        envoyer(200, TYPES['.html'], html);
+        await servirVue(route.vue, route.statut ?? 200);
         return;
       }
 
@@ -154,7 +151,8 @@ export function creerServeur({ racine = RACINE_WEBAPP, journal = true } = {}) {
         }
       }
 
-      envoyer(404, TYPES['.html'], PAGE_INTROUVABLE);
+      // Adresse inconnue : la page d'erreur, en 404 (PG-14).
+      await servirVue(VUE_ERREUR, 404);
     } catch (erreur) {
       if (erreur instanceof ErreurInclusion) {
         console.error(`[inclusion] ${erreur.message}`);
@@ -198,7 +196,7 @@ if (lanceDirectement()) {
   });
 
   serveur.listen(port, '127.0.0.1', () => {
-    console.log(`Maquette HelpDesk SLA : http://localhost:${port}/styleguide`);
+    console.log(`Maquette HelpDesk SLA : http://localhost:${port}/connexion`);
     console.log('Arrêt : Ctrl+C');
   });
 

@@ -537,8 +537,9 @@ function referentiels(instantChargement) {
       nom: c.nom,
       prenom: c.prenom,
       email: c.email,
-      // À confirmer : champ nommé motDePasse et non motDePasseHash (5.2), car
-      // la valeur n'est pas une empreinte ; maquette seulement.
+      // Décision DF-22 : champ nommé motDePasse et non motDePasseHash (5.2), car
+      // la valeur n'est pas une empreinte ; maquette seulement (l'application A
+      // garde mot_de_passe_hash).
       motDePasse: MOT_DE_PASSE_DEMO,
       role: c.role,
       equipeId: c.equipeId,

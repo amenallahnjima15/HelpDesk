@@ -68,7 +68,7 @@ test('Q15 : nombre de tickets d\'une catégorie, pour l\'administrateur', async 
 test('politiques SLA : responsable en lecture et administrateur ; de Critique à Basse (PG-12)', async () => {
   const { referentiels } = environnement();
   const p = await referentiels.listerPolitiques(RESP);
-  const sansInsecables = (texte) => texte.replace(/\s/g, ' '); // format.js : espace insécable avant l'unité
+  const sansInsecables = (texte) => texte.replace(/ /g, ' '); // format.js : espace insécable U+00A0 avant l'unité, seule remplacée
   assert.deepEqual(p.map((x) => [x.priorite, sansInsecables(x.delaiPriseEnChargeTexte), sansInsecables(x.delaiResolutionTexte), x.seuilAlertePct]), [
     ['CRITIQUE', '30 min', '4 h', 80],
     ['HAUTE', '1 h', '8 h', 80],

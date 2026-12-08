@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Déconnexion — HelpDesk SLA</title>
+  <link rel="stylesheet" href="/ressources/css/principal.css">
+  <script type="module" src="/ressources/js/app.js"></script>
+</head>
+<!--
+  Page technique de la maquette : elle tient lieu du POST /deconnexion traité
+  par ConnexionServlet (7.3). Elle ferme la session et renvoie aussitôt vers
+  /connexion avec le message « Vous êtes déconnecté. » ; dans l'application A,
+  la servlet redirige sans rien afficher.
+-->
+<body data-page="deconnexion">
+  <main class="contenu" id="contenu" tabindex="-1">
+    <h1 class="visuellement-masque">Déconnexion</h1>
+  </main>
+</body>
+</html>

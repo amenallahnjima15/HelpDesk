@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connexion — HelpDesk SLA</title>
+  <link rel="stylesheet" href="/ressources/css/principal.css">
+  <script type="module" src="/ressources/js/app.js"></script>
+</head>
+<body data-page="connexion">
+  <!--#include file="/WEB-INF/vues/commun/entete.html" -->
+
+  <main class="contenu contenu-connexion" id="contenu" tabindex="-1">
+    <!--#include file="/WEB-INF/vues/commun/messages.html" -->
+
+    <section class="connexion" aria-labelledby="connexion-titre">
+      <h1 id="connexion-titre">Connexion</h1>
+      <p class="connexion-intro">Gestion des incidents informatiques et suivi des engagements de service.</p>
+
+      <!-- PG-01 : envoi en POST ; ConnexionServlet authentifie puis redirige. -->
+      <form class="connexion-formulaire" method="post" action="/connexion" novalidate data-formulaire-connexion>
+        <div class="champ">
+          <label for="connexion-email">Adresse électronique <span class="champ-obligatoire">obligatoire</span></label>
+          <input class="champ-controle" type="email" id="connexion-email" name="email" required autocomplete="username" spellcheck="false" aria-describedby="connexion-email-erreur">
+          <p class="champ-erreur" id="connexion-email-erreur" data-erreur-champ="email" hidden></p>
+        </div>
+
+        <div class="champ">
+          <label for="connexion-mot-de-passe">Mot de passe <span class="champ-obligatoire">obligatoire</span></label>
+          <input class="champ-controle" type="password" id="connexion-mot-de-passe" name="motDePasse" required autocomplete="current-password" aria-describedby="connexion-mot-de-passe-erreur">
+          <p class="champ-erreur" id="connexion-mot-de-passe-erreur" data-erreur-champ="motDePasse" hidden></p>
+        </div>
+
+        <button type="submit" class="bouton-principal connexion-bouton">Se connecter</button>
+      </form>
+    </section>
+  </main>
+
+  <!--#include file="/WEB-INF/vues/commun/pied.html" -->
+</body>
+</html>

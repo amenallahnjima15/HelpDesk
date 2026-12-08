@@ -98,6 +98,18 @@ postman.
 5. Navigateur sans tête (DF-15) : seulement avec un profil jetable dans
    helpdesk-web/target/profil-navigateur, supprimé à la fin ; jamais
    %TEMP%, jamais le profil de l'utilisateur ; rien hors du projet.
+6. Session et garde simulées (DF-23) : la session vit dans
+   maquette/session.js (sessionStorage, seul module qui y accède ;
+   expiration sur l'heure réelle, jamais sur l'horloge de démonstration) ;
+   la garde maquette/garde.js tient lieu du filtre AuthentificationFilter
+   (table d'accès du 7.3) et ne protège rien réellement : la sécurité
+   viendra du filtre Java. Le rendu selon la session (data-session,
+   data-roles, data-session-champ, futurs <c:if> et <c:out>) est fait par
+   maquette/gabarit.js.
+7. Échappement (ENF-SEC-05) : toute donnée affichée passe par textContent
+   ou par un attribut ; jamais innerHTML, outerHTML, insertAdjacentHTML ni
+   document.write avec une donnée (contrôlé par gabarit.test.mjs dans
+   js/pages, js/maquette et js/noyau). Dans les JSP : <c:out>.
 
 ## Fin de chaque étape
 - Lance npm test et npm run verifier : tout doit passer.

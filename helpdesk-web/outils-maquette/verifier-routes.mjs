@@ -123,9 +123,10 @@ try {
       noter('redirection', route.adresse, ok, `${rep.statut} -> ${rep.entetes.location ?? '(aucune)'}`);
     } else {
       const restantes = (rep.corps.match(/<!--\s*#include/g) ?? []).length;
-      const ok = rep.statut === 200 && restantes === 0;
+      // Une page d'erreur est servie avec son code (403, 404, 500).
+      const ok = rep.statut === (route.statut ?? 200) && restantes === 0;
       noter('page', route.adresse, ok, `${rep.statut}, directives restantes : ${restantes}`);
-      if (rep.statut === 200) {
+      if (ok) {
         contenus.push({ adresse: route.adresse, type: 'html', corps: rep.corps });
         references(rep.corps, 'html', route.adresse).forEach((r) => citer(r, route.adresse));
       }

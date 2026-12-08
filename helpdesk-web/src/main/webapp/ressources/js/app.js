@@ -1,23 +1,63 @@
 // app.js — point d'entrée JavaScript de HelpDesk SLA.
-// Il démarre le contrôleur de chaque page, choisi d'après l'attribut
-// data-page du <body> (ex. data-page="styleguide").
 //
-// Les contrôleurs sont chargés à la demande (import dynamique) : app.js ne
-// dépend statiquement d'aucun fichier, en particulier d'aucun fichier de
-// ressources/js/maquette, qui disparaîtra au passage aux JSP.
+// Ordre de démarrage d'une page (cycle du 7.4) :
+// 1. maquette/gabarit.js tient lieu du filtre AuthentificationFilter et du
+//    rendu serveur des JSP : garde d'accès, menu du rôle, nom de
+//    l'utilisateur, message unique après redirection. Si la garde redirige,
+//    rien d'autre ne démarre.
+// 2. pages/gabarit.js : comportements communs (tiroir du menu).
+// 3. le contrôleur de la page, choisi d'après body[data-page].
+// 4. le panneau de démonstration (maquette seulement).
+//
+// Les modules de la maquette sont chargés à la demande (import dynamique) :
+// app.js ne dépend statiquement d'aucun fichier de ressources/js/maquette,
+// qui disparaîtra au passage aux JSP.
+//
+// Une erreur non rattrapée est écrite dans la console (journal de la
+// maquette), puis mène à la page 500, sans détail technique (ENF-SEC-09).
+
+import { allerVersErreurInterne } from './noyau/adresse.js';
 
 /** Table des contrôleurs : nom de page -> module exportant demarrer(). */
 const CONTROLEURS = {
   styleguide: './maquette/styleguide.js',
+  connexion: './pages/connexion.js',
+  deconnexion: './pages/deconnexion.js',
+  erreur: './pages/erreur.js',
 };
 
-const page = document.body.dataset.page ?? '';
-const cheminControleur = CONTROLEURS[page];
+const GABARIT_MAQUETTE = './maquette/gabarit.js';
+const GABARIT = './pages/gabarit.js';
+const PANNEAU_MAQUETTE = './maquette/panneau-demonstration.js';
 
-if (cheminControleur) {
-  import(cheminControleur)
-    .then((controleur) => controleur.demarrer())
-    .catch((erreur) => {
-      console.error(`Contrôleur de la page « ${page} » non démarré :`, erreur);
-    });
+const page = document.body.dataset.page ?? '';
+
+/** Sur la page d'erreur elle-même, on journalise seulement : jamais de boucle de redirection. */
+function surErreur(erreur) {
+  if (page === 'erreur') {
+    console.error('Erreur inattendue sur la page d\'erreur :', erreur);
+    return;
+  }
+  allerVersErreurInterne(erreur);
 }
+
+async function demarrer() {
+  const gabaritMaquette = await import(GABARIT_MAQUETTE);
+  if (!gabaritMaquette.preparerPage()) return; // redirection en cours
+
+  (await import(GABARIT)).demarrer();
+
+  const cheminControleur = CONTROLEURS[page];
+  if (cheminControleur) await (await import(cheminControleur)).demarrer();
+
+  if (page !== 'deconnexion') (await import(PANNEAU_MAQUETTE)).installer();
+}
+
+// Erreurs levées plus tard par un gestionnaire d'événement d'un contrôleur.
+// Le navigateur les écrit déjà dans la console ; reste la page 500.
+window.addEventListener('error', () => {
+  if (page !== 'erreur') allerVersErreurInterne('Erreur non rattrapée (voir ci-dessus).');
+});
+window.addEventListener('unhandledrejection', (evenement) => surErreur(evenement.reason));
+
+demarrer().catch(surErreur);
