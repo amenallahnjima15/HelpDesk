@@ -1,0 +1,325 @@
+/*
+ * accueil.css — PG-02, tableau de bord du rôle (accueil.html).
+ * Direction DF-05 :
+ * - les compteurs forment une seule bande coupée de traits, pas des cartes ;
+ *   groupes nommés ; grand chiffre tabulaire, libellé dessous, à gauche ;
+ * - seuls « À risque » et « Dépassés » prennent leur couleur SLA, et
+ *   seulement au-dessus de zéro ([data-positif], posé par pages/accueil.js) ;
+ * - le lien d'un compteur occupe toute sa case (44 px au moins), focus visible ;
+ * - listes séparées par des traits, sans ombre ;
+ * - 360 px : bande sur 2 colonnes, listes sur 1 colonne ; largeur maximale
+ *   du gabarit au-delà. Grille de 4 px, jetons seulement, deux thèmes.
+ */
+
+/* ---------- Tête ---------- */
+
+.accueil-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--espace-4);
+}
+
+.accueil-titres {
+  display: grid;
+  gap: var(--espace-1);
+}
+
+.accueil-calcul {
+  margin: 0;
+  min-height: 1lh;
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+  font-variant-numeric: tabular-nums;
+}
+
+.accueil-declarer {
+  text-decoration: none;
+}
+
+.accueil-indisponible {
+  display: grid;
+  justify-items: start;
+  gap: var(--espace-3);
+}
+
+.accueil-indisponible[hidden],
+.accueil-tableau[hidden] {
+  display: none;
+}
+
+.accueil-tableau {
+  display: grid;
+  gap: var(--espace-6);
+}
+
+/* ---------- Bande des compteurs ---------- */
+
+.bande-compteurs {
+  display: flex;
+  flex-wrap: wrap;
+  border-block: 1px solid var(--trait);
+}
+
+.compteurs-groupe {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+}
+
+.compteurs-groupe-large {
+  flex-grow: 2;
+}
+
+.compteurs-groupe + .compteurs-groupe {
+  border-inline-start: 1px solid var(--trait);
+}
+
+.compteurs-titre {
+  margin: 0;
+  padding: var(--espace-3) var(--espace-4) 0;
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+  font-weight: var(--graisse-forte);
+  line-height: 1.5;
+}
+
+.compteurs-liste {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(calc(var(--espace-7) * 2.5), 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.compteurs-liste > li {
+  display: flex;
+  min-width: 0;
+}
+
+.compteurs-liste > li + li {
+  border-inline-start: 1px solid var(--trait);
+}
+
+.compteur {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espace-1);
+  min-height: 2.75rem;
+  padding: var(--espace-2) var(--espace-4) var(--espace-4);
+  color: var(--encre);
+  text-decoration: none;
+}
+
+.compteur:hover {
+  background-color: var(--givre);
+}
+
+.compteur:hover .compteur-libelle {
+  text-decoration: underline;
+}
+
+.compteur:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.compteur-valeur {
+  font-size: var(--taille-page);
+  font-weight: var(--graisse-titre);
+  line-height: 1.2;
+}
+
+.compteur-libelle {
+  font-size: var(--taille-corps);
+  overflow-wrap: anywhere;
+}
+
+/* Couleur SLA réservée aux compteurs « À risque » et « Dépassés » non nuls. */
+.compteur[data-etat-sla="A_RISQUE"][data-positif] .compteur-valeur {
+  color: var(--temps-risque);
+}
+
+.compteur[data-etat-sla="DEPASSE"][data-positif] .compteur-valeur {
+  color: var(--temps-depasse);
+}
+
+/* Chargement : la valeur vide devient un squelette de la hauteur du chiffre. */
+.accueil-tableau[aria-busy="true"] .compteur-valeur:empty::before {
+  content: '';
+  display: inline-block;
+  width: calc(var(--espace-6) + var(--espace-2));
+  height: 1em;
+  vertical-align: middle;
+  border-radius: var(--rayon-controle);
+  background-color: var(--trait); /* comme .squelette (etats.css) */
+}
+
+/* ---------- Listes ---------- */
+
+.accueil-listes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--espace-7) * 8)), 1fr));
+  gap: var(--espace-6);
+  align-items: start;
+}
+
+.liste-accueil {
+  display: grid;
+  gap: var(--espace-3);
+  min-width: 0;
+}
+
+.liste-accueil-large {
+  grid-column: 1 / -1;
+}
+
+.liste-accueil-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espace-1) var(--espace-4);
+}
+
+.liste-accueil-tete h2 {
+  margin: 0;
+  font-size: var(--taille-sous-titre);
+}
+
+.liste-accueil-tout {
+  font-size: var(--taille-note);
+}
+
+.liste-accueil-lignes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--trait);
+}
+
+.liste-accueil-lignes[hidden] {
+  display: none;
+}
+
+.liste-accueil-vide {
+  margin: 0;
+  border-top: 1px solid var(--trait);
+}
+
+.ligne-accueil {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-1) var(--espace-4);
+  align-items: center;
+  padding-block: var(--espace-3);
+  border-bottom: 1px solid var(--trait);
+}
+
+.ligne-accueil-lien {
+  min-width: 0;
+  color: var(--encre);
+  font-weight: var(--graisse-forte);
+  overflow-wrap: anywhere;
+}
+
+.ligne-accueil-reference {
+  color: var(--ardoise);
+  font-weight: var(--graisse-normale);
+}
+
+.ligne-accueil-details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-1) var(--espace-4);
+}
+
+.ligne-accueil-note {
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+}
+
+.ligne-accueil-jauge {
+  display: flex;
+  min-width: 0;
+}
+
+.ligne-accueil-squelette {
+  gap: var(--espace-2);
+}
+
+/* Technicien en large : titre, détails et jauge sur une ligne. Colonnes de
+   détails fixes : les jauges commencent au même endroit sur chaque ligne,
+   et leur échéance aussi (repère constant, DF-14). */
+@media (min-width: 64rem) {
+  .liste-accueil-large .ligne-accueil {
+    grid-template-columns: minmax(0, 1fr) auto calc(var(--espace-7) * 6);
+  }
+
+  .liste-accueil-large .ligne-accueil-details {
+    display: grid;
+    grid-template-columns: calc(var(--espace-7) * 2) calc(var(--espace-7) * 2.5);
+    justify-items: start;
+  }
+}
+
+/* ---------- Répartition (fonction complémentaire, DF-06) ---------- */
+
+.repartition-total {
+  margin: 0;
+  color: var(--ardoise);
+}
+
+.repartition-groupes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--espace-7) * 6)), 1fr));
+  gap: var(--espace-4) var(--espace-6);
+}
+
+.repartition-groupe {
+  display: grid;
+  gap: var(--espace-2);
+  min-width: 0;
+}
+
+.repartition-groupe h3 {
+  margin: 0;
+  font-size: var(--taille-corps);
+  font-weight: var(--graisse-forte);
+}
+
+/* ---------- Petits écrans : bande sur 2 colonnes ---------- */
+
+@media (max-width: 47.99rem) {
+  .compteurs-groupe {
+    flex-basis: 100%;
+  }
+
+  .compteurs-groupe + .compteurs-groupe {
+    border-inline-start: 0;
+    border-top: 1px solid var(--trait);
+  }
+
+  .compteurs-liste {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .compteurs-liste > li + li {
+    border-inline-start: 0;
+  }
+
+  .compteurs-liste > li:nth-child(even) {
+    border-inline-start: 1px solid var(--trait);
+  }
+
+  .compteurs-liste > li:nth-child(n + 3) {
+    border-top: 1px solid var(--trait);
+  }
+}

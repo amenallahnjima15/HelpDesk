@@ -177,8 +177,8 @@ test('deux onglets sur le même stockage : l\'écriture de l\'un est lue par l\'
 
 test('réglages de la maquette : clé séparée des données', () => {
   const { magasin, stockage } = environnement();
-  assert.deepEqual(magasin.reglages.lire(), {});
+  assert.deepEqual(magasin.reglages.lire(), { complementaires: true }); // DF-06 : valeur par défaut
   magasin.reglages.ecrire({ pannes: { serveur: true } });
-  assert.deepEqual(magasin.reglages.lire(), { pannes: { serveur: true } });
+  assert.deepEqual(magasin.reglages.lire(), { complementaires: true, pannes: { serveur: true } });
   assert.equal(stockage.getItem(CLE_MAGASIN), null);
 });

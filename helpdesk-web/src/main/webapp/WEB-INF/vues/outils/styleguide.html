@@ -44,6 +44,7 @@
         <li><a href="#sg-titre-flottants">Menu, dialogue et notifications</a></li>
         <li><a href="#sg-titre-messages">Messages et états</a></li>
         <li><a href="#sg-titre-avatars">Avatars</a></li>
+        <li><a href="#sg-titre-graphique">Graphique en barres</a></li>
       </ol>
     </nav>
 
@@ -724,6 +725,16 @@
         <li><span class="personne"><span class="avatar" aria-hidden="true">SA</span>Sarra Ben Ali</span></li>
         <li><span class="personne"><span class="avatar avatar-grand" aria-hidden="true">AN</span>Amen Allah Njima</span></li>
       </ul>
+    </section>
+
+    <!-- Graphique en barres (étape 7) : construit par composants/graphique-barres.js -->
+    <section class="sg-section" aria-labelledby="sg-titre-graphique">
+      <h2 id="sg-titre-graphique">Graphique en barres</h2>
+      <p>Barres horizontales à l'encre, échelle commune au groupe : la plus grande valeur occupe toute la piste. Une barre à zéro garde sa piste vide. Chaque barre se lit « Libellé : N » ; avec une adresse, elle ouvre la liste qu'elle compte.</p>
+      <h3>Exemple : tickets actifs par statut</h3>
+      <div data-sg-barres-exemple></div>
+      <h3>Groupe à zéro</h3>
+      <div data-sg-barres-zeros></div>
     </section>
 
   </main>

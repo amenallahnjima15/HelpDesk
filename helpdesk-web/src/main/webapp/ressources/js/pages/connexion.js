@@ -19,7 +19,10 @@ import { creerIcone } from '../composants/icone.js';
 
 export const MESSAGE_INDISPONIBLE = 'Le service est momentanément indisponible. Réessayez dans un instant.';
 
-/** Messages des champs vides, affichés près du champ (9.1). */
+/**
+ * Messages des champs vides, affichés près du champ (9.1).
+ * Décision DF-25 : le cahier ne fixe pas ces textes ; retenus tels quels.
+ */
 const CHAMPS_OBLIGATOIRES = Object.freeze({
   email: 'Saisissez votre adresse électronique.',
   motDePasse: 'Saisissez votre mot de passe.',

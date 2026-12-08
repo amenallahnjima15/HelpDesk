@@ -1,0 +1,69 @@
+/*
+ * graphique-barres.css — barres horizontales (graphique-barres.js).
+ * Libellé à gauche, piste au milieu, valeur tabulaire à droite. Barres à
+ * l'encre sur une piste --trait : aucune couleur (DF-05, la couleur reste
+ * aux états SLA). Thèmes clair et sombre par les jetons. Aucun mouvement
+ * automatique : la largeur change seulement à un recalcul, sans transition
+ * si l'utilisateur réduit les animations.
+ */
+
+.graphique-barres {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.graphique-barres-corps {
+  display: grid;
+  grid-template-columns: minmax(calc(var(--espace-7) * 2), 1fr) minmax(0, 2fr) minmax(var(--espace-6), auto);
+  align-items: center;
+  gap: var(--espace-3);
+  min-height: 2.75rem; /* cible de 44 px pour les barres liens */
+  padding-inline: var(--espace-1);
+  color: var(--encre);
+  text-decoration: none;
+  border-radius: var(--rayon-controle);
+}
+
+a.graphique-barres-corps:hover .graphique-barres-libelle {
+  text-decoration: underline;
+}
+
+a.graphique-barres-corps:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.graphique-barres-libelle {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.graphique-barres-piste {
+  position: relative;
+  display: block;
+  height: var(--espace-2);
+  background-color: var(--trait);
+  border-radius: var(--rayon-pastille);
+  overflow: hidden;
+}
+
+.graphique-barres-remplissage {
+  display: block;
+  height: 100%;
+  background-color: var(--encre);
+  border-radius: var(--rayon-pastille);
+  transition: width var(--duree-moyenne) ease-out;
+}
+
+.graphique-barres-valeur {
+  text-align: right;
+  font-weight: var(--graisse-forte);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .graphique-barres-remplissage {
+    transition: none;
+  }
+}

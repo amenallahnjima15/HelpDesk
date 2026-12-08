@@ -8,6 +8,9 @@
 //   <c:if> sur le rôle) ; valeurs [data-session-champ] écrites par
 //   textContent (futur <c:out>, ENF-SEC-05) ; aria-current sur l'entrée active ;
 // - message unique déposé avant une redirection, affiché puis retiré (9.1) ;
+// - fonctions complémentaires [data-complementaire] masquées (hidden) quand le
+//   réglage DF-06 du panneau est décoché, avec effet immédiat, dans cet
+//   onglet et les autres (signal du service de démonstration) ;
 // - envoi du formulaire de déconnexion : la maquette n'a pas de serveur qui
 //   accepte le POST ; elle mène à /deconnexion, qui ferme la session.
 //
@@ -20,6 +23,7 @@ import { session, estExpiree } from './session.js';
 import { decider, MESSAGE_EXPIRATION } from './garde.js';
 import { ADRESSES, estEntreeActive } from '../noyau/adresse.js';
 import { zoneMessages, afficherMessage } from '../noyau/messages.js';
+import { etat as etatDemonstration, surveillerChangements } from './services/demonstration.js';
 
 const cheminCourant = () => `${location.pathname}${location.search}`;
 
@@ -90,6 +94,16 @@ function rendre(courante) {
   document.body.dataset.etatSession = etat;
 }
 
+/**
+ * Réglage DF-06 : décoché, chaque [data-complementaire] reçoit hidden (retiré
+ * du flux par gabarit.css, sans trou) ; coché, hidden est retiré.
+ * @param {ParentNode} [racine]
+ * @param {boolean} [montrer] valeur du réglage (lue par défaut dans le service de démonstration)
+ */
+export function appliquerComplementaires(racine = document, montrer = etatDemonstration().complementaires) {
+  for (const element of racine.querySelectorAll('[data-complementaire]')) element.hidden = !montrer;
+}
+
 /** Formulaire POST /deconnexion intercepté : la maquette mène à la page technique. */
 function brancherDeconnexion() {
   for (const formulaire of document.querySelectorAll('[data-formulaire-deconnexion]')) {
@@ -122,6 +136,25 @@ function surveillerRetourArriere(courante) {
 }
 
 /**
+ * Contrôle de session d'un rafraîchissement automatique (accueil) : la garde
+ * est refaite sans toucher la session, car un rafraîchissement n'est pas une
+ * activité de l'utilisateur (DF-26, B7). Session expirée : fermeture, message
+ * d'expiration et /connexion, comme au chargement d'une page.
+ * @returns {object|null} la session valide, ou null si une redirection est lancée
+ */
+export function verifierSessionSansActivite() {
+  const courante = session.lire();
+  const d = decider(cheminCourant(), courante, session.maintenant());
+  if (d.decision === 'autoriser') return courante;
+  if (d.decision === 'connexion') {
+    if (courante) session.fermer();
+    if (d.expiree) session.deposerMessage('information', MESSAGE_EXPIRATION);
+  }
+  location.replace(d.vers);
+  return null;
+}
+
+/**
  * Prépare la page : garde, puis rendu du gabarit.
  * @returns {boolean} vrai si la page peut s'afficher, faux si une redirection est lancée
  */
@@ -129,6 +162,10 @@ export function preparerPage() {
   const courante = garder();
   if (courante === undefined) return false;
   rendre(courante);
+  appliquerComplementaires();
+  surveillerChangements((origine) => {
+    if (origine === 'complementaires') appliquerComplementaires();
+  });
   surveillerRetourArriere(courante);
   document.body.dataset.garde = 'autorise';
   return true;

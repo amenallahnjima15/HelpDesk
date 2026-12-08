@@ -23,6 +23,7 @@ import { initialiserOnglets } from '../composants/onglets.js';
 import { initialiserMenu } from '../composants/menu.js';
 import { initialiserDialogues } from '../composants/dialogue.js';
 import { notifier } from '../composants/notification.js';
+import { creerGraphiqueBarres } from '../composants/graphique-barres.js';
 
 /** Paires texte/fond contrôlées (cf. contraste.test.mjs, qui contrôle les mêmes). */
 const TEMPS = ['delais', 'risque', 'depasse', 'suspendu'];
@@ -542,6 +543,26 @@ function brancherEtats() {
 
 /* ---------- Démarrage ---------- */
 
+/** Graphique en barres : un exemple lié (sans destination réelle) et un groupe à zéro. */
+function construireGraphiques() {
+  const exemple = document.querySelector('[data-sg-barres-exemple]');
+  const zeros = document.querySelector('[data-sg-barres-zeros]');
+  const actifs = ['NOUVEAU', 'AFFECTE', 'EN_COURS', 'EN_ATTENTE', 'REOUVERT'];
+  const nombres = [6, 4, 11, 3, 0];
+  exemple?.append(
+    creerGraphiqueBarres(
+      actifs.map((code, i) => ({ cle: code, libelle: StatutTicket[code], nombre: nombres[i] })),
+      { etiquette: 'Tickets actifs par statut' },
+    ),
+  );
+  zeros?.append(
+    creerGraphiqueBarres(
+      Object.keys(Priorite).map((code) => ({ cle: code, libelle: Priorite[code], nombre: 0 })),
+      { etiquette: 'Tickets actifs par priorité' },
+    ),
+  );
+}
+
 export function demarrer() {
   brancherBascule();
   demarrerDecompte();
@@ -557,4 +578,5 @@ export function demarrer() {
   brancherTableau();
   brancherFlottants();
   brancherEtats();
+  construireGraphiques();
 }

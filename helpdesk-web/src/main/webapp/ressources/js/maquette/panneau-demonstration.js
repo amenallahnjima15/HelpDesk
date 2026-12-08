@@ -96,6 +96,22 @@ function construire() {
     sPannes.append(label);
   }
 
+  // Affichage : réglage DF-06 des fonctions complémentaires.
+  const sAffichage = section('Affichage', 'panneau-demo-affichage');
+  const labelComplementaires = el('label', { classe: 'choix-natif' });
+  const complementaires = el('input', {
+    attributs: { type: 'checkbox', name: 'complementaires', 'aria-describedby': 'panneau-demo-complementaires-aide' },
+  });
+  labelComplementaires.append(complementaires, el('span', { texte: 'Montrer les fonctions complémentaires (C)' }));
+  sAffichage.append(
+    labelComplementaires,
+    el('p', {
+      classe: 'panneau-demo-note',
+      texte: 'Décochée, la maquette ne montre que les fonctions obligatoires.',
+      attributs: { id: 'panneau-demo-complementaires-aide' },
+    }),
+  );
+
   // Données.
   const sDonnees = section('Données', 'panneau-demo-donnees');
   const reinitialiser = bouton('Réinitialiser les données', 'bouton-danger');
@@ -120,9 +136,9 @@ function construire() {
   );
   dialogue.append(formulaire);
 
-  corps.append(tete, etat, sComptes, sHorloge, sPannes, sDonnees);
+  corps.append(tete, etat, sComptes, sHorloge, sPannes, sAffichage, sDonnees);
   racine.append(bascule, corps, dialogue);
-  return { racine, bascule, corps, fermer, etat, liste, instant, decalage, avances, reel, cases, reinitialiser, dialogue };
+  return { racine, bascule, corps, fermer, etat, liste, instant, decalage, avances, reel, cases, complementaires, reinitialiser, dialogue };
 }
 
 export async function installer() {
@@ -143,6 +159,7 @@ export async function installer() {
     p.decalage.textContent = e.decalageMin > 0 ? `Avance sur l'heure réelle : ${formaterDuree(e.decalageMin)}` : 'À l\'heure réelle';
     p.cases.serveur.checked = e.pannes.serveur;
     p.cases.rapports.checked = e.pannes.rapports;
+    p.complementaires.checked = e.complementaires;
   }
 
   function remplirComptes() {
@@ -219,6 +236,13 @@ export async function installer() {
     annoncer('Horloge revenue à l\'heure réelle.');
   });
 
+  // Effet immédiat (DF-06) : le gabarit masque ou montre [data-complementaire]
+  // dès le signal du service de démonstration.
+  p.complementaires.addEventListener('change', () => {
+    demonstration.definirComplementaires(p.complementaires.checked);
+    annoncer(p.complementaires.checked ? 'Fonctions complémentaires montrées.' : 'Fonctions complémentaires masquées.');
+  });
+
   for (const [nom, caseACocher] of Object.entries(p.cases)) {
     caseACocher.addEventListener('change', () => {
       demonstration.definirPanne(nom, caseACocher.checked);
@@ -235,4 +259,7 @@ export async function installer() {
     remplirComptes();
     annoncer('Données de démonstration recréées.');
   });
+
+  // Cases et horloge justes dès l'installation, même panneau replié.
+  rafraichir();
 }

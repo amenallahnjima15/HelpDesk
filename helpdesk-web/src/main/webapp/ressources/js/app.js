@@ -22,6 +22,7 @@ import { allerVersErreurInterne } from './noyau/adresse.js';
 const CONTROLEURS = {
   styleguide: './maquette/styleguide.js',
   connexion: './pages/connexion.js',
+  accueil: './pages/accueil.js',
   deconnexion: './pages/deconnexion.js',
   erreur: './pages/erreur.js',
 };

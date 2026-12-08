@@ -139,33 +139,3 @@ textarea {
   font-family: var(--police-chiffres);
   font-variant-numeric: tabular-nums;
 }
-
-/* En-tête et pied provisoires : le gabarit complet vient à l'étape 6. */
-.entete,
-.pied {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--espace-1) var(--espace-4);
-  padding: var(--espace-4) var(--espace-5);
-  background-color: var(--surface);
-}
-
-.entete {
-  border-bottom: 1px solid var(--trait);
-}
-
-.pied {
-  border-top: 1px solid var(--trait);
-  color: var(--ardoise);
-  font-size: var(--taille-note);
-}
-
-.entete-nom {
-  font-weight: var(--graisse-titre);
-}
-
-.entete-mention {
-  color: var(--ardoise);
-  font-size: var(--taille-note);
-}

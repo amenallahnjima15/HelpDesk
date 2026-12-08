@@ -110,6 +110,16 @@ postman.
    ou par un attribut ; jamais innerHTML, outerHTML, insertAdjacentHTML ni
    document.write avec une donnée (contrôlé par gabarit.test.mjs dans
    js/pages, js/maquette et js/noyau). Dans les JSP : <c:out>.
+8. Fonctions complémentaires (DF-06) : tout bloc d'une fonction C porte
+   data-complementaire. Le réglage « complementaires » (réglages du
+   magasin, vrai par défaut et si absent) se change par
+   demonstration.definirComplementaires ; décoché, maquette/gabarit.js
+   pose hidden sur chaque [data-complementaire], avec effet immédiat.
+9. Compteurs (DF-26) : un compteur passe par la même sélection que la
+   liste qu'il ouvre (selectionnerTickets via filtresDeListe pour
+   /app/tickets, Q09 pour les escaladés, référentiels pour /app/admin) et
+   vaut son nombre de lignes. Son lien est écrit dans la vue ; le service
+   ne rend que la valeur (ADRESSES_COMPTEURS, vérifié par test).
 
 ## Fin de chaque étape
 - Lance npm test et npm run verifier : tout doit passer.

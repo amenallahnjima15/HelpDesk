@@ -4,7 +4,8 @@
  * Direction DF-05 : l'en-tête et le menu restent à l'encre ; l'entrée active
  * se signale par un trait et la graisse, jamais par une couleur.
  * Largeur maximale du contenu : 75rem (calc(var(--espace-7) * 25)), centrée.
- * Remplace les règles provisoires .entete et .pied de base.css.
+ * Seule feuille de l'en-tête et du pied (les règles provisoires de base.css
+ * ont été retirées à l'étape 7).
  */
 
 /* ---------- États posés par la garde et la session (maquette/gabarit.js) ---------- */
@@ -17,6 +18,11 @@ body[data-acces="protege"]:not([data-garde="autorise"]) {
 /* Parties liées à la session : cachées tant que l'état de la session n'est pas connu. */
 body:not([data-etat-session="connecte"]) [data-session="connecte"],
 body:not([data-etat-session="anonyme"]) [data-session="anonyme"] {
+  display: none !important;
+}
+
+/* Fonction complémentaire masquée par le réglage DF-06 : retirée du flux, sans trou. */
+[data-complementaire][hidden] {
   display: none !important;
 }
 
@@ -172,7 +178,7 @@ body {
       "nom utilisateur"
       "menu menu";
     align-items: center;
-    column-gap: var(--espace-4);
+    gap: var(--espace-1) var(--espace-4);
     padding-bottom: 0;
   }
 
@@ -375,6 +381,7 @@ body:not([data-code-http]) [data-variante-erreur="404"] {
 .pied {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
   gap: var(--espace-1) var(--espace-4);
   color: var(--ardoise);

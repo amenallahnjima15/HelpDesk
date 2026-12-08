@@ -4,6 +4,8 @@
 // le message « Vous êtes déconnecté. » est déposé, puis redirection vers
 // /connexion. location.replace : la page technique ne reste pas dans
 // l'historique.
+// Décision DF-25 : ce message est une confirmation (role="status") ; le
+// message d'expiration (garde.js) est une information.
 
 import { session } from '../maquette/session.js';
 import { ADRESSES } from '../noyau/adresse.js';

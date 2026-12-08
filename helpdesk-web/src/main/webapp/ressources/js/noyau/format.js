@@ -31,6 +31,15 @@ export function formaterDateHeure(iso) {
 }
 
 /**
+ * Instant UTC -> « 09:00 », heure de Tunis (ENF-ERG-07) : « Calculé à … » de l'accueil.
+ * @param {string} iso instant ISO 8601
+ * @returns {string}
+ */
+export function formaterHeure(iso) {
+  return formaterDateHeure(iso).slice(-5);
+}
+
+/**
  * Durée en minutes entières -> « 45 min », « 1 h 05 », « 72 h » : heures et
  * minutes seulement, jamais de jours (RG-ECH-04).
  * @param {number} minutes entier positif ou nul

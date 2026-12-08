@@ -10,6 +10,8 @@ import { creerServiceComptes } from '../../main/webapp/ressources/js/maquette/se
 import { creerMagasin } from '../../main/webapp/ressources/js/maquette/donnees/magasin.js';
 import { creerHorloge } from '../../main/webapp/ressources/js/maquette/horloge.js';
 import { creerServeur } from '../../main/webapp/ressources/js/maquette/serveur.js';
+import { creerChangements } from '../../main/webapp/ressources/js/maquette/changements.js';
+import { CLE_REGLAGES } from '../../main/webapp/ressources/js/maquette/donnees/magasin.js';
 
 const T0 = '2026-12-08T10:00:00.000Z';
 const stockageFactice = () => {
@@ -17,20 +19,24 @@ const stockageFactice = () => {
   return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) };
 };
 function environnement() {
+  const stockageMagasin = stockageFactice();
+  const changements = creerChangements({ canal: null });
   const horloge = creerHorloge({ heureReelle: () => Date.parse(T0), stockage: stockageFactice() });
-  const magasin = creerMagasin({ stockage: stockageFactice(), horloge, cible: null });
+  const magasin = creerMagasin({ stockage: stockageMagasin, horloge, cible: null });
   const serveur = creerServeur({ latence: 0, attendre: async () => {}, reglages: magasin.reglages });
   return {
     magasin,
     horloge,
-    demonstration: creerServiceDemonstration({ magasin, serveur, horloge }),
+    stockageMagasin,
+    changements,
+    demonstration: creerServiceDemonstration({ magasin, serveur, horloge, changements }),
     comptes: creerServiceComptes({ magasin, serveur, horloge }),
   };
 }
 
 test('état initial : instant de la maquette, aucun décalage, aucune panne', () => {
   const { demonstration } = environnement();
-  assert.deepEqual(demonstration.etat(), { instant: T0, decalageMin: 0, pannes: { serveur: false, rapports: false } });
+  assert.deepEqual(demonstration.etat(), { instant: T0, decalageMin: 0, pannes: { serveur: false, rapports: false }, complementaires: true });
 });
 
 test('horloge : +15 min, +1 h, +1 jour, puis retour à l\'heure réelle', () => {
@@ -40,7 +46,7 @@ test('horloge : +15 min, +1 h, +1 jour, puis retour à l\'heure réelle', () => 
   const e = demonstration.avancerHorloge(1440);
   assert.equal(e.decalageMin, 1515);
   assert.equal(e.instant, '2026-12-09T11:15:00.000Z');
-  assert.deepEqual(demonstration.remettreHorloge(), { instant: T0, decalageMin: 0, pannes: { serveur: false, rapports: false } });
+  assert.deepEqual(demonstration.remettreHorloge(), { instant: T0, decalageMin: 0, pannes: { serveur: false, rapports: false }, complementaires: true });
   assert.throws(() => demonstration.avancerHorloge(1.5), TypeError);
 });
 
@@ -99,4 +105,48 @@ test('connexion : compte inconnu, inactif, mot de passe faux -> exactement le m�
     assert.equal(e.code, 'IDENTIFIANTS_INVALIDES');
     assert.equal(e.message, 'Adresse électronique ou mot de passe incorrect.');
   }
+});
+
+test('DF-06 : fonctions complémentaires montrées par défaut, y compris valeur absente des réglages', () => {
+  const { demonstration, stockageMagasin } = environnement();
+  assert.equal(demonstration.etat().complementaires, true);
+  stockageMagasin.setItem(CLE_REGLAGES, JSON.stringify({ pannes: { serveur: false } }));
+  assert.equal(demonstration.etat().complementaires, true);
+});
+
+test('DF-06 : definirComplementaires(false) persiste sous la même clé, puis true les rétablit', () => {
+  const { demonstration, stockageMagasin } = environnement();
+  assert.equal(demonstration.definirComplementaires(false).complementaires, false);
+  assert.equal(JSON.parse(stockageMagasin.getItem(CLE_REGLAGES)).complementaires, false);
+  demonstration.definirPanne('serveur', true); // la panne conserve le réglage
+  assert.equal(demonstration.etat().complementaires, false);
+  assert.equal(demonstration.definirComplementaires(true).complementaires, true);
+});
+
+test('actions du panneau : chacune émet un changement, écouté par surveillerChangements', () => {
+  const { demonstration } = environnement();
+  const recus = [];
+  const arreter = demonstration.surveillerChangements((origine) => recus.push(origine));
+  demonstration.avancerHorloge(60);
+  demonstration.remettreHorloge();
+  demonstration.definirPanne('rapports', true);
+  demonstration.definirComplementaires(false);
+  demonstration.reinitialiser();
+  arreter();
+  demonstration.avancerHorloge(15);
+  assert.deepEqual(recus, ['horloge', 'horloge', 'pannes', 'complementaires', 'donnees']);
+});
+
+test('DF-06 : le gabarit pose hidden sur [data-complementaire] quand le réglage est décoché', async () => {
+  const { appliquerComplementaires } = await import('../../main/webapp/ressources/js/maquette/gabarit.js');
+  const elements = [{ hidden: false }, { hidden: false }];
+  const racine = { querySelectorAll: (selecteur) => (selecteur === '[data-complementaire]' ? elements : []) };
+  appliquerComplementaires(racine, false);
+  assert.deepEqual(elements.map((e) => e.hidden), [true, true]);
+  appliquerComplementaires(racine, true);
+  assert.deepEqual(elements.map((e) => e.hidden), [false, false]);
+  // Masqué sans trou : retiré du flux par gabarit.css.
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../../main/webapp/ressources/css/gabarit.css', import.meta.url), 'utf8');
+  assert.match(css, /\[data-complementaire\]\[hidden\]\s*\{\s*display: none !important;/);
 });

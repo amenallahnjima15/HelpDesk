@@ -23,6 +23,36 @@ const STATUTS_CHARGE = Object.freeze(['AFFECTE', 'EN_COURS', 'EN_ATTENTE', 'REOU
 const parEcheance = (champ) => (a, b) => comparerInstants(a[champ], b[champ]) || a.reference.localeCompare(b.reference);
 
 /**
+ * Sélection de Q09 : tickets escaladés, du plus ancien au plus récent
+ * (RG-ESC-07). Même fonction pour la file de supervision et pour le compteur
+ * « Escaladés » de l'accueil, qui l'ouvre (DF-26).
+ * @param {object[]} tickets tickets du magasin (périmètre déjà appliqué)
+ * @returns {object[]}
+ */
+export function selectionnerEscalades(tickets) {
+  return tickets.filter((t) => t.escalade).sort(parEcheance('dateEscalade'));
+}
+
+/**
+ * Décompte de Q10 : tickets actifs par statut et par priorité (RG-TIC-09) ;
+ * chaque statut actif et chaque priorité figurent, même à zéro. Même fonction
+ * pour la supervision et pour la répartition de l'accueil.
+ * @param {object[]} tickets tickets du magasin (périmètre déjà appliqué)
+ * @returns {{ total: number, parStatut: { code: string, libelle: string, nombre: number }[],
+ *   parPriorite: { code: string, libelle: string, nombre: number }[] }}
+ */
+export function compterActifs(tickets) {
+  const actifs = tickets.filter((t) => estActif(t.statut));
+  const compter = (enumeration, champ, codes) =>
+    codes.map((code) => ({ code, libelle: enumeration[code], nombre: actifs.filter((t) => t[champ] === code).length }));
+  return {
+    total: actifs.length,
+    parStatut: compter(StatutTicket, 'statut', Object.keys(StatutTicket).filter(estActif)),
+    parPriorite: compter(Priorite, 'priorite', Object.keys(Priorite)),
+  };
+}
+
+/**
  * Crée le service de supervision.
  * @param {{ magasin?: object, serveur?: object, horloge?: object }} [dependances]
  */
@@ -46,12 +76,14 @@ export function creerServiceSupervision({ magasin = magasinParDefaut, serveur = 
 
   /** File de supervision : filtre, tri, objets de vue. */
   function file(utilisateur, options, garder, tri) {
+    return selection(utilisateur, options, (tickets, maintenant) => tickets.filter((t) => garder(t, maintenant)).sort(tri));
+  }
+
+  /** File de supervision d'après une fonction de sélection (tickets triés). */
+  function selection(utilisateur, options, selectionner) {
     return serveur.appeler(() => {
       const { donnees, tickets, maintenant } = lireSupervision(utilisateur, options);
-      return tickets
-        .filter((t) => garder(t, maintenant, donnees))
-        .sort(tri)
-        .map((t) => vueTicket(donnees, t, maintenant));
+      return selectionner(tickets, maintenant).map((t) => vueTicket(donnees, t, maintenant));
     });
   }
 
@@ -101,7 +133,7 @@ export function creerServiceSupervision({ magasin = magasinParDefaut, serveur = 
    * @returns {Promise<object[]>}
    */
   function ticketsEscalades(utilisateur, options) {
-    return file(utilisateur, options, (t) => t.escalade, parEcheance('dateEscalade'));
+    return selection(utilisateur, options, selectionnerEscalades);
   }
 
   /**
@@ -113,17 +145,7 @@ export function creerServiceSupervision({ magasin = magasinParDefaut, serveur = 
    *   parPriorite: { code: string, libelle: string, nombre: number }[] }>}
    */
   function compterTicketsActifs(utilisateur, options) {
-    return serveur.appeler(() => {
-      const { tickets } = lireSupervision(utilisateur, options);
-      const actifs = tickets.filter((t) => estActif(t.statut));
-      const compter = (enumeration, champ, codes) =>
-        codes.map((code) => ({ code, libelle: enumeration[code], nombre: actifs.filter((t) => t[champ] === code).length }));
-      return {
-        total: actifs.length,
-        parStatut: compter(StatutTicket, 'statut', Object.keys(StatutTicket).filter(estActif)),
-        parPriorite: compter(Priorite, 'priorite', Object.keys(Priorite)),
-      };
-    });
+    return serveur.appeler(() => compterActifs(lireSupervision(utilisateur, options).tickets));
   }
 
   /**

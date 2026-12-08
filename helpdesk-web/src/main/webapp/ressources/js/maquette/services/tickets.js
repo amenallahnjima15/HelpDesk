@@ -24,6 +24,7 @@ import { magasin as magasinParDefaut } from '../donnees/magasin.js';
 import { contexteDomaine, enregistrerResultat } from '../donnees/jeu-demonstration.js';
 import { serveur as serveurParDefaut } from '../serveur.js';
 import { horloge as horlogeParDefaut } from '../horloge.js';
+import { changements as changementsParDefaut } from '../changements.js';
 
 /** Lignes par page des listes (EF-TIC-03, 9.1). */
 export const LIGNES_PAR_PAGE = 20;
@@ -191,6 +192,12 @@ const TRIS = Object.freeze({
 /** Texte sans casse ni accents, pour la recherche par mot du titre (Q16). */
 const replier = (texte) => String(texte).normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('fr');
 
+/**
+ * Valeur du paramètre GET « vue » (DF-24, noyau/adresse.js) -> clé de VUES.
+ * Les deux formes sont acceptées : filtresDeListe(adresse) se passe tel quel.
+ */
+const VUE_DE_PARAMETRE = Object.freeze({ 'mes-demandes': 'mesDemandes', 'mes-tickets': 'mesTickets', 'file-equipe': 'file', tous: 'tous' });
+
 /** Filtres de PG-03 : une valeur inconnue est ignorée (PG-03, règles de validation). */
 function normaliserFiltres(donnees, filtres) {
   const liste = (valeurs, enumeration) => [...new Set([].concat(valeurs ?? []).filter((v) => estCode(enumeration, v)))];
@@ -199,8 +206,9 @@ function normaliserFiltres(donnees, filtres) {
   if (longueurSaisie(texte) > LONGUEUR_RECHERCHE) {
     throw refus('CONDITION_NON_REMPLIE', 'PG-03', `Le texte recherché compte ${LONGUEUR_RECHERCHE} caractères au plus.`, { texte: `${LONGUEUR_RECHERCHE} caractères au plus.` });
   }
+  const vue = Object.hasOwn(VUE_DE_PARAMETRE, filtres.vue) ? VUE_DE_PARAMETRE[filtres.vue] : filtres.vue;
   return {
-    vue: Object.hasOwn(VUES, filtres.vue) ? filtres.vue : 'mesDemandes',
+    vue: Object.hasOwn(VUES, vue) ? vue : 'mesDemandes',
     statuts: liste(filtres.statuts, StatutTicket),
     priorites: liste(filtres.priorites, Priorite),
     type: estCode(TypeTicket, filtres.type) ? filtres.type : null,
@@ -211,13 +219,49 @@ function normaliserFiltres(donnees, filtres) {
   };
 }
 
+/**
+ * Sélection d'une liste de PG-03 (Q03, Q04, Q05, Q16), triée, sans pagination :
+ * même fonction pour la liste et pour chaque compteur qui l'ouvre (accueil,
+ * DF-26, E8). Vue refusée au rôle : ACCES_REFUSE.
+ * @param {object} donnees
+ * @param {object} u compte connecté (ligne du magasin)
+ * @param {object} filtres filtres bruts (vue, statuts, priorites, etatSla...)
+ * @param {string} maintenant instant de l'horloge (états SLA, RG-ECH-01)
+ * @returns {{ filtres: object, requete: string, tickets: object[] }} tickets du magasin
+ */
+export function selectionnerTickets(donnees, u, filtres, maintenant) {
+  const f = normaliserFiltres(donnees, filtres ?? {});
+  const vue = VUES[f.vue];
+  if (vue.roles && !vue.roles.includes(u.role)) throw refus('ACCES_REFUSE', '2.4', 'Cette liste n’est pas accessible à votre rôle.');
+  const motif = replier(f.texte);
+  const typeDe = (t) => donnees.categories.find((c) => c.id === t.categorieId)?.type;
+  const tickets = donnees.tickets
+    .filter((t) => voitTicket(u, t) && vue.filtre(t, u))
+    .filter((t) => f.statuts.length === 0 || f.statuts.includes(t.statut))
+    .filter((t) => f.priorites.length === 0 || f.priorites.includes(t.priorite))
+    .filter((t) => f.type === null || typeDe(t) === f.type)
+    .filter((t) => f.equipeId === null || t.equipeId === f.equipeId)
+    .filter((t) => f.categorieId === null || t.categorieId === f.categorieId)
+    // etatSla : engagement de résolution (DF-26, B2) ; A_RISQUE et DEPASSE
+    // sont exactement les files de RG-ECH-05 (actifs non suspendus).
+    .filter((t) => f.etatSla === null || etatResolution(t, maintenant) === f.etatSla)
+    .filter((t) => motif === '' || replier(t.reference).includes(motif) || replier(t.titre).includes(motif))
+    .sort(TRIS[f.vue]);
+  return { filtres: f, requete: vue.requete, tickets };
+}
+
 /* ---------- Service ---------- */
 
 /**
  * Crée le service des tickets.
  * @param {{ magasin?: object, serveur?: object, horloge?: object }} [dependances]
  */
-export function creerServiceTickets({ magasin = magasinParDefaut, serveur = serveurParDefaut, horloge = horlogeParDefaut } = {}) {
+export function creerServiceTickets({
+  magasin = magasinParDefaut,
+  serveur = serveurParDefaut,
+  horloge = horlogeParDefaut,
+  changements = changementsParDefaut,
+} = {}) {
   /** Ticket visible par l'utilisateur, ou refus INTROUVABLE (RG-TIC-07). */
   function ticketVisible(donnees, u, reference) {
     const ticket = donnees.tickets.find((t) => t.reference === String(reference ?? '').trim().toUpperCase());
@@ -227,7 +271,7 @@ export function creerServiceTickets({ magasin = magasinParDefaut, serveur = serv
 
   /** Applique une action du domaine en une seule écriture (tout ou rien). */
   function ecrire(utilisateur, reference, code, saisie) {
-    return magasin.modifier((donnees) => {
+    const fiche = magasin.modifier((donnees) => {
       const u = compteConnecte(donnees, utilisateur);
       const ticket = reference === null ? null : ticketVisible(donnees, u, reference);
       const maintenant = horloge.maintenant();
@@ -236,6 +280,8 @@ export function creerServiceTickets({ magasin = magasinParDefaut, serveur = serv
       enregistrerResultat(donnees, r);
       return vueFiche(donnees, r.ticket, maintenant);
     });
+    changements.signaler('donnees'); // après l'écriture réussie : l'accueil se recalcule
+    return fiche;
   }
 
   /**
@@ -257,28 +303,14 @@ export function creerServiceTickets({ magasin = magasinParDefaut, serveur = serv
     return serveur.appeler(() => {
       const donnees = magasin.lire();
       const u = compteConnecte(donnees, utilisateur);
-      const f = normaliserFiltres(donnees, filtres);
-      const vue = VUES[f.vue];
-      if (vue.roles && !vue.roles.includes(u.role)) throw refus('ACCES_REFUSE', '2.4', 'Cette liste n’est pas accessible à votre rôle.');
       const maintenant = horloge.maintenant();
-      const motif = replier(f.texte);
-      const typeDe = (t) => donnees.categories.find((c) => c.id === t.categorieId)?.type;
-      const retenus = donnees.tickets
-        .filter((t) => voitTicket(u, t) && vue.filtre(t, u))
-        .filter((t) => f.statuts.length === 0 || f.statuts.includes(t.statut))
-        .filter((t) => f.priorites.length === 0 || f.priorites.includes(t.priorite))
-        .filter((t) => f.type === null || typeDe(t) === f.type)
-        .filter((t) => f.equipeId === null || t.equipeId === f.equipeId)
-        .filter((t) => f.categorieId === null || t.categorieId === f.categorieId)
-        .filter((t) => f.etatSla === null || etatResolution(t, maintenant) === f.etatSla)
-        .filter((t) => motif === '' || replier(t.reference).includes(motif) || replier(t.titre).includes(motif))
-        .sort(TRIS[f.vue]);
+      const { filtres: f, requete, tickets: retenus } = selectionnerTickets(donnees, u, filtres, maintenant);
       const total = retenus.length;
       const nbPages = Math.max(1, Math.ceil(total / LIGNES_PAR_PAGE));
       const n = Number.parseInt(page, 10);
       const numero = Math.min(Math.max(Number.isInteger(n) ? n : 1, 1), nbPages);
       const lignes = retenus.slice((numero - 1) * LIGNES_PAR_PAGE, numero * LIGNES_PAR_PAGE).map((t) => vueTicket(donnees, t, maintenant));
-      return { vue: f.vue, requete: vue.requete, filtres: f, lignes, page: numero, nbPages, total, parPage: LIGNES_PAR_PAGE };
+      return { vue: f.vue, requete, filtres: f, lignes, page: numero, nbPages, total, parPage: LIGNES_PAR_PAGE };
     });
   }
 

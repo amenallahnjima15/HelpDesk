@@ -13,6 +13,7 @@ import { magasin as magasinParDefaut } from '../donnees/magasin.js';
 import { MOT_DE_PASSE_DEMO } from '../donnees/jeu-demonstration.js';
 import { serveur as serveurParDefaut } from '../serveur.js';
 import { horloge as horlogeParDefaut } from '../horloge.js';
+import { changements as changementsParDefaut } from '../changements.js';
 import { Role } from '../../domaine/enumerations.js';
 
 /** Mot de passe commun des comptes du jeu ; affiché seulement par le panneau. */
@@ -22,31 +23,48 @@ export { MOT_DE_PASSE_DEMO };
  * Crée le service de démonstration.
  * @param {{ magasin?: object, serveur?: object, horloge?: object }} [dependances]
  */
-export function creerServiceDemonstration({ magasin = magasinParDefaut, serveur = serveurParDefaut, horloge = horlogeParDefaut } = {}) {
+export function creerServiceDemonstration({
+  magasin = magasinParDefaut,
+  serveur = serveurParDefaut,
+  horloge = horlogeParDefaut,
+  changements = changementsParDefaut,
+} = {}) {
+  /**
+   * Réglage DF-06 : montrer les fonctions complémentaires (C) ? Rangé dans les
+   * réglages du magasin, clé inchangée ; valeur absente = oui.
+   */
+  const complementaires = () => magasin.reglages.lire().complementaires !== false;
+
   /**
    * État de la maquette.
-   * @returns {{ instant: string, decalageMin: number, pannes: { serveur: boolean, rapports: boolean } }}
+   * @returns {{ instant: string, decalageMin: number, pannes: { serveur: boolean, rapports: boolean }, complementaires: boolean }}
    */
   function etat() {
-    return { instant: horloge.maintenant(), decalageMin: horloge.decalageMinutes(), pannes: serveur.pannes() };
+    return { instant: horloge.maintenant(), decalageMin: horloge.decalageMinutes(), pannes: serveur.pannes(), complementaires: complementaires() };
+  }
+
+  /** Action du panneau : l'onglet courant et les autres sont prévenus. */
+  function apres(origine) {
+    changements.signaler(origine);
+    return etat();
   }
 
   /** Recrée le jeu de démonstration et remet l'horloge à l'heure réelle (10.2). */
   function reinitialiser() {
     magasin.reinitialiser();
-    return etat();
+    return apres('donnees');
   }
 
   /** Avance l'horloge de la maquette d'un nombre entier de minutes. */
   function avancerHorloge(minutes) {
     horloge.avancer(minutes);
-    return etat();
+    return apres('horloge');
   }
 
   /** Revient à l'heure réelle. */
   function remettreHorloge() {
     horloge.remettreAZero();
-    return etat();
+    return apres('horloge');
   }
 
   /**
@@ -56,7 +74,27 @@ export function creerServiceDemonstration({ magasin = magasinParDefaut, serveur 
    */
   function definirPanne(nom, actif) {
     serveur.definirPanne(nom, actif);
-    return etat();
+    return apres('pannes');
+  }
+
+  /**
+   * Réglage DF-06 : décoché, la maquette ne montre que les fonctions
+   * obligatoires ([data-complementaire] masqué par maquette/gabarit.js).
+   * @param {boolean} actif
+   */
+  function definirComplementaires(actif) {
+    magasin.reglages.ecrire({ ...magasin.reglages.lire(), complementaires: Boolean(actif) });
+    return apres('complementaires');
+  }
+
+  /**
+   * Abonne `rappel` aux changements (action du panneau, écriture d'un service,
+   * dans cet onglet ou un autre). Jamais émis par le magasin.
+   * @param {(origine: string) => void} rappel
+   * @returns {() => void}
+   */
+  function surveillerChangements(rappel) {
+    return changements.ecouter(rappel);
   }
 
   /**
@@ -76,9 +114,27 @@ export function creerServiceDemonstration({ magasin = magasinParDefaut, serveur 
     }));
   }
 
-  return Object.freeze({ etat, reinitialiser, avancerHorloge, remettreHorloge, definirPanne, listerComptes });
+  return Object.freeze({
+    etat,
+    reinitialiser,
+    avancerHorloge,
+    remettreHorloge,
+    definirPanne,
+    definirComplementaires,
+    surveillerChangements,
+    listerComptes,
+  });
 }
 
 const service = creerServiceDemonstration();
 
-export const { etat, reinitialiser, avancerHorloge, remettreHorloge, definirPanne, listerComptes } = service;
+export const {
+  etat,
+  reinitialiser,
+  avancerHorloge,
+  remettreHorloge,
+  definirPanne,
+  definirComplementaires,
+  surveillerChangements,
+  listerComptes,
+} = service;

@@ -26,8 +26,14 @@ import { serveur } from '../serveur.js';
 /** Clé versionnée des données dans le stockage local. */
 export const CLE_MAGASIN = 'helpdesk-maquette:v1';
 
-/** Clé des réglages de la maquette (pannes simulées, étape 6). */
+/**
+ * Clé des réglages de la maquette : pannes simulées (étape 6), fonctions
+ * complémentaires montrées (DF-06, étape 7). Clé inchangée.
+ */
 export const CLE_REGLAGES = 'helpdesk-maquette:reglages:v1';
+
+/** Réglages par défaut : une valeur absente prend celle-ci (DF-06 : complémentaires montrées). */
+export const REGLAGES_PAR_DEFAUT = Object.freeze({ complementaires: true });
 
 const copier = (valeur) => (valeur === undefined ? undefined : JSON.parse(JSON.stringify(valeur)));
 
@@ -156,15 +162,17 @@ export function creerMagasin({
   }
 
   /**
-   * Réglages de la maquette, hors données métier (pannes simulées).
+   * Réglages de la maquette, hors données métier (pannes simulées, DF-06) ;
+   * lire() complète les valeurs absentes par REGLAGES_PAR_DEFAUT.
    * @returns {{ lire: () => object, ecrire: (valeur: object) => void }}
    */
   const reglages = Object.freeze({
     lire() {
       try {
-        return JSON.parse(lireTexte(CLE_REGLAGES) ?? '{}') ?? {};
+        const lu = JSON.parse(lireTexte(CLE_REGLAGES) ?? '{}');
+        return { ...REGLAGES_PAR_DEFAUT, ...(lu && typeof lu === 'object' ? lu : {}) };
       } catch {
-        return {};
+        return { ...REGLAGES_PAR_DEFAUT };
       }
     },
     ecrire(valeur) {
