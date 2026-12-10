@@ -7,6 +7,11 @@
   - [data-session-champ] : valeur lue dans la session ;
     deviendra <c:out value="${sessionScope.utilisateur.nomComplet}"/>.
   Ordre des entrées : celui du 9.1 pour chacun des quatre rôles.
+  Outils de l'en-tête (étape 15, DF-37, améliorations intégrées, hors du
+  menu du 9.1) : « Rechercher » (palette Ctrl K), « Activité » (fil, sauf
+  administrateur) et « Thème sombre ». Sous 768 px, ils sont dans le tiroir.
+  Le panneau du fil suit l'en-tête ; les dialogues de la palette et de l'aide
+  sont dans commun/dialogues.html, inclus ici.
 -->
 <a class="lien-evitement" href="#contenu">Aller au contenu</a>
 <header class="entete">
@@ -41,6 +46,21 @@
         <li data-roles="DEMANDEUR TECHNICIEN RESPONSABLE ADMINISTRATEUR"><a href="/app/profil">Mon profil</a></li>
       </ul>
     </nav>
+    <div class="entete-outils">
+      <button type="button" class="bouton-discret entete-outil" data-ouvre-palette aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" title="Rechercher (Ctrl+K)">
+        <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#recherche"></use></svg>
+        <span class="entete-outil-texte">Rechercher</span>
+      </button>
+      <button type="button" class="bouton-discret entete-outil" data-roles="DEMANDEUR TECHNICIEN RESPONSABLE" data-ouvre-activite aria-expanded="false" aria-controls="panneau-activite" title="Activité">
+        <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#horloge"></use></svg>
+        <span class="entete-outil-texte">Activité, </span><span class="entete-outil-nombre chiffres" data-nombre-activite>0</span><span class="entete-outil-texte" data-mot-nouveautes> nouvelle</span>
+      </button>
+      <button type="button" class="bouton-discret entete-outil" aria-pressed="false" data-bascule-theme title="Thème sombre">
+        <svg class="icone entete-outil-icone-theme" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#cercle-plein"></use></svg>
+        <svg class="icone bouton-bascule-coche" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#coche"></use></svg>
+        <span class="entete-outil-texte">Thème sombre</span>
+      </button>
+    </div>
     <div class="entete-utilisateur">
       <p class="entete-identite">
         <span class="entete-identite-nom" data-session-champ="nomComplet"></span>
@@ -52,3 +72,19 @@
     </div>
   </div>
 </header>
+<section class="panneau-activite" id="panneau-activite" data-session="connecte" data-roles="DEMANDEUR TECHNICIEN RESPONSABLE" aria-labelledby="activite-titre" hidden>
+  <div class="panneau-activite-tete">
+    <h2 class="panneau-activite-titre" id="activite-titre" tabindex="-1" data-activite-titre>Activité récente</h2>
+    <div class="panneau-activite-actions">
+      <button type="button" class="bouton-secondaire" data-activite-tout-lu>Tout marquer comme lu</button>
+      <button type="button" class="bouton-discret bouton-icone" data-ferme-activite aria-label="Fermer l’activité">
+        <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#fermer"></use></svg>
+      </button>
+    </div>
+  </div>
+  <p class="panneau-activite-note">Les 20 événements les plus récents de vos tickets, hors vos propres actions.</p>
+  <p class="panneau-activite-note" data-activite-etat hidden>L’activité est momentanément indisponible.</p>
+  <ol class="activite-liste" data-activite-liste></ol>
+  <p class="panneau-activite-note" data-activite-vide hidden>Aucune activité récente.</p>
+</section>
+<!--#include file="/WEB-INF/vues/commun/dialogues.html" -->

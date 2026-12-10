@@ -177,7 +177,7 @@ test('vues /app/* : contenu masqué jusqu\'à la décision de la garde (data-acc
     '/app/admin/politiques-sla': 'Politiques SLA',
   };
   // PG-09 à PG-12 (étape 14) : h1 de la liste, remplacé selon l'action par le contrôleur (DF-36).
-  const etapes = { '/app/profil': 15 };
+  // PG-13 (étape 15) : plus aucune page provisoire.
   for (const route of routes.filter((r) => r.vue)) {
     const html = lire(route.vue);
     const protege = /<body [^>]*data-acces="protege"/.test(html);
@@ -186,7 +186,7 @@ test('vues /app/* : contenu masqué jusqu\'à la décision de la garde (data-acc
     // Titre provisoire de la vue ; la fiche le remplace par le titre du ticket (DF-32 D),
     // la page d'action par le nom de l'action (DF-33 B2).
     assert.match(html, new RegExp(`<h1( [^>]*)?>${titres[route.adresse]}</h1>`), route.adresse);
-    if (etapes[route.adresse]) assert.match(html, new RegExp(`Cette page arrive à l'étape ${etapes[route.adresse]}\\.`), route.adresse);
+    assert.doesNotMatch(html, /Cette page arrive à l'étape/, route.adresse);
   }
   assert.match(lire('/WEB-INF/vues/accueil.html'), /Bonjour, <span data-session-champ="prenom"><\/span>\./);
 });

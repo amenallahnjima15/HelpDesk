@@ -182,6 +182,21 @@ postman.
    maquette/services/referentiels.js : administrateur seulement, un seul
    magasin.modifier, refus VALIDATION, DOUBLON (8.3) ou CONDITION_NON_REMPLIE
    (avec ce qui bloque). Routes inchangées.
+19. Préférences et raccourcis (DF-37) : exception déclarée à la règle du stockage
+   local : noyau/preferences.js est, avec maquette/donnees/magasin.js et
+   maquette/horloge.js, le seul module qui lit localStorage. Il garde le thème
+   choisi, l'état « lu » du fil d'activité par compte et le réglage des
+   raccourcis, sous des clés préfixées « helpdesk-preferences: », accès enveloppé
+   de try/catch avec repli en mémoire ; ces préférences survivront telles quelles
+   dans l'application A (contrôlé par maquette-couches.test.mjs). Le fil
+   d'activité est calculé sur l'historique (H-04 : aucune messagerie, aucune
+   table) ; la palette passe par le service (Q16, cloisonnement de la liste).
+   Raccourcis (commun/dialogues.html) : partout, Ctrl+K (Cmd+K sur Mac) ouvre la
+   palette, « ? » l'aide ; listes de tickets, « / » va à la recherche (ou au
+   premier filtre si elle est masquée), « n » ouvre un nouveau ticket ; fiche,
+   « c » va au commentaire, « 1 », « 2 », « 3 » ouvrent les onglets. Ceux d'une
+   touche n'agissent pas dans un champ et se désactivent dans l'aide
+   (WCAG 2.1.4) ; Ctrl+K reste actif.
 
 ## Fin de chaque étape
 - Lance npm test et npm run verifier : tout doit passer.

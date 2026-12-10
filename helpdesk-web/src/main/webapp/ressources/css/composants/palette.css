@@ -1,0 +1,238 @@
+/*
+ * palette.css — palette de commandes et aide des raccourcis (étape 15,
+ * DF-37 B3 et B5). Dialogues centrés, seule couche flottante avec ombre
+ * (dialogue.css). Option active : fond de surface givré et trait à l'encre.
+ * Mouvement : un fondu bref à l'ouverture, retiré si le système demande
+ * moins d'animations. Sous 768 px, la palette occupe tout l'écran.
+ */
+
+.palette {
+  width: min(calc(var(--espace-7) * 14), calc(100% - var(--espace-6)));
+  margin-top: 12vh;
+}
+
+.palette-corps {
+  display: grid;
+  gap: var(--espace-2);
+  padding: var(--espace-3);
+}
+
+.palette-saisie {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-2);
+  padding-inline: var(--espace-2);
+  border-bottom: 1px solid var(--trait);
+}
+
+.palette-champ {
+  flex: 1;
+  min-width: 0;
+  min-height: calc(var(--espace-7) - var(--espace-1));
+  padding: 0;
+  font: inherit;
+  font-size: var(--taille-sous-titre);
+  color: var(--encre);
+  background: transparent;
+  border: 0;
+}
+
+.palette-champ:focus {
+  outline: none;
+}
+
+.palette-saisie:focus-within {
+  box-shadow: 0 2px 0 0 var(--focus);
+}
+
+.palette-saisie .bouton-icone {
+  min-width: calc(var(--espace-7) - var(--espace-1));
+  min-height: calc(var(--espace-7) - var(--espace-1));
+}
+
+.palette-etat {
+  padding-inline: var(--espace-2);
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+}
+
+.palette-resultats {
+  display: grid;
+  align-content: start;
+  max-height: min(55vh, calc(var(--espace-7) * 9));
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.palette-resultats:empty {
+  display: none;
+}
+
+.palette-groupe {
+  padding: var(--espace-2) var(--espace-2) var(--espace-1);
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+  font-weight: var(--graisse-forte);
+}
+
+.palette-option {
+  display: grid;
+  align-content: center;
+  gap: 0;
+  min-height: calc(var(--espace-7) - var(--espace-1));
+  padding: var(--espace-1) var(--espace-3);
+  border-left: 3px solid transparent;
+  border-radius: var(--rayon-controle);
+  cursor: pointer;
+}
+
+.palette-option:hover {
+  background-color: var(--givre);
+}
+
+.palette-option-active {
+  background-color: var(--givre);
+  border-left-color: var(--encre);
+}
+
+.palette-option-libelle {
+  font-weight: var(--graisse-forte);
+}
+
+.palette-option-detail {
+  overflow: hidden;
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.palette-consigne {
+  padding: var(--espace-2) var(--espace-2) 0;
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+  border-top: 1px solid var(--trait);
+}
+
+.palette kbd,
+.aide-raccourcis kbd {
+  display: inline-block;
+  min-width: 1.5em;
+  padding: 0 var(--espace-1);
+  font-family: var(--police-code);
+  font-size: var(--taille-note);
+  text-align: center;
+  color: var(--encre);
+  background-color: var(--givre);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-controle);
+}
+
+/* ---------- Aide des raccourcis ---------- */
+
+.aide-raccourcis {
+  width: min(calc(var(--espace-7) * 13), calc(100% - var(--espace-6)));
+}
+
+.aide-raccourcis-intro {
+  color: var(--ardoise);
+}
+
+.aide-raccourcis-groupe {
+  display: grid;
+  gap: var(--espace-2);
+}
+
+.aide-raccourcis-groupe h3 {
+  font-size: var(--taille-corps);
+}
+
+.aide-raccourcis-liste {
+  display: grid;
+  gap: var(--espace-1);
+  margin: 0;
+}
+
+.aide-raccourcis-liste > div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: baseline;
+  gap: var(--espace-3);
+  padding-block: var(--espace-1);
+  border-bottom: 1px solid var(--trait);
+}
+
+.aide-raccourcis-liste dd {
+  margin: 0;
+}
+
+.aide-raccourcis-variante {
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+}
+
+.aide-raccourcis-reglage {
+  display: grid;
+  gap: var(--espace-1);
+}
+
+.aide-raccourcis-reglage .choix-natif {
+  min-height: calc(var(--espace-7) - var(--espace-1));
+}
+
+.aide-raccourcis .dialogue-entete .bouton-icone,
+.aide-raccourcis .dialogue-actions button {
+  min-width: calc(var(--espace-7) - var(--espace-1));
+  min-height: calc(var(--espace-7) - var(--espace-1));
+}
+
+/* ---------- Mouvement ---------- */
+
+.palette[open],
+.aide-raccourcis[open] {
+  animation: dialogue-fondu var(--duree-courte) var(--courbe-sortie);
+}
+
+@keyframes dialogue-fondu {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .palette[open],
+  .aide-raccourcis[open] {
+    animation: none;
+  }
+}
+
+/* ---------- Étroit : palette en plein écran ---------- */
+
+@media (max-width: 767.98px) {
+  /* 100vw et 100dvh : la barre de défilement de la page ne réduit pas la palette. */
+  .palette {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .palette-corps {
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    height: 100%;
+  }
+
+  .palette-resultats {
+    max-height: none;
+  }
+
+  .aide-raccourcis-liste > div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

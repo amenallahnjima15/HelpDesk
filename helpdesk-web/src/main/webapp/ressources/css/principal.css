@@ -28,6 +28,12 @@
 /* Gabarit commun : en-tête, menu, messages, contenu, pied (étape 6). */
 @import url('gabarit.css');
 
+/* Améliorations intégrées du gabarit (étape 15, DF-37) : après gabarit.css,
+   dont elles complètent la grille de l'en-tête. */
+@import url('composants/entete-outils.css');
+@import url('composants/activite.css');
+@import url('composants/palette.css');
+
 /* Pages (étapes 7 et suivantes) : règles propres à une vue. */
 @import url('pages/accueil.css');
 @import url('pages/liste-tickets.css');
@@ -37,3 +43,4 @@
 @import url('pages/supervision.css');
 @import url('pages/rapports.css');
 @import url('pages/administration.css');
+@import url('pages/profil.css');

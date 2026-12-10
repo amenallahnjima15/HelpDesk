@@ -1,0 +1,69 @@
+<!--
+  Dialogues communs (étape 15, DF-37, améliorations intégrées), inclus par
+  commun/entete.html dans chaque vue. Futur commun/dialogues.jspf.
+  - Palette de commandes (B3) : Ctrl+K (Cmd+K sur Mac) ou bouton « Rechercher ».
+    Le champ est une combobox ; la liste des résultats est remplie par
+    pages/palette-commandes.js (textContent, ENF-SEC-05).
+  - Aide des raccourcis (B5) : liste des raccourcis et réglage
+    « Désactiver les raccourcis d'une touche » (WCAG 2.1.4), mémorisé.
+  Les deux ne sont rendus qu'avec une session (data-session="connecte").
+-->
+<dialog class="dialogue palette" id="palette" aria-labelledby="palette-titre" data-palette data-session="connecte">
+  <div class="palette-corps">
+    <h2 class="visuellement-masque" id="palette-titre">Rechercher</h2>
+    <div class="palette-saisie">
+      <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#recherche"></use></svg>
+      <label class="visuellement-masque" for="palette-champ">Référence, mot du titre ou page</label>
+      <input class="palette-champ" type="text" id="palette-champ" role="combobox" aria-expanded="false" aria-controls="palette-resultats" aria-autocomplete="list" aria-describedby="palette-consigne" autocomplete="off" spellcheck="false" placeholder="Référence, mot du titre ou page" data-palette-champ>
+      <button type="button" class="bouton-discret bouton-icone" aria-label="Fermer la recherche" data-ferme-palette>
+        <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#fermer"></use></svg>
+      </button>
+    </div>
+    <p class="palette-etat" aria-live="polite" data-palette-etat></p>
+    <ul class="palette-resultats" id="palette-resultats" role="listbox" aria-label="Résultats" data-palette-resultats></ul>
+    <p class="palette-consigne" id="palette-consigne"><kbd>↑</kbd> <kbd>↓</kbd> pour choisir, <kbd>Entrée</kbd> pour ouvrir, <kbd>Échap</kbd> pour fermer.</p>
+  </div>
+</dialog>
+
+<dialog class="dialogue aide-raccourcis" id="aide-raccourcis" aria-labelledby="aide-raccourcis-titre" data-aide-raccourcis data-session="connecte">
+  <form class="dialogue-formulaire" method="dialog">
+    <div class="dialogue-entete">
+      <h2 id="aide-raccourcis-titre">Raccourcis clavier</h2>
+      <button type="submit" class="bouton-discret bouton-icone" value="fermer" aria-label="Fermer l’aide">
+        <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#fermer"></use></svg>
+      </button>
+    </div>
+    <p class="aide-raccourcis-intro">Les raccourcis d’une touche n’agissent pas pendant une saisie dans un champ.</p>
+    <section class="aide-raccourcis-groupe" aria-labelledby="raccourcis-partout">
+      <h3 id="raccourcis-partout">Partout</h3>
+      <dl class="aide-raccourcis-liste">
+        <div><dt><kbd>Ctrl</kbd> + <kbd>K</kbd> <span class="aide-raccourcis-variante">(<kbd>Cmd</kbd> + <kbd>K</kbd> sur Mac)</span></dt><dd>Ouvrir la recherche</dd></div>
+        <div><dt><kbd>?</kbd></dt><dd>Afficher cette aide</dd></div>
+      </dl>
+    </section>
+    <section class="aide-raccourcis-groupe" aria-labelledby="raccourcis-listes">
+      <h3 id="raccourcis-listes">Listes de tickets</h3>
+      <dl class="aide-raccourcis-liste">
+        <div><dt><kbd>/</kbd></dt><dd>Aller à la recherche (ou au premier filtre)</dd></div>
+        <div><dt><kbd>n</kbd></dt><dd>Nouveau ticket</dd></div>
+      </dl>
+    </section>
+    <section class="aide-raccourcis-groupe" aria-labelledby="raccourcis-fiche">
+      <h3 id="raccourcis-fiche">Fiche du ticket</h3>
+      <dl class="aide-raccourcis-liste">
+        <div><dt><kbd>c</kbd></dt><dd>Aller au commentaire</dd></div>
+        <div><dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>Onglets Échanges, Interventions, Historique</dd></div>
+      </dl>
+    </section>
+    <div class="aide-raccourcis-reglage">
+      <label class="choix-natif" for="raccourcis-desactiver">
+        <input type="checkbox" id="raccourcis-desactiver" aria-describedby="raccourcis-desactiver-aide" data-desactiver-raccourcis>
+        <span>Désactiver les raccourcis d’une touche</span>
+      </label>
+      <p class="champ-aide" id="raccourcis-desactiver-aide"><kbd>Ctrl</kbd> + <kbd>K</kbd> reste actif ; cette aide reste ouverte depuis la recherche (« Raccourcis clavier »).</p>
+    </div>
+    <div class="dialogue-actions">
+      <button type="submit" class="bouton-secondaire" value="fermer">Fermer</button>
+    </div>
+  </form>
+</dialog>

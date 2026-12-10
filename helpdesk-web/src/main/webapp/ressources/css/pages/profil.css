@@ -1,0 +1,100 @@
+/*
+ * profil.css — PG-13, Mon profil (étape 15, DF-37 B1). Fiche en deux
+ * colonnes à partir de 768 px ; formulaire du mot de passe en dessous, étroit.
+ */
+
+.profil-corps {
+  display: grid;
+  gap: var(--espace-5);
+  min-width: 0;
+}
+
+.profil-corps[hidden],
+.profil-indisponible[hidden] {
+  display: none;
+}
+
+.profil-indisponible {
+  display: grid;
+  justify-items: start;
+  gap: var(--espace-3);
+}
+
+.profil-fiche,
+.profil-mot-de-passe {
+  display: grid;
+  gap: var(--espace-4);
+  min-width: 0;
+  padding: var(--espace-4);
+  background-color: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-panneau);
+}
+
+.profil-fiche h2,
+.profil-mot-de-passe h2 {
+  font-size: var(--taille-sous-titre);
+}
+
+.profil-champs {
+  display: grid;
+  gap: var(--espace-3) var(--espace-5);
+  margin: 0;
+}
+
+.profil-champs > div {
+  display: grid;
+  gap: var(--espace-1);
+  min-width: 0;
+}
+
+.profil-champs dt {
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+}
+
+.profil-champs dd {
+  margin: 0;
+  font-weight: var(--graisse-forte);
+  overflow-wrap: anywhere;
+}
+
+.profil-mot-de-passe {
+  max-width: calc(var(--espace-7) * 12);
+}
+
+.profil-formulaire {
+  display: grid;
+  gap: var(--espace-4);
+}
+
+.profil-formulaire .formulaire-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-3);
+}
+
+.profil-formulaire .formulaire-actions button {
+  min-height: calc(var(--espace-7) - var(--espace-1));
+}
+
+.profil .resume-erreurs-liste a {
+  display: inline;
+}
+
+.profil-retour a {
+  display: inline-flex;
+  align-items: center;
+  min-height: calc(var(--espace-7) - var(--espace-1));
+}
+
+@media (min-width: 768px) {
+  .profil-champs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .profil-fiche,
+  .profil-mot-de-passe {
+    padding: var(--espace-5);
+  }
+}

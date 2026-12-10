@@ -46,9 +46,21 @@ test('heure réelle et hasard : seulement maquette/horloge.js et maquette/serveu
   assert.deepEqual(fichiers.filter((f) => f.startsWith('composants/') && /Math\.random|new\s+Date\s*\(\s*\)/.test(source(f))), []);
 });
 
-test('stockage local : seulement maquette/donnees/magasin.js et maquette/horloge.js', () => {
-  const fautes = fichiers.filter((f) => /localStorage/.test(source(f)) && !['maquette/donnees/magasin.js', 'maquette/horloge.js'].includes(f));
+test('stockage local : seulement maquette/donnees/magasin.js, maquette/horloge.js et noyau/preferences.js', () => {
+  // Exception déclarée de l'étape 15 (DF-37 B6) : les préférences du navigateur
+  // (thème, état « lu » du fil, raccourcis) survivront dans l'application A.
+  const PERMIS = ['maquette/donnees/magasin.js', 'maquette/horloge.js', 'noyau/preferences.js'];
+  const fautes = fichiers.filter((f) => /localStorage/.test(source(f)) && !PERMIS.includes(f));
   assert.deepEqual(fautes, []);
+  // La seule nouvelle exception est noyau/preferences.js, et elle s'en sert bien.
+  assert.deepEqual(fichiers.filter((f) => /localStorage/.test(source(f))).sort(), [...PERMIS].sort());
+});
+
+test('préférences (DF-37 B6) : clés préfixées « helpdesk-preferences: », accès enveloppé de try/catch', () => {
+  const s = source('noyau/preferences.js');
+  assert.match(s, /export const PREFIXE = 'helpdesk-preferences:'/);
+  assert.ok((s.match(/try \{/g) ?? []).length >= 4, 'lecture, écriture, retrait et accès au stockage protégés');
+  assert.doesNotMatch(s, /from '\.\.\/maquette\//, 'module du noyau : aucune dépendance à la maquette');
 });
 
 test('stockage de l\'onglet : seulement maquette/session.js (DF-23)', () => {

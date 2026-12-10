@@ -6,18 +6,35 @@
 // tiroir le ferment et rendent le focus au bouton. Le reste de la page est
 // rendu inerte tant que le tiroir est ouvert. Au-delà de 768 px, le menu est
 // horizontal et le bouton n'est pas affiché.
+//
+// Améliorations intégrées de l'étape 15 (DF-37), pour un compte connecté :
+// bouton « Thème sombre » (B4), fil d'activité (B2), palette Ctrl K et
+// raccourcis clavier (B3, B5). Les modules qui lisent les services sont
+// chargés à la demande, après la décision de la garde.
+
+import { preferences } from '../noyau/preferences.js';
+import { initialiserBasculeTheme } from '../composants/theme.js';
 
 /** Même seuil que gabarit.css. */
 const MEDIA_TIROIR = '(max-width: 767.98px)';
 
 const FOCALISABLES = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export function demarrer() {
+export async function demarrer() {
+  brancherTiroir();
+  if (document.body.dataset.etatSession !== 'connecte') return;
+  initialiserBasculeTheme(document.querySelector('[data-bascule-theme]'), { preferences });
+  const [fil, commandes] = await Promise.all([import('./fil-activite.js'), import('./palette-commandes.js')]);
+  fil.demarrerFil();
+  commandes.demarrerCommandes();
+}
+
+function brancherTiroir() {
   const bouton = document.querySelector('[data-ouvre-tiroir]');
   const tiroir = document.querySelector('[data-tiroir]');
   if (!bouton || !tiroir) return; // page sans session : pas de menu
   const media = window.matchMedia(MEDIA_TIROIR);
-  const autour = () => [...document.querySelectorAll('body > main, body > footer, body > .lien-evitement, .panneau-demo')];
+  const autour = () => [...document.querySelectorAll('body > main, body > footer, body > .lien-evitement, body > .panneau-activite, .panneau-demo')];
 
   const estOuvert = () => tiroir.hasAttribute('data-ouvert');
 

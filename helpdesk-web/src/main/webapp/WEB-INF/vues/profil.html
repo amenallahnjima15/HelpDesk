@@ -10,10 +10,71 @@
 <body data-page="profil" data-acces="protege">
   <!--#include file="/WEB-INF/vues/commun/entete.html" -->
 
-  <main class="contenu" id="contenu" tabindex="-1">
+  <!--
+    PG-13 — Mon profil (EF-AUT-05, DF-37 B1). Futur profil.jsp.
+    - Fiche en lecture : valeurs écrites par textContent (futurs <c:out>).
+    - Changement du mot de passe : fonction C (data-complementaire), POST
+      /app/profil ; aucun champ prérempli, aucun mot de passe réaffiché ;
+      après succès, message unique et la session reste ouverte (PG-13).
+  -->
+  <main class="contenu profil" id="contenu" tabindex="-1">
     <!--#include file="/WEB-INF/vues/commun/messages.html" -->
     <h1>Mon profil</h1>
-    <p class="contenu-a-venir">Cette page arrive à l'étape 15.</p>
+
+    <div class="profil-indisponible" data-indisponible hidden>
+      <div class="message message-erreur" role="alert" data-indisponible-message></div>
+      <button type="button" class="bouton-secondaire" data-reessayer>Réessayer</button>
+    </div>
+
+    <div class="profil-corps" data-profil data-page-admin aria-busy="true" hidden>
+      <section class="profil-fiche" aria-labelledby="profil-fiche-titre">
+        <h2 id="profil-fiche-titre">Mon compte</h2>
+        <dl class="profil-champs">
+          <div><dt>Nom</dt><dd data-champ="nom"></dd></div>
+          <div><dt>Prénom</dt><dd data-champ="prenom"></dd></div>
+          <div><dt>Adresse électronique</dt><dd class="profil-adresse" data-champ="email"></dd></div>
+          <div><dt>Rôle</dt><dd data-champ="roleLibelle"></dd></div>
+          <div><dt>Équipe</dt><dd data-champ="equipe"></dd></div>
+          <div><dt>Service</dt><dd data-champ="service"></dd></div>
+        </dl>
+      </section>
+
+      <section class="profil-mot-de-passe" aria-labelledby="profil-mdp-titre" data-complementaire data-vue-mot-de-passe>
+        <h2 id="profil-mdp-titre">Changer mon mot de passe</h2>
+        <div class="resume-erreurs" role="alert" tabindex="-1" aria-labelledby="profil-resume-titre" data-resume-erreurs hidden>
+          <h3 class="resume-erreurs-titre" id="profil-resume-titre" data-resume-titre></h3>
+          <ul class="resume-erreurs-liste" data-resume-liste></ul>
+        </div>
+        <form class="profil-formulaire" method="post" action="/app/profil" novalidate data-formulaire-mot-de-passe>
+          <div class="champ" data-bloc="motDePasseActuel" data-libelle-erreur="Mot de passe actuel">
+            <label for="profil-actuel">Mot de passe actuel <span class="champ-obligatoire">obligatoire</span></label>
+            <input class="champ-controle" type="password" id="profil-actuel" name="motDePasseActuel" autocomplete="current-password" required aria-describedby="profil-actuel-erreur">
+            <p class="champ-erreur" id="profil-actuel-erreur" data-erreur-champ="motDePasseActuel" hidden></p>
+          </div>
+          <div class="champ" data-bloc="nouveauMotDePasse" data-libelle-erreur="Nouveau mot de passe">
+            <label for="profil-nouveau">Nouveau mot de passe <span class="champ-obligatoire">obligatoire</span></label>
+            <p class="champ-aide" id="profil-nouveau-aide">Au moins 8 caractères, dont une lettre et un chiffre ; différent de l’actuel.</p>
+            <input class="champ-controle" type="password" id="profil-nouveau" name="nouveauMotDePasse" autocomplete="new-password" required aria-describedby="profil-nouveau-aide profil-nouveau-erreur">
+            <p class="champ-erreur" id="profil-nouveau-erreur" data-erreur-champ="nouveauMotDePasse" hidden></p>
+          </div>
+          <div class="champ" data-bloc="confirmation" data-libelle-erreur="Confirmation">
+            <label for="profil-confirmation">Confirmation du nouveau mot de passe <span class="champ-obligatoire">obligatoire</span></label>
+            <input class="champ-controle" type="password" id="profil-confirmation" name="confirmation" autocomplete="new-password" required aria-describedby="profil-confirmation-erreur">
+            <p class="champ-erreur" id="profil-confirmation-erreur" data-erreur-champ="confirmation" hidden></p>
+          </div>
+          <div class="formulaire-actions">
+            <button type="submit" class="bouton-principal" data-envoi>Changer le mot de passe</button>
+          </div>
+        </form>
+      </section>
+
+      <p class="profil-retour"><a href="/app/accueil">Retour à l’accueil</a></p>
+    </div>
+
+    <!-- Modèle : lien du résumé des erreurs, rempli par textContent (ENF-SEC-05). -->
+    <template data-modele="erreur">
+      <li><a data-champ="lien"></a></li>
+    </template>
   </main>
 
   <!--#include file="/WEB-INF/vues/commun/pied.html" -->

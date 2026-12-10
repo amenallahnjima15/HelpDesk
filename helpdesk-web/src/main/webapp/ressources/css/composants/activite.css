@@ -1,0 +1,134 @@
+/*
+ * activite.css — panneau du fil d'activité (étape 15, DF-37 B2). Panneau
+ * dans le flux, sous l'en-tête, aligné sur le contenu : pas une couche
+ * flottante (les seules sont la palette et l'aide). Une nouveauté est
+ * signalée par un trait à gauche et le mot « Nouveau », jamais par une couleur.
+ */
+
+.panneau-activite {
+  display: grid;
+  gap: var(--espace-3);
+  width: 100%;
+  max-width: calc(var(--espace-7) * 25 + var(--espace-4) * 2);
+  margin-inline: auto;
+  padding: var(--espace-4);
+  background-color: var(--surface);
+  border-bottom: 1px solid var(--trait);
+}
+
+.panneau-activite[hidden] {
+  display: none;
+}
+
+.panneau-activite-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espace-2) var(--espace-4);
+}
+
+.panneau-activite-titre {
+  font-size: var(--taille-sous-titre);
+}
+
+.panneau-activite-titre:focus {
+  outline: none;
+}
+
+.panneau-activite-titre:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.panneau-activite-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-2);
+}
+
+.panneau-activite-actions button {
+  min-height: calc(var(--espace-7) - var(--espace-1));
+}
+
+.panneau-activite-actions .bouton-icone {
+  min-width: calc(var(--espace-7) - var(--espace-1));
+}
+
+.panneau-activite-note {
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+}
+
+.panneau-activite-note[hidden],
+.activite-liste[hidden] {
+  display: none;
+}
+
+.activite-liste {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--espace-7) * 7)), 1fr));
+  gap: var(--espace-2) var(--espace-4);
+  max-height: min(60vh, calc(var(--espace-7) * 10));
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.activite-element {
+  display: grid;
+  gap: var(--espace-1);
+  min-width: 0;
+  padding: var(--espace-2) var(--espace-3);
+  border-left: 3px solid transparent;
+  border-bottom: 1px solid var(--trait);
+}
+
+.activite-element[data-nouveau] {
+  border-left-color: var(--encre);
+}
+
+.activite-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--espace-2);
+}
+
+.activite-reference {
+  display: inline-flex;
+  align-items: center;
+  min-height: calc(var(--espace-7) - var(--espace-1));
+  font-weight: var(--graisse-forte);
+  color: var(--encre);
+}
+
+.activite-action {
+  font-weight: var(--graisse-forte);
+}
+
+.activite-nouveau {
+  padding: 0 var(--espace-2);
+  font-size: var(--taille-note);
+  border: 1px solid var(--encre);
+  border-radius: var(--rayon-pastille);
+}
+
+.activite-titre {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.activite-pied {
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+}
+
+@media (min-width: 768px) {
+  .panneau-activite {
+    padding-inline: var(--espace-5);
+    max-width: calc(var(--espace-7) * 25 + var(--espace-5) * 2);
+  }
+}

@@ -1,11 +1,14 @@
 // app.js — point d'entrée JavaScript de HelpDesk SLA.
 //
 // Ordre de démarrage d'une page (cycle du 7.4) :
+// 0. thème mémorisé posé sur <html> (DF-37 B4) : la page protégée est encore
+//    masquée (gabarit.css), aucun éclair de l'autre thème.
 // 1. maquette/gabarit.js tient lieu du filtre AuthentificationFilter et du
 //    rendu serveur des JSP : garde d'accès, menu du rôle, nom de
 //    l'utilisateur, message unique après redirection. Si la garde redirige,
 //    rien d'autre ne démarre.
-// 2. pages/gabarit.js : comportements communs (tiroir du menu).
+// 2. pages/gabarit.js : comportements communs (tiroir du menu, thème, fil
+//    d'activité, palette et raccourcis).
 // 3. le contrôleur de la page, choisi d'après body[data-page].
 // 4. le panneau de démonstration (maquette seulement).
 //
@@ -17,6 +20,8 @@
 // maquette), puis mène à la page 500, sans détail technique (ENF-SEC-09).
 
 import { allerVersErreurInterne } from './noyau/adresse.js';
+import { preferences } from './noyau/preferences.js';
+import { appliquerTheme } from './composants/theme.js';
 
 /** Table des contrôleurs : nom de page -> module exportant demarrer(). */
 const CONTROLEURS = {
@@ -33,6 +38,7 @@ const CONTROLEURS = {
   'admin-equipes': './pages/admin-equipes.js',
   'admin-categories': './pages/admin-categories.js',
   'admin-politiques-sla': './pages/admin-politiques-sla.js',
+  profil: './pages/profil.js',
   deconnexion: './pages/deconnexion.js',
   erreur: './pages/erreur.js',
 };
@@ -53,10 +59,11 @@ function surErreur(erreur) {
 }
 
 async function demarrer() {
+  appliquerTheme(document.documentElement, preferences.lireTheme());
   const gabaritMaquette = await import(GABARIT_MAQUETTE);
   if (!gabaritMaquette.preparerPage()) return; // redirection en cours
 
-  (await import(GABARIT)).demarrer();
+  await (await import(GABARIT)).demarrer();
 
   const cheminControleur = CONTROLEURS[page];
   if (cheminControleur) await (await import(cheminControleur)).demarrer();

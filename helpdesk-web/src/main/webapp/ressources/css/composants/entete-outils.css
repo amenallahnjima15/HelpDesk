@@ -1,0 +1,104 @@
+/*
+ * entete-outils.css — outils de l'en-tête (étape 15, DF-37) : « Rechercher »,
+ * « Activité » et « Thème sombre ». Boutons discrets à l'encre, icône et nom
+ * accessible ; le nombre de nouveautés est écrit, sans pastille ni couleur.
+ * - moins de 768 px : dans le tiroir, en colonne, libellés complets ;
+ * - 768 à 1 279 px : icônes seules (libellés gardés pour les lecteurs
+ *   d'écran), le nombre de nouveautés reste écrit ;
+ * - 1 280 px et plus : libellés complets.
+ */
+
+.entete-outils {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-1);
+}
+
+.entete-outil {
+  min-height: calc(var(--espace-7) - var(--espace-1));
+  min-width: calc(var(--espace-7) - var(--espace-1));
+  padding-inline: var(--espace-3);
+  font-weight: var(--graisse-normale);
+  white-space: nowrap;
+}
+
+.entete-outil .icone {
+  flex: none;
+}
+
+/* Bouton du thème : icône du thème tant qu'il n'est pas pressé, coche du
+   composant bascule (étape 3) quand il l'est. */
+.entete-outil[aria-pressed="true"] .entete-outil-icone-theme {
+  display: none;
+}
+
+.entete-outil[aria-pressed="true"] {
+  font-weight: var(--graisse-forte);
+}
+
+.entete-outil-nombre {
+  font-weight: var(--graisse-forte);
+}
+
+/* Le texte de chaque outil se colle à son nombre : « Activité, 3 nouvelles ». */
+.entete-outil[data-ouvre-activite] {
+  gap: 0;
+}
+
+.entete-outil[data-ouvre-activite] .icone {
+  margin-right: var(--espace-2);
+}
+
+.entete-outil[data-ouvre-activite] .entete-outil-texte {
+  white-space: pre;
+}
+
+@media (min-width: 768px) {
+  .entete {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "nom outils utilisateur"
+      "menu menu menu";
+  }
+
+  .entete-outils {
+    grid-area: outils;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1279.98px) {
+  .entete-outil .entete-outil-texte {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .entete-outil {
+    padding-inline: var(--espace-2);
+  }
+
+  .entete-outil[data-ouvre-activite] .icone {
+    margin-right: var(--espace-1);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .entete-outils {
+    flex-direction: column;
+    align-items: stretch;
+    padding-top: var(--espace-4);
+    border-top: 1px solid var(--trait);
+  }
+
+  .entete-outil {
+    justify-content: flex-start;
+    width: 100%;
+  }
+}
