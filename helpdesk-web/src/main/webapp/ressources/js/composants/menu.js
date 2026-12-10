@@ -29,8 +29,8 @@ export function initialiserMenu(conteneur) {
   function ouvrir(position = 'premier') {
     bouton.setAttribute('aria-expanded', 'true');
     liste.hidden = false;
-    const items = elements();
-    (position === 'dernier' ? items[items.length - 1] : items[0])?.focus();
+    const choix = elements();
+    (position === 'dernier' ? choix[choix.length - 1] : choix[0])?.focus();
     document.addEventListener('pointerdown', clicExterieur, true);
   }
 
@@ -50,13 +50,13 @@ export function initialiserMenu(conteneur) {
   });
 
   liste.addEventListener('keydown', (evenement) => {
-    const items = elements();
-    const i = items.indexOf(document.activeElement);
+    const choix = elements();
+    const i = choix.indexOf(document.activeElement);
     const cibles = {
-      ArrowDown: items[(i + 1) % items.length],
-      ArrowUp: items[(i - 1 + items.length) % items.length],
-      Home: items[0],
-      End: items[items.length - 1],
+      ArrowDown: choix[(i + 1) % choix.length],
+      ArrowUp: choix[(i - 1 + choix.length) % choix.length],
+      Home: choix[0],
+      End: choix[choix.length - 1],
     };
     if (cibles[evenement.key]) {
       evenement.preventDefault();
@@ -70,11 +70,11 @@ export function initialiserMenu(conteneur) {
   });
 
   liste.addEventListener('click', (evenement) => {
-    const item = evenement.target.closest('[role="menuitem"]');
-    if (!item || item.getAttribute('aria-disabled') === 'true') return;
+    const choix = evenement.target.closest('[role="menuitem"]');
+    if (!choix || choix.getAttribute('aria-disabled') === 'true') return;
     fermer();
     conteneur.dispatchEvent(
-      new CustomEvent('menu:choix', { bubbles: true, detail: { valeur: item.dataset.valeur, libelle: item.textContent.trim() } }),
+      new CustomEvent('menu:choix', { bubbles: true, detail: { valeur: choix.dataset.valeur, libelle: choix.textContent.trim() } }),
     );
   });
 }

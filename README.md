@@ -41,9 +41,127 @@ Arrêt du serveur : Ctrl+C.
 | `npm run verifier` | vérifie les routes, les ressources, les inclusions |
 
 Aucun `npm install` n'est nécessaire : le projet n'a aucune dépendance.
-Node.js 22 ou plus récent est requis.
+package.json déclare Node.js 22 ou plus ; seule la version 26.14.0 a été testée (voir « Maquette frontend »).
 
 ## Règles du projet
 
 Les règles permanentes (architecture, vocabulaire, encodage, qualité)
 sont dans [CLAUDE.md](CLAUDE.md).
+
+## Maquette frontend
+
+Guide d'installation et de lancement de la maquette (ENF-MNT-06), vérifié
+sur un clone propre du dépôt. Le guide de transposition vers Servlets et
+JSP est [docs/transposition-jsp.md](docs/transposition-jsp.md) ; le guide
+de démonstration est
+[helpdesk-web/outils-maquette/recette/guide-demonstration.md](helpdesk-web/outils-maquette/recette/guide-demonstration.md).
+
+### Prérequis
+
+| Outil | Version | Sert à |
+|---|---|---|
+| Node.js | 26.14.0, version utilisée et seule testée ; package.json déclare 22 ou plus, non vérifié sur ce poste | serveur local, tests, outils |
+| Git | toute version récente | récupérer le dépôt |
+| Google Chrome | version stable récente | `npm run audit` et `npm run recette` seulement |
+| Microsoft Edge | version stable récente | scénarios de `npm run recette` seulement |
+
+Aucun `npm install` : le projet n'a aucune dépendance. Aucun accès à
+Internet n'est nécessaire, ni pour lancer la maquette ni pour la montrer.
+Si Chrome ou Edge ne sont pas à leur emplacement habituel, indiquer leur
+chemin dans les variables d'environnement `CHROME` et `EDGE`.
+
+### Récupération et lancement
+
+Dans une invite de commandes Windows :
+
+```
+git clone C:\JavaJEE\helpdesk-sla helpdesk-sla
+cd helpdesk-sla\helpdesk-web
+npm run dev
+```
+
+Puis ouvrir http://localhost:5173/connexion. Arrêt : Ctrl+C. Dans
+PowerShell, si la stratégie d'exécution refuse `npm`, taper `npm.cmd` à la
+place (`npm.cmd run dev`) ; ne pas modifier la stratégie d'exécution.
+
+### Commandes de contrôle
+
+Toutes se lancent depuis `helpdesk-web`. Les durées sont celles du poste de
+développement.
+
+| Commande | Contrôle | Durée indicative |
+|---|---|---|
+| `npm test` | tests unitaires node:test : domaine, services simulés, composants, vues, documents de recette | 5 s |
+| `npm run verifier` | chaque route et chaque ressource citée, protection de WEB-INF, aucune ressource ni adresse externe, aucun cycle d'import, aucun reste de travail | 2 s |
+| `npm run audit` | responsive et accessibilité dans Chrome sans tête, de 360 à 1 920 px, thèmes clair et sombre ; rapport `target/audit/rapport.md` | 4 min |
+| `npm run recette` | enchaîne les trois commandes ci-dessus, puis TF-01 à TF-36, contrôles transverses et scénarios dans Chrome et Edge ; rapport `target/recette/rapport.md` | 11 min |
+
+Chaque commande sort avec un code non nul au premier KO. L'audit et la
+recette démarrent le serveur s'il ne tourne pas, utilisent des profils de
+navigateur jetables sous `helpdesk-web/target` et les suppriment à la fin.
+
+### Comptes de démonstration
+
+Mot de passe commun aux dix comptes : `Demo2026`. C'est le seul mot de
+passe du dépôt ; il n'existe que pour la démonstration.
+
+| Compte | Nom | Rôle | Équipe |
+|---|---|---|---|
+| admin@helpdesk.example | Sami Bouaziz | Administrateur | aucune |
+| responsable@helpdesk.example | Leila Hamdi | Responsable | aucune |
+| tech.proximite1@helpdesk.example | Walid Chaabane | Technicien | Assistance de proximité |
+| tech.proximite2@helpdesk.example | Rim Jebali | Technicien | Assistance de proximité |
+| tech.reseau@helpdesk.example | Anis Mejri | Technicien | Réseau et systèmes |
+| tech.applications@helpdesk.example | Salma Dridi | Technicien | Applications métier |
+| demandeur1@helpdesk.example | Ines Mabrouk | Demandeur | aucune |
+| demandeur2@helpdesk.example | Karim Jaziri | Demandeur | aucune |
+| demandeur3@helpdesk.example | Amira Toumi | Demandeur | aucune |
+| demandeur4@helpdesk.example | Hatem Gharbi | Demandeur | aucune |
+
+### Panneau de démonstration
+
+Le bouton « Démonstration », en bas à droite de chaque page, ouvre un
+panneau propre à la maquette :
+
+- Changer de compte : connexion directe à l'un des dix comptes, dans l'onglet courant ;
+- Horloge : avancer de 15 min, 1 h ou 1 jour, ou revenir à l'heure réelle ; les états SLA sont recalculés ;
+- Pannes : « Serveur » (toute opération échoue avec le message d'indisponibilité, la saisie est gardée), « Rapports » (application B arrêtée), « Rapports lents » (réponse au-delà de 3 s) ;
+- Affichage : « Montrer les fonctions complémentaires (C) » ; décochée, seules les fonctions obligatoires restent ;
+- Données : « Réinitialiser les données » recrée le jeu de démonstration du 10.2.
+
+**Réinitialiser les données le jour de la démonstration** : les dates du jeu
+sont calculées à partir de l'instant du chargement ; des données de la veille
+n'ont plus les états SLA prévus (files « à risque », « dépassés »…).
+
+Les données vivent dans le stockage local du navigateur : chaque navigateur
+a les siennes, et chaque onglet a sa propre session.
+
+### Structure et règles de couches
+
+```
+helpdesk-web/
+  outils-maquette/          serveur local, routes, vérificateur, audit, recette (jamais livrés)
+  src/main/webapp/
+    WEB-INF/vues/           une page HTML par future JSP, même chemin
+    ressources/css/         feuilles de style ; jetons.css porte les jetons de design
+    ressources/js/          app.js, composants, noyau, domaine, pages
+    ressources/js/maquette/ données, services simulés, session, garde, panneau
+  src/test/js/              tests node:test
+```
+
+Pages, puis contrôleurs de page, puis services, puis domaine et magasin.
+Une page ne lit jamais le magasin ; le domaine est fait de fonctions pures ;
+tout ce qui n'existe que dans la maquette est sous `ressources/js/maquette`.
+Les règles complètes sont dans [CLAUDE.md](CLAUDE.md).
+
+### Limites de la maquette
+
+Détail et exigences concernées : section C6 de
+[docs/transposition-jsp.md](docs/transposition-jsp.md).
+
+- Mots de passe en clair dans le jeu de données ; BCrypt dans l'application A (ENF-SEC-01, TF-26).
+- Données locales à chaque navigateur ; base PostgreSQL partagée dans l'application A.
+- Session, garde d'accès et serveur simulés dans le navigateur ; aucune sécurité réelle.
+- Actualisation entre onglets simulée ; heure du navigateur décalable par le panneau.
+- Application B (reporting) simulée dans le navigateur ; API REST de l'application A absente (SD-5).
+- Heures ouvrées et moteur de surveillance non réalisés (DF-44).

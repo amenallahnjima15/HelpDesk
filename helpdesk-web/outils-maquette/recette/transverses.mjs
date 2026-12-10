@@ -4,7 +4,7 @@
 // complémentaires (DF-06). Chaque cellule ou chaque ligne est un test du rapport.
 
 import { routes } from '../routes.mjs';
-import { Utilisateur, reinitialiser, pause, prete, IDS, COMPTES, MOT_DE_PASSE } from './outils.mjs';
+import { Utilisateur, reinitialiser, prete, IDS, COMPTES, MOT_DE_PASSE } from './outils.mjs';
 
 const ref = (n) => `TK-2026-${String(n).padStart(6, '0')}`;
 const MESSAGE_INDISPONIBLE = 'Le service est momentanément indisponible. Réessayez dans un instant.';
@@ -53,7 +53,7 @@ const ACCES = [
   ['/app/admin/utilisateurs', ['connexion', '403', '403', '403', 'servie']],
   ['/app/admin/equipes', ['connexion', '403', '403', '403', 'servie']],
   ['/app/admin/categories', ['connexion', '403', '403', '403', 'servie']],
-  ['/app/admin/politiques-sla', ['connexion', '403', '403', '403', 'servie'], '7.3 : /app/admin/* Administrateur (2.4 « lecture seule » : voir À confirmer)'],
+  ['/app/admin/politiques-sla', ['connexion', '403', '403', '403', 'servie'], '7.3 : /app/admin/* Administrateur (2.4 « lecture seule » : sur PG-07, DF-44)'],
   ['/erreur/403', ['servie', 'servie', 'servie', 'servie', 'servie']],
   ['/erreur/404', ['servie', 'servie', 'servie', 'servie', 'servie']],
   ['/erreur/500', ['servie', 'servie', 'servie', 'servie', 'servie']],
@@ -68,7 +68,6 @@ const ACCES = [
 async function constater(u, adresse) {
   if (adresse.startsWith('/app/tickets/action')) await u.ouvrirAction(adresse);
   else await u.aller(adresse);
-  await pause(250);
   await prete(u.o);
   const chemin = await u.chemin();
   const h1 = await u.texte('h1');
@@ -122,9 +121,10 @@ async function cliquer(u, selecteur) {
     return true;
   })()`);
   if (!ok) throw new Error(`rien à cliquer : ${selecteur}`);
-  await pause(300);
+  // Lien : navigation demandée, attendue par prete ; bouton : fin du traitement
+  // (aria-busy levé), puis la nouvelle page si l'adresse a changé.
+  await prete(u.o);
   if ((await u.chemin()) !== avant) await prete(u.o);
-  await pause(200);
 }
 
 const lienTicket = (zone = 'main') => `${zone} a[href*="/app/tickets/detail?ref="]`;
@@ -163,7 +163,7 @@ async function tableClics(ctx, u) {
         await cliquer(u, s);
         etapes.push(await u.evaluer('document.title.split(" — ")[0]'));
       }
-      const atteint = await u.attendre(`[...document.querySelectorAll(${JSON.stringify(cible)})].some((e) => e.getClientRects().length && e.textContent.trim() !== "" || e.tagName === "FORM" && e.getClientRects().length)`, 6000);
+      const atteint = await u.attendre(`[...document.querySelectorAll(${JSON.stringify(cible)})].some((e) => e.getClientRects().length && e.textContent.trim() !== "" || e.tagName === "FORM" && e.getClientRects().length)`, 15000);
       lignes.push([scenario, action, compte, String(chemin.length), etapes.join(' → '), atteint ? 'oui' : '**non**']);
       return { ok: atteint && chemin.length <= 3, detail: `${chemin.length} clic(s) : accueil → ${etapes.join(' → ')} ; atteint=${atteint}` };
     });
@@ -223,8 +223,7 @@ async function fuseaux(ctx, u) {
       const h = await u.historique(ref(21));
       await u.aller(`/app/tickets/detail?ref=${ref(21)}`);
       const fuseauPage = await u.evaluer('Intl.DateTimeFormat().resolvedOptions().timeZone');
-      await u.evaluer("document.querySelector('[data-onglet=historique]').click()");
-      await pause(300);
+      await u.ouvrirOnglet('historique');
       const texte = await u.evaluer("document.querySelector('main').textContent.replace(/[\\u00a0\\u202f]/g, ' ')");
       const dates = texte.match(/\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4}[ ,Tà]*\d{1,2}[:h]\d{2}/g) ?? [];
       const malFormees = dates.filter((d) => !/^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/.test(d));

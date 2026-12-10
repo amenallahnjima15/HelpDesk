@@ -240,9 +240,6 @@ export const ACTION_INCONNUE = Object.freeze(refus('ACTION_INCONNUE', 'RG-STA-01
 /** Action non permise par le statut, le rôle ou le lien : page d'accès refusé (PG-06, DF-33 B1). */
 export const CODE_ACTION_NON_PERMISE = 'ACTION_NON_PERMISE';
 
-/** Refus du domaine qui signifient « action non permise » (statut, rôle, lien) : 403 (PG-06). */
-export const REFUS_NON_PERMIS = Object.freeze(['STATUT_INCOMPATIBLE', 'ROLE_NON_AUTORISE', 'LIEN_ABSENT']);
-
 /** Raison affichée quand « Résoudre » est impossible faute d'intervention (RG-INT-05, TF-13). */
 export const RAISON_SANS_INTERVENTION = 'Ce ticket ne peut pas être résolu : aucune intervention n’est enregistrée. Ajoutez d’abord une intervention depuis la fiche.';
 

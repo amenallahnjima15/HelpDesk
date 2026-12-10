@@ -341,6 +341,8 @@ export function creerServiceSupervision({
    * 20 lignes chacune, sauf la file demandée en entier par le paramètre file),
    * charge par technicien, politiques SLA en vigueur, équipes du filtre.
    * Équipe inconnue : filtre non appliqué, message (B7). Responsable seulement.
+   * File complémentaire demandée en entier, réglage C décoché (DF-41) :
+   * { masquee: true, file: { cle, titre }, adresseRetour } et rien d'autre.
    * @param {{ id: number }} utilisateur
    * @param {{ equipe?: string|number|null, file?: string|null }} [filtres] paramètres GET
    * @returns {Promise<object>}
@@ -359,6 +361,14 @@ export function creerServiceSupervision({
       const equipeId = equipe?.id ?? null;
       const tickets = equipeId === null ? donnees.tickets : donnees.tickets.filter((t) => t.equipeId === equipeId);
       const fileEntiere = FILES_ENTIERES.includes(filtres.file) ? filtres.file : null;
+
+      // DF-41 : file complémentaire ouverte en entier par son adresse, réglage
+      // « complementaires » décoché : titre de la file et retour seulement ; le
+      // rôle a été contrôlé avant (DF-06 masque, n'interdit pas).
+      const demandee = FILES.find((f) => f.cle === fileEntiere);
+      if (demandee?.complementaire && magasin.reglages.lire().complementaires === false) {
+        return { masquee: true, file: { cle: demandee.cle, titre: demandee.titre }, adresseRetour: adresseSupervision({ equipe: equipeId }) };
+      }
 
       const selections = {
         escalades: selectionnerEscalades(tickets),

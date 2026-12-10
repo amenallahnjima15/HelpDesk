@@ -22,10 +22,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { creerServeur } from './serveur.mjs';
-import { lancerChrome, Onglet, pause } from './audit/navigateur.mjs';
+import { lancerChrome, Onglet } from './audit/navigateur.mjs';
 import { auditerPage } from './audit/controles-page.mjs';
 import {
-  ACTIF, prete, tabJusqua, lienEvitement, ordreTabulation, dialogue, tiroir, nouveauTicketAuClavier, messagesAnnonces,
+  ACTIF, PAGE_DEMARREE, prete, tabJusqua, lienEvitement, ordreTabulation, dialogue, tiroir, nouveauTicketAuClavier, messagesAnnonces,
 } from './audit/parcours.mjs';
 
 const ICI = path.dirname(fileURLToPath(import.meta.url));
@@ -95,11 +95,12 @@ async function demarrerServeur() {
 /* ---------- Navigation ---------- */
 
 async function connecter(onglet, role) {
+  // /deconnexion ferme la session puis renvoie vers /connexion (location.replace).
   await onglet.aller(`${BASE}/deconnexion`);
-  await pause(400);
+  await onglet.attendre("location.pathname === '/connexion'", 10000);
   await onglet.aller(`${BASE}/connexion`);
-  await onglet.attendre('document.body.dataset.etatSession !== undefined');
-  await pause(700);
+  // Contrôleur de la connexion démarré : son envoi est intercepté.
+  await onglet.attendre(PAGE_DEMARREE, 10000);
   if (role === 'anonyme') return;
   await onglet.evaluer(`(() => { const f = document.querySelector('form'); f.email.value = '${COMPTES[role]}'; f.motDePasse.value = '${MOT_DE_PASSE}'; f.requestSubmit(); })()`);
   if (!(await onglet.attendre("location.pathname === '/app/accueil'", 10000))) throw new Error(`Connexion impossible : ${role}`);
@@ -204,14 +205,14 @@ async function auditerAdresse(onglet, entree) {
     await onglet.touche('Shift', { code: 'ShiftLeft', vk: 16 }); // modalité clavier : :focus-visible
     for (const largeur of LARGEURS) {
       await onglet.taille(largeur);
-      await pause(200);
+      await onglet.rendu();
       const resultat = await onglet.evaluer(`(${auditerPage.toString()})(${JSON.stringify({ largeur, tactile: false, zoom: false, page: pageReelle, connecte })})`);
       enregistrer({ adresse: entree.adresse, role: entree.role, largeur: String(largeur), theme }, resultat);
     }
     if (theme === 'clair') {
       // WCAG 1.4.4 : 1 280 px zoomés à 200 % = 640 px CSS à l'échelle 2.
       await onglet.taille(640, { echelle: 2 });
-      await pause(300);
+      await onglet.rendu();
       const zoom = await onglet.evaluer(`(${auditerPage.toString()})(${JSON.stringify({ largeur: 640, tactile: false, zoom: true, page: pageReelle, connecte })})`);
       enregistrer({ adresse: entree.adresse, role: entree.role, largeur: '1280 à 200 %', theme }, zoom);
       // ENF-RSP-03 : 360 px en mode tactile simulé (pointer: coarse).
@@ -310,7 +311,7 @@ async function parcours(onglet, refs) {
   const animees = await onglet.evaluer(`[...document.querySelectorAll('[class*="jauge"], [class*="squelette"]')].filter((e) => { const s = getComputedStyle(e); return s.animationName !== 'none' && parseFloat(s.animationDuration) > 0 || parseFloat(s.transitionDuration) > 0.01; }).map((e) => e.className).slice(0, 3)`);
   vb5(animees.length === 0, 'B5 moins d’animations : jauges sans animation ni transition', animees.join(' | '));
   await onglet.evaluer("document.querySelector('[data-ouvre-palette]').click()");
-  await pause(300);
+  await onglet.attendre("Boolean(document.querySelector('[data-palette][open]'))", 3000);
   vb5(await onglet.evaluer("getComputedStyle(document.querySelector('[data-palette]')).animationName === 'none'"), 'B5 moins d’animations : palette sans fondu', 'dialog#palette');
   await onglet.echap();
   await onglet.medias([{ name: 'prefers-reduced-motion', value: 'no-preference' }, { name: 'forced-colors', value: 'active' }]);
@@ -364,7 +365,7 @@ async function parcours(onglet, refs) {
     await onglet.evaluer("import('/ressources/js/maquette/services/demonstration.js').then((m) => m.definirPanne('serveur', true))");
     const saisie = 'Commentaire écrit pendant la panne';
     await onglet.evaluer(`(() => { const f = document.querySelector('form:has(textarea[name=contenu])'); f.contenu.value = '${saisie}'; f.requestSubmit(); })()`);
-    await pause(1500);
+    await onglet.attendre("[...document.querySelectorAll('.zone-messages [role=alert]')].some((e) => e.textContent.trim())", 8000);
     const constat = await onglet.evaluer(`(() => { const f = document.querySelector('form:has(textarea[name=contenu])');
       return { chemin: location.pathname, saisie: f?.contenu.value ?? null,
         message: [...document.querySelectorAll('.zone-messages [role=alert]')].map((e) => e.textContent.trim()).filter(Boolean)[0] ?? null,

@@ -302,6 +302,40 @@ test('réservée au responsable (2.4) : refus ACCES_REFUSE pour les autres rôle
   assert.equal((await refus(env.supervision.tableauSupervision(RESP))).code, 'SERVEUR_INDISPONIBLE');
 });
 
+/* ---------- DF-41 : file complémentaire ouverte en entier, réglage décoché (étape 18) ---------- */
+
+test('DF-41 : validations échues ouvertes par ?file=, réglage décoché -> titre de la file et retour seulement ; rôle contrôlé avant ; recoché -> page normale', async () => {
+  const env = environnement();
+  env.magasin.reglages.ecrire({ ...env.magasin.reglages.lire(), complementaires: false });
+  const masquee = await env.supervision.tableauSupervision(RESP, { file: 'validations-echues' });
+  assert.deepEqual(masquee, { masquee: true, file: { cle: 'validations-echues', titre: 'Résolus dont la validation est échue' }, adresseRetour: '/app/supervision' });
+  // Le filtre d'équipe est gardé dans le lien de retour.
+  assert.equal((await env.supervision.tableauSupervision(RESP, { file: 'validations-echues', equipe: '1' })).adresseRetour, '/app/supervision?equipe=1');
+  // DF-06 masque, n'interdit pas : les autres rôles restent refusés avant, jamais une page réduite.
+  assert.equal((await refus(env.supervision.tableauSupervision({ id: 7 }, { file: 'validations-echues' }))).code, 'ACCES_REFUSE');
+  // File obligatoire en entier, ou supervision sans file : page normale, même réglage décoché.
+  for (const filtres of [{ file: 'retard-prise-en-charge' }, {}]) {
+    const t = await env.supervision.tableauSupervision(RESP, filtres);
+    assert.equal(t.masquee, undefined);
+    assert.equal(t.files.length, FILES.length);
+  }
+  env.magasin.reglages.ecrire({ ...env.magasin.reglages.lire(), complementaires: true });
+  const normale = await env.supervision.tableauSupervision(RESP, { file: 'validations-echues' });
+  assert.equal(normale.masquee, undefined);
+  assert.equal(normale.fileEntiere, 'validations-echues');
+});
+
+test('DF-41 : vue et contrôleur de la supervision, bloc masqué avec la phrase et « Retour à la supervision »', () => {
+  const html = sansCommentaires(lire('src/main/webapp/WEB-INF/vues/supervision.html'));
+  assert.match(html, /<div class="supervision-masquee" data-masquee hidden>\s*<p>Cette fonction complémentaire est masquée dans cette démonstration\.<\/p>\s*<p><a class="lien-retour" href="\/app\/supervision" data-lien-masquee>Retour à la supervision<\/a><\/p>/);
+  // Le bloc masqué ne porte pas data-complementaire : le réglage ne le cache pas.
+  assert.doesNotMatch(html, /data-masquee[^>]*data-complementaire|data-complementaire[^>]*data-masquee/);
+  const js = lire('src/main/webapp/ressources/js/pages/supervision.js');
+  assert.match(js, /function rendreMasquee\(vue\)/);
+  // Rien d'autre : calcul, filtre, avertissement, indisponibilité et corps sont retirés.
+  for (const s of ['[data-calcul]', '[data-filtre]', '[data-equipe-inconnue]', '[data-indisponible]', '[data-corps]']) assert.ok(js.includes(`'${s}'`), s);
+});
+
 /* ---------- Actions lancées depuis la supervision ---------- */
 
 test('TF-18 depuis la supervision : clôture d\'office du ticket échu, la file des validations échues devient vide', async () => {

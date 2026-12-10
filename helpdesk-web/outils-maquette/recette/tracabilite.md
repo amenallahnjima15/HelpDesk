@@ -9,7 +9,17 @@ Abréviations des fichiers : `recette/` = helpdesk-web/outils-maquette/recette/ 
 - Priorité : O obligatoire, C complémentaire, F facultative (colonne Priorité du cahier). Les règles de gestion n'ont pas de priorité dans le cahier : elles prennent celle de l'exigence fonctionnelle qui les cite (C pour les règles propres à une fonction complémentaire : requalification, transfert, escalade, reprise automatique, annulation, motif de dépassement, gestion des équipes).
 - Couvert : prouvé par au moins un test rejouable. Couvert partiel : la partie visible dans la maquette est prouvée ; le reste (base, serveur) est hors maquette, ou la preuve est une inspection. Simulé : comportement de l'application B ou du serveur reproduit dans le navigateur (DF-35, panne simulée). Hors maquette : relève du serveur ou de la base, à vérifier dans les applications A et B. Non couvert : non réalisé.
 - ENF-SEC-01, ENF-SEC-11 et ENF-SEC-12 ne sont pas visibles du client (base, dépôt) : ils sont tracés dans matrice-tests.md (TF-26, TF-32) et non ici.
-- Aucune exigence O n'est « Non couvert ». Les « Non couvert » sont les quatre exigences F, non retenues, et EF-SLA-06 (C, heures ouvrées).
+- Aucune exigence O n'est « Non couvert ». Les « Non couvert » sont les quatre exigences F, non retenues, et EF-SLA-06 (C, heures ouvrées, laissée à la phase Java par DF-44).
+
+## Décisions (DF-44, étape 18)
+
+Les trois points « À confirmer » du compte rendu de l'étape 17 sont tranchés par l'architecte : option A pour les trois. Les statuts ci-dessous en tiennent compte ; ils sont inchangés.
+
+| Point | Décision | Exigences |
+|---|---|---|
+| Politiques SLA et responsable | PG-12 reste réservée à l'administrateur : page 403 pour le responsable (PG-12, 7.3). Le responsable lit les politiques en vigueur sur la supervision (PG-07, bloc des politiques SLA en lecture), ce qui couvre la lecture seule du 2.4 | PG-12, PG-07, EF-AUT-03 |
+| Heures ouvrées (C) | Laissées à la phase Java. Le calcul reste isolé dans domaine/sla.js, comme le prévoit RG-SLA-08 (temps calendaire continu, H-06) | EF-SLA-06, RG-SLA-08 |
+| Moteur de surveillance (C) | Hors maquette, comme le décide DF-08 ; la clôture d'office par le responsable (RG-CLO-07) reste dans la maquette | EF-ESC-05, EF-CLO-04, RG-ESC-03, RG-CLO-07 |
 
 ## Totaux
 
@@ -66,17 +76,17 @@ Abréviations des fichiers : `recette/` = helpdesk-web/outils-maquette/recette/ 
 | EF-SLA-03 | O | Couvert | TF-11, SD-2 | recette/tf.mjs ; recette/scenarios.mjs ; test/maquette-action-ticket.test.mjs |
 | EF-SLA-04 | O | Couvert | TF-09, TF-14 ; « constat de prise en charge avant, à l'échéance exacte, après (RG-VIO-01) » | recette/tf.mjs ; test/domaine-sla.test.mjs |
 | EF-SLA-05 | C | Couvert | « résoudre : motif de dépassement exigé seulement après l'échéance (RG-VIO-03) » | test/maquette-action-ticket.test.mjs |
-| EF-SLA-06 | C | Non couvert | Heures ouvrées non réalisées dans la maquette ; le calcul reste isolé dans domaine/sla.js pour les ajouter (RG-SLA-08) | — |
+| EF-SLA-06 | C | Non couvert | Heures ouvrées laissées à la phase Java (DF-44) ; le calcul reste isolé dans domaine/sla.js pour les ajouter (RG-SLA-08) | — |
 | EF-SLA-07 | F | Non couvert | Exigence facultative, non retenue (jours fériés) | — |
 | EF-ESC-01 | C | Couvert | TF-34 | recette/tf.mjs ; test/maquette-action-ticket.test.mjs |
 | EF-ESC-02 | C | Couvert | TF-35 | recette/tf.mjs ; test/maquette-action-ticket.test.mjs |
 | EF-ESC-03 | C | Couvert | TF-35 ; « Q09 : escaladés du plus ancien au plus récent (RG-ESC-07) » | recette/tf.mjs ; test/maquette-supervision.test.mjs |
 | EF-ESC-04 | C | Couvert | TF-36 | recette/tf.mjs ; test/maquette-action-ticket.test.mjs |
-| EF-ESC-05 | C | Hors maquette | Moteur de surveillance : tâche de fond de l'application A (DemarrageListener), sans équivalent dans le navigateur | — |
+| EF-ESC-05 | C | Hors maquette | Moteur de surveillance : tâche de fond de l'application A (DemarrageListener), sans équivalent dans le navigateur (DF-08, DF-44) | — |
 | EF-CLO-01 | O | Couvert | TF-16, SD-1 | recette/tf.mjs ; recette/scenarios.mjs ; test/maquette-action-ticket.test.mjs |
 | EF-CLO-02 | O | Couvert | TF-17, SD-3 | recette/tf.mjs ; recette/scenarios.mjs ; test/maquette-action-ticket.test.mjs |
 | EF-CLO-03 | O | Couvert | TF-18 | recette/tf.mjs ; test/maquette-action-ticket.test.mjs |
-| EF-CLO-04 | C | Hors maquette | Moteur de surveillance (application A) ; la transition T10 par le moteur est déjà prouvée : « T10 Clôturer d'office : responsable, ou moteur (auteur null)… » | test/domaine-cycle-de-vie.test.mjs |
+| EF-CLO-04 | C | Hors maquette | Moteur de surveillance (application A, DF-08, DF-44) ; la transition T10 par le moteur est déjà prouvée : « T10 Clôturer d'office : responsable, ou moteur (auteur null)… » | test/domaine-cycle-de-vie.test.mjs |
 | EF-CLO-05 | C | Couvert | SD-1 ; « TF-16 : le demandeur confirme, avec une note facultative de 1 à 5… » | recette/scenarios.mjs ; test/maquette-action-ticket.test.mjs |
 | EF-HIS-01 | O | Couvert | TF-08, SD-1 ; « une action ajoute exactement ses lignes d'historique, en une seule écriture (RG-TRA-01, E8) » | recette/tf.mjs ; recette/scenarios.mjs ; test/maquette-tickets.test.mjs |
 | EF-HIS-02 | O | Couvert | « Q02, Q14 — fiche complète, historique du plus récent au plus ancien… » | test/maquette-tickets.test.mjs |
@@ -252,6 +262,6 @@ Abréviations des fichiers : `recette/` = helpdesk-web/outils-maquette/recette/ 
 | PG-09 | O | Couvert | TF-25, TF-02 | recette/tf.mjs ; test/maquette-administration.test.mjs |
 | PG-10 | C | Couvert | « équipes : création, modification… » | test/maquette-administration.test.mjs |
 | PG-11 | C | Couvert | « catégories : VALIDATION et DOUBLON du 8.3… » ; « Q15 : nombre de tickets de chaque catégorie… » | test/maquette-administration.test.mjs |
-| PG-12 | O | Couvert | TF-23, TF-24, SD-2 (lecture par le responsable : voir « À confirmer » du compte rendu) | recette/tf.mjs ; test/maquette-administration.test.mjs |
+| PG-12 | O | Couvert | TF-23, TF-24, SD-2 ; responsable : page 403, lecture des politiques sur PG-07 (DF-44) | recette/tf.mjs ; test/maquette-administration.test.mjs |
 | PG-13 | C | Couvert | « PG-13 : fiche en lecture… » ; « changerMotDePasse : … » | test/maquette-profil-activite.test.mjs |
 | PG-14 | O | Couvert | Table d'accès (/erreur/403, 404, 500) ; TF-03, TF-06 ; npm run audit (page 500) | recette/transverses.mjs ; recette/tf.mjs ; outils-maquette/audit-navigateur.mjs |

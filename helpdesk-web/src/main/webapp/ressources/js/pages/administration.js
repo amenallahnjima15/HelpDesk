@@ -205,9 +205,9 @@ export function creerActionsLigne({ cle, nom, modifier, menu = [] }) {
   liste.setAttribute('aria-label', `Autres actions : ${nom}`);
   for (const element of menu) {
     const li = cloner('menu-element');
-    const item = $('[role="menuitem"]', li);
-    item.textContent = element.libelle;
-    item.dataset.valeur = element.href;
+    const entree = $('[role="menuitem"]', li);
+    entree.textContent = element.libelle;
+    entree.dataset.valeur = element.href;
     if (element.complementaire) li.dataset.complementaire = '';
     liste.append(li);
   }

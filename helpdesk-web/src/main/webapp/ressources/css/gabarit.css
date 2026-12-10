@@ -67,10 +67,6 @@ body {
   font-size: var(--taille-sous-titre);
 }
 
-.contenu-a-venir {
-  color: var(--ardoise);
-}
-
 .zone-messages:empty {
   display: none;
 }

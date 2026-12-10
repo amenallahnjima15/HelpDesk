@@ -48,9 +48,9 @@ export function creerGraphiqueBarres(barres, { etiquette } = {}) {
   if (etiquette) liste.setAttribute('aria-label', etiquette);
 
   barres.forEach((barre, i) => {
-    const item = document.createElement('li');
-    item.className = 'graphique-barres-element';
-    if (barre.cle) item.dataset.barre = barre.cle;
+    const ligne = document.createElement('li');
+    ligne.className = 'graphique-barres-element';
+    if (barre.cle) ligne.dataset.barre = barre.cle;
 
     const corps = barre.adresse ? document.createElement('a') : document.createElement('span');
     corps.className = 'graphique-barres-corps';
@@ -67,8 +67,8 @@ export function creerGraphiqueBarres(barres, { etiquette } = {}) {
     const valeur = span('graphique-barres-valeur chiffres', String(barre.nombre));
 
     corps.append(libelle, separateur, piste, valeur);
-    item.append(corps);
-    liste.append(item);
+    ligne.append(corps);
+    liste.append(ligne);
   });
   return liste;
 }

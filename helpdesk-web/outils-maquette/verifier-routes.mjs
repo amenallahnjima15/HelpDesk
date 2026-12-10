@@ -2,7 +2,9 @@
 // contrôle les routes, toutes les ressources référencées (pages, feuilles,
 // polices, scripts), la protection de WEB-INF et l'absence de toute
 // ressource externe, et l'absence de tout cycle d'import entre les modules
-// de ressources/js (lecture statique). Code de sortie 1 au moindre KO.
+// de ressources/js (lecture statique). Contrôles des sources (étape 18,
+// controles-source.mjs) : aucun reste de travail, aucune adresse http ou
+// https externe, avec le fichier et la ligne. Code de sortie 1 au moindre KO.
 //
 // Usage (depuis helpdesk-web) : npm run verifier
 
@@ -11,6 +13,7 @@ import path from 'node:path';
 
 import { creerServeur, RACINE_WEBAPP } from './serveur.mjs';
 import { lireModules, grapheImports, trouverCycles } from './cycles-imports.mjs';
+import { controlerSources } from './controles-source.mjs';
 import { routes } from './routes.mjs';
 
 /**
@@ -192,6 +195,13 @@ try {
     cycles.length === 0,
     cycles.length ? cycles.map((c) => c.join(' -> ')).join(' | ') : `${Object.keys(modules).length} modules, aucun cycle`,
   );
+
+  // Contrôles des sources, fichier par fichier (B1 et B4 de l'étape 18).
+  const sources = await controlerSources(path.resolve(RACINE_WEBAPP, '..', '..', '..'));
+  if (sources.restes.length === 0) noter('aucun reste de travail', 'src, outils-maquette', true, `${sources.fichiers} fichiers`);
+  for (const r of sources.restes) noter('aucun reste de travail', `${r.fichier}:${r.ligne}`, false, `${r.motif} : ${r.extrait}`);
+  if (sources.externes.length === 0) noter('aucune adresse externe', 'vues, styles, scripts', true, 'aucune');
+  for (const a of sources.externes) noter('aucune adresse externe', `${a.fichier}:${a.ligne}`, false, a.adresse);
 } catch (erreur) {
   noter('exécution', '-', false, erreur.message);
 } finally {

@@ -113,6 +113,10 @@ export class Onglet {
     this.n = 0;
     this.attente = new Map();
     this.console = [];
+    // Navigation demandée par la page (location.replace, lien) et pas encore
+    // aboutie : l'événement vient du moteur de rendu, avant la réponse de toute
+    // évaluation suivante ; le nouveau document (ou l'arrêt du chargement) la solde.
+    this.navigationDemandee = false;
   }
 
   /** Ouvre un nouvel onglet ou se branche sur le premier. */
@@ -139,6 +143,10 @@ export class Onglet {
       if (m.id && this.attente.has(m.id)) {
         this.attente.get(m.id)(m);
         this.attente.delete(m.id);
+      }
+      if (m.method === 'Page.frameRequestedNavigation') this.navigationDemandee = true;
+      if ((m.method === 'Page.frameNavigated' && !m.params.frame.parentId) || m.method === 'Page.navigatedWithinDocument' || m.method === 'Page.frameStoppedLoading') {
+        this.navigationDemandee = false;
       }
       if (m.method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(m.params.type)) {
         this.console.push(`${m.params.type} : ${m.params.args.map((a) => a.value ?? a.description).join(' ')}`);
@@ -191,6 +199,25 @@ export class Onglet {
       await pause(80);
     }
     return false;
+  }
+
+  /**
+   * Attend la fin du rendu en cours : polices chargées, puis deux images
+   * (requestAnimationFrame). Un onglet en arrière-plan ne produit pas d'image :
+   * borne d'une seconde dans la page.
+   */
+  async rendu() {
+    await this.evaluer(`Promise.race([
+      document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))),
+      new Promise((r) => setTimeout(r, 1000)),
+    ]).then(() => true)`).catch(() => {});
+  }
+
+  /** Attend qu'une navigation demandée par la page ait abouti ; faux après le délai. */
+  async finNavigation(delai = 15000) {
+    const fin = Date.now() + delai;
+    while (this.navigationDemandee && Date.now() < fin) await pause(80);
+    return !this.navigationDemandee;
   }
 
   /** Charge une adresse et attend la fin du chargement (nouveau document). */

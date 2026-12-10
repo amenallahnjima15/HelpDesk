@@ -3,7 +3,6 @@
 // clavier, préférences du système, pages d'erreur, messages après redirection.
 // Chaque fonction reçoit l'onglet et `verifier(condition, controle, element, detail)`.
 
-import { pause } from './navigateur.mjs';
 
 /** Description courte de l'élément actif. */
 export const ACTIF = `(() => { const e = document.activeElement; if (!e || e === document.body) return 'body';
@@ -11,11 +10,34 @@ export const ACTIF = `(() => { const e = document.activeElement; if (!e || e ===
   const t = (e.getAttribute('aria-label') || e.textContent || e.name || '').replace(/\\s+/g, ' ').trim().slice(0, 40);
   return t ? s + ' « ' + t + ' »' : s; })()`;
 
-/** Attend que la page soit prête : garde passée, contenu chargé (plus d'aria-busy). */
+/**
+ * Page démarrée : app.js installe le panneau de démonstration après le
+ * demarrer() du contrôleur de page, premier chargement des données compris.
+ * La page technique /deconnexion n'en a pas : elle n'est jamais prête, elle
+ * renvoie vers /connexion, que l'attente rejoint.
+ */
+export const PAGE_DEMARREE = "document.readyState === 'complete' && document.body.classList.contains('avec-panneau-demo')";
+
+/**
+ * Contenu chargé : plus aucun aria-busy="true", visible ou non (le conteneur
+ * d'une page reste caché tant qu'il charge), sauf état final qui le laisse :
+ * indisponibilité affichée ou fonction complémentaire masquée (DF-41).
+ */
+export const PAGE_CHARGEE = "!document.querySelector('[aria-busy=true]') || Boolean(document.querySelector('[data-indisponible]:not([hidden]), [data-masquee]:not([hidden])'))";
+
+/**
+ * Attend que la page soit prête : garde passée, page démarrée, contenu chargé,
+ * aucune redirection demandée par la page en cours (sinon, même attente sur la
+ * nouvelle page), rendu terminé.
+ */
 export async function prete(onglet) {
-  await onglet.attendre('document.body.dataset.garde === "autorise" || ["erreur", "connexion", "deconnexion"].includes(document.body.dataset.page)', 10000);
-  await onglet.attendre('![...document.querySelectorAll("[aria-busy=true]")].some((e) => e.getClientRects().length > 0)', 6000);
-  await pause(500);
+  for (let tour = 0; tour < 4; tour += 1) {
+    await onglet.attendre('document.body.dataset.garde === "autorise" || ["erreur", "connexion", "deconnexion"].includes(document.body.dataset.page)', 15000);
+    await onglet.attendre(`(${PAGE_DEMARREE}) && (${PAGE_CHARGEE})`, 15000);
+    if (!onglet.navigationDemandee) break;
+    await onglet.finNavigation();
+  }
+  await onglet.rendu();
 }
 
 /** Tabule jusqu'à un élément qui vérifie `condition` (expression sur `e`), au plus `max` fois. */
@@ -36,7 +58,7 @@ export async function lienEvitement(onglet, verifier) {
   verifier(premier.evitement && premier.texte === 'Aller au contenu' && premier.href === '#contenu', 'B4 lien d’évitement premier focalisable', await onglet.evaluer(ACTIF));
   verifier(premier.visible, 'B4 lien d’évitement visible au focus', 'a.lien-evitement');
   await onglet.entree();
-  await pause(150);
+  await onglet.attendre("document.activeElement?.id === 'contenu' || Boolean(document.getElementById('contenu')?.contains(document.activeElement))", 3000);
   verifier(await onglet.evaluer("document.activeElement?.id === 'contenu' || document.getElementById('contenu')?.contains(document.activeElement)"), 'B4 Entrée sur le lien d’évitement -> contenu principal', await onglet.evaluer(ACTIF));
 }
 
@@ -92,7 +114,7 @@ export async function ordreTabulation(onglet, verifier) {
 /** B4 : un dialogue ouvert garde le focus, se ferme par Échap et rend le focus. */
 export async function dialogue(onglet, verifier, { nom, ouvrir, declencheur }) {
   await ouvrir();
-  await pause(400);
+  await onglet.attendre("Boolean(document.querySelector('dialog[open]')?.contains(document.activeElement))", 3000);
   const ouvert = await onglet.evaluer("Boolean(document.querySelector('dialog[open]'))");
   verifier(ouvert, `B4 ${nom} : ouverture au clavier`, declencheur);
   if (!ouvert) return;
@@ -104,7 +126,7 @@ export async function dialogue(onglet, verifier, { nom, ouvrir, declencheur }) {
   }
   verifier(dedans, `B4 ${nom} : Tab et Maj+Tab restent dans le dialogue`, await onglet.evaluer(ACTIF));
   await onglet.echap();
-  await pause(300);
+  await onglet.attendre("!document.querySelector('dialog[open]')", 3000);
   verifier(!(await onglet.evaluer("Boolean(document.querySelector('dialog[open]'))")), `B4 ${nom} : Échap ferme`, declencheur);
   const rendu = await onglet.evaluer(ACTIF);
   verifier(rendu === declencheur, `B4 ${nom} : focus rendu au déclencheur`, rendu, `attendu ${declencheur}`);
@@ -114,7 +136,7 @@ export async function dialogue(onglet, verifier, { nom, ouvrir, declencheur }) {
 export async function tiroir(onglet, verifier) {
   await onglet.evaluer("document.querySelector('[data-ouvre-tiroir]').focus()");
   await onglet.entree();
-  await pause(300);
+  await onglet.attendre("document.querySelector('[data-ouvre-tiroir]').getAttribute('aria-expanded') === 'true' && document.querySelector('[data-tiroir]').contains(document.activeElement)", 3000);
   verifier(await onglet.evaluer("document.querySelector('[data-ouvre-tiroir]').getAttribute('aria-expanded') === 'true'"), 'B4 tiroir : Entrée ouvre, aria-expanded="true"', 'button[data-ouvre-tiroir]');
   verifier(await onglet.evaluer("document.querySelector('[data-tiroir]').contains(document.activeElement)"), 'B4 tiroir : focus dans le tiroir', await onglet.evaluer(ACTIF));
   let dedans = true;
@@ -124,7 +146,7 @@ export async function tiroir(onglet, verifier) {
   }
   verifier(dedans, 'B4 tiroir : le focus reste dans le tiroir ouvert', await onglet.evaluer(ACTIF));
   await onglet.echap();
-  await pause(300);
+  await onglet.attendre("document.querySelector('[data-ouvre-tiroir]').getAttribute('aria-expanded') === 'false' && document.activeElement?.hasAttribute('data-ouvre-tiroir')", 3000);
   verifier(await onglet.evaluer("document.querySelector('[data-ouvre-tiroir]').getAttribute('aria-expanded') === 'false'"), 'B4 tiroir : Échap ferme, aria-expanded="false"', 'button[data-ouvre-tiroir]');
   verifier(await onglet.evaluer("document.activeElement?.hasAttribute('data-ouvre-tiroir')"), 'B4 tiroir : focus rendu au bouton « Menu »', await onglet.evaluer(ACTIF));
 }
@@ -135,7 +157,7 @@ export async function nouveauTicketAuClavier(onglet, verifier) {
   const versEnvoi = await tabJusqua(onglet, "e.matches('[data-enregistrer]')");
   verifier(versEnvoi, 'B4 nouveau ticket : bouton « Enregistrer » atteint au clavier', 'button[data-enregistrer]');
   await onglet.entree();
-  await pause(900);
+  await onglet.attendre("((e) => Boolean(e && (e.matches('[data-resume-erreurs], [role=alert]') || e.getAttribute('aria-invalid') === 'true')))(document.activeElement)", 5000);
   const focus = await onglet.evaluer(`(() => { const e = document.activeElement; return Boolean(e && (e.matches('[data-resume-erreurs], [role=alert]') || e.getAttribute('aria-invalid') === 'true')); })()`);
   verifier(focus, 'B4 nouveau ticket : refus -> focus sur le résumé ou le premier champ fautif', await onglet.evaluer(ACTIF));
 
@@ -147,12 +169,12 @@ export async function nouveauTicketAuClavier(onglet, verifier) {
   verifier(await tabJusqua(onglet, "e.name === 'categorieId'", 6), 'B4 nouveau ticket : catégorie atteinte', 'select[name=categorieId]');
   await onglet.touche('ArrowDown', { code: 'ArrowDown', vk: 40 });
   await onglet.touche('ArrowDown', { code: 'ArrowDown', vk: 40 });
-  await pause(200);
+  await onglet.attendre("document.querySelector('form[data-formulaire-declaration]').categorieId.value !== ''", 3000);
   for (const question of ['impact', 'urgence']) {
     verifier(await tabJusqua(onglet, `e.name === '${question}'`, 8), `B4 nouveau ticket : question ${question} atteinte`, `input[name=${question}]`);
     await onglet.touche(' ', { code: 'Space', vk: 32, text: ' ' });
     await onglet.touche('ArrowDown', { code: 'ArrowDown', vk: 40 });
-    await pause(150);
+    await onglet.attendre(`Boolean(document.querySelector('form[data-formulaire-declaration] [name=${question}]:checked'))`, 3000);
   }
   const rempli = await onglet.evaluer(`(() => { const f = document.querySelector('form[data-formulaire-declaration]'); return Boolean(f.titre.value && f.description.value && f.categorieId.value && f.querySelector('[name=impact]:checked') && f.querySelector('[name=urgence]:checked')); })()`);
   verifier(rempli, 'B4 nouveau ticket : tous les champs remplis au clavier', 'form');

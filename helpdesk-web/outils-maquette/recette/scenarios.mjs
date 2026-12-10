@@ -5,7 +5,7 @@
 // une capture à chaque moment : sd-N-NN-<moment>.png. Le même script est joué
 // dans Chrome et dans Edge (recette.mjs).
 
-import { Utilisateur, reinitialiser, pause, IDS, plus, memeInstant } from './outils.mjs';
+import { Utilisateur, reinitialiser, IDS, plus, memeInstant } from './outils.mjs';
 
 const ref = (n) => `TK-2026-${String(n).padStart(6, '0')}`;
 const refDe = (chemin) => new URL(`http://x${chemin}`).searchParams.get('ref');
@@ -51,14 +51,13 @@ async function sd1(ctx, onglets) {
 
     await technicien.aller(`/app/tickets/detail?ref=${reference}`);
     await technicien.evaluer("document.querySelector('[data-actions] form[data-formulaire-action] button[type=submit]').click()");
-    await technicien.attendre("Boolean(document.querySelector('.zone-messages [role=status]')?.textContent.trim())", 8000);
-    await pause(300);
+    await technicien.attendre("Boolean(document.querySelector('.zone-messages [role=status]')?.textContent.trim())", 15000);
+    await technicien.rendu();
     t = await technicien.ticket(reference);
     await technicien.capture('sd-1-04-prise-en-charge');
     moment('prise en charge', t.statut === 'EN_COURS' && t.priseEnChargeDansDelai === true, `${t.statut}, engagement respecté=${t.priseEnChargeDansDelai}`);
 
-    await technicien.evaluer("document.querySelector('[data-onglet=interventions]').click()");
-    await pause(300);
+    await technicien.ouvrirOnglet('interventions');
     // L'intervention se place entre la création et maintenant (RG-INT-03) : l'horloge de
     // démonstration avance de 50 minutes (temps du travail), l'intervention commence 46 minutes plus tôt.
     await technicien.demonstration('avancerHorloge(50)');
@@ -165,8 +164,8 @@ async function sd4(ctx, onglets) {
 /** Lit la page PG-08 : synthèse (libellé -> valeur) et charge par technicien. */
 async function lireRapports(u) {
   await u.aller('/app/rapports');
-  await u.attendre("Boolean(document.querySelector('[data-champ=chargeTotale]')?.textContent.trim())", 10000);
-  await pause(300);
+  await u.attendre("Boolean(document.querySelector('[data-champ=chargeTotale]')?.textContent.trim())", 15000);
+  await u.rendu();
   return u.evaluer(`({
     synthese: Object.fromEntries([...document.querySelectorAll('.synthese-element, .synthese-mesure')].map((e) => [e.querySelector('[data-champ=libelle]').textContent.trim(), e.querySelector('[data-champ=valeur]').textContent.trim()])),
     charge: Object.fromEntries([...document.querySelectorAll('tr')].filter((tr) => tr.querySelector('[data-champ=chargeTotale]')).map((tr) => [tr.querySelector('[data-champ=technicien]').textContent.trim(), { total: Number(tr.querySelector('[data-champ=chargeTotale]').textContent), enCours: Number(tr.querySelector('[data-champ=enCours]').textContent) }])),

@@ -4,7 +4,7 @@
 // début (et après TF-23). Une capture par test : tf-NN-<objet>.png.
 // TF-26 et TF-32 sont hors maquette (matrice-tests.md).
 
-import { Utilisateur, reinitialiser, pause, prete, IDS, plus, memeInstant } from './outils.mjs';
+import { Utilisateur, reinitialiser, prete, IDS, plus, memeInstant } from './outils.mjs';
 
 /** Titres des tickets du jeu par situation du 10.2 (jeu-demonstration.js). */
 export const SITUATIONS = Object.freeze({
@@ -61,7 +61,7 @@ export async function jouerTF(ctx, port) {
     let acces = false;
     for (const [compte, mdp] of essais) {
       acces = (await u.connecter(compte, mdp)) || acces;
-      await pause(500);
+      await u.rendu();
       messages.push(await u.evaluer("[...document.querySelectorAll('.zone-messages [role=alert], [data-erreur-connexion], .message-erreur')].map((e) => e.textContent.trim()).filter(Boolean).join(' ')"));
     }
     const session = await u.evaluer("sessionStorage.getItem('helpdesk-maquette:session:v1')");
@@ -169,11 +169,14 @@ export async function jouerTF(ctx, port) {
     // (Avec un clic tardif, l'onglet du second aurait déjà retiré le ticket de sa
     // liste, recalculée au premier changement : DF-28.)
     await Promise.all([u.evaluer(`${bouton(cible)}.requestSubmit()`), u2.evaluer(`${bouton(cible)}.requestSubmit()`)]);
-    await pause(3000);
+    // Issue observée dans chaque onglet : un message écrit, puis la fiche
+    // (attribution acceptée) ou la liste rechargée sans le ticket (conflit).
+    const issue = `[...document.querySelectorAll('.zone-messages > *')].some((e) => e.textContent.trim()) && (location.pathname === '/app/tickets/detail' || !(${bouton(cible)}))`;
     const etats = [];
     for (const x of [u, u2]) {
       await x.devant();
-      await pause(800);
+      await x.attendre(issue, 15000);
+      await prete(x.o);
       etats.push({ x, chemin: await x.chemin(), message: await x.evaluer("[...document.querySelectorAll('.zone-messages > *')].map((e) => e.textContent.trim()).join(' ')") });
     }
     const refuse = etats.find((e) => e.message.includes(MESSAGE_CONFLIT));
@@ -220,15 +223,13 @@ export async function jouerTF(ctx, port) {
 
   await jouer(ctx, 'TF-14', 'Intervention et résolution', async () => {
     await u.aller(`/app/tickets/detail?ref=${ref(35)}`);
-    await u.evaluer("document.querySelector('[data-onglet=interventions]').click()");
-    await pause(300);
+    await u.ouvrirOnglet('interventions');
     await u.remplir('form[data-formulaire-intervention]', { type: 'SUR_SITE', dateDebut: await saisieTunis(u, -40), dureeMin: '30', compteRendu: 'Bourrage retiré, rouleaux d’entraînement remplacés.' });
     await u.envoyer('form[data-formulaire-intervention]');
     const solution = 'Rouleaux d’entraînement remplacés ; impression recto verso vérifiée sans bourrage.';
     await u.agir(ref(35), 'resoudre', { solution });
     const t = await u.ticket(ref(35));
-    await u.evaluer("document.querySelector('[data-onglet=interventions]').click()");
-    await pause(300);
+    await u.ouvrirOnglet('interventions');
     const texteTech = await u.texte();
     await u.connecter('dem1');
     await u.aller(`/app/tickets/detail?ref=${ref(35)}`);
@@ -426,7 +427,6 @@ export async function jouerTF(ctx, port) {
     await u.remplir('form[data-formulaire-declaration]', { titre: 'Déclaration pendant la panne', description: 'Cette déclaration ne doit laisser aucune trace.', categorieId: 'Matériel', impact: 'FAIBLE', urgence: 'FAIBLE' });
     await u.demonstration("definirPanne('serveur', true)");
     const etat = await u.envoyer('form[data-formulaire-declaration]', { versFiche: false });
-    await pause(500);
     const message = await u.evaluer("[...document.querySelectorAll('.zone-messages [role=alert], [data-resume-erreurs]')].map((e) => e.textContent.trim()).filter(Boolean).join(' ')");
     const titre = await u.evaluer("document.querySelector('[name=titre]').value");
     await u.demonstration("definirPanne('serveur', false)");

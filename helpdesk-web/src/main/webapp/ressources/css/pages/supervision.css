@@ -56,8 +56,14 @@
 
 .supervision-avertissement[hidden],
 .supervision-indisponible[hidden],
+.supervision-masquee[hidden],
 .supervision-corps[hidden] {
   display: none;
+}
+
+/* Fonction complémentaire masquée (DF-41), comme les rapports. */
+.supervision-masquee p {
+  margin: 0 0 var(--espace-3);
 }
 
 .supervision-indisponible {

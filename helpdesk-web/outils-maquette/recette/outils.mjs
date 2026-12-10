@@ -4,10 +4,10 @@
 // lisent le magasin que pour vérifier le résultat (jamais pour agir).
 
 import path from 'node:path';
-import { Onglet, pause } from '../audit/navigateur.mjs';
-import { prete } from '../audit/parcours.mjs';
+import { Onglet } from '../audit/navigateur.mjs';
+import { PAGE_DEMARREE, prete } from '../audit/parcours.mjs';
 
-export { pause, prete };
+export { prete };
 
 export const MOT_DE_PASSE = 'Demo2026';
 export const COMPTES = Object.freeze({
@@ -85,6 +85,18 @@ export class Utilisateur {
     return this.o.attendre(expression, delai);
   }
 
+  /** Ouvre un onglet de la fiche et attend son panneau affiché. */
+  async ouvrirOnglet(nom) {
+    await this.o.evaluer(`document.querySelector('[data-onglet=${nom}]').click()`);
+    await this.o.attendre(`(() => { const t = document.querySelector('[data-onglet=${nom}]'); const p = document.getElementById(t?.getAttribute('aria-controls')); return t?.getAttribute('aria-selected') === 'true' && Boolean(p) && !p.hidden; })()`, 5000);
+    await this.o.rendu();
+  }
+
+  /** Fin du rendu en cours (polices, deux images). */
+  rendu() {
+    return this.o.rendu();
+  }
+
   chemin() {
     return this.o.evaluer('location.pathname + location.search');
   }
@@ -92,14 +104,17 @@ export class Utilisateur {
   /** Se connecte par la page de connexion ; vrai si l'accueil s'affiche. */
   async connecter(compte, motDePasse = MOT_DE_PASSE) {
     await this.devant();
+    // /deconnexion ferme la session puis renvoie vers /connexion (location.replace).
     await this.o.aller(this.url('/deconnexion'));
-    await pause(300);
+    await this.o.attendre("location.pathname === '/connexion'", 10000);
     await this.o.aller(this.url('/connexion'));
-    await this.o.attendre('document.body.dataset.etatSession !== undefined && Boolean(document.querySelector("form [name=email]"))');
-    await pause(300);
+    // Contrôleur de la connexion démarré : son envoi est intercepté.
+    await this.o.attendre(`(${PAGE_DEMARREE}) && Boolean(document.querySelector("form [name=email]"))`, 10000);
     await this.remplir('form', { email: COMPTES[compte] ?? compte, motDePasse });
     await this.o.evaluer("document.querySelector('form').requestSubmit()");
-    const ok = await this.o.attendre("location.pathname === '/app/accueil'", 8000);
+    // Issue de la connexion : l'accueil, ou un refus affiché sur la page.
+    await this.o.attendre(`location.pathname === '/app/accueil' || [...document.querySelectorAll('.zone-messages [role=alert], [data-erreur-connexion], .message-erreur, .champ-erreur:not([hidden])')].some((e) => e.textContent.trim())`, 15000);
+    const ok = await this.o.evaluer("location.pathname === '/app/accueil'");
     if (ok) await prete(this.o);
     return ok;
   }
@@ -166,11 +181,11 @@ export class Utilisateur {
   async agir(reference, action, champs = {}) {
     await this.aller(`/app/tickets/action?ref=${encodeURIComponent(reference)}&action=${action}`);
     const formulaire = `form[data-formulaire="${action}"]`;
-    if (!(await this.o.attendre(`Boolean(document.querySelector('${formulaire}:not([hidden])'))`, 5000))) {
+    if (!(await this.o.attendre(`Boolean(document.querySelector('${formulaire}:not([hidden])'))`, 15000))) {
       return { chemin: await this.chemin(), erreurs: ['formulaire non affiché'], message: null };
     }
     if (action === 'affecter' && champs.technicienId) {
-      await this.o.attendre(`Boolean(document.querySelector('${formulaire} [name=technicienId][value="${champs.technicienId}"]'))`, 5000);
+      await this.o.attendre(`Boolean(document.querySelector('${formulaire} [name=technicienId][value="${champs.technicienId}"]'))`, 15000);
     }
     if (Object.keys(champs).length) await this.remplir(formulaire, champs);
     return this.envoyer(formulaire);
@@ -181,9 +196,9 @@ export class Utilisateur {
     await this.devant();
     const avant = await this.chemin();
     await this.o.evaluer(`document.querySelector('${formulaire}').requestSubmit()`);
-    await this.o.attendre(`(location.pathname + location.search) !== ${JSON.stringify(avant)} || [...document.querySelectorAll('.champ-erreur:not([hidden]), [data-resume-erreurs]:not([hidden]), .zone-messages [role=alert]')].some((e) => e.textContent.trim())`, 8000);
-    await pause(200);
+    await this.o.attendre(`(location.pathname + location.search) !== ${JSON.stringify(avant)} || [...document.querySelectorAll('.champ-erreur:not([hidden]), [data-resume-erreurs]:not([hidden]), .zone-messages [role=alert]')].some((e) => e.textContent.trim())`, 15000);
     if (versFiche) await prete(this.o);
+    else await this.o.rendu();
     return this.etatPage();
   }
 
@@ -221,12 +236,13 @@ export class Utilisateur {
    * Ouvre une page d'action PG-06 et attend son issue : redirection (403, 404,
    * connexion), formulaire ou raison affichés. La page appelle le service avant
    * de rediriger (latence de 150 à 400 ms) : lire l'adresse plus tôt est une course.
+   * Attente d'un état observable, sans durée fixe : sous charge, la page peut
+   * mettre plusieurs secondes (ERG-06, étape 18).
    * @returns {Promise<string>} chemin final
    */
   async ouvrirAction(adresse) {
     await this.aller(adresse);
-    await this.o.attendre("location.pathname !== '/app/tickets/action' || Boolean(document.querySelector('form[data-formulaire]:not([hidden]), [data-raison]:not([hidden]), [data-indisponible]:not([hidden])'))", 6000);
-    await pause(200);
+    await this.o.attendre("location.pathname !== '/app/tickets/action' || Boolean(document.querySelector('form[data-formulaire]:not([hidden]), [data-raison]:not([hidden]), [data-indisponible]:not([hidden]), [data-masquee]:not([hidden])'))", 20000);
     return this.chemin();
   }
 
@@ -244,7 +260,7 @@ export class Utilisateur {
 
   async capture(nom, { pleinePage = true } = {}) {
     await this.devant();
-    await pause(150);
+    await this.o.rendu();
     await this.o.capture(path.join(this.ctx.captures, `${nom}.png`), { pleinePage });
   }
 

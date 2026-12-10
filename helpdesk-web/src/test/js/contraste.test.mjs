@@ -156,13 +156,3 @@ for (const [nomTheme, jetons] of Object.entries(THEMES)) {
     assert.deepEqual(echecs, []);
   });
 }
-
-// Utilisé par le compte rendu : tableau des rapports si CONTRASTES=1.
-if (process.env.CONTRASTES === '1') {
-  for (const [nomTheme, jetons] of Object.entries(THEMES)) {
-    for (const [texte, fond] of PAIRES) {
-      const rapport = rapportContraste(resoudre(`var(${texte})`, jetons), resoudre(`var(${fond})`, jetons));
-      console.log(`${nomTheme}\t${texte}\t${fond}\t${rapport.toFixed(2)}`);
-    }
-  }
-}

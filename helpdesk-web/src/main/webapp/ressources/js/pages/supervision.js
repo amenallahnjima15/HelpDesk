@@ -225,6 +225,21 @@ function afficherIndisponible() {
   });
 }
 
+/**
+ * File complémentaire ouverte en entier par son adresse, réglage C décoché
+ * (DF-41) : le titre de la file, la phrase et le lien de retour à la
+ * supervision ; tout le reste est retiré de la page.
+ */
+function rendreMasquee(vue) {
+  const titre = $('.supervision-titres h1');
+  titre.textContent = vue.file.titre;
+  document.title = `${vue.file.titre} — HelpDesk SLA`;
+  for (const selecteur of ['[data-calcul]', '[data-filtre]', '[data-equipe-inconnue]', '[data-indisponible]', '[data-corps]']) $(selecteur)?.remove();
+  const bloc = $('[data-masquee]');
+  $('[data-lien-masquee]', bloc).href = vue.adresseRetour;
+  bloc.hidden = false;
+}
+
 /** Contenu écrit après le chargement : l'ancre de l'adresse est rejointe une fois rendu. */
 function rejoindreAncre() {
   const id = decodeURIComponent(location.hash.slice(1));
@@ -241,6 +256,7 @@ export async function demarrer() {
   const utilisateur = { id: courante.compte.id };
   const filtres = lireFiltres(location.search);
   let dernier = null;
+  let masquee = false;
   let enCours = null;
   let aRefaire = false;
 
@@ -253,6 +269,12 @@ export async function demarrer() {
       try {
         if (automatique && !verifierSessionSansActivite()) return; // redirection vers /connexion
         const vue = await tableauSupervision(utilisateur, filtres);
+        if (vue.masquee) {
+          masquee = true;
+          rendreMasquee(vue);
+          return;
+        }
+        $('[data-masquee]')?.remove();
         dernier = vue;
         afficher(vue);
       } catch (erreur) {
@@ -282,6 +304,8 @@ export async function demarrer() {
   });
 
   await calculer({ automatique: false });
+  // DF-41 : page réduite, rien à recalculer ; la page normale revient au rechargement.
+  if (masquee) return;
   rejoindreAncre();
 
   setInterval(rafraichir, PERIODE_RAFRAICHISSEMENT_MS);

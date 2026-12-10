@@ -1,7 +1,7 @@
 // tickets-nouveau.js — contrôleur de PG-04 : déclaration d'un ticket (CU-02).
 //
 // La vue (tickets/nouveau.html) porte le formulaire et ses modèles ; ce
-// contrôleur joue le rôle de TicketNouveauServlet et du rendu JSP : il
+// contrôleur joue le rôle de TicketCreationServlet et du rendu JSP : il
 // demande au service les données du formulaire (un appel), intercepte le
 // POST, puis n'écrit que des valeurs, par textContent ou par attribut
 // (ENF-SEC-05, TF-27). Décision DF-31 :

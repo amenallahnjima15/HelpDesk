@@ -9,10 +9,27 @@ exigences E1 à E12 de l'enseignante. L'architecte du projet fournit un
 prompt par étape, avec les règles du cahier utiles à cette étape. Ne
 devine jamais une règle métier : demande.
 
-## Phase actuelle : maquette du frontend
+## Phase actuelle : maquette du frontend terminée
 Maquette fonctionnelle en HTML, CSS et JavaScript (modules ES), sans
 bibliothèque. Elle deviendra la couche de vues JSP de l'application A
 (helpdesk-web). Données fictives ; services simulés dans le navigateur.
+
+État final (étape 18, tag maquette-frontend-1.0) : les quatorze pages du
+9.2 sont réalisées, la recette (npm run recette) finit à 0 KO, le code est
+nettoyé (DF-40). La maquette ne reçoit plus de fonction nouvelle sans
+décision de l'architecte ; seules les corrections de défauts sont admises.
+L'intégration Java/JEE suit docs/transposition-jsp.md (pages, servlets,
+objets de vue, services, sort de chaque fichier, ordre des lots, écarts).
+
+Documents :
+- README.md, section « Maquette frontend » : installation, lancement,
+  commandes, comptes, panneau de démonstration, limites (ENF-MNT-06) ;
+- docs/transposition-jsp.md : guide de transposition vers Servlets, JSP,
+  JSTL, JPA et PostgreSQL (cohérence vérifiée par transposition.test.mjs) ;
+- helpdesk-web/outils-maquette/recette/guide-demonstration.md : liste de
+  contrôle et déroulé minute par minute de la soutenance ;
+- outils-maquette/recette/ : matrice-tests.md, tracabilite.md (décisions
+  DF-44), scenarios.md.
 
 ## Règles permanentes
 1. Référence : le cahier des charges et les exigences de l'enseignante
@@ -70,7 +87,12 @@ postman.
 ## Commandes (depuis helpdesk-web)
 - npm run dev : serveur local sur http://localhost:5173
 - npm test : tests unitaires
-- npm run verifier : vérifie routes, ressources et inclusions
+- npm run verifier : vérifie routes, ressources et inclusions, l'absence
+  de cycle d'import, et dans les sources (outils-maquette/controles-source.mjs,
+  DF-40) l'absence de reste de travail (marqueurs de tâche, console log ou
+  debug, instruction d'arrêt du débogueur ; seul le journal console.error de
+  la page 500 est admis) et de toute adresse http ou https externe dans les
+  vues, styles et scripts, avec le fichier et la ligne
 - npm run audit : audit du responsive et de l'accessibilité dans Chrome sans
   tête (outils-maquette/audit-navigateur.mjs, DF-38). Démarre le serveur s'il
   ne tourne pas, profil jetable target/profil-navigateur supprimé à la fin,
