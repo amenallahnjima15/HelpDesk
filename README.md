@@ -55,6 +55,7 @@ sur un clone propre du dépôt. Le guide de transposition vers Servlets et
 JSP est [docs/transposition-jsp.md](docs/transposition-jsp.md) ; le guide
 de démonstration est
 [helpdesk-web/outils-maquette/recette/guide-demonstration.md](helpdesk-web/outils-maquette/recette/guide-demonstration.md).
+Pour lancer la maquette et tester chaque rôle pas à pas : [GUIDE_LANCEMENT_ET_TEST.md](GUIDE_LANCEMENT_ET_TEST.md).
 
 ### Prérequis
 
