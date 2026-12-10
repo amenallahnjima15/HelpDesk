@@ -7,13 +7,105 @@
   <link rel="stylesheet" href="/ressources/css/principal.css">
   <script type="module" src="/ressources/js/app.js"></script>
 </head>
+<!--
+  PG-12 — Politiques SLA (EF-ADM-05), décision DF-36. Future
+  admin/politiques-sla.jsp, servie par une servlet qui lit le paramètre action :
+  - liste : /app/admin/politiques-sla, quatre lignes de Critique à Basse ;
+    ni création ni suppression (RG-REF-07) ;
+  - formulaire : ?priorite=<CODE>&action=modifier ; contrôles de RG-SLA-09,
+    messages près des champs.
+  Priorité inconnue -> /erreur/404 ; action inconnue -> la liste.
+  Le rappel de RG-SLA-02 reste visible sur toutes les vues : une politique
+  modifiée ne s'applique qu'aux tickets créés ou requalifiés ensuite.
+-->
 <body data-page="admin-politiques-sla" data-acces="protege">
   <!--#include file="/WEB-INF/vues/commun/entete.html" -->
 
-  <main class="contenu" id="contenu" tabindex="-1">
+  <main class="contenu administration" id="contenu" tabindex="-1">
     <!--#include file="/WEB-INF/vues/commun/messages.html" -->
-    <h1>Politiques SLA</h1>
-    <p class="contenu-a-venir">Cette page arrive à l'étape 14.</p>
+
+    <div class="admin-indisponible" data-indisponible hidden>
+      <div class="message message-erreur" role="alert" data-indisponible-message></div>
+      <button type="button" class="bouton-secondaire" data-reessayer>Réessayer</button>
+    </div>
+
+    <div class="admin" data-page-admin aria-busy="true" hidden>
+      <h1 data-titre>Politiques SLA</h1>
+
+      <!-- RG-SLA-02 : toujours visible. -->
+      <div class="admin-rappel-regle">
+        <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#information"></use></svg>
+        <p>Une politique modifiée ne s'applique qu'aux tickets créés ou requalifiés ensuite : les tickets existants conservent leurs délais.</p>
+      </div>
+
+      <!-- ===== Liste : quatre lignes (RG-REF-07) ===== -->
+      <section class="admin-vue" data-vue-action="liste" hidden>
+        <div class="tableau-cadre admin-cadre">
+          <table class="tableau admin-tableau">
+            <caption class="visuellement-masque">Politiques SLA, de la priorité Critique à la priorité Basse</caption>
+            <thead>
+              <tr>
+                <th scope="col">Priorité</th>
+                <th scope="col" class="tableau-nombre">Prise en charge</th>
+                <th scope="col" class="tableau-nombre">Résolution</th>
+                <th scope="col" class="tableau-nombre">Seuil d'alerte</th>
+                <th scope="col" class="tableau-nombre" data-secondaire>Modifiée le</th>
+                <th scope="col"><span class="visuellement-masque">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody data-lignes></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== Formulaire d'une priorité (RG-SLA-09) ===== -->
+      <section class="admin-vue admin-etroite" data-vue-action="formulaire" hidden>
+        <div class="resume-erreurs" role="alert" tabindex="-1" aria-labelledby="politique-resume-titre" data-resume-erreurs hidden>
+          <h2 class="resume-erreurs-titre" id="politique-resume-titre" data-resume-titre></h2>
+          <ul class="resume-erreurs-liste" data-resume-liste></ul>
+        </div>
+        <form class="admin-formulaire" method="post" action="/app/admin/politiques-sla" novalidate data-formulaire>
+          <p class="admin-contraintes">Prise en charge strictement positive ; résolution supérieure à la prise en charge ; seuil d'alerte de 50 à 95&nbsp;% ; les délais ne décroissent pas de Critique à Basse.</p>
+          <div class="champ" data-bloc="delaiPriseEnChargeMin" data-libelle-erreur="Délai de prise en charge">
+            <label for="politique-pec">Délai de prise en charge, en minutes <span class="champ-obligatoire">obligatoire</span></label>
+            <p class="champ-aide" id="politique-pec-aide">Actuellement <span data-champ="pecActuel"></span>.</p>
+            <input class="champ-controle admin-champ-court chiffres" type="number" min="1" step="1" inputmode="numeric" id="politique-pec" name="delaiPriseEnChargeMin" aria-describedby="politique-pec-aide politique-pec-erreur">
+            <p class="champ-erreur" id="politique-pec-erreur" data-erreur-champ="delaiPriseEnChargeMin" hidden></p>
+          </div>
+          <div class="champ" data-bloc="delaiResolutionMin" data-libelle-erreur="Délai de résolution">
+            <label for="politique-resolution">Délai de résolution, en minutes <span class="champ-obligatoire">obligatoire</span></label>
+            <p class="champ-aide" id="politique-resolution-aide">Actuellement <span data-champ="resolutionActuel"></span>.</p>
+            <input class="champ-controle admin-champ-court chiffres" type="number" min="1" step="1" inputmode="numeric" id="politique-resolution" name="delaiResolutionMin" aria-describedby="politique-resolution-aide politique-resolution-erreur">
+            <p class="champ-erreur" id="politique-resolution-erreur" data-erreur-champ="delaiResolutionMin" hidden></p>
+          </div>
+          <div class="champ" data-bloc="seuilAlertePct" data-libelle-erreur="Seuil d'alerte">
+            <label for="politique-seuil">Seuil d'alerte, en pourcentage <span class="champ-obligatoire">obligatoire</span></label>
+            <p class="champ-aide" id="politique-seuil-aide">Part du délai de résolution consommée à partir de laquelle le ticket est « à risque ». Actuellement <span data-champ="seuilActuel"></span>.</p>
+            <input class="champ-controle admin-champ-court chiffres" type="number" min="50" max="95" step="1" inputmode="numeric" id="politique-seuil" name="seuilAlertePct" aria-describedby="politique-seuil-aide politique-seuil-erreur">
+            <p class="champ-erreur" id="politique-seuil-erreur" data-erreur-champ="seuilAlertePct" hidden></p>
+          </div>
+          <div class="formulaire-actions">
+            <button type="submit" class="bouton-principal" data-envoi>Enregistrer</button>
+            <a class="bouton-discret" href="/app/admin/politiques-sla">Renoncer</a>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <template data-modele="ligne">
+      <tr>
+        <th scope="row" data-emplacement="priorite"></th>
+        <td class="tableau-nombre" data-libelle="Prise en charge :"><span class="admin-minutes" data-champ="pecMin"></span><span class="admin-heures" data-champ="pecHeures"></span></td>
+        <td class="tableau-nombre" data-libelle="Résolution :"><span class="admin-minutes" data-champ="resolutionMin"></span><span class="admin-heures" data-champ="resolutionHeures"></span></td>
+        <td class="tableau-nombre" data-libelle="Seuil d'alerte :" data-champ="seuil"></td>
+        <td class="tableau-nombre" data-secondaire data-champ="modification"></td>
+        <td class="admin-actions"><a class="bouton-discret bouton-compact" data-modifier>Modifier<span class="visuellement-masque"> : politique <span data-champ="nom"></span></span></a></td>
+      </tr>
+    </template>
+
+    <template data-modele="erreur">
+      <li><a data-champ="lien"></a></li>
+    </template>
   </main>
 
   <!--#include file="/WEB-INF/vues/commun/pied.html" -->

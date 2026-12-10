@@ -1,0 +1,359 @@
+/*
+ * administration.css — PG-09 à PG-12, administration (étape 14, décision DF-36).
+ * Direction DF-05 :
+ * - pages sobres : un tableau, « Créer » au-dessus, « Modifier » par ligne et
+ *   un menu pour les autres actions ;
+ * - état en pastille à contour (« Actif », « Inactif »), sans couleur ;
+ * - confirmations et formulaires dans une colonne étroite : ce qui va se
+ *   passer, puis l'action et « Renoncer » ;
+ * - refus dans un encart à l'encre qui dit ce qui bloque et comment le lever ;
+ * - politiques : délais en minutes et en heures, rappel de RG-SLA-02 visible ;
+ * - cibles de 44 px au moins (--espace-7 moins --espace-1) ; grille de 4 px ;
+ *   jetons seulement ; sous 768 px, colonnes secondaires masquées et tableau
+ *   dans son propre cadre (ENF-RSP-02), jamais la page.
+ */
+
+.administration {
+  min-width: 0;
+}
+
+.admin,
+.admin-vue,
+.admin-contenu {
+  display: grid;
+  gap: var(--espace-5);
+  min-width: 0;
+}
+
+.admin[hidden],
+.admin-vue[hidden],
+.admin-contenu[hidden],
+.admin-masquee[hidden],
+.admin-indisponible[hidden],
+.admin-refus[hidden],
+.admin-refus ul[hidden],
+.admin-consequence[hidden],
+.admin-formulaire .champ[hidden] {
+  display: none;
+}
+
+.admin h1 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Colonne étroite : formulaires, confirmations (9.1). */
+.admin-etroite {
+  width: 100%;
+  max-width: calc(var(--espace-4) * 40);
+}
+
+.admin-masquee p,
+.admin-consequence p,
+.admin-refus p,
+.admin-rappel p,
+.admin-rappel-regle p {
+  margin: 0;
+}
+
+.admin-masquee {
+  display: grid;
+  gap: var(--espace-3);
+}
+
+.admin-indisponible {
+  display: grid;
+  justify-items: start;
+  gap: var(--espace-3);
+}
+
+/* ---------- Liste ---------- */
+
+.admin-barre {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-3);
+}
+
+.admin-filtres {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--espace-3);
+}
+
+.admin-filtres .champ {
+  min-width: calc(var(--espace-7) * 4);
+}
+
+.admin-resume {
+  margin: 0;
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+}
+
+.admin-tableau td,
+.admin-tableau th[scope="row"] {
+  min-height: calc(var(--espace-7) - var(--espace-1));
+}
+
+.admin-tableau th[scope="row"] {
+  font-weight: var(--graisse-normale);
+  text-align: left;
+}
+
+.admin-nom {
+  font-weight: var(--graisse-forte);
+}
+
+.admin-adresse {
+  overflow-wrap: anywhere;
+}
+
+.admin-actions {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.admin-actions-ligne {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--espace-1);
+}
+
+/* Cibles de 44 px : boutons, liens d'action, filtres, menu. */
+.administration .bouton-principal,
+.administration .bouton-secondaire,
+.administration .bouton-discret,
+.administration .champ-controle,
+.administration .menu-element {
+  min-height: calc(var(--espace-7) - var(--espace-1));
+}
+
+.administration .bouton-icone {
+  min-width: calc(var(--espace-7) - var(--espace-1));
+}
+
+/* État d'un référentiel : contour, sans couleur. */
+.pastille-etat {
+  color: var(--encre);
+  border-color: var(--ardoise);
+}
+
+/* Menu d'une ligne : placé sous son bouton, hors du cadre qui défile. */
+.menu-liste-fixe {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: auto;
+}
+
+/* Politiques : minutes, puis la durée lisible en dessous. */
+.admin-minutes,
+.admin-heures {
+  display: block;
+}
+
+.admin-heures {
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+}
+
+/* ---------- Formulaires ---------- */
+
+.admin-formulaire {
+  display: grid;
+  gap: var(--espace-5);
+  min-width: 0;
+}
+
+.admin-formulaire .champ {
+  max-width: none;
+}
+
+.admin-champ-court {
+  max-width: calc(var(--espace-7) * 4);
+}
+
+.admin-choix {
+  gap: var(--espace-2) var(--espace-5);
+}
+
+.admin-choix .choix-natif {
+  min-height: calc(var(--espace-7) - var(--espace-1));
+}
+
+.admin-formulaire .bloc-en-erreur .champ-controle {
+  border-width: 2px;
+  border-color: var(--erreur);
+}
+
+.admin-contraintes {
+  margin: 0;
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+}
+
+/* ---------- Rappels, conséquence, refus ---------- */
+
+.admin-rappel {
+  display: grid;
+  gap: var(--espace-1);
+  padding: var(--espace-4);
+  background-color: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-panneau);
+}
+
+.admin-rappel-titre {
+  font-size: var(--taille-sous-titre);
+  font-weight: var(--graisse-forte);
+  line-height: var(--interligne-titre);
+  overflow-wrap: anywhere;
+}
+
+.admin-rappel-detail {
+  color: var(--ardoise);
+  overflow-wrap: anywhere;
+}
+
+.admin-consequence,
+.admin-refus,
+.admin-rappel-regle {
+  display: grid;
+  gap: var(--espace-2);
+  padding: var(--espace-4);
+  background-color: var(--surface);
+  border: 1px solid var(--trait);
+  border-left: var(--espace-1) solid var(--encre);
+  border-radius: var(--rayon-controle);
+}
+
+.admin-consequence p:first-child,
+.admin-refus > p {
+  font-weight: var(--graisse-forte);
+}
+
+.admin-refus ul {
+  display: grid;
+  gap: var(--espace-1);
+  margin: 0;
+  padding-left: var(--espace-5);
+}
+
+.admin-rappel-regle {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  border-left-color: var(--ardoise);
+}
+
+.admin-rappel-regle .icone {
+  margin-top: var(--espace-1);
+}
+
+.admin-etroite .formulaire-actions {
+  padding-top: var(--espace-2);
+}
+
+.admin .formulaire-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-3);
+}
+
+/* Le bouton « Effacer les filtres » garde son display : hidden doit l'emporter. */
+.admin-filtres [hidden] {
+  display: none;
+}
+
+/* Résumé des erreurs : le lien suit sa puce. */
+.admin .resume-erreurs-liste a {
+  display: inline;
+}
+
+/* Ligne sans menu : place réservée, « Modifier » reste aligné. */
+.admin-actions-vide {
+  display: inline-block;
+  width: calc(var(--espace-7) - var(--espace-1));
+}
+
+/* ---------- Écrans étroits : lignes en cartes (ENF-RSP-01) ---------- */
+
+@media (max-width: 47.99rem) {
+  .admin-filtres .champ {
+    flex: 1 1 calc(var(--espace-7) * 4);
+  }
+
+  .admin-tableau thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .admin-tableau,
+  .admin-tableau tbody {
+    display: block;
+  }
+
+  .admin-tableau tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espace-2) var(--espace-3);
+    padding: var(--espace-3) var(--espace-4);
+    border-bottom: 1px solid var(--trait);
+  }
+
+  .admin-tableau tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .admin-tableau td,
+  .admin-tableau th[scope="row"],
+  .admin-tableau td:first-child,
+  .admin-tableau td:last-child {
+    display: block;
+    min-height: 0;
+    padding: 0;
+    text-align: left;
+    border: 0;
+  }
+
+  .admin-tableau td[data-secondaire] {
+    display: none;
+  }
+
+  .admin-tableau .tableau-ligne-vide td {
+    flex: 1 1 100%;
+  }
+
+  .admin-tableau .admin-actions {
+    width: auto;
+    margin-left: auto;
+  }
+
+  /* Nombres sans en-tête visible : leur libellé les précède. */
+  .admin-tableau td[data-libelle]::before {
+    content: attr(data-libelle) " ";
+    color: var(--ardoise);
+    font-family: var(--police-texte);
+    font-size: var(--taille-note);
+  }
+
+  .admin-tableau .admin-minutes,
+  .admin-tableau .admin-heures {
+    display: inline;
+  }
+
+  .admin-tableau .admin-heures::before {
+    content: " (";
+  }
+
+  .admin-tableau .admin-heures::after {
+    content: ")";
+  }
+}

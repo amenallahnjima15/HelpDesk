@@ -170,6 +170,18 @@ postman.
    jamais directement : elles passent par le client maquette/services/rapports.js
    (accès 2.4, période contrôlée avant tout appel, délai de 3 secondes ->
    « Service de reporting indisponible »), comme le client HTTP de l'application A.
+18. Administration (DF-36) : chaque page de /app/admin garde son adresse du 9.2
+   et lit un paramètre action, comme une servlet : liste /app/admin/<page>
+   (filtres GET) ; ?action=nouveau ; ?id=<id>&action=modifier ;
+   ?id=<id>&action=desactiver (ou activer) pour la confirmation ;
+   /app/admin/utilisateurs?id=<id>&action=mot-de-passe ;
+   /app/admin/politiques-sla?priorite=<CODE>&action=modifier. Identifiant
+   inconnu -> /erreur/404 ; action inconnue -> la liste. Liste, formulaire et
+   confirmation sont dans la même vue, marqués data-vue-action (futurs <c:if>) ;
+   adresses par adresseAdmin (pages/administration.js). Écritures par
+   maquette/services/referentiels.js : administrateur seulement, un seul
+   magasin.modifier, refus VALIDATION, DOUBLON (8.3) ou CONDITION_NON_REMPLIE
+   (avec ce qui bloque). Routes inchangées.
 
 ## Fin de chaque étape
 - Lance npm test et npm run verifier : tout doit passer.

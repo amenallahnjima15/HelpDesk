@@ -7,13 +7,172 @@
   <link rel="stylesheet" href="/ressources/css/principal.css">
   <script type="module" src="/ressources/js/app.js"></script>
 </head>
+<!--
+  PG-10 — Équipes (EF-ADM-03, fonction C), décision DF-36. Future
+  admin/equipes.jsp, servie par une servlet qui lit le paramètre action :
+  - liste : /app/admin/equipes, filtre GET etat (DF-26) ;
+  - formulaire : ?action=nouveau, ?id=<id>&action=modifier ;
+  - confirmation : ?id=<id>&action=desactiver (9.1) ; refus RG-REF-06 en
+    toutes lettres : techniciens actifs, tickets actifs, catégories actives.
+  Identifiant inconnu -> /erreur/404 ; action inconnue -> la liste.
+  Tout le contenu porte data-complementaire (DF-06) ; masqué et ouvert par son
+  adresse : titre, phrase et retour (DF-41). Blocs data-vue-action : futurs
+  <c:if> ; lignes : <template> (futurs <c:forEach>, <c:out>).
+-->
 <body data-page="admin-equipes" data-acces="protege">
   <!--#include file="/WEB-INF/vues/commun/entete.html" -->
 
-  <main class="contenu" id="contenu" tabindex="-1">
+  <main class="contenu administration" id="contenu" tabindex="-1">
     <!--#include file="/WEB-INF/vues/commun/messages.html" -->
-    <h1>Équipes</h1>
-    <p class="contenu-a-venir">Cette page arrive à l'étape 14.</p>
+
+    <div class="admin-indisponible" data-indisponible hidden>
+      <div class="message message-erreur" role="alert" data-indisponible-message></div>
+      <button type="button" class="bouton-secondaire" data-reessayer>Réessayer</button>
+    </div>
+
+    <div class="admin" data-page-admin aria-busy="true" hidden>
+      <h1 data-titre>Équipes</h1>
+
+      <div class="admin-masquee" data-masquee hidden>
+        <p>Cette fonction complémentaire est masquée dans cette démonstration.</p>
+        <p><a class="lien-retour" href="/app/accueil" data-lien-masquee>Retour à l'accueil</a></p>
+      </div>
+
+      <div class="admin-contenu" data-complementaire>
+        <!-- ===== Liste ===== -->
+        <section class="admin-vue" data-vue-action="liste" hidden>
+          <div class="admin-barre">
+            <a class="bouton-principal" href="/app/admin/equipes?action=nouveau">
+              <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#plus"></use></svg>
+              Créer une équipe
+            </a>
+          </div>
+          <form class="admin-filtres" method="get" action="/app/admin/equipes" data-filtres>
+            <div class="champ">
+              <label for="filtre-etat">État</label>
+              <span class="champ-select">
+                <select class="champ-controle" id="filtre-etat" name="etat" data-filtre-etat>
+                  <option value="">Tous les états</option>
+                  <option value="actif">Actives</option>
+                  <option value="inactif">Inactives</option>
+                </select>
+                <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg>
+              </span>
+            </div>
+            <button type="submit" class="bouton-secondaire">Filtrer</button>
+            <a class="bouton-discret" href="/app/admin/equipes" data-effacer hidden>Effacer le filtre</a>
+          </form>
+          <p class="admin-resume chiffres" data-resume></p>
+          <div class="tableau-cadre admin-cadre">
+            <table class="tableau admin-tableau">
+              <caption class="visuellement-masque">Équipes de support</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Nom</th>
+                  <th scope="col">Niveau</th>
+                  <th scope="col" class="tableau-nombre">Techniciens actifs</th>
+                  <th scope="col">État</th>
+                  <th scope="col"><span class="visuellement-masque">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody data-lignes></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ===== Formulaire ===== -->
+        <section class="admin-vue admin-etroite" data-vue-action="formulaire" hidden>
+          <div class="resume-erreurs" role="alert" tabindex="-1" aria-labelledby="equipe-resume-titre" data-resume-erreurs hidden>
+            <h2 class="resume-erreurs-titre" id="equipe-resume-titre" data-resume-titre></h2>
+            <ul class="resume-erreurs-liste" data-resume-liste></ul>
+          </div>
+          <form class="admin-formulaire" method="post" action="/app/admin/equipes" novalidate data-formulaire>
+            <div class="champ" data-bloc="nom" data-libelle-erreur="Nom">
+              <label for="equipe-nom">Nom <span class="champ-obligatoire">obligatoire</span></label>
+              <p class="champ-aide" id="equipe-nom-aide">De 2 à 80 caractères ; deux équipes ne portent pas le même nom.</p>
+              <input class="champ-controle" type="text" id="equipe-nom" name="nom" maxlength="80" autocomplete="off" aria-describedby="equipe-nom-aide equipe-nom-erreur">
+              <p class="champ-erreur" id="equipe-nom-erreur" data-erreur-champ="nom" hidden></p>
+            </div>
+            <div class="champ" data-bloc="description" data-libelle-erreur="Description">
+              <label for="equipe-description">Description <span class="champ-obligatoire">facultative</span></label>
+              <p class="champ-aide" id="equipe-description-aide">Domaine de compétence, en 255 caractères au plus.</p>
+              <textarea class="champ-controle" id="equipe-description" name="description" rows="3" data-compteur-max="255" data-compteur="equipe-description-compteur" aria-describedby="equipe-description-aide equipe-description-compteur equipe-description-erreur"></textarea>
+              <p class="champ-compteur" id="equipe-description-compteur"></p>
+              <p class="champ-erreur" id="equipe-description-erreur" data-erreur-champ="description" hidden></p>
+            </div>
+            <fieldset class="champ-groupe" data-bloc="niveau" data-libelle-erreur="Niveau" aria-describedby="equipe-niveau-erreur">
+              <legend>Niveau <span class="champ-obligatoire">obligatoire</span></legend>
+              <div class="choix-natifs admin-choix">
+                <label class="choix-natif"><input type="radio" id="equipe-niveau-1" name="niveau" value="1"> <span>1 : première ligne</span></label>
+                <label class="choix-natif"><input type="radio" id="equipe-niveau-2" name="niveau" value="2"> <span>2 : expertise</span></label>
+              </div>
+              <p class="champ-erreur" id="equipe-niveau-erreur" data-erreur-champ="niveau" hidden></p>
+            </fieldset>
+            <div class="formulaire-actions">
+              <button type="submit" class="bouton-principal" data-envoi>Enregistrer</button>
+              <a class="bouton-discret" href="/app/admin/equipes">Renoncer</a>
+            </div>
+          </form>
+        </section>
+
+        <!-- ===== Confirmation de la désactivation (9.1) ===== -->
+        <section class="admin-vue admin-etroite" data-vue-action="confirmation" hidden>
+          <div class="admin-rappel">
+            <p class="admin-rappel-titre" data-champ="nom"></p>
+            <p class="admin-rappel-detail" data-champ="detail"></p>
+          </div>
+          <!-- Refus (RG-REF-06) : une ligne par motif, avec la façon de le lever. -->
+          <div class="admin-refus" role="alert" tabindex="-1" data-refus hidden>
+            <p data-champ="refus"></p>
+            <ul data-refus-liste hidden></ul>
+          </div>
+          <div class="admin-consequence" data-consequence="desactiver" hidden>
+            <p>Cette équipe ne sera plus proposée pour les techniciens, les catégories ni les transferts.</p>
+            <p>Les tickets qu'elle a traités et leur historique sont conservés.</p>
+          </div>
+          <form class="admin-formulaire" method="post" action="/app/admin/equipes" novalidate data-formulaire-confirmation>
+            <div class="formulaire-actions">
+              <button type="submit" class="bouton-principal" data-envoi>Désactiver</button>
+              <a class="bouton-discret" href="/app/admin/equipes" data-renoncer>Renoncer</a>
+            </div>
+          </form>
+        </section>
+      </div>
+    </div>
+
+    <template data-modele="ligne">
+      <tr>
+        <td class="admin-nom" data-champ="nom"></td>
+        <td data-champ="niveau"></td>
+        <td class="tableau-nombre" data-libelle="Techniciens actifs :" data-champ="techniciens"></td>
+        <td data-emplacement="etat"></td>
+        <td class="admin-actions" data-emplacement="actions"></td>
+      </tr>
+    </template>
+
+    <template data-modele="actions">
+      <div class="admin-actions-ligne">
+        <a class="bouton-discret bouton-compact" data-modifier>Modifier<span class="visuellement-masque"> : <span data-champ="nom"></span></span></a>
+        <div class="menu" data-menu>
+          <button type="button" class="bouton-discret bouton-compact bouton-icone" aria-haspopup="menu" aria-expanded="false">
+            <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#plus-d-actions"></use></svg>
+          </button>
+          <ul class="menu-liste" role="menu" hidden></ul>
+        </div>
+      </div>
+    </template>
+
+    <template data-modele="menu-element">
+      <li role="none"><button type="button" class="menu-element" role="menuitem" tabindex="-1"></button></li>
+    </template>
+
+    <template data-modele="ligne-vide">
+      <tr class="tableau-ligne-vide"><td colspan="5">Aucune équipe ne correspond à ce filtre.</td></tr>
+    </template>
+
+    <template data-modele="erreur">
+      <li><a data-champ="lien"></a></li>
+    </template>
   </main>
 
   <!--#include file="/WEB-INF/vues/commun/pied.html" -->

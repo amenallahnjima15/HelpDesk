@@ -68,7 +68,7 @@ async function valeurIndependante(env, utilisateur, adresse) {
   if (chemin === ADRESSE_LISTE) return (await env.tickets.rechercher(utilisateur, filtresDeListe(adresse))).total;
   if (adresse === ADRESSE_ESCALADES) return (await env.supervision.ticketsEscalades(utilisateur)).length;
   const p = Object.fromEntries(new URLSearchParams(requete));
-  if (chemin === '/app/admin/utilisateurs') return (await env.referentiels.listerUtilisateurs(utilisateur, p)).length;
+  if (chemin === '/app/admin/utilisateurs') return (await env.referentiels.listerUtilisateurs(utilisateur, p)).total;
   if (chemin === '/app/admin/equipes') return (await env.referentiels.listerEquipes(utilisateur, p)).length;
   if (chemin === '/app/admin/categories') return (await env.referentiels.listerCategories(utilisateur, p)).length;
   throw new Error(`adresse non prévue : ${adresse}`);

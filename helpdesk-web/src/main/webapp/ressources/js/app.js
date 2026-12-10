@@ -29,6 +29,10 @@ const CONTROLEURS = {
   'tickets-action': './pages/tickets-action.js',
   supervision: './pages/supervision.js',
   rapports: './pages/rapports.js',
+  'admin-utilisateurs': './pages/admin-utilisateurs.js',
+  'admin-equipes': './pages/admin-equipes.js',
+  'admin-categories': './pages/admin-categories.js',
+  'admin-politiques-sla': './pages/admin-politiques-sla.js',
   deconnexion: './pages/deconnexion.js',
   erreur: './pages/erreur.js',
 };

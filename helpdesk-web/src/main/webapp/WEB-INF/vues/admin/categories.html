@@ -7,13 +7,194 @@
   <link rel="stylesheet" href="/ressources/css/principal.css">
   <script type="module" src="/ressources/js/app.js"></script>
 </head>
+<!--
+  PG-11 — Catégories (EF-ADM-04, fonction C), décision DF-36. Future
+  admin/categories.jsp, servie par une servlet qui lit le paramètre action :
+  - liste : /app/admin/categories, filtre GET etat (DF-26), nombre de tickets (Q15) ;
+  - formulaire : ?action=nouveau, ?id=<id>&action=modifier ; champs et règles
+    de la ressource REST du 8.3, mêmes messages (VALIDATION, DOUBLON) : la page
+    et l'API appellent le même service ; type figé dès qu'un ticket l'utilise
+    (RG-REF-05) ;
+  - confirmation : ?id=<id>&action=desactiver (9.1).
+  Identifiant inconnu -> /erreur/404 ; action inconnue -> la liste.
+  Tout le contenu porte data-complementaire (DF-06, DF-41).
+-->
 <body data-page="admin-categories" data-acces="protege">
   <!--#include file="/WEB-INF/vues/commun/entete.html" -->
 
-  <main class="contenu" id="contenu" tabindex="-1">
+  <main class="contenu administration" id="contenu" tabindex="-1">
     <!--#include file="/WEB-INF/vues/commun/messages.html" -->
-    <h1>Catégories</h1>
-    <p class="contenu-a-venir">Cette page arrive à l'étape 14.</p>
+
+    <div class="admin-indisponible" data-indisponible hidden>
+      <div class="message message-erreur" role="alert" data-indisponible-message></div>
+      <button type="button" class="bouton-secondaire" data-reessayer>Réessayer</button>
+    </div>
+
+    <div class="admin" data-page-admin aria-busy="true" hidden>
+      <h1 data-titre>Catégories</h1>
+
+      <div class="admin-masquee" data-masquee hidden>
+        <p>Cette fonction complémentaire est masquée dans cette démonstration.</p>
+        <p><a class="lien-retour" href="/app/accueil" data-lien-masquee>Retour à l'accueil</a></p>
+      </div>
+
+      <div class="admin-contenu" data-complementaire>
+        <!-- ===== Liste ===== -->
+        <section class="admin-vue" data-vue-action="liste" hidden>
+          <div class="admin-barre">
+            <a class="bouton-principal" href="/app/admin/categories?action=nouveau">
+              <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#plus"></use></svg>
+              Créer une catégorie
+            </a>
+          </div>
+          <form class="admin-filtres" method="get" action="/app/admin/categories" data-filtres>
+            <div class="champ">
+              <label for="filtre-etat">État</label>
+              <span class="champ-select">
+                <select class="champ-controle" id="filtre-etat" name="etat" data-filtre-etat>
+                  <option value="">Tous les états</option>
+                  <option value="actif">Actives</option>
+                  <option value="inactif">Inactives</option>
+                </select>
+                <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg>
+              </span>
+            </div>
+            <button type="submit" class="bouton-secondaire">Filtrer</button>
+            <a class="bouton-discret" href="/app/admin/categories" data-effacer hidden>Effacer le filtre</a>
+          </form>
+          <p class="admin-resume chiffres" data-resume></p>
+          <div class="tableau-cadre admin-cadre">
+            <table class="tableau admin-tableau">
+              <caption class="visuellement-masque">Catégories de tickets, par type puis par nom</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Nom</th>
+                  <th scope="col">Type</th>
+                  <th scope="col" data-secondaire>Équipe par défaut</th>
+                  <th scope="col">État</th>
+                  <th scope="col" class="tableau-nombre">Tickets</th>
+                  <th scope="col"><span class="visuellement-masque">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody data-lignes></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ===== Formulaire (8.3) ===== -->
+        <section class="admin-vue admin-etroite" data-vue-action="formulaire" hidden>
+          <div class="resume-erreurs" role="alert" tabindex="-1" aria-labelledby="categorie-resume-titre" data-resume-erreurs hidden>
+            <h2 class="resume-erreurs-titre" id="categorie-resume-titre" data-resume-titre></h2>
+            <ul class="resume-erreurs-liste" data-resume-liste></ul>
+          </div>
+          <form class="admin-formulaire" method="post" action="/app/admin/categories" novalidate data-formulaire>
+            <div class="champ" data-bloc="nom" data-libelle-erreur="Nom">
+              <label for="categorie-nom">Nom <span class="champ-obligatoire">obligatoire</span></label>
+              <p class="champ-aide" id="categorie-nom-aide">De 2 à 80 caractères ; deux catégories ne portent pas le même nom.</p>
+              <input class="champ-controle" type="text" id="categorie-nom" name="nom" maxlength="80" autocomplete="off" aria-describedby="categorie-nom-aide categorie-nom-erreur">
+              <p class="champ-erreur" id="categorie-nom-erreur" data-erreur-champ="nom" hidden></p>
+            </div>
+            <div class="champ" data-bloc="description" data-libelle-erreur="Description">
+              <label for="categorie-description">Description <span class="champ-obligatoire">facultative</span></label>
+              <p class="champ-aide" id="categorie-description-aide">Aide au choix pour le demandeur, en 255 caractères au plus.</p>
+              <textarea class="champ-controle" id="categorie-description" name="description" rows="3" data-compteur-max="255" data-compteur="categorie-description-compteur" aria-describedby="categorie-description-aide categorie-description-compteur categorie-description-erreur"></textarea>
+              <p class="champ-compteur" id="categorie-description-compteur"></p>
+              <p class="champ-erreur" id="categorie-description-erreur" data-erreur-champ="description" hidden></p>
+            </div>
+            <fieldset class="champ-groupe" data-bloc="type" data-libelle-erreur="Type" aria-describedby="categorie-type-aide categorie-type-erreur">
+              <legend>Type <span class="champ-obligatoire">obligatoire</span></legend>
+              <p class="champ-aide" id="categorie-type-aide" data-aide-type>Le type des tickets de la catégorie (RG-TYP-02).</p>
+              <div class="choix-natifs admin-choix" data-choix-types></div>
+              <p class="champ-erreur" id="categorie-type-erreur" data-erreur-champ="type" hidden></p>
+            </fieldset>
+            <div class="champ" data-bloc="equipeDefautId" data-libelle-erreur="Équipe par défaut">
+              <label for="categorie-equipe">Équipe par défaut <span class="champ-obligatoire">obligatoire</span></label>
+              <p class="champ-aide" id="categorie-equipe-aide">Équipe active qui reçoit les nouveaux tickets de la catégorie.</p>
+              <span class="champ-select">
+                <select class="champ-controle" id="categorie-equipe" name="equipeDefautId" aria-describedby="categorie-equipe-aide categorie-equipe-erreur" data-choix-equipes>
+                  <option value="">Choisissez une équipe</option>
+                </select>
+                <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg>
+              </span>
+              <p class="champ-erreur" id="categorie-equipe-erreur" data-erreur-champ="equipeDefautId" hidden></p>
+            </div>
+            <div class="champ" data-bloc="actif" data-libelle-erreur="Active">
+              <label class="choix-natif" for="categorie-actif">
+                <input type="checkbox" id="categorie-actif" name="actif" aria-describedby="categorie-actif-aide categorie-actif-erreur">
+                <span>Active : proposée à la déclaration</span>
+              </label>
+              <p class="champ-aide" id="categorie-actif-aide">Une catégorie inactive n'est plus proposée ; ses tickets la gardent.</p>
+              <p class="champ-erreur" id="categorie-actif-erreur" data-erreur-champ="actif" hidden></p>
+            </div>
+            <div class="formulaire-actions">
+              <button type="submit" class="bouton-principal" data-envoi>Enregistrer</button>
+              <a class="bouton-discret" href="/app/admin/categories">Renoncer</a>
+            </div>
+          </form>
+        </section>
+
+        <!-- ===== Confirmation de la désactivation (9.1) ===== -->
+        <section class="admin-vue admin-etroite" data-vue-action="confirmation" hidden>
+          <div class="admin-rappel">
+            <p class="admin-rappel-titre" data-champ="nom"></p>
+            <p class="admin-rappel-detail" data-champ="detail"></p>
+          </div>
+          <div class="admin-refus" role="alert" tabindex="-1" data-refus hidden>
+            <p data-champ="refus"></p>
+            <ul data-refus-liste hidden></ul>
+          </div>
+          <div class="admin-consequence">
+            <p>Cette catégorie ne sera plus proposée à la déclaration.</p>
+            <p data-champ="tickets"></p>
+          </div>
+          <form class="admin-formulaire" method="post" action="/app/admin/categories" novalidate data-formulaire-confirmation>
+            <div class="formulaire-actions">
+              <button type="submit" class="bouton-principal" data-envoi>Désactiver</button>
+              <a class="bouton-discret" href="/app/admin/categories">Renoncer</a>
+            </div>
+          </form>
+        </section>
+      </div>
+    </div>
+
+    <template data-modele="ligne">
+      <tr>
+        <td class="admin-nom" data-champ="nom"></td>
+        <td data-emplacement="type"></td>
+        <td data-secondaire data-champ="equipe"></td>
+        <td data-emplacement="etat"></td>
+        <td class="tableau-nombre" data-libelle="Tickets :" data-champ="tickets"></td>
+        <td class="admin-actions" data-emplacement="actions"></td>
+      </tr>
+    </template>
+
+    <template data-modele="type">
+      <label class="choix-natif"><input type="radio" name="type" data-champ="radio"> <span data-champ="libelle"></span></label>
+    </template>
+
+    <template data-modele="actions">
+      <div class="admin-actions-ligne">
+        <a class="bouton-discret bouton-compact" data-modifier>Modifier<span class="visuellement-masque"> : <span data-champ="nom"></span></span></a>
+        <div class="menu" data-menu>
+          <button type="button" class="bouton-discret bouton-compact bouton-icone" aria-haspopup="menu" aria-expanded="false">
+            <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#plus-d-actions"></use></svg>
+          </button>
+          <ul class="menu-liste" role="menu" hidden></ul>
+        </div>
+      </div>
+    </template>
+
+    <template data-modele="menu-element">
+      <li role="none"><button type="button" class="menu-element" role="menuitem" tabindex="-1"></button></li>
+    </template>
+
+    <template data-modele="ligne-vide">
+      <tr class="tableau-ligne-vide"><td colspan="6">Aucune catégorie ne correspond à ce filtre.</td></tr>
+    </template>
+
+    <template data-modele="erreur">
+      <li><a data-champ="lien"></a></li>
+    </template>
   </main>
 
   <!--#include file="/WEB-INF/vues/commun/pied.html" -->

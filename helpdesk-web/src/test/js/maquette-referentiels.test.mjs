@@ -27,7 +27,9 @@ const DEM = { id: 7 };
 
 test('comptes : administrateur seulement, jamais de mot de passe dans la vue (PG-09)', async () => {
   const { referentiels } = environnement();
-  const comptes = await referentiels.listerUtilisateurs(ADMIN);
+  const page = await referentiels.listerUtilisateurs(ADMIN);
+  const comptes = page.lignes;
+  assert.deepEqual([page.page, page.pages, page.total, page.parPage], [1, 1, 10, 20]);
   assert.equal(comptes.length, 10);
   assert.ok(comptes.every((c) => !('motDePasse' in c) && !('motDePasseHash' in c)));
   assert.deepEqual([...new Set(comptes.map((c) => c.role))], ['DEMANDEUR', 'TECHNICIEN', 'RESPONSABLE', 'ADMINISTRATEUR']);

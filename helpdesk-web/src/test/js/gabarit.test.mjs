@@ -52,8 +52,10 @@ test('menu du 9.1 : entrées et ordre exacts pour les quatre rôles, lus dans en
   }
   const toutes = [...ENTETE.matchAll(/<li data-roles="/g)].length;
   assert.equal(toutes, 13, 'treize entrées distinctes, chacune avec data-roles');
-  // PG-08 et EF-RPT-07 sont complémentaires (DF-35 B6) : seule l'entrée « Rapports » est masquable.
-  assert.deepEqual([...ENTETE.matchAll(/<li [^>]*data-complementaire[^>]*><a href="([^"]+)">/g)].map((m) => m[1]), ['/app/rapports']);
+  // Entrées des pages complémentaires, seules masquables : Rapports (PG-08, DF-35 B6),
+  // Équipes (PG-10, EF-ADM-03) et Catégories (PG-11, EF-ADM-04) (DF-36).
+  assert.deepEqual([...ENTETE.matchAll(/<li [^>]*data-complementaire[^>]*><a href="([^"]+)">/g)].map((m) => m[1]),
+    ['/app/rapports', '/app/admin/equipes', '/app/admin/categories']);
 });
 
 test('menu : adresses de chaque entrée ; chaque entrée est permise au rôle qui la voit (garde)', () => {
@@ -174,10 +176,8 @@ test('vues /app/* : contenu masqué jusqu\'à la décision de la garde (data-acc
     '/app/admin/categories': 'Catégories',
     '/app/admin/politiques-sla': 'Politiques SLA',
   };
-  const etapes = {
-    '/app/admin/utilisateurs': 14, '/app/admin/equipes': 14,
-    '/app/admin/categories': 14, '/app/admin/politiques-sla': 14, '/app/profil': 15,
-  };
+  // PG-09 à PG-12 (étape 14) : h1 de la liste, remplacé selon l'action par le contrôleur (DF-36).
+  const etapes = { '/app/profil': 15 };
   for (const route of routes.filter((r) => r.vue)) {
     const html = lire(route.vue);
     const protege = /<body [^>]*data-acces="protege"/.test(html);
@@ -215,6 +215,12 @@ test('vues : chaque champ a son libellé associé (ENF-ACC-01) ; les formulaires
       // Période de PG-08, envoyée en GET (8.5, DF-35 B4).
       if (vue === '/WEB-INF/vues/rapports.html' && /\bdata-periode\b/.test(formulaire[0])) {
         assert.match(formulaire[0], /method="get" action="\/app\/rapports"/, formulaire[0]);
+        continue;
+      }
+      // Filtres des listes d'administration, envoyés en GET (DF-26, DF-36 B2).
+      const admin = vue.match(/^\/WEB-INF\/vues\/admin\/(utilisateurs|equipes|categories)\.html$/);
+      if (admin && /\bdata-filtres\b/.test(formulaire[0])) {
+        assert.match(formulaire[0], new RegExp(`method="get" action="/app/admin/${admin[1]}"`), formulaire[0]);
         continue;
       }
       // Formulaire d'un <dialog> (composants/dialogue.js) : jamais envoyé au serveur.

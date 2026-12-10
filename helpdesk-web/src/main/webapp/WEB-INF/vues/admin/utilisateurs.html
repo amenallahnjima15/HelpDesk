@@ -7,13 +7,264 @@
   <link rel="stylesheet" href="/ressources/css/principal.css">
   <script type="module" src="/ressources/js/app.js"></script>
 </head>
+<!--
+  PG-09 — Utilisateurs (CU-10, EF-ADM-01, EF-ADM-02), décision DF-36. Future
+  admin/utilisateurs.jsp, servie par une servlet qui lit le paramètre action :
+  - liste : /app/admin/utilisateurs, filtres GET role et etat (DF-26), pages de 20 ;
+  - formulaire : ?action=nouveau, ?id=<id>&action=modifier ;
+  - confirmation : ?id=<id>&action=desactiver ou activer (9.1, actions sensibles) ;
+  - réinitialisation du mot de passe : ?id=<id>&action=mot-de-passe (fonction C).
+  Identifiant inconnu -> /erreur/404 ; action inconnue -> la liste.
+  Chaque bloc data-vue-action est un futur <c:if> sur l'action ; les lignes et
+  les options sont des <template> clonés et remplis par textContent (futurs
+  <c:forEach> et <c:out>, ENF-SEC-05). Le mot de passe n'est jamais réaffiché :
+  aucun champ n'est prérempli. Aucune règle ici : contrôles et refus viennent
+  du service des référentiels.
+-->
 <body data-page="admin-utilisateurs" data-acces="protege">
   <!--#include file="/WEB-INF/vues/commun/entete.html" -->
 
-  <main class="contenu" id="contenu" tabindex="-1">
+  <main class="contenu administration" id="contenu" tabindex="-1">
     <!--#include file="/WEB-INF/vues/commun/messages.html" -->
-    <h1>Utilisateurs</h1>
-    <p class="contenu-a-venir">Cette page arrive à l'étape 14.</p>
+
+    <!-- Chargement impossible (panne simulée) : message écrit par le contrôleur. -->
+    <div class="admin-indisponible" data-indisponible hidden>
+      <div class="message message-erreur" role="alert" data-indisponible-message></div>
+      <button type="button" class="bouton-secondaire" data-reessayer>Réessayer</button>
+    </div>
+
+    <!-- Masquée jusqu'au rendu : aucun libellé vide pendant le chargement. -->
+    <div class="admin" data-page-admin aria-busy="true" hidden>
+      <h1 data-titre>Utilisateurs</h1>
+
+      <!-- DF-41 : fonction complémentaire masquée ouverte par son adresse. -->
+      <div class="admin-masquee" data-masquee hidden>
+        <p>Cette fonction complémentaire est masquée dans cette démonstration.</p>
+        <p><a class="lien-retour" href="/app/admin/utilisateurs" data-lien-masquee>Retour à la liste des comptes</a></p>
+      </div>
+
+      <!-- ===== Liste (action absente) ===== -->
+      <section class="admin-vue" data-vue-action="liste" hidden>
+        <div class="admin-barre">
+          <a class="bouton-principal" href="/app/admin/utilisateurs?action=nouveau">
+            <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#plus"></use></svg>
+            Créer un compte
+          </a>
+        </div>
+
+        <!-- Filtres GET (DF-26) : les compteurs de l'accueil mènent ici. -->
+        <form class="admin-filtres" method="get" action="/app/admin/utilisateurs" data-filtres>
+          <div class="champ">
+            <label for="filtre-role">Rôle</label>
+            <span class="champ-select">
+              <select class="champ-controle" id="filtre-role" name="role" data-filtre-role>
+                <option value="">Tous les rôles</option>
+              </select>
+              <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg>
+            </span>
+          </div>
+          <div class="champ">
+            <label for="filtre-etat">État</label>
+            <span class="champ-select">
+              <select class="champ-controle" id="filtre-etat" name="etat" data-filtre-etat>
+                <option value="">Tous les états</option>
+                <option value="actif">Actifs</option>
+                <option value="inactif">Inactifs</option>
+              </select>
+              <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg>
+            </span>
+          </div>
+          <button type="submit" class="bouton-secondaire">Filtrer</button>
+          <a class="bouton-discret" href="/app/admin/utilisateurs" data-effacer hidden>Effacer les filtres</a>
+        </form>
+
+        <p class="admin-resume chiffres" data-resume></p>
+        <div class="tableau-cadre admin-cadre">
+          <table class="tableau admin-tableau">
+            <caption class="visuellement-masque">Comptes de l'application, par rôle puis par nom</caption>
+            <thead>
+              <tr>
+                <th scope="col">Nom</th>
+                <th scope="col">Prénom</th>
+                <th scope="col" data-secondaire>Adresse</th>
+                <th scope="col">Rôle</th>
+                <th scope="col" data-secondaire>Équipe</th>
+                <th scope="col">État</th>
+                <th scope="col" class="tableau-nombre" data-secondaire>Dernière connexion</th>
+                <th scope="col"><span class="visuellement-masque">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody data-lignes></tbody>
+          </table>
+        </div>
+        <div data-pagination></div>
+      </section>
+
+      <!-- ===== Formulaire (action=nouveau ou modifier) ===== -->
+      <section class="admin-vue admin-etroite" data-vue-action="formulaire" hidden>
+        <div class="resume-erreurs" role="alert" tabindex="-1" aria-labelledby="compte-resume-titre" data-resume-erreurs hidden>
+          <h2 class="resume-erreurs-titre" id="compte-resume-titre" data-resume-titre></h2>
+          <ul class="resume-erreurs-liste" data-resume-liste></ul>
+        </div>
+
+        <form class="admin-formulaire" method="post" action="/app/admin/utilisateurs" novalidate data-formulaire>
+          <div class="champ" data-bloc="nom" data-libelle-erreur="Nom">
+            <label for="compte-nom">Nom <span class="champ-obligatoire">obligatoire</span></label>
+            <input class="champ-controle" type="text" id="compte-nom" name="nom" maxlength="60" autocomplete="off" aria-describedby="compte-nom-erreur">
+            <p class="champ-erreur" id="compte-nom-erreur" data-erreur-champ="nom" hidden></p>
+          </div>
+          <div class="champ" data-bloc="prenom" data-libelle-erreur="Prénom">
+            <label for="compte-prenom">Prénom <span class="champ-obligatoire">obligatoire</span></label>
+            <input class="champ-controle" type="text" id="compte-prenom" name="prenom" maxlength="60" autocomplete="off" aria-describedby="compte-prenom-erreur">
+            <p class="champ-erreur" id="compte-prenom-erreur" data-erreur-champ="prenom" hidden></p>
+          </div>
+          <div class="champ" data-bloc="email" data-libelle-erreur="Adresse électronique">
+            <label for="compte-email">Adresse électronique <span class="champ-obligatoire">obligatoire</span></label>
+            <p class="champ-aide" id="compte-email-aide">Identifiant de connexion, unique ; enregistrée en minuscules.</p>
+            <input class="champ-controle" type="email" id="compte-email" name="email" maxlength="120" autocomplete="off" spellcheck="false" aria-describedby="compte-email-aide compte-email-erreur">
+            <p class="champ-erreur" id="compte-email-erreur" data-erreur-champ="email" hidden></p>
+          </div>
+          <div class="champ" data-bloc="role" data-libelle-erreur="Rôle">
+            <label for="compte-role">Rôle <span class="champ-obligatoire">obligatoire</span></label>
+            <span class="champ-select">
+              <select class="champ-controle" id="compte-role" name="role" aria-describedby="compte-role-erreur" data-choix-roles>
+                <option value="">Choisissez un rôle</option>
+              </select>
+              <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg>
+            </span>
+            <p class="champ-erreur" id="compte-role-erreur" data-erreur-champ="role" hidden></p>
+          </div>
+          <!-- Technicien seulement (RG-REF-03) : montré selon le rôle choisi. -->
+          <div class="champ" data-bloc="equipeId" data-libelle-erreur="Équipe" data-bloc-equipe hidden>
+            <label for="compte-equipe">Équipe <span class="champ-obligatoire">obligatoire</span></label>
+            <p class="champ-aide" id="compte-equipe-aide">Un technicien appartient à une équipe et une seule.</p>
+            <span class="champ-select">
+              <select class="champ-controle" id="compte-equipe" name="equipeId" aria-describedby="compte-equipe-aide compte-equipe-erreur" data-choix-equipes>
+                <option value="">Choisissez une équipe</option>
+              </select>
+              <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg>
+            </span>
+            <p class="champ-erreur" id="compte-equipe-erreur" data-erreur-champ="equipeId" hidden></p>
+          </div>
+          <div class="champ" data-bloc="service" data-libelle-erreur="Service">
+            <label for="compte-service">Service <span class="champ-obligatoire">facultatif</span></label>
+            <input class="champ-controle" type="text" id="compte-service" name="service" maxlength="80" autocomplete="off" aria-describedby="compte-service-erreur">
+            <p class="champ-erreur" id="compte-service-erreur" data-erreur-champ="service" hidden></p>
+          </div>
+          <div class="champ" data-bloc="telephone" data-libelle-erreur="Téléphone">
+            <label for="compte-telephone">Téléphone <span class="champ-obligatoire">facultatif</span></label>
+            <input class="champ-controle admin-champ-court" type="tel" id="compte-telephone" name="telephone" maxlength="20" autocomplete="off" aria-describedby="compte-telephone-erreur">
+            <p class="champ-erreur" id="compte-telephone-erreur" data-erreur-champ="telephone" hidden></p>
+          </div>
+          <!-- Création seulement (RG-REF-02) ; jamais prérempli ni réaffiché. -->
+          <div class="champ" data-bloc="motDePasse" data-libelle-erreur="Mot de passe initial" data-bloc-creation hidden>
+            <label for="compte-mot-de-passe">Mot de passe initial <span class="champ-obligatoire">obligatoire</span></label>
+            <p class="champ-aide" id="compte-mot-de-passe-aide">Au moins 8 caractères, dont une lettre et un chiffre. Communiquez-le à la personne : il ne sera plus affiché.</p>
+            <input class="champ-controle" type="password" id="compte-mot-de-passe" name="motDePasse" autocomplete="new-password" aria-describedby="compte-mot-de-passe-aide compte-mot-de-passe-erreur">
+            <p class="champ-erreur" id="compte-mot-de-passe-erreur" data-erreur-champ="motDePasse" hidden></p>
+          </div>
+          <div class="formulaire-actions">
+            <button type="submit" class="bouton-principal" data-envoi>Enregistrer</button>
+            <a class="bouton-discret" href="/app/admin/utilisateurs">Renoncer</a>
+          </div>
+        </form>
+      </section>
+
+      <!-- ===== Confirmation (action=desactiver ou activer), page étroite (9.1) ===== -->
+      <section class="admin-vue admin-etroite" data-vue-action="confirmation" hidden>
+        <div class="admin-rappel">
+          <p class="admin-rappel-titre" data-champ="nomComplet"></p>
+          <p class="admin-rappel-detail"><span data-champ="email"></span> · <span data-champ="role"></span></p>
+        </div>
+        <!-- Refus (RG-AFF-07, RG-REF-08) : ce qui bloque et comment le lever. -->
+        <div class="admin-refus" role="alert" tabindex="-1" data-refus hidden>
+          <p data-champ="refus"></p>
+          <ul data-refus-liste hidden></ul>
+        </div>
+        <div class="admin-consequence" data-consequence="desactiver" hidden>
+          <p>Ce compte ne pourra plus se connecter ni être affecté à un ticket.</p>
+          <p>Ses tickets, ses échanges et son historique sont conservés ; il pourra être réactivé.</p>
+        </div>
+        <div class="admin-consequence" data-consequence="activer" hidden>
+          <p>Ce compte pourra de nouveau se connecter avec son mot de passe actuel.</p>
+        </div>
+        <form class="admin-formulaire" method="post" action="/app/admin/utilisateurs" novalidate data-formulaire-confirmation>
+          <div class="formulaire-actions">
+            <button type="submit" class="bouton-principal" data-envoi></button>
+            <a class="bouton-discret" href="/app/admin/utilisateurs" data-renoncer>Renoncer</a>
+          </div>
+        </form>
+      </section>
+
+      <!-- ===== Réinitialisation du mot de passe (action=mot-de-passe), fonction C (EF-ADM-02) ===== -->
+      <section class="admin-vue admin-etroite" data-vue-action="mot-de-passe" hidden>
+        <div class="admin-vue" data-complementaire>
+          <div class="admin-rappel">
+            <p class="admin-rappel-titre" data-champ="nomComplet"></p>
+            <p class="admin-rappel-detail" data-champ="email"></p>
+          </div>
+          <div class="resume-erreurs" role="alert" tabindex="-1" aria-labelledby="mdp-resume-titre" data-resume-erreurs hidden>
+            <h2 class="resume-erreurs-titre" id="mdp-resume-titre" data-resume-titre></h2>
+            <ul class="resume-erreurs-liste" data-resume-liste></ul>
+          </div>
+          <form class="admin-formulaire" method="post" action="/app/admin/utilisateurs" novalidate data-formulaire-mot-de-passe>
+            <div class="champ" data-bloc="motDePasse" data-libelle-erreur="Nouveau mot de passe">
+              <label for="mdp-nouveau">Nouveau mot de passe <span class="champ-obligatoire">obligatoire</span></label>
+              <p class="champ-aide" id="mdp-nouveau-aide">Au moins 8 caractères, dont une lettre et un chiffre.</p>
+              <input class="champ-controle" type="password" id="mdp-nouveau" name="motDePasse" autocomplete="new-password" aria-describedby="mdp-nouveau-aide mdp-nouveau-erreur">
+              <p class="champ-erreur" id="mdp-nouveau-erreur" data-erreur-champ="motDePasse" hidden></p>
+            </div>
+            <div class="champ" data-bloc="confirmation" data-libelle-erreur="Confirmation">
+              <label for="mdp-confirmation">Confirmation <span class="champ-obligatoire">obligatoire</span></label>
+              <input class="champ-controle" type="password" id="mdp-confirmation" name="confirmation" autocomplete="new-password" aria-describedby="mdp-confirmation-erreur">
+              <p class="champ-erreur" id="mdp-confirmation-erreur" data-erreur-champ="confirmation" hidden></p>
+            </div>
+            <div class="formulaire-actions">
+              <button type="submit" class="bouton-principal" data-envoi>Réinitialiser</button>
+              <a class="bouton-discret" href="/app/admin/utilisateurs">Renoncer</a>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <!-- Modèles : clonés et remplis par textContent ou par attribut (ENF-SEC-05). -->
+    <template data-modele="ligne">
+      <tr>
+        <td class="admin-nom" data-champ="nom"></td>
+        <td data-champ="prenom"></td>
+        <td class="admin-adresse" data-secondaire data-champ="email"></td>
+        <td data-champ="role"></td>
+        <td data-secondaire data-champ="equipe"></td>
+        <td data-emplacement="etat"></td>
+        <td class="tableau-nombre" data-secondaire data-champ="derniereConnexion"></td>
+        <td class="admin-actions" data-emplacement="actions"></td>
+      </tr>
+    </template>
+
+    <template data-modele="actions">
+      <div class="admin-actions-ligne">
+        <a class="bouton-discret bouton-compact" data-modifier>Modifier<span class="visuellement-masque"> : <span data-champ="nom"></span></span></a>
+        <div class="menu" data-menu>
+          <button type="button" class="bouton-discret bouton-compact bouton-icone" aria-haspopup="menu" aria-expanded="false">
+            <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#plus-d-actions"></use></svg>
+          </button>
+          <ul class="menu-liste" role="menu" hidden></ul>
+        </div>
+      </div>
+    </template>
+
+    <template data-modele="menu-element">
+      <li role="none"><button type="button" class="menu-element" role="menuitem" tabindex="-1"></button></li>
+    </template>
+
+    <template data-modele="ligne-vide">
+      <tr class="tableau-ligne-vide"><td colspan="8">Aucun compte ne correspond à ces filtres.</td></tr>
+    </template>
+
+    <template data-modele="erreur">
+      <li><a data-champ="lien"></a></li>
+    </template>
   </main>
 
   <!--#include file="/WEB-INF/vues/commun/pied.html" -->
