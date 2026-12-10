@@ -18,7 +18,6 @@ import { ouvrirDialogue, initialiserDialogue } from './dialogue.js';
 /** Délai d'attente après la dernière frappe avant de chercher (ms). */
 export const DELAI_SAISIE = 120;
 
-const FOCALISABLES = 'input:not([disabled]), button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
 
 /** Texte sans casse ni accents, pour comparer un libellé à la saisie. */
 export function replier(texte) {
@@ -149,21 +148,7 @@ export function initialiserPalette(dialogue, { chercher }) {
     }
   });
 
-  // Focus gardé : Tab et Maj+Tab tournent entre les éléments du dialogue.
-  dialogue.addEventListener('keydown', (evenement) => {
-    if (evenement.key !== 'Tab') return;
-    const elements = [...dialogue.querySelectorAll(FOCALISABLES)].filter((e) => e.getClientRects().length > 0);
-    if (elements.length === 0) return;
-    const premier = elements[0];
-    const dernier = elements.at(-1);
-    if (evenement.shiftKey && document.activeElement === premier) {
-      evenement.preventDefault();
-      dernier.focus();
-    } else if (!evenement.shiftKey && document.activeElement === dernier) {
-      evenement.preventDefault();
-      premier.focus();
-    }
-  });
+  // Focus gardé : Tab et Maj+Tab tournent dans le dialogue (composants/dialogue.js).
 
   // Clic sur le voile (hors de la boîte) : fermeture.
   dialogue.addEventListener('click', (evenement) => {

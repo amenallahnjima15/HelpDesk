@@ -41,8 +41,11 @@
   outline: none;
 }
 
-.palette-saisie:focus-within {
-  box-shadow: 0 2px 0 0 var(--focus);
+/* Le champ n'a pas son propre contour : l'indicateur commun entoure la zone de
+   saisie entière quand le champ a le focus. */
+.palette-saisie:has(.palette-champ:focus) {
+  outline: var(--focus-contour);
+  outline-offset: calc(-1 * var(--focus-decalage));
 }
 
 .palette-saisie .bouton-icone {

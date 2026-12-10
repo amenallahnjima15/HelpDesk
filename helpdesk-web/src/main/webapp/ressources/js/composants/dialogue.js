@@ -3,11 +3,34 @@
 // <dialog id="d1" class="dialogue" aria-labelledby="d1-titre">
 //   <form method="dialog"> … <button value="confirmer">…</button> </form>
 // </dialog>
-// showModal() piège le focus et ferme sur Échap ; à la fermeture, le focus
-// revient explicitement au déclencheur. Le choix est émis par
+// showModal() rend le reste de la page inerte et ferme sur Échap ; Tab et
+// Maj+Tab tournent entre les éléments du dialogue (sans cela, Chrome laisse le
+// focus sortir vers le navigateur après le dernier élément : B4, WCAG 2.1.2 et
+// 2.4.3) ; à la fermeture, le focus revient explicitement au déclencheur. Le choix est émis par
 // « dialogue:ferme » ({ valeur }) sur le <dialog>. Aucun accès au DOM à l'import.
 
 const declencheurs = new WeakMap();
+
+/** Éléments qui peuvent recevoir le focus dans un dialogue. */
+export const FOCALISABLES = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+
+/**
+ * Élément à focaliser pour garder le focus dans le dialogue, ou null si la
+ * tabulation native convient : du dernier on revient au premier (Tab), du
+ * premier au dernier (Maj+Tab) ; un focus hors du dialogue y revient.
+ * @param {Element[]} elements focalisables visibles, dans l'ordre du document
+ * @param {Element|null} actif élément qui a le focus
+ * @param {boolean} arriere Maj+Tab
+ */
+export function cibleTabulation(elements, actif, arriere) {
+  if (elements.length === 0) return null;
+  const premier = elements[0];
+  const dernier = elements.at(-1);
+  const dedans = elements.includes(actif);
+  if (arriere && (actif === premier || !dedans)) return dernier;
+  if (!arriere && (actif === dernier || !dedans)) return premier;
+  return null;
+}
 
 export function ouvrirDialogue(dialogue, declencheur = document.activeElement) {
   if (dialogue.open) return;
@@ -16,8 +39,16 @@ export function ouvrirDialogue(dialogue, declencheur = document.activeElement) {
   dialogue.showModal();
 }
 
-/** Branche un dialogue : rendu du focus et événement de fermeture. */
+/** Branche un dialogue : focus gardé, rendu du focus et événement de fermeture. */
 export function initialiserDialogue(dialogue) {
+  dialogue.addEventListener('keydown', (evenement) => {
+    if (evenement.key !== 'Tab' || evenement.defaultPrevented) return;
+    const elements = [...dialogue.querySelectorAll(FOCALISABLES)].filter((e) => e.getClientRects().length > 0);
+    const cible = cibleTabulation(elements, document.activeElement, evenement.shiftKey);
+    if (!cible) return;
+    evenement.preventDefault();
+    cible.focus();
+  });
   dialogue.addEventListener('close', () => {
     const declencheur = declencheurs.get(dialogue);
     if (declencheur && document.contains(declencheur)) declencheur.focus();

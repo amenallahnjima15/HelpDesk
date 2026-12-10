@@ -111,8 +111,8 @@ textarea {
 
 /* Focus visible : jamais supprimé. */
 :focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
+  outline: var(--focus-contour);
+  outline-offset: var(--focus-decalage);
 }
 
 ::selection {

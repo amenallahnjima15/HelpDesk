@@ -10,6 +10,11 @@
   Outils de l'en-tête (étape 15, DF-37, améliorations intégrées, hors du
   menu du 9.1) : « Rechercher » (palette Ctrl K), « Activité » (fil, sauf
   administrateur) et « Thème sombre ». Sous 768 px, ils sont dans le tiroir.
+  Décision DF-43 (étape 16, WCAG 2.4.3) : outils et bloc utilisateur (« Se
+  déconnecter ») précèdent le menu dans le code, comme à l'écran où ils sont
+  sur la rangée du haut ; le focus suit ainsi l'ordre visuel. Sur grand écran,
+  la grille de gabarit.css place chaque bloc dans sa zone (aspect inchangé) ;
+  sous 768 px, ils sont en tête du tiroir. L'ordre du menu (9.1) ne change pas.
   Le panneau du fil suit l'en-tête ; les dialogues de la palette et de l'aide
   sont dans commun/dialogues.html, inclus ici.
 -->
@@ -29,23 +34,6 @@
         <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#fermer"></use></svg>
       </button>
     </div>
-    <nav class="menu-principal" aria-label="Menu principal">
-      <ul class="menu-principal-liste">
-        <li data-roles="DEMANDEUR TECHNICIEN RESPONSABLE ADMINISTRATEUR"><a href="/app/accueil">Accueil</a></li>
-        <li data-roles="TECHNICIEN"><a href="/app/tickets?vue=mes-tickets">Mes tickets</a></li>
-        <li data-roles="TECHNICIEN"><a href="/app/tickets?vue=file-equipe">File de mon équipe</a></li>
-        <li data-roles="RESPONSABLE"><a href="/app/supervision">Supervision</a></li>
-        <li data-roles="RESPONSABLE"><a href="/app/tickets?vue=tous">Tous les tickets</a></li>
-        <li data-roles="RESPONSABLE" data-complementaire><a href="/app/rapports">Rapports</a></li>
-        <li data-roles="ADMINISTRATEUR"><a href="/app/admin/utilisateurs">Utilisateurs</a></li>
-        <li data-roles="ADMINISTRATEUR" data-complementaire><a href="/app/admin/equipes">Équipes</a></li>
-        <li data-roles="ADMINISTRATEUR" data-complementaire><a href="/app/admin/categories">Catégories</a></li>
-        <li data-roles="ADMINISTRATEUR"><a href="/app/admin/politiques-sla">Politiques SLA</a></li>
-        <li data-roles="DEMANDEUR TECHNICIEN RESPONSABLE ADMINISTRATEUR"><a href="/app/tickets?vue=mes-demandes">Mes demandes</a></li>
-        <li data-roles="DEMANDEUR TECHNICIEN RESPONSABLE ADMINISTRATEUR"><a href="/app/tickets/nouveau">Nouveau ticket</a></li>
-        <li data-roles="DEMANDEUR TECHNICIEN RESPONSABLE ADMINISTRATEUR"><a href="/app/profil">Mon profil</a></li>
-      </ul>
-    </nav>
     <div class="entete-outils">
       <button type="button" class="bouton-discret entete-outil" data-ouvre-palette aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" title="Rechercher (Ctrl+K)">
         <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#recherche"></use></svg>
@@ -70,6 +58,23 @@
         <button type="submit" class="bouton-secondaire">Se déconnecter</button>
       </form>
     </div>
+    <nav class="menu-principal" aria-label="Menu principal">
+      <ul class="menu-principal-liste">
+        <li data-roles="DEMANDEUR TECHNICIEN RESPONSABLE ADMINISTRATEUR"><a href="/app/accueil">Accueil</a></li>
+        <li data-roles="TECHNICIEN"><a href="/app/tickets?vue=mes-tickets">Mes tickets</a></li>
+        <li data-roles="TECHNICIEN"><a href="/app/tickets?vue=file-equipe">File de mon équipe</a></li>
+        <li data-roles="RESPONSABLE"><a href="/app/supervision">Supervision</a></li>
+        <li data-roles="RESPONSABLE"><a href="/app/tickets?vue=tous">Tous les tickets</a></li>
+        <li data-roles="RESPONSABLE" data-complementaire><a href="/app/rapports">Rapports</a></li>
+        <li data-roles="ADMINISTRATEUR"><a href="/app/admin/utilisateurs">Utilisateurs</a></li>
+        <li data-roles="ADMINISTRATEUR" data-complementaire><a href="/app/admin/equipes">Équipes</a></li>
+        <li data-roles="ADMINISTRATEUR" data-complementaire><a href="/app/admin/categories">Catégories</a></li>
+        <li data-roles="ADMINISTRATEUR"><a href="/app/admin/politiques-sla">Politiques SLA</a></li>
+        <li data-roles="DEMANDEUR TECHNICIEN RESPONSABLE ADMINISTRATEUR"><a href="/app/tickets?vue=mes-demandes">Mes demandes</a></li>
+        <li data-roles="DEMANDEUR TECHNICIEN RESPONSABLE ADMINISTRATEUR"><a href="/app/tickets/nouveau">Nouveau ticket</a></li>
+        <li data-roles="DEMANDEUR TECHNICIEN RESPONSABLE ADMINISTRATEUR"><a href="/app/profil">Mon profil</a></li>
+      </ul>
+    </nav>
   </div>
 </header>
 <section class="panneau-activite" id="panneau-activite" data-session="connecte" data-roles="DEMANDEUR TECHNICIEN RESPONSABLE" aria-labelledby="activite-titre" hidden>

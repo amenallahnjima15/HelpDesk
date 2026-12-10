@@ -238,8 +238,8 @@
 /* ---------- Charge par technicien (B5) ---------- */
 
 .charge-cadre:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
+  outline: var(--focus-contour);
+  outline-offset: var(--focus-decalage);
 }
 
 .charge-tableau {
@@ -387,5 +387,18 @@
 
   .compteurs-tableau td a {
     min-width: 0;
+  }
+}
+
+/* Écran tactile (ENF-RSP-03) : chaque compteur offre une cible de 44 × 44 px ;
+   à 360 px, le tableau défile alors dans son propre cadre (.tableau-cadre). */
+@media (pointer: coarse) {
+  .compteurs-tableau td a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding-block: 0;
   }
 }

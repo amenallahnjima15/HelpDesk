@@ -125,8 +125,8 @@
 }
 
 .compteur:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: -2px;
+  outline: var(--focus-contour);
+  outline-offset: calc(-1 * var(--focus-decalage));
 }
 
 .compteur-valeur {
@@ -321,5 +321,22 @@
 
   .compteurs-liste > li:nth-child(n + 3) {
     border-top: 1px solid var(--trait);
+  }
+}
+
+/* Écran tactile (ENF-RSP-03) : « Voir tout » et les liens des lignes offrent
+   une cible d'au moins 44 × 44 px. */
+@media (pointer: coarse) {
+  .liste-accueil-tout {
+    display: inline-flex;
+    align-items: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  .ligne-accueil-lien {
+    display: block;
+    min-height: 2.75rem;
+    padding-block: var(--espace-2);
   }
 }

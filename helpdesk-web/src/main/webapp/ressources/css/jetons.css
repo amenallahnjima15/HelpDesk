@@ -30,6 +30,11 @@
   --erreur: var(--temps-depasse);
   /* Contour de focus, toujours visible. */
   --focus: var(--encre);
+  /* Étape 16 (ENF-ACC-03) : l'indicateur de focus lui-même, seul pour toute la
+     maquette ; un jeton de forme, pas une couleur nouvelle. Évite les huit
+     copies de « 2px solid var(--focus) » qui pouvaient diverger. */
+  --focus-contour: 2px solid var(--focus);
+  --focus-decalage: 2px;
 
   /* Ombre réservée aux couches flottantes (menus, dialogues), thème clair. */
   --ombre-flottant: 0 8px 24px rgb(23 32 51 / 0.14), 0 2px 6px rgb(23 32 51 / 0.08);

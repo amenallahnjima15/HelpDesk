@@ -431,3 +431,13 @@
 .fiche-ticket [hidden] {
   display: none;
 }
+
+/* Écran tactile (ENF-RSP-03) : le libellé de la case « Note interne » occupe
+   toute la hauteur de la ligne, soit une cible de 44 px. */
+@media (pointer: coarse) {
+  .case-note-interne label {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+}

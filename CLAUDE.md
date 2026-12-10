@@ -71,6 +71,20 @@ postman.
 - npm run dev : serveur local sur http://localhost:5173
 - npm test : tests unitaires
 - npm run verifier : vérifie routes, ressources et inclusions
+- npm run audit : audit du responsive et de l'accessibilité dans Chrome sans
+  tête (outils-maquette/audit-navigateur.mjs, DF-38). Démarre le serveur s'il
+  ne tourne pas, profil jetable target/profil-navigateur supprimé à la fin,
+  données réinitialisées ; chaque adresse du 9.2 pour chaque rôle qui y a
+  accès, une fiche et une page d'action par rôle, 403, 404, 500 et connexion ;
+  largeurs 360 à 1 920 px, thèmes clair et sombre, 360 px tactile, 1 280 px
+  à 200 %. Contrôle : défilement horizontal, colonnes de la liste (ENF-ERG-02),
+  cibles de 44 px, ressources externes, lang, titres, repères, libellés,
+  tableaux, identifiants et références ARIA, noms accessibles, pastilles en
+  texte, contraste (noyau/contraste.js), focus visible, messages role
+  status/alert, lien d'évitement et ordre du focus comparé à l'ordre visuel
+  sur chaque page connectée, dialogues, tiroir, nouveau ticket au clavier,
+  moins d'animations, couleurs forcées, pages d'erreur, panne « serveur ».
+  Rapport target/audit/rapport.md ; code de sortie non nul s'il reste un KO.
 
 ## Correspondances avec la future version JSP
 - <!--#include file="/WEB-INF/vues/commun/x.html" --> deviendra
@@ -198,8 +212,22 @@ postman.
    touche n'agissent pas dans un champ et se désactivent dans l'aide
    (WCAG 2.1.4) ; Ctrl+K reste actif.
 
+20. Audit (DF-38) : toute étape qui touche une vue, une feuille de style, un
+   composant ou un contrôleur de page lance npm run audit avant son commit :
+   0 KO exigé. Un seul indicateur de focus (jetons --focus, --focus-contour,
+   --focus-decalage) ; un dialogue passe par composants/dialogue.js, qui garde
+   le focus (Tab, Maj+Tab), ferme sur Échap et rend le focus au déclencheur ;
+   sur écran tactile (pointer: coarse), chaque cible fait au moins 44 × 44 px.
+   Panne « serveur » (DF-42, TF-29, ENF-ERG-03) : la page reste affichée avec
+   « Le service est momentanément indisponible. Réessayez dans un instant. » et
+   la saisie gardée ; jamais la page 500, réservée à l'erreur inattendue (PG-14),
+   contrôlée à son adresse et par une exception non prévue. En-tête (DF-43) :
+   outils et « Se déconnecter » avant le menu dans le code (ordre du focus =
+   ordre visuel), en tête du tiroir sous 768 px ; ordre du menu du 9.1 inchangé.
+
 ## Fin de chaque étape
 - Lance npm test et npm run verifier : tout doit passer.
+- Si l'étape touche une vue, lance aussi npm run audit : 0 KO.
 - Ne laisse aucun serveur tourner.
 - Rends le compte rendu au format demandé par le prompt.
 - Fais le commit seulement si le prompt le demande, avec son message.

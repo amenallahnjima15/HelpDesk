@@ -106,12 +106,21 @@ const PAIRES = [
   ['--ardoise', '--surface'],
   ['--ardoise', '--givre'],
   ['--encre-inverse', '--encre'],
+  // Étape 16 : messages d'erreur (texte --erreur) et texte courant sur les fonds teintés.
+  ['--erreur', '--surface'],
+  ['--erreur', '--givre'],
+  ['--erreur', '--temps-depasse-fond'],
   ...TEMPS.flatMap((t) => [
     [`--temps-${t}`, '--surface'],
     [`--temps-${t}`, '--givre'],
     [`--temps-${t}`, `--temps-${t}-fond`],
+    ['--encre', `--temps-${t}-fond`],
+    ['--ardoise', `--temps-${t}-fond`],
   ]),
 ];
+
+/** Fonds sur lesquels l'indicateur de focus doit se détacher (WCAG 1.4.11 : 3:1). */
+const FONDS_FOCUS = ['--surface', '--givre', ...TEMPS.map((t) => `--temps-${t}-fond`)];
 
 test('le thème sombre explicite et celui du système sont identiques', () => {
   assert.deepEqual(sombreSysteme, sombreExplicite);
@@ -132,6 +141,17 @@ for (const [nomTheme, jetons] of Object.entries(THEMES)) {
     for (const [texte, fond] of PAIRES) {
       const rapport = rapportContraste(resoudre(`var(${texte})`, jetons), resoudre(`var(${fond})`, jetons));
       if (!atteintAA(rapport)) echecs.push(`${texte} sur ${fond} : ${rapport.toFixed(2)}`);
+    }
+    assert.deepEqual(echecs, []);
+  });
+}
+
+for (const [nomTheme, jetons] of Object.entries(THEMES)) {
+  test(`thème ${nomTheme} : l'indicateur de focus atteint 3 sur chaque fond (1.4.11)`, () => {
+    const echecs = [];
+    for (const fond of FONDS_FOCUS) {
+      const rapport = rapportContraste(resoudre('var(--focus)', jetons), resoudre(`var(${fond})`, jetons));
+      if (rapport < 3) echecs.push(`--focus sur ${fond} : ${rapport.toFixed(2)}`);
     }
     assert.deepEqual(echecs, []);
   });
