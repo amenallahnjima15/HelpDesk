@@ -24,6 +24,7 @@ import { decider, MESSAGE_EXPIRATION } from './garde.js';
 import { ADRESSES, estEntreeActive } from '../noyau/adresse.js';
 import { zoneMessages, afficherMessage } from '../noyau/messages.js';
 import { etat as etatDemonstration, surveillerChangements } from './services/demonstration.js';
+import { serveur } from './serveur.js';
 
 const cheminCourant = () => `${location.pathname}${location.search}`;
 
@@ -155,6 +156,27 @@ export function verifierSessionSansActivite() {
 }
 
 /**
+ * Filtre de session du serveur simulé (étape 17, défaut ROB-3) : la garde est
+ * refaite à chaque requête, comme AuthentificationFilter devant chaque requête
+ * de l'application A, POST compris. Une saisie envoyée après 30 minutes
+ * d'inactivité n'écrit rien : fermeture, message d'expiration et /connexion
+ * avec retour vers la page (EF-AUT-04). La session n'est pas prolongée ici :
+ * les rafraîchissements automatiques passent aussi par le serveur (DF-26, B7).
+ * @returns {boolean} vrai si la requête est admise
+ */
+function filtrerRequete() {
+  const courante = session.lire();
+  const d = decider(cheminCourant(), courante, session.maintenant());
+  if (d.decision === 'autoriser') return true;
+  if (d.decision === 'connexion') {
+    if (courante) session.fermer();
+    if (d.expiree) session.deposerMessage('information', MESSAGE_EXPIRATION);
+  }
+  location.replace(d.vers);
+  return false;
+}
+
+/**
  * Prépare la page : garde, puis rendu du gabarit.
  * @returns {boolean} vrai si la page peut s'afficher, faux si une redirection est lancée
  */
@@ -167,6 +189,7 @@ export function preparerPage() {
     if (origine === 'complementaires') appliquerComplementaires();
   });
   surveillerRetourArriere(courante);
+  serveur.brancherFiltre(filtrerRequete);
   document.body.dataset.garde = 'autorise';
   return true;
 }

@@ -35,15 +35,28 @@ export function trouverChrome() {
   return trouve;
 }
 
+/** Emplacements habituels d'Edge (Windows) ; EDGE les précède. Edge se pilote comme Chrome (CDP). */
+export function trouverEdge() {
+  const env = process.env;
+  const trouve = [
+    env.EDGE,
+    env['PROGRAMFILES(X86)'] && path.join(env['PROGRAMFILES(X86)'], 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
+    env.PROGRAMFILES && path.join(env.PROGRAMFILES, 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
+    '/usr/bin/microsoft-edge',
+  ].filter(Boolean).find((c) => existsSync(c));
+  return trouve ?? null;
+}
+
 /**
- * Lance Chrome sans tête avec un profil jetable.
- * @param {{ profil: string, port?: number }} options profil : dossier sous helpdesk-web/target
+ * Lance Chrome (ou Edge) sans tête avec un profil jetable.
+ * @param {{ profil: string, port?: number, executable?: string }} options
+ *   profil : dossier sous helpdesk-web/target ; executable : Chrome par défaut
  * @returns {Promise<{ port: number, fermer: () => Promise<void> }>}
  */
-export async function lancerChrome({ profil, port = 9333 }) {
+export async function lancerChrome({ profil, port = 9333, executable = trouverChrome() }) {
   if (!profil.includes(`${path.sep}target${path.sep}`)) throw new Error(`Profil hors de helpdesk-web/target refusé : ${profil}`);
   await rm(profil, { recursive: true, force: true });
-  const processus = spawn(trouverChrome(), [
+  const processus = spawn(executable, [
     '--headless=new',
     `--remote-debugging-port=${port}`,
     `--user-data-dir=${profil}`,

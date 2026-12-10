@@ -12,6 +12,14 @@
 // de PG-08 ; rangé dans les réglages du magasin comme les pannes.
 // Les erreurs métier levées par l'opération sont transmises avec leur code.
 //
+// Filtre de session (étape 17, défaut ROB-3) : comme AuthentificationFilter
+// (7.3) devant chaque requête de l'application A, un filtre branché par
+// maquette/gabarit.js (brancherFiltre) est consulté avant chaque opération.
+// S'il refuse (session expirée ou absente), il a lancé la redirection vers
+// /connexion : l'opération n'est pas exécutée et la réponse n'arrive jamais,
+// pour que la page ne réagisse pas pendant la redirection. Sans filtre
+// branché (tests node), toute requête est admise.
+//
 // Décision DF-22 : l'état des pannes doit persister, mais seuls magasin.js et
 // horloge.js lisent le stockage local. Retenu : il est rangé dans les
 // réglages du magasin (clé « helpdesk-maquette:reglages:v1 », distincte des
@@ -43,6 +51,7 @@ export function creerServeur({
   reglages = null,
 } = {}) {
   let persistance = reglages;
+  let filtre = null;
   let enMemoire = { serveur: false, rapports: false };
   let lentsEnMemoire = false;
 
@@ -66,6 +75,7 @@ export function creerServeur({
     await attendre(rapports && lents() ? LATENCE_RAPPORTS_LENTS : tirerLatence());
     const pannes = etat();
     if (pannes.serveur) throw erreurServeur('SERVEUR_INDISPONIBLE', 'Le serveur ne répond pas. Réessayez dans un instant.');
+    if (filtre && !filtre()) return new Promise(() => {}); // redirection vers /connexion en cours
     if (rapports && pannes.rapports) throw erreurServeur('REPORTING_INDISPONIBLE', 'Service de reporting indisponible');
     try {
       return await operation();
@@ -105,12 +115,20 @@ export function creerServeur({
     return Boolean(lents());
   }
 
+  /**
+   * Branche le filtre de session (maquette/gabarit.js).
+   * @param {() => boolean} f vrai si la requête est admise ; faux s'il a lancé une redirection
+   */
+  function brancherFiltre(f) {
+    filtre = f;
+  }
+
   /** Branche la persistance des pannes (réglages du magasin). */
   function brancherReglages(r) {
     persistance = r;
   }
 
-  return Object.freeze({ appeler, definirPanne, pannes, definirRapportsLents, rapportsLents, brancherReglages });
+  return Object.freeze({ appeler, definirPanne, pannes, definirRapportsLents, rapportsLents, brancherReglages, brancherFiltre });
 }
 
 /** Serveur simulé de la maquette. */

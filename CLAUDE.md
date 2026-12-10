@@ -85,6 +85,18 @@ postman.
   sur chaque page connectée, dialogues, tiroir, nouveau ticket au clavier,
   moins d'animations, couleurs forcées, pages d'erreur, panne « serveur ».
   Rapport target/audit/rapport.md ; code de sortie non nul s'il reste un KO.
+- npm run recette : recette complète (outils-maquette/recette/recette.mjs,
+  DF-39). Enchaîne npm test, npm run verifier, npm run audit, puis dans le
+  navigateur sans tête (serveur démarré s'il ne tourne pas, données
+  réinitialisées) : TF-01 à TF-36 sauf TF-26 et TF-32 (tf.mjs), contrôles
+  transverses (transverses.mjs : table d'accès adresse × profil, trois clics,
+  actions selon le rôle, fuseaux, robustesse, fonctions complémentaires) et
+  scénarios SD-1 à SD-4 et SD-6 (scenarios.mjs) dans Chrome puis Edge, profils
+  jetables target/profil-recette-chrome et -edge supprimés à la fin. Rapport
+  target/recette/rapport.md (OK, KO ou hors maquette par test), captures dans
+  target/captures/etape-17 ; s'arrête à la première phase en KO, après le
+  rapport, avec un code de sortie non nul. Option --phases=tf,transverses...
+  Documents : matrice-tests.md, tracabilite.md, scenarios.md (même dossier).
 
 ## Correspondances avec la future version JSP
 - <!--#include file="/WEB-INF/vues/commun/x.html" --> deviendra

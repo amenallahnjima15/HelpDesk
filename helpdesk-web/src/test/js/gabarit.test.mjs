@@ -259,3 +259,14 @@ test('échappement : ni innerHTML, ni outerHTML, ni insertAdjacentHTML, ni docum
   const fautes = fichiers.filter((f) => /\b(innerHTML|outerHTML|insertAdjacentHTML)\b|document\.write/.test(readFileSync(path.join(racine, f), 'utf8')));
   assert.deepEqual(fautes, []);
 });
+
+// Étape 17 (défaut ROB-3) : la garde est refaite à chaque requête au serveur
+// simulé, sans toucher la session (un rafraîchissement n'est pas une activité).
+test('gabarit.js branche le filtre de session sur le serveur simulé (AuthentificationFilter à chaque requête)', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const source = await readFile(new URL('../../main/webapp/ressources/js/maquette/gabarit.js', import.meta.url), 'utf8');
+  assert.match(source, /serveur\.brancherFiltre\(\s*filtrerRequete\s*\)/);
+  const corps = source.slice(source.indexOf('function filtrerRequete'), source.indexOf('function filtrerRequete') + 900);
+  assert.ok(corps.includes('decider('), 'le filtre refait la décision de la garde');
+  assert.ok(!corps.includes('toucher('), 'le filtre ne prolonge pas la session');
+});

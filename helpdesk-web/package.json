@@ -11,6 +11,7 @@
     "dev": "node outils-maquette/serveur.mjs",
     "test": "node --test \"src/test/js/*.test.mjs\"",
     "verifier": "node outils-maquette/verifier-routes.mjs",
-    "audit": "node outils-maquette/audit-navigateur.mjs"
+    "audit": "node outils-maquette/audit-navigateur.mjs",
+    "recette": "node outils-maquette/recette/recette.mjs"
   }
 }

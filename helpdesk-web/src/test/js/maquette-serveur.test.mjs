@@ -116,3 +116,38 @@ test('panne serveur pendant une action sur un ticket : rejet et magasin inchang�
   assert.equal(fiche.statut, 'AFFECTE');
   assert.notEqual(stockage.getItem(CLE_MAGASIN), avant);
 });
+
+// Étape 17 (défaut ROB-3) : une requête envoyée après l'expiration de la session
+// était exécutée (ticket écrit), puis la page suivante renvoyait à la connexion.
+// Le filtre de session branché par gabarit.js (AuthentificationFilter, 7.3) est
+// consulté à chaque requête, avant l'opération.
+test('filtre de session : requête refusée -> opération jamais exécutée, réponse jamais rendue', async () => {
+  const serveur = creerServeur({ latence: 0, attendre: sansAttente });
+  let executee = false;
+  serveur.brancherFiltre(() => false);
+  const issue = await Promise.race([
+    serveur.appeler(() => { executee = true; return 'écrit'; }).then(() => 'réponse', () => 'rejet'),
+    new Promise((fin) => setTimeout(() => fin('en attente'), 50)),
+  ]);
+  assert.equal(executee, false);
+  assert.equal(issue, 'en attente'); // la redirection vers /connexion est en cours : la page ne réagit pas
+});
+
+test('filtre de session : requête admise -> opération exécutée ; sans filtre (tests) : exécutée', async () => {
+  const serveur = creerServeur({ latence: 0, attendre: sansAttente });
+  assert.equal(await serveur.appeler(() => 1), 1);
+  let consultations = 0;
+  serveur.brancherFiltre(() => { consultations += 1; return true; });
+  assert.equal(await serveur.appeler(() => 2), 2);
+  assert.equal(await serveur.appeler(() => 3, { rapports: true }), 3);
+  assert.equal(consultations, 2);
+});
+
+test('filtre de session : panne « serveur » d\'abord (serveur injoignable), filtre ensuite', async () => {
+  const serveur = creerServeur({ latence: 0, attendre: sansAttente });
+  let consultations = 0;
+  serveur.brancherFiltre(() => { consultations += 1; return true; });
+  serveur.definirPanne('serveur', true);
+  await assert.rejects(serveur.appeler(() => 1), { code: 'SERVEUR_INDISPONIBLE' });
+  assert.equal(consultations, 0);
+});

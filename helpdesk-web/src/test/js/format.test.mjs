@@ -55,3 +55,20 @@ test('libelleTempsRestant : « 3 h 20 restantes », « retard de 1 h 05 » (9.1)
   assert.equal(lisible(libelleTempsRestant(60)), '1 h restante');
   assert.throws(() => libelleTempsRestant(2.5), RangeError);
 });
+
+// Étape 17 (rubrique E, ENF-ERG-07) : l'affichage ne dépend pas du fuseau du
+// poste. Le même calcul est rejoué dans un processus dont la variable TZ vaut
+// America/New_York puis Asia/Tokyo ; les chaînes doivent être identiques.
+test('formaterDateHeure et formaterDuree : mêmes résultats avec TZ=America/New_York et TZ=Asia/Tokyo (ENF-ERG-07)', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const module = new URL('../../main/webapp/ressources/js/noyau/format.js', import.meta.url).href;
+  const instants = ['2026-12-07T08:00:00Z', '2026-12-07T23:05:00Z', '2026-12-31T23:30:00Z', '2026-07-01T11:00:00Z', '2026-03-29T01:30:00Z', '2026-11-01T05:30:00Z'];
+  const script = `import(${JSON.stringify(module)}).then((m) => process.stdout.write(JSON.stringify({ tz: Intl.DateTimeFormat().resolvedOptions().timeZone, dates: ${JSON.stringify(instants)}.map(m.formaterDateHeure), durees: [0, 45, 65, 4320].map(m.formaterDuree) })))`;
+  const attendu = { dates: instants.map(formaterDateHeure), durees: [0, 45, 65, 4320].map(formaterDuree) };
+  for (const tz of ['America/New_York', 'Asia/Tokyo']) {
+    const sortie = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', script], { env: { ...process.env, TZ: tz }, encoding: 'utf8' }));
+    assert.equal(sortie.tz, tz, 'le processus enfant tourne bien dans ce fuseau');
+    assert.deepEqual({ dates: sortie.dates, durees: sortie.durees }, attendu, tz);
+    for (const d of sortie.dates) assert.match(d, /^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/);
+  }
+});
