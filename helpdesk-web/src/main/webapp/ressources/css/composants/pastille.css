@@ -1,7 +1,16 @@
 /*
  * pastille.css — état SLA, statut, priorité, type, escalade.
- * Seule la pastille d'état SLA est teintée. Chaque marque porte une icône
- * ou un glyphe ET un libellé : lisible en niveaux de gris (ENF-ACC-02).
+ * Chaque marque porte une icône ou un glyphe ET un libellé : lisible en
+ * niveaux de gris (ENF-ACC-02). Refonte R1 :
+ * - état SLA calme par défaut : « Dans les délais » et « Respecté » en
+ *   version discrète (glyphe et texte verts, sans fond) ; seuls « À risque »,
+ *   « Dépassé » et « Non respecté », qui demandent une action, ont une
+ *   pastille pleine ; « Suspendu » est neutre ;
+ * - statut : pastille neutre (fond relevé, texte à l'encre) ;
+ * - priorité : marque carrée dont la forme et la densité d'encre portent le
+ *   niveau (Critique en encre pleine, Basse en pointillé), jamais une teinte.
+ * Une bordure (même transparente) reste sur chaque pastille : en couleurs
+ * forcées, elle devient visible (contrôle de l'audit).
  */
 
 .pastille,
@@ -28,17 +37,28 @@
   vertical-align: 0;
 }
 
-/* État SLA : la seule pastille teintée. */
+/* ---------- État SLA ---------- */
+
 .pastille-sla {
   font-weight: var(--graisse-forte);
 }
 
+/* Discret : texte et glyphe dans la couleur du temps, sans fond ; l'espace
+   intérieur est retiré pour que le texte s'aligne sur la colonne. */
 .pastille-sla-dans-les-delais,
 .pastille-sla-respecte {
+  padding-inline: 0;
   color: var(--temps-delais);
-  background-color: var(--temps-delais-fond);
+  background-color: transparent;
+  font-weight: var(--graisse-normale);
 }
 
+.pastille-sla-dans-les-delais .icone {
+  width: 0.75em;
+  height: 0.75em;
+}
+
+/* Pleines : ce qui demande une action. */
 .pastille-sla-a-risque {
   color: var(--temps-risque);
   background-color: var(--temps-risque-fond);
@@ -50,32 +70,50 @@
   background-color: var(--temps-depasse-fond);
 }
 
+/* Neutre : l'horloge est arrêtée, rien n'est à faire. */
 .pastille-sla-suspendu {
-  color: var(--temps-suspendu);
-  background-color: var(--temps-suspendu-fond);
+  color: var(--ardoise);
+  background-color: var(--surface-survol);
+  font-weight: var(--graisse-normale);
 }
 
 .pastille-sla-sans-objet {
   color: var(--ardoise);
   border-color: var(--trait);
+  font-weight: var(--graisse-normale);
 }
 
-/* Statut : à l'encre, contour discret. */
+/* ---------- Statut ---------- */
+
 .pastille-statut {
+  padding-inline: var(--espace-2) calc(var(--espace-2) + 1px);
   color: var(--encre);
-  border-color: var(--trait);
+  background-color: var(--surface-survol);
   font-weight: var(--graisse-normale);
+}
+
+.pastille-statut .icone {
+  width: 0.875em;
+  height: 0.875em;
 }
 
 .pastille-statut-clos {
   font-weight: var(--graisse-forte);
 }
 
-/* Priorité : quatre barres de hauteur croissante, sans couleur. */
+/* ---------- Priorité ---------- */
+
 .priorite {
   display: inline-flex;
   align-items: center;
-  gap: var(--espace-2);
+  gap: 6px;
+  min-height: 1.5rem;
+  padding: 0 var(--espace-2) 0 6px;
+  font-size: var(--taille-note);
+  line-height: var(--interligne-titre);
+  color: var(--encre);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-marque);
   white-space: nowrap;
 }
 
@@ -83,45 +121,74 @@
   display: inline-flex;
   align-items: flex-end;
   gap: 2px;
-  height: 0.875rem;
+  height: 0.6875rem;
 }
 
 .priorite-barre {
   width: 3px;
-  background-color: var(--trait);
+  background-color: currentColor;
   border-radius: 1px;
+  opacity: 0.25;
 }
 
-.priorite-barre:nth-child(1) { height: 25%; }
-.priorite-barre:nth-child(2) { height: 50%; }
-.priorite-barre:nth-child(3) { height: 75%; }
+.priorite-barre:nth-child(1) { height: 36%; }
+.priorite-barre:nth-child(2) { height: 55%; }
+.priorite-barre:nth-child(3) { height: 80%; }
 .priorite-barre:nth-child(4) { height: 100%; }
 
 .priorite[data-niveau="1"] .priorite-barre:nth-child(-n + 1),
 .priorite[data-niveau="2"] .priorite-barre:nth-child(-n + 2),
 .priorite[data-niveau="3"] .priorite-barre:nth-child(-n + 3),
 .priorite[data-niveau="4"] .priorite-barre {
-  background-color: var(--encre);
+  opacity: 1;
 }
 
+/* Critique : encre pleine, texte inversé. */
 .priorite[data-niveau="4"] {
+  color: var(--encre-inverse);
+  background-color: var(--encre);
+  border-color: var(--encre);
+  font-weight: var(--graisse-titre);
+}
+
+/* Haute : contour fort, graisse appuyée. */
+.priorite[data-niveau="3"] {
+  border-color: var(--trait-fort);
   font-weight: var(--graisse-forte);
 }
 
-/* Type de ticket. */
+/* Basse : contour en pointillé ; le texte reste à l'ardoise, contraste AA. */
+.priorite[data-niveau="1"] {
+  color: var(--ardoise);
+  border-style: dashed;
+  border-color: var(--trait-fort);
+}
+
+/* ---------- Type de ticket ---------- */
+
 .etiquette {
   display: inline-block;
   padding: 0 var(--espace-2);
   font-size: var(--taille-note);
   line-height: 1.5rem;
-  color: var(--encre);
-  background-color: var(--givre);
-  border-radius: var(--rayon-controle);
+  color: var(--ardoise);
+  background-color: var(--surface-survol);
+  border-radius: var(--rayon-marque);
   white-space: nowrap;
 }
 
-/* Escalade. */
+/* ---------- Escalade ---------- */
+
 .marque-escalade {
   color: var(--encre);
-  font-weight: var(--graisse-forte);
+  font-size: var(--taille-micro);
+  font-weight: var(--graisse-titre);
+}
+
+/* Couleurs forcées : les pastilles gardent leur contour, la priorité aussi. */
+@media (forced-colors: active) {
+  .pastille,
+  .priorite {
+    border-color: CanvasText;
+  }
 }

@@ -1,24 +1,38 @@
 /*
  * jetons.css — jetons du système de design de HelpDesk SLA.
  * Seul fichier du projet qui contient des valeurs de couleur.
- * Direction artistique : « La couleur est réservée au temps » ; l'interface
- * est à l'encre sur un fond froid, seules les échéances SLA sont colorées.
+ * Direction artistique (refonte R1, DF-45) : « Le temps tient la ligne ».
+ * L'interface est à l'encre sur des surfaces froides ; seules les échéances
+ * SLA sont colorées (règle 8 de CLAUDE.md). Six teintes de base nommées :
+ * encre, ardoise, brume, givre, surface, nuit (barre latérale).
+ * Contrastes : contraste.test.mjs (paires texte/fond, deux thèmes).
  */
 
 :root {
-  /* Encre et surfaces (thème clair) : texte, fonds, bordures. */
-  --encre: #172033;
-  --ardoise: #5A6478;
-  --givre: #EEF1F5;
+  /* Teintes de base (thème clair). */
+  --encre: #131A2B;
+  --ardoise: #536077;
+  --brume: #7C8698;
+  --givre: #F4F6F9;
   --surface: #FFFFFF;
-  --trait: #D8DDE6;
+  --nuit: #141C2E;
+
+  /* Dérivés neutres : traits, surfaces relevées, barre latérale. */
+  --trait: #E2E6ED;
+  --trait-fort: #848EA0;
+  --surface-relevee: #F8F9FB;
+  --surface-survol: #EEF1F5;
   --encre-inverse: #FFFFFF;
+  --nuit-texte: #C3CBD8;
+  --nuit-actif: #FFFFFF;
+  --nuit-survol: #1F2A42;
+  --nuit-trait: #2A3550;
 
   /* Couleurs du temps (thème clair) : états des échéances SLA. */
-  --temps-delais: #23785A;
-  --temps-risque: #9A5C00;
-  --temps-depasse: #C0362C;
-  --temps-suspendu: #5E6391;
+  --temps-delais: #1E7451;
+  --temps-risque: #8A5300;
+  --temps-depasse: #B3261E;
+  --temps-suspendu: #565C8C;
 
   /* Fonds teintés du temps : 12 % de la couleur sur la surface, recalculés dans chaque thème. */
   --temps-delais-fond: color-mix(in srgb, var(--temps-delais) 12%, var(--surface));
@@ -30,30 +44,37 @@
   --erreur: var(--temps-depasse);
   /* Contour de focus, toujours visible. */
   --focus: var(--encre);
+  /* Focus dans la barre latérale (fond nuit) : même indicateur, couleur claire. */
+  --focus-nuit: var(--nuit-actif);
   /* Étape 16 (ENF-ACC-03) : l'indicateur de focus lui-même, seul pour toute la
      maquette ; un jeton de forme, pas une couleur nouvelle. Évite les huit
      copies de « 2px solid var(--focus) » qui pouvaient diverger. */
   --focus-contour: 2px solid var(--focus);
   --focus-decalage: 2px;
 
-  /* Ombre réservée aux couches flottantes (menus, dialogues), thème clair. */
-  --ombre-flottant: 0 8px 24px rgb(23 32 51 / 0.14), 0 2px 6px rgb(23 32 51 / 0.08);
+  /* Ombres selon le rôle : panneau posé (presque rien), couche flottante (menus, dialogues). */
+  --ombre-panneau: 0 1px 2px rgb(19 26 43 / 0.05);
+  --ombre-flottant: 0 12px 32px rgb(19 26 43 / 0.16), 0 2px 6px rgb(19 26 43 / 0.08);
 
-  /* Polices : texte, chiffres des décomptes, code (noms de jetons sur /styleguide, polices du système). */
+  /* Polices : texte et chiffres (Atkinson, chiffres tabulaires), code (noms de jetons sur /styleguide). */
   --police-texte: 'Atkinson Hyperlegible Next', system-ui, 'Segoe UI', sans-serif;
   --police-chiffres: var(--police-texte);
   --police-code: ui-monospace, 'Cascadia Mono', Consolas, monospace;
 
-  /* Tailles de texte, base 16 px. */
-  --taille-note: 0.78125rem;       /* 12,5 px */
+  /* Échelle typographique, base 16 px. */
+  --taille-micro: 0.75rem;         /* 12 px : en-têtes de tableau, mentions */
+  --taille-note: 0.8125rem;        /* 13 px : aides, libellés secondaires */
   --taille-corps: 0.9375rem;       /* 15 px */
+  --taille-fort: 1.0625rem;        /* 17 px : titres de panneau */
   --taille-sous-titre: 1.125rem;   /* 18 px */
-  --taille-section: 1.35rem;       /* 21,6 px */
-  --taille-page: 1.9375rem;        /* 31 px */
+  --taille-section: 1.25rem;       /* 20 px */
+  --taille-page: 1.75rem;          /* 28 px */
+  --taille-mesure: 2rem;           /* 32 px : valeur dominante d'un compteur */
 
-  /* Interlignes. */
+  /* Interlignes et approche des titres. */
   --interligne-corps: 1.5;
   --interligne-titre: 1.25;
+  --approche-titre: -0.015em;
 
   /* Graisses (la police variable couvre 200 à 800). */
   --graisse-normale: 400;
@@ -69,10 +90,28 @@
   --espace-6: 2rem;
   --espace-7: 3rem;
 
-  /* Rayons : contrôles, panneaux, pastilles. */
+  /* Rayons selon le rôle : marque (priorité, touche), contrôle, panneau, couche flottante, pastille. */
+  --rayon-marque: 4px;
   --rayon-controle: 6px;
   --rayon-panneau: 10px;
+  --rayon-flottant: 12px;
   --rayon-pastille: 999px;
+
+  /* Plans (z-index), du plus bas au plus haut. */
+  --plan-collant: 10;
+  --plan-menu: 20;
+  --plan-voile: 30;
+  --plan-notification: 35;
+  --plan-tiroir: 40;
+  --plan-evitement: 50;
+
+  /* Gabarit : barre latérale, rangée d'outils, largeur du contenu, cible minimale. */
+  --largeur-barre: 15.5rem;
+  --largeur-barre-reduite: 4.5rem;
+  --hauteur-entete: 4rem;
+  --largeur-contenu: 80rem;
+  --hauteur-controle: 2.5rem;
+  --cible-tactile: 2.75rem;
 
   /* Mouvement : durées et courbe d'accélération. */
   --duree-courte: 120ms;
@@ -86,33 +125,53 @@
 
 /* Thème sombre choisi explicitement. Garder identique au bloc prefers-color-scheme ci-dessous. */
 :root[data-theme="sombre"] {
-  --encre: #E7EBF3;
-  --ardoise: #9AA4B8;
-  --givre: #0F1522;
-  --surface: #172031;
-  --trait: #2A3448;
-  --encre-inverse: #0F1522;
-  --temps-delais: #4CC38A;
-  --temps-risque: #E8A33D;
-  --temps-depasse: #F06B5F;
-  --temps-suspendu: #A3A8D8;
-  --ombre-flottant: 0 8px 24px rgb(0 0 0 / 0.45), 0 0 0 1px rgb(231 235 243 / 0.06);
+  --encre: #E6EAF2;
+  --ardoise: #9BA6BA;
+  --brume: #7A869B;
+  --givre: #0B101A;
+  --surface: #131A27;
+  --nuit: #0E1420;
+  --trait: #253044;
+  --trait-fort: #6B778C;
+  --surface-relevee: #161E2C;
+  --surface-survol: #1C2535;
+  --encre-inverse: #131A27;
+  --nuit-texte: #AEB8C8;
+  --nuit-actif: #FFFFFF;
+  --nuit-survol: #19233A;
+  --nuit-trait: #1F2A3E;
+  --temps-delais: #55C893;
+  --temps-risque: #ECA848;
+  --temps-depasse: #F3776D;
+  --temps-suspendu: #AAB0DE;
+  --ombre-panneau: 0 0 0 1px rgb(230 234 242 / 0.02);
+  --ombre-flottant: 0 12px 32px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(230 234 242 / 0.06);
 }
 
 /* Thème sombre du système, sauf si la page impose le thème clair. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="clair"]) {
-    --encre: #E7EBF3;
-    --ardoise: #9AA4B8;
-    --givre: #0F1522;
-    --surface: #172031;
-    --trait: #2A3448;
-    --encre-inverse: #0F1522;
-    --temps-delais: #4CC38A;
-    --temps-risque: #E8A33D;
-    --temps-depasse: #F06B5F;
-    --temps-suspendu: #A3A8D8;
-    --ombre-flottant: 0 8px 24px rgb(0 0 0 / 0.45), 0 0 0 1px rgb(231 235 243 / 0.06);
+    --encre: #E6EAF2;
+    --ardoise: #9BA6BA;
+    --brume: #7A869B;
+    --givre: #0B101A;
+    --surface: #131A27;
+    --nuit: #0E1420;
+    --trait: #253044;
+    --trait-fort: #6B778C;
+    --surface-relevee: #161E2C;
+    --surface-survol: #1C2535;
+    --encre-inverse: #131A27;
+    --nuit-texte: #AEB8C8;
+    --nuit-actif: #FFFFFF;
+    --nuit-survol: #19233A;
+    --nuit-trait: #1F2A3E;
+    --temps-delais: #55C893;
+    --temps-risque: #ECA848;
+    --temps-depasse: #F3776D;
+    --temps-suspendu: #AAB0DE;
+    --ombre-panneau: 0 0 0 1px rgb(230 234 242 / 0.02);
+    --ombre-flottant: 0 12px 32px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(230 234 242 / 0.06);
   }
 }
 

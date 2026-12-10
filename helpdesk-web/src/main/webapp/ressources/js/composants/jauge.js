@@ -104,11 +104,17 @@ export function geometrieJauge({ consomme = 0, seuil = SEUIL_DEFAUT, etat = 'DAN
   };
 }
 
-/** Texte complet de l'aria-label (pur). */
-export function libelleJauge({ libelle = 'Résolution', etat = 'DANS_LES_DELAIS', texte = '', consomme = 0 } = {}) {
+/**
+ * Texte complet de l'aria-label (pur).
+ * Refonte R1 (correction 6) : le repère vertical de la jauge est expliqué par
+ * « seuil d'alerte à N % du délai », N venant du seuil reçu (politique SLA) ;
+ * aucune valeur nouvelle. Sans seuil (undefined ou null), rien n'est ajouté.
+ */
+export function libelleJauge({ libelle = 'Résolution', etat = 'DANS_LES_DELAIS', texte = '', consomme = 0, seuil } = {}) {
   const g = geometrieJauge({ consomme, etat });
   if (g.etat === 'SANS_OBJET') return `${libelle} : sans objet`;
   const morceaux = [`${libelle} : ${g.pourcentage} % du délai consommé`];
+  if (Number.isFinite(seuil)) morceaux.push(`seuil d’alerte à ${Math.round(borner(seuil, 0, 1) * 100)} % du délai`);
   if (texte) morceaux.push(texte);
   morceaux.push(LIBELLES_ETATS[g.etat]);
   return morceaux.join(', ');
@@ -138,7 +144,9 @@ export function creerJauge(options = {}) {
   const graphique = document.createElement('span');
   graphique.className = 'jauge-graphique';
   graphique.setAttribute('role', 'img');
-  graphique.setAttribute('aria-label', libelleJauge(options));
+  // Le seuil cité est celui que la jauge dessine (SEUIL_DEFAUT si absent, rien si null).
+  const seuilDessine = g.seuil === null ? null : (options.seuil ?? SEUIL_DEFAUT);
+  graphique.setAttribute('aria-label', libelleJauge({ ...options, seuil: seuilDessine }));
 
   const piste = bloc('jauge-piste', 0, g.largeurPiste);
   if (g.etat !== 'SANS_OBJET') {

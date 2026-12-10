@@ -3,6 +3,10 @@
  * Cadre à défilement horizontal ; en-têtes triables ; colonnes numériques et
  * dates à droite en chiffres tabulaires ; colonnes secondaires masquées sous
  * 768 px (ENF-RSP-02).
+ * Refonte R1 : cadre en panneau (ombre de panneau), en-tête sur surface
+ * relevée en petites capitales de phrase (jamais de majuscules), survol
+ * relevé ; variante à défilement vertical avec en-tête collant pour les
+ * tableaux longs ; cellule tronquée dont le texte complet reste dans title.
  */
 
 .tableau-cadre {
@@ -10,6 +14,19 @@
   background-color: var(--surface);
   border: 1px solid var(--trait);
   border-radius: var(--rayon-panneau);
+  box-shadow: var(--ombre-panneau);
+}
+
+/* Tableau long : défilement vertical dans le cadre, en-tête collant. */
+.tableau-cadre-defilant {
+  max-height: min(70vh, 40rem);
+  overflow: auto;
+}
+
+.tableau-cadre-defilant thead th {
+  position: sticky;
+  top: 0;
+  z-index: var(--plan-collant);
 }
 
 .tableau {
@@ -25,7 +42,7 @@
 
 .tableau th,
 .tableau td {
-  padding: var(--espace-2) var(--espace-3);
+  padding: var(--espace-3);
   text-align: left;
   vertical-align: middle;
   border-bottom: 1px solid var(--trait);
@@ -46,15 +63,26 @@
 }
 
 .tableau thead th {
+  padding-block: var(--espace-2);
   color: var(--ardoise);
-  font-size: var(--taille-note);
+  font-size: var(--taille-micro);
   font-weight: var(--graisse-forte);
   white-space: nowrap;
+  background-color: var(--surface-relevee);
 }
 
 .tableau tbody tr:hover,
 .tableau tbody tr:has(a:focus-visible) {
-  background-color: var(--givre);
+  background-color: var(--surface-relevee);
+}
+
+/* Texte tronqué sur une ligne : le contrôleur pose le texte complet dans title. */
+.tableau-tronque {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Nombres et dates. */
@@ -88,7 +116,7 @@
 
 .tableau-tri:hover {
   color: var(--encre);
-  background-color: var(--givre);
+  background-color: var(--surface-survol);
 }
 
 .tableau-tri .icone {

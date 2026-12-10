@@ -1,6 +1,6 @@
 /*
  * dialogue.css — dialogue modal (<dialog> natif). Couche flottante : ombre
- * autorisée. Le voile reprend le givre du thème (clair ou sombre).
+ * autorisée. Le voile est un léger fond nuit, sans flou (aucun effet de verre).
  */
 
 .dialogue {
@@ -10,13 +10,12 @@
   color: var(--encre);
   background-color: var(--surface);
   border: 1px solid var(--trait);
-  border-radius: var(--rayon-panneau);
+  border-radius: var(--rayon-flottant);
   box-shadow: var(--ombre-flottant);
 }
 
 .dialogue::backdrop {
-  background-color: color-mix(in srgb, var(--givre) 72%, transparent);
-  backdrop-filter: blur(2px);
+  background-color: color-mix(in srgb, var(--nuit) 40%, transparent);
 }
 
 .dialogue-formulaire {

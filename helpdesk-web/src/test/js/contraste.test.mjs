@@ -156,3 +156,48 @@ for (const [nomTheme, jetons] of Object.entries(THEMES)) {
     assert.deepEqual(echecs, []);
   });
 }
+
+/* ---------- Refonte R1 : jetons ajoutés (correction 5 du R0) ---------- */
+
+// Textes secondaires (ardoise : aides, références, texte du badge « Basse »)
+// et texte courant sur les surfaces relevées (en-têtes de tableau, survol),
+// texte de la barre latérale sur nuit, et « Dans les délais » discret (texte
+// vert sans fond) sur toutes les surfaces où il peut paraître.
+const PAIRES_REFONTE = [
+  ['--encre', '--surface-relevee'],
+  ['--encre', '--surface-survol'],
+  ['--ardoise', '--surface-relevee'],
+  ['--ardoise', '--surface-survol'],
+  ['--nuit-texte', '--nuit'],
+  ['--nuit-texte', '--nuit-survol'],
+  ['--nuit-actif', '--nuit'],
+  ['--nuit-actif', '--nuit-survol'],
+  ...TEMPS.flatMap((t) => [[`--temps-${t}`, '--surface-relevee'], [`--temps-${t}`, '--surface-survol']]),
+];
+
+for (const [nomTheme, jetons] of Object.entries(THEMES)) {
+  test(`refonte, thème ${nomTheme} : textes secondaires, badge « Basse », barre latérale et états discrets atteignent 4,5`, () => {
+    const echecs = [];
+    for (const [texte, fond] of PAIRES_REFONTE) {
+      const rapport = rapportContraste(resoudre(`var(${texte})`, jetons), resoudre(`var(${fond})`, jetons));
+      if (!atteintAA(rapport)) echecs.push(`${texte} sur ${fond} : ${rapport.toFixed(2)}`);
+    }
+    assert.deepEqual(echecs, []);
+  });
+
+  test(`refonte, thème ${nomTheme} : composants à 3 (bord de champ, repère de jauge, focus dans la barre latérale)`, () => {
+    const paires = [
+      ['--trait-fort', '--surface'],
+      ['--brume', '--surface'],
+      ['--brume', '--surface-relevee'],
+      ['--focus-nuit', '--nuit'],
+      ['--focus-nuit', '--nuit-survol'],
+    ];
+    const echecs = [];
+    for (const [avant, fond] of paires) {
+      const rapport = rapportContraste(resoudre(`var(${avant})`, jetons), resoudre(`var(${fond})`, jetons));
+      if (rapport < 3) echecs.push(`${avant} sur ${fond} : ${rapport.toFixed(2)}`);
+    }
+    assert.deepEqual(echecs, []);
+  });
+}

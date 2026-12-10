@@ -29,7 +29,7 @@
 
 .onglet:hover {
   color: var(--encre);
-  background-color: var(--givre);
+  background-color: var(--surface-survol);
 }
 
 .onglet[aria-selected="true"] {
@@ -46,7 +46,7 @@
   font-variant-numeric: tabular-nums;
   text-align: center;
   color: var(--encre);
-  background-color: var(--givre);
+  background-color: var(--surface-survol);
   border-radius: var(--rayon-pastille);
 }
 

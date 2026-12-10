@@ -33,6 +33,12 @@ const PAIRES = [
   ['--ardoise', '--surface'],
   ['--ardoise', '--givre'],
   ['--encre-inverse', '--encre'],
+  // Refonte R1 : surfaces relevées et barre latérale (nuit).
+  ['--encre', '--surface-relevee'],
+  ['--ardoise', '--surface-relevee'],
+  ['--ardoise', '--surface-survol'],
+  ['--nuit-texte', '--nuit'],
+  ['--nuit-actif', '--nuit-survol'],
   ...TEMPS.flatMap((t) => [
     [`--temps-${t}`, '--surface'],
     [`--temps-${t}`, '--givre'],
@@ -249,6 +255,7 @@ export const ICONES = [
   'cercle-plein', 'pause', 'coche', 'croix', 'barre-oblique', 'horloge', 'alerte', 'exclamation',
   'tiret', 'recherche', 'plus', 'chevron-bas', 'chevron-droite', 'chevron-gauche', 'tri', 'tri-haut',
   'tri-bas', 'fermer', 'menu', 'utilisateur', 'filtre', 'information', 'fleche-montante', 'plus-d-actions',
+  'lune', 'soleil', 'sortie', 'barre-laterale',
 ];
 
 /* ---------- Pastilles ---------- */

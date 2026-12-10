@@ -7,7 +7,7 @@
 /* Zone des notifications passagères, en bas à droite. */
 .notifications {
   position: fixed;
-  z-index: 30;
+  z-index: var(--plan-notification);
   right: var(--espace-4);
   bottom: var(--espace-4);
   display: grid;
@@ -25,7 +25,7 @@
   background-color: var(--surface);
   border: 1px solid var(--trait);
   border-left: 4px solid var(--encre);
-  border-radius: var(--rayon-panneau);
+  border-radius: var(--rayon-flottant);
   box-shadow: var(--ombre-flottant);
 }
 

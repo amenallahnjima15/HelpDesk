@@ -24,6 +24,7 @@
 @import url('composants/etats.css');
 @import url('composants/avatar.css');
 @import url('composants/graphique-barres.css');
+@import url('composants/panneau.css');
 
 /* Gabarit commun : en-tête, menu, messages, contenu, pied (étape 6). */
 @import url('gabarit.css');

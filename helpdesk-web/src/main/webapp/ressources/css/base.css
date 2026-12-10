@@ -64,6 +64,7 @@ h4 {
 h1 {
   font-size: var(--taille-page);
   font-weight: var(--graisse-titre);
+  letter-spacing: var(--approche-titre);
 }
 
 h2 {

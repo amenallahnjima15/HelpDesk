@@ -46,7 +46,7 @@
 }
 
 .pagination-lien:hover {
-  background-color: var(--givre);
+  background-color: var(--surface-survol);
   border-color: var(--trait);
 }
 

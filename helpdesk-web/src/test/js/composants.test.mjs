@@ -18,11 +18,13 @@ import { EtatSla, StatutTicket, Priorite } from '../../main/webapp/ressources/js
 const DOSSIER_COMPOSANTS = path.join(RACINE_WEBAPP, 'ressources', 'js', 'composants');
 const SPRITE = path.join(RACINE_WEBAPP, 'ressources', 'icones', 'sprite.svg');
 
-/** Les 24 pictogrammes demandés à l'étape 3. */
+/** Les 24 pictogrammes demandés à l'étape 3, puis les 4 ajoutés par la refonte R1 (DF-48). */
 const ICONES_ATTENDUES = [
   'cercle-plein', 'pause', 'coche', 'croix', 'barre-oblique', 'horloge', 'alerte', 'exclamation',
   'tiret', 'recherche', 'plus', 'chevron-bas', 'chevron-droite', 'chevron-gauche', 'tri', 'tri-haut',
   'tri-bas', 'fermer', 'menu', 'utilisateur', 'filtre', 'information', 'fleche-montante', 'plus-d-actions',
+  // Refonte R1 : thème (lune, soleil), déconnexion, barre latérale.
+  'lune', 'soleil', 'sortie', 'barre-laterale',
 ];
 
 test('chaque module de composants s\'importe sans DOM (aucun accès au DOM à l\'import)', async () => {
@@ -51,7 +53,7 @@ test('chaque script de webapp est syntaxiquement valide (node --check)', () => {
 const sprite = readFileSync(SPRITE, 'utf8');
 const symboles = [...sprite.matchAll(/<symbol\b[^>]*\bid="([\w-]+)"/g)].map((m) => m[1]);
 
-test('le sprite contient exactement les 24 icônes demandées', () => {
+test('le sprite contient exactement les 28 icônes demandées (24 de l’étape 3, 4 de la refonte R1)', () => {
   assert.deepEqual([...symboles].sort(), [...ICONES_ATTENDUES].sort());
   assert.equal(new Set(symboles).size, symboles.length, 'identifiants en double');
 });
@@ -154,4 +156,26 @@ test('initiales d\'un nom', () => {
   assert.equal(initiales('sarra ben ali'), 'SA');
   assert.equal(initiales('Meriem'), 'M');
   assert.equal(initiales('  '), '?');
+});
+
+/* ---------- Refonte R1 : icônes du menu (DF-48), fichiers séparés pour le masque CSS ---------- */
+
+const DOSSIER_MENU = path.join(RACINE_WEBAPP, 'ressources', 'icones', 'menu');
+/** Une icône par entrée du menu du 9.1 (13 entrées distinctes). */
+const ICONES_MENU = [
+  'accueil', 'mes-tickets', 'file-equipe', 'supervision', 'tous-les-tickets', 'rapports', 'utilisateurs',
+  'equipes', 'categories', 'politiques-sla', 'mes-demandes', 'nouveau-ticket', 'mon-profil',
+];
+
+test('icônes du menu : une par entrée du 9.1, mêmes règles de dessin que le sprite', () => {
+  const fichiers = readdirSync(DOSSIER_MENU).filter((f) => f.endsWith('.svg')).map((f) => f.replace(/\.svg$/, ''));
+  assert.deepEqual(fichiers.sort(), [...ICONES_MENU].sort());
+  for (const nom of ICONES_MENU) {
+    const svg = readFileSync(path.join(DOSSIER_MENU, `${nom}.svg`), 'utf8');
+    const racine = /<svg\b([^>]*)>/.exec(svg)?.[1] ?? '';
+    for (const attendu of [/viewBox="0 0 24 24"/, /stroke="currentColor"/, /stroke-width="2"/, /stroke-linecap="round"/]) {
+      assert.match(racine, attendu, `${nom}.svg`);
+    }
+    assert.doesNotMatch(svg.replace(/currentColor/g, ''), /#[0-9a-f]{3,8}\b|rgb\(/i, `${nom}.svg : couleur codée`);
+  }
 });

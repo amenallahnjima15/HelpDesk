@@ -1,0 +1,100 @@
+/*
+ * panneau.css — panneau et indicateur (refonte R1).
+ * Le panneau est la surface de travail : fond surface, trait, rayon de
+ * panneau, ombre de panneau (presque rien). Ce n'est pas une carte
+ * décorative : il regroupe une liste, un tableau ou un formulaire, avec une
+ * tête (titre, action secondaire) et éventuellement un pied (pagination).
+ * L'indicateur est un compteur : valeur dominante en chiffres tabulaires,
+ * libellé clair dessous, lien entier vers la liste filtrée (DF-26).
+ */
+
+.panneau {
+  min-width: 0;
+  background-color: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-panneau);
+  box-shadow: var(--ombre-panneau);
+}
+
+.panneau-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espace-2) var(--espace-4);
+  padding: var(--espace-4) var(--espace-5);
+  border-bottom: 1px solid var(--trait);
+}
+
+.panneau-titre {
+  font-size: var(--taille-fort);
+  font-weight: var(--graisse-titre);
+  letter-spacing: var(--approche-titre);
+}
+
+.panneau-note {
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+}
+
+.panneau-corps {
+  padding: var(--espace-4) var(--espace-5);
+}
+
+.panneau-pied {
+  padding: var(--espace-3) var(--espace-5);
+  border-top: 1px solid var(--trait);
+}
+
+/* Bande d'indicateurs : groupes séparés par un trait vertical. */
+.indicateurs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+}
+
+.indicateur {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--espace-3) var(--espace-4);
+  color: var(--encre);
+  text-decoration: none;
+  border-radius: var(--rayon-controle);
+}
+
+a.indicateur:hover {
+  background-color: var(--surface-survol);
+}
+
+.indicateur-valeur {
+  font-size: var(--taille-mesure);
+  font-weight: var(--graisse-titre);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.indicateur-libelle {
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+}
+
+/* Un indicateur d'échéance non nul prend la couleur du temps (texte et icône). */
+.indicateur-a-risque .indicateur-valeur,
+.indicateur-a-risque .indicateur-libelle {
+  color: var(--temps-risque);
+}
+
+.indicateur-depasse .indicateur-valeur,
+.indicateur-depasse .indicateur-libelle {
+  color: var(--temps-depasse);
+}
+
+@media (max-width: 767.98px) {
+  .panneau-tete,
+  .panneau-corps,
+  .panneau-pied {
+    padding-inline: var(--espace-4);
+  }
+}

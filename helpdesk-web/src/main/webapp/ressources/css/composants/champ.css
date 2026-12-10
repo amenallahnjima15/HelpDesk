@@ -3,8 +3,9 @@
  * Structure : .champ > label (+ .champ-obligatoire), .champ-aide, contrôle,
  * .champ-erreur. L'erreur emprunte --erreur par exception documentée, et
  * n'est jamais signalée par la seule couleur : icône, texte, bordure épaisse.
- * Les bordures des contrôles sont en --ardoise (contraste 3:1 des composants
- * d'interface, WCAG 1.4.11).
+ * Les bordures des contrôles sont en --trait-fort (contraste 3:1 des
+ * composants d'interface, WCAG 1.4.11, vérifié par contraste.test.mjs).
+ * Refonte R1 : hauteur commune --hauteur-controle, fonds neutres relevés.
  */
 
 .champ {
@@ -53,13 +54,14 @@
 /* Contrôles texte, select et zone de texte. */
 .champ-controle {
   width: 100%;
-  min-height: 2.25rem;
+  min-height: var(--hauteur-controle);
   padding: var(--espace-1) var(--espace-3);
   font-size: var(--taille-corps);
   color: var(--encre);
   background-color: var(--surface);
-  border: 1px solid var(--ardoise);
+  border: 1px solid var(--trait-fort);
   border-radius: var(--rayon-controle);
+  transition: border-color var(--duree-courte) var(--courbe-sortie);
 }
 
 textarea.champ-controle {
@@ -88,14 +90,14 @@ textarea.champ-controle {
 
 .champ-controle:disabled {
   color: var(--ardoise);
-  background-color: var(--givre);
+  background-color: var(--surface-survol);
   border-color: var(--trait);
   cursor: not-allowed;
 }
 
-/* Lecture seule : fond givre et bordure pointillée, la valeur reste à l'encre. */
+/* Lecture seule : fond relevé et bordure pointillée, la valeur reste à l'encre. */
 .champ-controle[readonly] {
-  background-color: var(--givre);
+  background-color: var(--surface-relevee);
   border-style: dashed;
 }
 
@@ -147,6 +149,7 @@ textarea.champ-controle {
   padding: var(--espace-4);
   border: 1px solid var(--trait);
   border-radius: var(--rayon-panneau);
+  background-color: var(--surface);
 }
 
 .groupe-champs > legend {

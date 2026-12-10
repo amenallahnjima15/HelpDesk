@@ -1341,6 +1341,7 @@ Dossiers entiers : `js/maquette/` et `css/maquette/` → Supprimer (chaque fichi
 | css/composants/onglets.css | Garder | Onglets de la fiche |
 | css/composants/pagination.css | Garder | Pagination en liens GET |
 | css/composants/palette.css | Garder | Palette Ctrl+K |
+| css/composants/panneau.css | Garder | Panneaux et indicateurs (refonte R1) |
 | css/composants/pastille.css | Garder | Pastilles statut, priorité, état SLA ; classes `pastille-sla-<code>` écrites par la JSP |
 | css/composants/tableau.css | Garder | Tableaux de listes |
 | css/pages/accueil.css | Garder | PG-02 |

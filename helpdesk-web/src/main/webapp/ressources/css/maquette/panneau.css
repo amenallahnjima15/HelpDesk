@@ -15,7 +15,7 @@ body.avec-panneau-demo {
   position: fixed;
   right: var(--espace-3);
   bottom: var(--espace-3);
-  z-index: 20;
+  z-index: var(--plan-menu);
   display: flex;
   flex-direction: column;
   align-items: flex-end;

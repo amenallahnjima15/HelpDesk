@@ -109,3 +109,22 @@ test('aria-label complet, libellés du 4.9 en minuscules', () => {
   );
   assert.match(libelleJauge({ consomme: 0.9, etat: 'A_RISQUE' }), /, à risque$/);
 });
+
+// Refonte R1, correction 6 : le repère vertical (seuil d'alerte) est expliqué
+// dans le texte accessible, à partir du seuil reçu ; rien sans seuil.
+test('libelleJauge cite le seuil d’alerte quand il est donné', () => {
+  assert.equal(
+    libelleJauge({ consomme: 0.48, seuil: 0.8, etat: 'DANS_LES_DELAIS', texte: '10 h 39 restantes' }),
+    'Résolution : 48 % du délai consommé, seuil d’alerte à 80 % du délai, 10 h 39 restantes, dans les délais',
+  );
+  assert.equal(
+    libelleJauge({ consomme: 0.9, seuil: 0.75, etat: 'A_RISQUE', texte: '29 min restantes' }),
+    'Résolution : 90 % du délai consommé, seuil d’alerte à 75 % du délai, 29 min restantes, à risque',
+  );
+});
+
+test('libelleJauge sans seuil (prise en charge, RG-SLA-05) ou sans objet : aucun seuil cité', () => {
+  assert.doesNotMatch(libelleJauge({ libelle: 'Prise en charge', consomme: 0.3, seuil: null }), /seuil/);
+  assert.doesNotMatch(libelleJauge({ consomme: 0.3 }), /seuil/);
+  assert.equal(libelleJauge({ etat: 'SANS_OBJET', seuil: 0.8 }), 'Résolution : sans objet');
+});

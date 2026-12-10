@@ -9,7 +9,7 @@
 
 .menu-liste {
   position: absolute;
-  z-index: 20;
+  z-index: var(--plan-menu);
   top: calc(100% + var(--espace-1));
   left: 0;
   min-width: calc(var(--espace-7) * 4);
@@ -18,7 +18,7 @@
   list-style: none;
   background-color: var(--surface);
   border: 1px solid var(--trait);
-  border-radius: var(--rayon-panneau);
+  border-radius: var(--rayon-flottant);
   box-shadow: var(--ombre-flottant);
 }
 
@@ -44,7 +44,7 @@
 
 .menu-element:hover,
 .menu-element:focus-visible {
-  background-color: var(--givre);
+  background-color: var(--surface-survol);
 }
 
 /* Bouton déclencheur : le chevron pivote quand le menu est ouvert. */
