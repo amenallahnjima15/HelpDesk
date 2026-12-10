@@ -5,7 +5,12 @@
 // tournent à l'intérieur) ; Échap, le bouton de fermeture ou un clic hors du
 // tiroir le ferment et rendent le focus au bouton. Le reste de la page est
 // rendu inerte tant que le tiroir est ouvert. Au-delà de 768 px, le menu est
-// horizontal et le bouton n'est pas affiché.
+// remplacé par la barre latérale et le bouton n'est pas affiché.
+//
+// « Réduire le menu » (refonte R2, DF-47, 1 024 px et plus) : bascule à
+// libellé fixe, état dans aria-pressed et sur html[data-menu-reduit] (lu par
+// gabarit.css), mémorisé par noyau/preferences.js ; un choix fait dans un
+// autre onglet s'applique aussitôt.
 //
 // Améliorations intégrées de l'étape 15 (DF-37), pour un compte connecté :
 // bouton « Thème sombre » (B4), fil d'activité (B2), palette Ctrl K et
@@ -23,10 +28,35 @@ const FOCALISABLES = 'a[href], button:not([disabled]), input:not([disabled]), se
 export async function demarrer() {
   brancherTiroir();
   if (document.body.dataset.etatSession !== 'connecte') return;
+  brancherReductionMenu(document.querySelector('[data-bascule-menu]'));
   initialiserBasculeTheme(document.querySelector('[data-bascule-theme]'), { preferences });
   const [fil, commandes] = await Promise.all([import('./fil-activite.js'), import('./palette-commandes.js')]);
   fil.demarrerFil();
   commandes.demarrerCommandes();
+}
+
+/** Pose ou retire l'état « menu réduit » sur la racine (DF-47). */
+function appliquerMenuReduit(racine, reduit) {
+  if (reduit) racine.dataset.menuReduit = '';
+  else delete racine.dataset.menuReduit;
+}
+
+function brancherReductionMenu(bouton) {
+  if (!bouton) return;
+  const racine = document.documentElement;
+  const maj = () => {
+    const reduit = preferences.menuReduit();
+    appliquerMenuReduit(racine, reduit);
+    bouton.setAttribute('aria-pressed', String(reduit));
+  };
+  maj();
+  bouton.addEventListener('click', () => {
+    preferences.definirMenuReduit(!preferences.menuReduit());
+    maj();
+  });
+  preferences.ecouter((cle) => {
+    if (cle.endsWith(':menu-reduit')) maj();
+  });
 }
 
 function brancherTiroir() {

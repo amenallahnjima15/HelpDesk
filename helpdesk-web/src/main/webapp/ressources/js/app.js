@@ -1,8 +1,9 @@
 // app.js — point d'entrée JavaScript de HelpDesk SLA.
 //
 // Ordre de démarrage d'une page (cycle du 7.4) :
-// 0. thème mémorisé posé sur <html> (DF-37 B4) : la page protégée est encore
-//    masquée (gabarit.css), aucun éclair de l'autre thème.
+// 0. thème mémorisé posé sur <html> (DF-37 B4), ainsi que le menu réduit
+//    (DF-47) : la page protégée est encore masquée (gabarit.css), aucun éclair
+//    de l'autre thème ni de la barre latérale entière.
 // 1. maquette/gabarit.js tient lieu du filtre AuthentificationFilter et du
 //    rendu serveur des JSP : garde d'accès, menu du rôle, nom de
 //    l'utilisateur, message unique après redirection. Si la garde redirige,
@@ -60,6 +61,7 @@ function surErreur(erreur) {
 
 async function demarrer() {
   appliquerTheme(document.documentElement, preferences.lireTheme());
+  if (preferences.menuReduit()) document.documentElement.dataset.menuReduit = '';
   const gabaritMaquette = await import(GABARIT_MAQUETTE);
   if (!gabaritMaquette.preparerPage()) return; // redirection en cours
 

@@ -46,6 +46,24 @@ test('préférences : thème mémorisé (clair, sombre, effacé), valeur inconnu
   assert.equal(stockage.getItem(CLES.theme), null);
 });
 
+// Refonte R2 (DF-47) : « Réduire le menu », état gardé dans ce navigateur.
+test('préférences : menu réduit (faux par défaut, relu après rechargement, valeur illisible = non réduit, stockage refusé = mémoire)', () => {
+  const stockage = stockageFactice();
+  const p = creerPreferences({ stockage, fenetre: null });
+  assert.equal(CLES.menuReduit, `${PREFIXE}menu-reduit`);
+  assert.equal(p.menuReduit(), false);
+  p.definirMenuReduit(true);
+  assert.equal(stockage.getItem(CLES.menuReduit), 'oui');
+  assert.equal(creerPreferences({ stockage, fenetre: null }).menuReduit(), true);
+  p.definirMenuReduit(false);
+  assert.equal(p.menuReduit(), false);
+  stockage.setItem(CLES.menuReduit, 'peut-être');
+  assert.equal(p.menuReduit(), false);
+  const refuse = creerPreferences({ stockage: stockageRefuse(), fenetre: null });
+  refuse.definirMenuReduit(true);
+  assert.equal(refuse.menuReduit(), true);
+});
+
 test('préférences : état « lu » par compte, nouveautés comptées après le dernier lu', () => {
   const stockage = stockageFactice();
   const p = creerPreferences({ stockage, fenetre: null });

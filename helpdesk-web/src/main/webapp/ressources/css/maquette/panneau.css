@@ -6,8 +6,10 @@
  * Jetons de jetons.css uniquement ; aucune couleur propre.
  */
 
-/* Le bouton fixe ne cache jamais la fin de la page : place réservée en bas. */
-body.avec-panneau-demo {
+/* Le bouton fixe ne cache jamais la fin de la page : place réservée en bas,
+   dans le pied (refonte R2), pour que le pied reste collé au bas de l'écran
+   sur les pages courtes, sans bande vide au-dessous. */
+body.avec-panneau-demo .pied {
   padding-bottom: calc(var(--espace-7) + var(--espace-4));
 }
 

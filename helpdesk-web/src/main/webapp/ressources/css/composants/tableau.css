@@ -9,7 +9,11 @@
  * tableaux longs ; cellule tronquée dont le texte complet reste dans title.
  */
 
+/* Positionné : les textes masqués (.visuellement-masque, en position absolue)
+   des cellules restent dans le cadre qui défile, au lieu d'étendre la page
+   (défilement horizontal relevé par l'audit à 768 px, refonte R2). */
 .tableau-cadre {
+  position: relative;
   overflow-x: auto;
   background-color: var(--surface);
   border: 1px solid var(--trait);

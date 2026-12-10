@@ -296,7 +296,10 @@
 
 /* ---------- Petits écrans : bande sur 2 colonnes ---------- */
 
-@media (max-width: 47.99rem) {
+/* Jusqu'à 1 023 px (refonte R2) : entre 768 et 1 023 px, la barre latérale laisse
+   au contenu la largeur d'un petit écran ; quatre compteurs ne tiennent plus sur
+   une ligne (débordement relevé par l'audit à 768 px). */
+@media (max-width: 63.99rem) {
   .compteurs-groupe {
     flex-basis: 100%;
   }

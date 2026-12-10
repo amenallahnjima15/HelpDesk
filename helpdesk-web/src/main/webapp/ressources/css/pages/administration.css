@@ -106,8 +106,10 @@
   font-weight: var(--graisse-forte);
 }
 
+/* En tableau, l'adresse garde sa largeur : le cadre défile plutôt que de la couper
+   lettre par lettre (relevé à 768 px, refonte R2). En carte, elle peut se couper. */
 .admin-adresse {
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 
 .admin-actions {
@@ -282,6 +284,11 @@
 /* ---------- Écrans étroits : lignes en cartes (ENF-RSP-01) ---------- */
 
 @media (max-width: 47.99rem) {
+  .admin-adresse {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
   .admin-filtres .champ {
     flex: 1 1 calc(var(--espace-7) * 4);
   }

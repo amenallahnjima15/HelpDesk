@@ -54,16 +54,10 @@
   white-space: pre;
 }
 
+/* Refonte R2 (DF-46) : dès 768 px, les outils sont dans la rangée d'outils
+   (gabarit.css, .entete-rangee), sur une seule ligne, à gauche de l'identité. */
 @media (min-width: 768px) {
-  .entete {
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    grid-template-areas:
-      "nom outils utilisateur"
-      "menu menu menu";
-  }
-
   .entete-outils {
-    grid-area: outils;
     flex-wrap: nowrap;
     justify-content: flex-end;
   }
@@ -93,8 +87,6 @@
   .entete-outils {
     flex-direction: column;
     align-items: stretch;
-    padding-top: var(--espace-4);
-    border-top: 1px solid var(--trait);
   }
 
   .entete-outil {

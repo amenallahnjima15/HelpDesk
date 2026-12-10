@@ -1,11 +1,17 @@
 /*
  * gabarit.css — gabarit commun : lien d'évitement, en-tête et menu du rôle,
  * tiroir sous 768 px, zone de messages, contenu, pied (9.1, ENF-ERG-05).
- * Direction DF-05 : l'en-tête et le menu restent à l'encre ; l'entrée active
- * se signale par un trait et la graisse, jamais par une couleur.
- * Largeur maximale du contenu : 75rem (calc(var(--espace-7) * 25)), centrée.
- * Seule feuille de l'en-tête et du pied (les règles provisoires de base.css
- * ont été retirées à l'étape 7).
+ * Seule feuille de l'en-tête et du pied.
+ *
+ * Refonte R2 (DF-46) : avec une session, dès 768 px, l'en-tête devient une
+ * barre latérale « nuit » (nom, menu du rôle, « Réduire le menu ») et une
+ * rangée d'outils collée en haut (outils, identité, « Se déconnecter »).
+ * Sous 768 px : barre du haut et tiroir. Sans session : barre du haut seule.
+ * L'ordre du code de commun/entete.html (DF-43) ne change pas : seule cette
+ * feuille place les zones. Direction DF-45 : le menu reste sans couleur ;
+ * l'entrée active se signale par un fond, un trait et la graisse.
+ * DF-47 : « Réduire le menu » (1 024 px et plus) réduit la barre à ses
+ * icônes ; le libellé reparaît au survol et au focus.
  */
 
 /* ---------- États posés par la garde et la session (maquette/gabarit.js) ---------- */
@@ -36,22 +42,15 @@ body {
   overflow-x: clip;
 }
 
-.entete,
-.pied {
-  display: block;
-  padding-block: var(--espace-3);
-  padding-inline: max(var(--espace-4), calc((100% - calc(var(--espace-7) * 25)) / 2));
-}
-
 .contenu {
   flex: 1 0 auto;
   display: grid;
   align-content: start;
   gap: var(--espace-4);
   width: 100%;
-  max-width: calc(var(--espace-7) * 25 + var(--espace-4) * 2);
+  max-width: calc(var(--largeur-contenu) + var(--espace-4) * 2);
   margin-inline: auto;
-  padding: var(--espace-6) var(--espace-4);
+  padding: var(--espace-5) var(--espace-4) var(--espace-6);
   min-width: 0;
 }
 
@@ -91,10 +90,11 @@ body {
   transform: none;
 }
 
-/* ---------- En-tête ---------- */
+/* ---------- En-tête : barre du haut (sans session, et sous 768 px) ---------- */
 
 .entete {
   position: relative;
+  padding: var(--espace-2) var(--espace-4);
   background-color: var(--surface);
   border-bottom: 1px solid var(--trait);
 }
@@ -102,15 +102,28 @@ body {
 .entete-barre {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--espace-3);
-  min-height: 2.75rem;
+  min-height: var(--cible-tactile);
 }
 
+/* Nom du produit, précédé de son signe (icones/marque.svg, en masque). */
 .entete-nom {
-  font-size: var(--taille-sous-titre);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espace-2);
+  font-size: var(--taille-fort);
   font-weight: var(--graisse-titre);
+  letter-spacing: var(--approche-titre);
   white-space: nowrap;
+}
+
+.entete-nom::before {
+  content: "";
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  background-color: currentColor;
+  mask: url("/ressources/icones/marque.svg") center / contain no-repeat;
 }
 
 .entete-utilisateur {
@@ -135,51 +148,125 @@ body {
   font-size: var(--taille-note);
 }
 
+/* Bouton « Réduire le menu » : seulement dans la barre latérale large (plus bas). */
+.entete-reduire {
+  display: none;
+}
+
+/* ---------- Menu du rôle (9.1) : icônes et groupes posés par la feuille ---------- */
+
 .menu-principal-liste {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--espace-4);
+  display: grid;
+  /* Colonne à la largeur de la barre : une ligne élargie au survol (menu réduit)
+     passe par-dessus le contenu sans élargir les autres lignes ni les filets. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .menu-principal a {
+  position: relative;
   display: flex;
   align-items: center;
-  min-height: 2.75rem;
-  padding-block: var(--espace-2);
+  gap: var(--espace-3);
+  min-height: var(--cible-tactile);
+  padding: 0 var(--espace-3);
   color: var(--encre);
   text-decoration: none;
-  border-bottom: 3px solid transparent;
+  border-radius: var(--rayon-controle);
+}
+
+/* Icône de l'entrée (DF-48) : fichier de icones/menu/ choisi d'après l'adresse. */
+.menu-principal a::before {
+  content: "";
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  background-color: currentColor;
+  mask-position: center;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+}
+
+.menu-principal a[href="/app/accueil"]::before { mask-image: url("/ressources/icones/menu/accueil.svg"); }
+.menu-principal a[href="/app/tickets?vue=mes-tickets"]::before { mask-image: url("/ressources/icones/menu/mes-tickets.svg"); }
+.menu-principal a[href="/app/tickets?vue=file-equipe"]::before { mask-image: url("/ressources/icones/menu/file-equipe.svg"); }
+.menu-principal a[href="/app/supervision"]::before { mask-image: url("/ressources/icones/menu/supervision.svg"); }
+.menu-principal a[href="/app/tickets?vue=tous"]::before { mask-image: url("/ressources/icones/menu/tous-les-tickets.svg"); }
+.menu-principal a[href="/app/rapports"]::before { mask-image: url("/ressources/icones/menu/rapports.svg"); }
+.menu-principal a[href="/app/admin/utilisateurs"]::before { mask-image: url("/ressources/icones/menu/utilisateurs.svg"); }
+.menu-principal a[href="/app/admin/equipes"]::before { mask-image: url("/ressources/icones/menu/equipes.svg"); }
+.menu-principal a[href="/app/admin/categories"]::before { mask-image: url("/ressources/icones/menu/categories.svg"); }
+.menu-principal a[href="/app/admin/politiques-sla"]::before { mask-image: url("/ressources/icones/menu/politiques-sla.svg"); }
+.menu-principal a[href="/app/tickets?vue=mes-demandes"]::before { mask-image: url("/ressources/icones/menu/mes-demandes.svg"); }
+.menu-principal a[href="/app/tickets/nouveau"]::before { mask-image: url("/ressources/icones/menu/nouveau-ticket.svg"); }
+.menu-principal a[href="/app/profil"]::before { mask-image: url("/ressources/icones/menu/mon-profil.svg"); }
+
+/* Groupes visuels, sans étiquette : [entrées du rôle] / [Mes demandes, Nouveau ticket] / [Mon profil]. */
+.menu-principal-liste > li:has(> a[href="/app/tickets?vue=mes-demandes"]),
+.menu-principal-liste > li:has(> a[href="/app/profil"]) {
+  margin-top: var(--espace-2);
+  padding-top: var(--espace-2);
+  border-top: 1px solid var(--trait);
 }
 
 .menu-principal a:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  background-color: var(--surface-survol);
 }
 
-/* Entrée active : trait à l'encre et graisse forte. */
+/* Entrée active : fond, trait à gauche et graisse forte (jamais une couleur). */
 .menu-principal a[aria-current="page"] {
   font-weight: var(--graisse-forte);
-  border-bottom-color: var(--encre);
+  background-color: var(--surface-survol);
 }
 
-/* ---------- Large : menu horizontal sous la barre (768 px et plus) ---------- */
+.menu-principal a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  top: var(--espace-2);
+  bottom: var(--espace-2);
+  left: 0;
+  width: 3px;
+  background-color: currentColor;
+  border-radius: 0 3px 3px 0;
+}
+
+/* ---------- Large, avec une session : barre latérale et rangée d'outils (768 px et plus) ---------- */
 
 @media (min-width: 768px) {
-  .entete {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "nom utilisateur"
-      "menu menu";
-    align-items: center;
-    gap: var(--espace-1) var(--espace-4);
-    padding-bottom: 0;
+  body[data-etat-session="connecte"] {
+    padding-top: var(--hauteur-entete);
+    padding-left: var(--largeur-barre);
   }
 
-  .entete-barre {
-    grid-area: nom;
+  /* Les ancres (#escalades…) ne passent pas sous la rangée d'outils. */
+  html {
+    scroll-padding-top: calc(var(--hauteur-entete) + var(--espace-3));
+  }
+
+  body[data-etat-session="connecte"] .entete {
+    /* Focus clair sur la barre « nuit » : même indicateur, autre couleur (jeton). */
+    --focus-contour: 2px solid var(--focus-nuit);
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: var(--plan-collant);
+    display: flex;
+    flex-direction: column;
+    width: var(--largeur-barre);
+    padding: 0 var(--espace-3) var(--espace-3);
+    overflow-y: auto;
+    color: var(--nuit-texte);
+    background-color: var(--nuit);
+    border: 0;
+  }
+
+  body[data-etat-session="connecte"] .entete-barre {
+    flex: none;
+    min-height: var(--hauteur-entete);
+    padding-inline: var(--espace-2);
+    color: var(--nuit-actif);
   }
 
   .entete-bouton-menu,
@@ -191,9 +278,29 @@ body {
     display: contents;
   }
 
-  .entete-utilisateur {
-    grid-area: utilisateur;
+  /* Rangée d'outils : collée en haut, à droite de la barre latérale. */
+  .entete-rangee {
+    --focus-contour: 2px solid var(--focus);
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: var(--largeur-barre);
+    display: flex;
+    align-items: center;
     justify-content: flex-end;
+    gap: var(--espace-3);
+    height: var(--hauteur-entete);
+    padding-inline: var(--espace-5);
+    color: var(--encre);
+    background-color: var(--surface);
+    border-bottom: 1px solid var(--trait);
+  }
+
+  .entete-utilisateur {
+    flex-wrap: nowrap;
+    gap: var(--espace-3);
+    padding-left: var(--espace-3);
+    border-left: 1px solid var(--trait);
   }
 
   .entete-identite {
@@ -201,19 +308,139 @@ body {
   }
 
   .menu-principal {
-    grid-area: menu;
-    margin-top: var(--espace-2);
+    flex: 1 0 auto;
+    padding-top: var(--espace-2);
+  }
+
+  .menu-principal a {
+    min-height: var(--hauteur-controle);
+    color: var(--nuit-texte);
+  }
+
+  .menu-principal a:hover,
+  .menu-principal a[aria-current="page"] {
+    color: var(--nuit-actif);
+    background-color: var(--nuit-survol);
+  }
+
+  .menu-principal a[aria-current="page"]::after {
+    left: calc(-1 * var(--espace-3));
+  }
+
+  .menu-principal-liste > li:has(> a[href="/app/tickets?vue=mes-demandes"]),
+  .menu-principal-liste > li:has(> a[href="/app/profil"]) {
+    margin-top: var(--espace-3);
+    padding-top: var(--espace-3);
+    border-top-color: var(--nuit-trait);
   }
 
   .contenu {
-    padding-inline: var(--espace-5);
-    max-width: calc(var(--espace-7) * 25 + var(--espace-5) * 2);
+    padding: var(--espace-6) var(--espace-6) var(--espace-7);
+    max-width: calc(var(--largeur-contenu) + var(--espace-6) * 2);
+  }
+}
+
+/* ---------- « Réduire le menu » (DF-47, 1 024 px et plus) ---------- */
+
+@media (min-width: 1024px) {
+  body[data-etat-session="connecte"] .entete-reduire {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--espace-3);
+    width: 100%;
+    min-height: var(--hauteur-controle);
+    margin-top: var(--espace-4);
+    padding: 0 var(--espace-3);
+    font: inherit;
+    font-size: var(--taille-note);
+    color: var(--nuit-texte);
+    text-align: left;
+    background: none;
+    border: 0;
+    border-radius: var(--rayon-controle);
+    cursor: pointer;
+  }
+
+  body[data-etat-session="connecte"] .entete-reduire .icone {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  body[data-etat-session="connecte"] .entete-reduire:hover {
+    color: var(--nuit-actif);
+    background-color: var(--nuit-survol);
+  }
+
+  /* Menu réduit : barre en icônes. Les libellés restent dans le code (nom accessible) ;
+     ils reparaissent au survol et au focus, la ligne s'élargissant par-dessus le contenu. */
+  html[data-menu-reduit] body[data-etat-session="connecte"] {
+    padding-left: var(--largeur-barre-reduite);
+  }
+
+  html[data-menu-reduit] body[data-etat-session="connecte"] .entete {
+    width: var(--largeur-barre-reduite);
+    padding-inline: var(--espace-2);
+    overflow: visible;
+  }
+
+  html[data-menu-reduit] .entete-rangee {
+    left: var(--largeur-barre-reduite);
+  }
+
+  html[data-menu-reduit] body[data-etat-session="connecte"] .entete-barre {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  html[data-menu-reduit] body[data-etat-session="connecte"] .entete-nom {
+    gap: 0;
+    font-size: 0;
+  }
+
+  /* L'icône garde la même place, réduite ou non : marge de gauche calculée pour la centrer. */
+  html[data-menu-reduit] .menu-principal a,
+  html[data-menu-reduit] body[data-etat-session="connecte"] .entete-reduire {
+    gap: 0;
+    width: 100%;
+    padding-left: calc((var(--largeur-barre-reduite) - var(--espace-2) * 2 - 1.25rem) / 2);
+    padding-right: 0;
+    font-size: 0;
+    white-space: nowrap;
+  }
+
+  html[data-menu-reduit] .menu-principal a:hover,
+  html[data-menu-reduit] .menu-principal a:focus-visible,
+  html[data-menu-reduit] body[data-etat-session="connecte"] .entete-reduire:hover,
+  html[data-menu-reduit] body[data-etat-session="connecte"] .entete-reduire:focus-visible {
+    z-index: 1;
+    gap: var(--espace-3);
+    width: max-content;
+    padding-right: var(--espace-4);
+    font-size: var(--taille-corps);
+    color: var(--nuit-actif);
+    background-color: var(--nuit-survol);
+    box-shadow: var(--ombre-flottant);
+  }
+
+  html[data-menu-reduit] body[data-etat-session="connecte"] .entete-reduire:hover,
+  html[data-menu-reduit] body[data-etat-session="connecte"] .entete-reduire:focus-visible {
+    font-size: var(--taille-note);
+  }
+
+  html[data-menu-reduit] .menu-principal a[aria-current="page"]::after {
+    left: calc(-1 * var(--espace-2));
   }
 }
 
 /* ---------- Étroit : tiroir (moins de 768 px) ---------- */
 
 @media (max-width: 767.98px) {
+  /* Bouton « Menu » à gauche du nom, comme le tiroir qu'il ouvre. */
+  .entete-bouton-menu {
+    order: -1;
+  }
+
   .entete-tiroir {
     display: none;
   }
@@ -225,7 +452,7 @@ body {
     display: flex;
     flex-direction: column;
     gap: var(--espace-4);
-    width: min(calc(var(--espace-7) * 6), calc(100% - var(--espace-7)));
+    width: min(calc(var(--espace-7) * 6.5), calc(100% - var(--espace-7)));
     padding: var(--espace-3) var(--espace-4) var(--espace-5);
     overflow-y: auto;
     background-color: var(--surface);
@@ -253,38 +480,32 @@ body {
   }
 
   .entete-bouton-fermer {
-    min-width: 2.75rem;
-    min-height: 2.75rem;
+    min-width: var(--cible-tactile);
+    min-height: var(--cible-tactile);
     padding: 0;
   }
 
-  .menu-principal-liste {
+  /* DF-43 : zone des outils et de l'identité en tête du tiroir, puis le menu. */
+  .entete-rangee {
+    display: flex;
     flex-direction: column;
-    gap: 0;
-  }
-
-  .menu-principal a {
-    padding-inline: var(--espace-3);
-    border-bottom: 0;
-    border-left: 3px solid transparent;
-  }
-
-  .menu-principal a[aria-current="page"] {
-    border-left-color: var(--encre);
-    background-color: var(--givre);
-  }
-
-  /* DF-43 : outils et bloc utilisateur en tête du tiroir, séparés du menu. */
-  .entete-utilisateur {
-    flex-direction: column;
-    align-items: stretch;
+    gap: var(--espace-4);
     padding-bottom: var(--espace-4);
     border-bottom: 1px solid var(--trait);
   }
 
+  .entete-utilisateur {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .menu-principal a[aria-current="page"] {
+    background-color: var(--givre);
+  }
+
   .entete-bouton-menu,
   .entete-deconnexion button {
-    min-height: 2.75rem;
+    min-height: var(--cible-tactile);
   }
 
   .entete-deconnexion button {
@@ -308,24 +529,36 @@ body {
   }
 }
 
-/* ---------- Connexion (PG-01) ---------- */
+/* ---------- Connexion (PG-01) : vitrine du produit sur grand écran ---------- */
+
+.connexion-vitrine {
+  display: grid;
+  width: 100%;
+  max-width: calc(var(--espace-7) * 9);
+  margin: var(--espace-4) auto 0;
+}
+
+/* Panneau de marque : grand écran seulement ; sur mobile, le formulaire seul. */
+.connexion-marque {
+  display: none;
+}
+
+.connexion-colonne {
+  display: grid;
+  gap: var(--espace-4);
+  align-content: start;
+  min-width: 0;
+}
 
 .connexion {
   display: grid;
   gap: var(--espace-4);
   width: 100%;
-  max-width: calc(var(--espace-7) * 9);
-  margin: var(--espace-4) auto 0;
   padding: var(--espace-5);
   background-color: var(--surface);
   border: 1px solid var(--trait);
   border-radius: var(--rayon-panneau);
-}
-
-.contenu-connexion .zone-messages {
-  width: 100%;
-  max-width: calc(var(--espace-7) * 9);
-  margin-inline: auto;
+  box-shadow: var(--ombre-panneau);
 }
 
 .connexion-intro {
@@ -339,14 +572,117 @@ body {
 
 .connexion-bouton {
   width: 100%;
-  min-height: 2.75rem;
+  min-height: var(--cible-tactile);
 }
 
 .champ-erreur[hidden] {
   display: none;
 }
 
-/* ---------- Pages d'erreur (PG-14) ---------- */
+@media (min-width: 1024px) {
+  .contenu-connexion {
+    align-content: center;
+  }
+
+  .connexion-vitrine {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    max-width: calc(var(--espace-7) * 21);
+    margin-top: 0;
+    background-color: var(--surface);
+    border: 1px solid var(--trait);
+    border-radius: var(--rayon-flottant);
+    box-shadow: var(--ombre-panneau);
+  }
+
+  .connexion-marque {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--espace-6);
+    padding: var(--espace-6);
+    color: var(--nuit-texte);
+    background-color: var(--nuit);
+    border-radius: calc(var(--rayon-flottant) - 1px) 0 0 calc(var(--rayon-flottant) - 1px);
+  }
+
+  .connexion-marque-nom {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--espace-3);
+    color: var(--nuit-actif);
+    font-size: var(--taille-section);
+    font-weight: var(--graisse-titre);
+    letter-spacing: var(--approche-titre);
+  }
+
+  .connexion-marque-nom::before {
+    content: "";
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    background-color: currentColor;
+    mask: url("/ressources/icones/marque.svg") center / contain no-repeat;
+  }
+
+  .connexion-marque-phrase {
+    max-width: 30ch;
+    color: var(--nuit-actif);
+    font-size: var(--taille-sous-titre);
+    line-height: var(--interligne-titre);
+  }
+
+  /* Illustration tirée de la jauge d'échéance : pistes, remplissages, repère du
+     seuil, hachures et zone de dépassement, en tons de la barre « nuit » (DF-45 :
+     aucune couleur d'état dans un décor). */
+  .connexion-illustration {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .illustration-piste {
+    fill: var(--nuit-survol);
+  }
+
+  .illustration-remplissage {
+    fill: var(--nuit-texte);
+  }
+
+  .illustration-remplissage-fort {
+    fill: var(--nuit-actif);
+  }
+
+  .illustration-zone {
+    fill: var(--nuit-trait);
+  }
+
+  .illustration-seuil {
+    fill: var(--brume);
+  }
+
+  .illustration-hachure {
+    stroke: var(--nuit-texte);
+  }
+
+  .illustration-texte {
+    fill: var(--nuit-trait);
+  }
+
+  .connexion-colonne {
+    align-content: center;
+    padding: var(--espace-6);
+  }
+
+  /* Dans la vitrine, le formulaire n'a plus son propre cadre. */
+  .connexion-vitrine .connexion {
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+}
+
+/* ---------- Pages d'erreur (PG-14) et fonction masquée (DF-41) ---------- */
 
 /* Seule la variante du code HTTP transmis par le conteneur est montrée. */
 [data-variante-erreur] {
@@ -361,6 +697,20 @@ body:not([data-code-http]) [data-variante-erreur="404"] {
   gap: var(--espace-3);
 }
 
+/* Panneau centré : code, titre, phrase, lien de retour. */
+.erreur-panneau {
+  display: grid;
+  gap: var(--espace-5);
+  width: 100%;
+  max-width: calc(var(--espace-7) * 12);
+  margin: var(--espace-6) auto 0;
+  padding: var(--espace-6);
+  background-color: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-panneau);
+  box-shadow: var(--ombre-panneau);
+}
+
 .erreur-code {
   color: var(--ardoise);
   font-size: var(--taille-note);
@@ -371,6 +721,32 @@ body:not([data-code-http]) [data-variante-erreur="404"] {
   display: flex;
   flex-wrap: wrap;
   gap: var(--espace-4);
+  padding-top: var(--espace-4);
+  border-top: 1px solid var(--trait);
+}
+
+/* DF-41 : même panneau, titre de la page au-dessus ; phrase et lien, rien d'autre. */
+[data-masquee]:not([hidden]) {
+  display: grid;
+  justify-items: start;
+  gap: var(--espace-3);
+  max-width: calc(var(--espace-7) * 12);
+  padding: var(--espace-5);
+  background-color: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-panneau);
+  box-shadow: var(--ombre-panneau);
+}
+
+[data-masquee]:not([hidden]) p {
+  margin: 0;
+}
+
+@media (max-width: 767.98px) {
+  .erreur-panneau {
+    margin-top: var(--espace-2);
+    padding: var(--espace-5) var(--espace-4);
+  }
 }
 
 /* ---------- Pied ---------- */
@@ -381,13 +757,19 @@ body:not([data-code-http]) [data-variante-erreur="404"] {
   align-items: baseline;
   justify-content: space-between;
   gap: var(--espace-1) var(--espace-4);
+  padding: var(--espace-4);
   color: var(--ardoise);
   font-size: var(--taille-note);
-  background-color: var(--surface);
   border-top: 1px solid var(--trait);
 }
 
 .pied-nom {
   font-weight: var(--graisse-forte);
   color: var(--encre);
+}
+
+@media (min-width: 768px) {
+  .pied {
+    padding-inline: var(--espace-6);
+  }
 }

@@ -21,29 +21,32 @@
   <main class="contenu contenu-erreur" id="contenu" tabindex="-1">
     <!--#include file="/WEB-INF/vues/commun/messages.html" -->
 
-    <section class="erreur" data-variante-erreur="403" aria-labelledby="erreur-titre-403">
-      <p class="erreur-code chiffres">Erreur 403</p>
-      <h1 id="erreur-titre-403">Accès refusé</h1>
-      <p>Votre rôle ne permet pas d'ouvrir cette page.</p>
-    </section>
+    <!-- Refonte R2 : panneau centré (code, titre, phrase, lien de retour), même gabarit pour les trois codes. -->
+    <div class="erreur-panneau">
+      <section class="erreur" data-variante-erreur="403" aria-labelledby="erreur-titre-403">
+        <p class="erreur-code chiffres">Erreur 403</p>
+        <h1 id="erreur-titre-403">Accès refusé</h1>
+        <p>Votre rôle ne permet pas d'ouvrir cette page.</p>
+      </section>
 
-    <section class="erreur" data-variante-erreur="404" aria-labelledby="erreur-titre-404">
-      <p class="erreur-code chiffres">Erreur 404</p>
-      <h1 id="erreur-titre-404">Page ou ticket introuvable</h1>
-      <p>L'adresse demandée ne correspond à aucune page ni à aucun ticket que vous pouvez consulter.</p>
-    </section>
+      <section class="erreur" data-variante-erreur="404" aria-labelledby="erreur-titre-404">
+        <p class="erreur-code chiffres">Erreur 404</p>
+        <h1 id="erreur-titre-404">Page ou ticket introuvable</h1>
+        <p>L'adresse demandée ne correspond à aucune page ni à aucun ticket que vous pouvez consulter.</p>
+      </section>
 
-    <section class="erreur" data-variante-erreur="500" aria-labelledby="erreur-titre-500">
-      <p class="erreur-code chiffres">Erreur 500</p>
-      <h1 id="erreur-titre-500">Une erreur inattendue s'est produite</h1>
-      <p>L'erreur a été enregistrée. Réessayez dans un instant.</p>
-    </section>
+      <section class="erreur" data-variante-erreur="500" aria-labelledby="erreur-titre-500">
+        <p class="erreur-code chiffres">Erreur 500</p>
+        <h1 id="erreur-titre-500">Une erreur inattendue s'est produite</h1>
+        <p>L'erreur a été enregistrée. Réessayez dans un instant.</p>
+      </section>
 
-    <!-- Lien selon la session : futur <c:choose> sur sessionScope.utilisateur. -->
-    <p class="erreur-liens">
-      <a data-session="connecte" href="/app/accueil">Revenir à l'accueil</a>
-      <a data-session="anonyme" href="/connexion">Aller à la connexion</a>
-    </p>
+      <!-- Lien selon la session : futur <c:choose> sur sessionScope.utilisateur. -->
+      <p class="erreur-liens">
+        <a data-session="connecte" href="/app/accueil">Revenir à l'accueil</a>
+        <a data-session="anonyme" href="/connexion">Aller à la connexion</a>
+      </p>
+    </div>
   </main>
 
   <!--#include file="/WEB-INF/vues/commun/pied.html" -->

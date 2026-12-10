@@ -17,6 +17,13 @@
   sous 768 px, ils sont en tête du tiroir. L'ordre du menu (9.1) ne change pas.
   Le panneau du fil suit l'en-tête ; les dialogues de la palette et de l'aide
   sont dans commun/dialogues.html, inclus ici.
+  Refonte R2 (DF-46) : avec une session, dès 768 px, le même fragment donne la
+  barre latérale (nom, menu, « Réduire le menu ») et la rangée d'outils en haut
+  (.entete-rangee : outils, identité, « Se déconnecter »). Seule la feuille
+  gabarit.css place les zones ; l'ordre du code DF-43 ne change pas. Les
+  icônes et les groupes du menu viennent de la feuille (les liens restent nus).
+  DF-47 : « Réduire le menu » (1 024 px et plus) est une bascule (aria-pressed,
+  libellé fixe), état gardé par noyau/preferences.js.
 -->
 <a class="lien-evitement" href="#contenu">Aller au contenu</a>
 <header class="entete">
@@ -34,29 +41,31 @@
         <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#fermer"></use></svg>
       </button>
     </div>
-    <div class="entete-outils">
-      <button type="button" class="bouton-discret entete-outil" data-ouvre-palette aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" title="Rechercher (Ctrl+K)">
-        <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#recherche"></use></svg>
-        <span class="entete-outil-texte">Rechercher</span>
-      </button>
-      <button type="button" class="bouton-discret entete-outil" data-roles="DEMANDEUR TECHNICIEN RESPONSABLE" data-ouvre-activite aria-expanded="false" aria-controls="panneau-activite" title="Activité">
-        <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#horloge"></use></svg>
-        <span class="entete-outil-texte">Activité, </span><span class="entete-outil-nombre chiffres" data-nombre-activite>0</span><span class="entete-outil-texte" data-mot-nouveautes> nouvelle</span>
-      </button>
-      <button type="button" class="bouton-discret entete-outil" aria-pressed="false" data-bascule-theme title="Thème sombre">
-        <svg class="icone entete-outil-icone-theme" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#cercle-plein"></use></svg>
-        <svg class="icone bouton-bascule-coche" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#coche"></use></svg>
-        <span class="entete-outil-texte">Thème sombre</span>
-      </button>
-    </div>
-    <div class="entete-utilisateur">
-      <p class="entete-identite">
-        <span class="entete-identite-nom" data-session-champ="nomComplet"></span>
-        <span class="entete-identite-role" data-session-champ="roleLibelle"></span>
-      </p>
-      <form class="entete-deconnexion" method="post" action="/deconnexion" data-formulaire-deconnexion>
-        <button type="submit" class="bouton-secondaire">Se déconnecter</button>
-      </form>
+    <div class="entete-rangee">
+      <div class="entete-outils">
+        <button type="button" class="bouton-discret entete-outil" data-ouvre-palette aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" title="Rechercher (Ctrl+K)">
+          <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#recherche"></use></svg>
+          <span class="entete-outil-texte">Rechercher</span>
+        </button>
+        <button type="button" class="bouton-discret entete-outil" data-roles="DEMANDEUR TECHNICIEN RESPONSABLE" data-ouvre-activite aria-expanded="false" aria-controls="panneau-activite" title="Activité">
+          <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#horloge"></use></svg>
+          <span class="entete-outil-texte">Activité, </span><span class="entete-outil-nombre chiffres" data-nombre-activite>0</span><span class="entete-outil-texte" data-mot-nouveautes> nouvelle</span>
+        </button>
+        <button type="button" class="bouton-discret entete-outil" aria-pressed="false" data-bascule-theme title="Thème sombre">
+          <svg class="icone entete-outil-icone-theme" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#cercle-plein"></use></svg>
+          <svg class="icone bouton-bascule-coche" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#coche"></use></svg>
+          <span class="entete-outil-texte">Thème sombre</span>
+        </button>
+      </div>
+      <div class="entete-utilisateur">
+        <p class="entete-identite">
+          <span class="entete-identite-nom" data-session-champ="nomComplet"></span>
+          <span class="entete-identite-role" data-session-champ="roleLibelle"></span>
+        </p>
+        <form class="entete-deconnexion" method="post" action="/deconnexion" data-formulaire-deconnexion>
+          <button type="submit" class="bouton-secondaire">Se déconnecter</button>
+        </form>
+      </div>
     </div>
     <nav class="menu-principal" aria-label="Menu principal">
       <ul class="menu-principal-liste">
@@ -75,6 +84,10 @@
         <li data-roles="DEMANDEUR TECHNICIEN RESPONSABLE ADMINISTRATEUR"><a href="/app/profil">Mon profil</a></li>
       </ul>
     </nav>
+    <button type="button" class="entete-reduire" aria-pressed="false" data-bascule-menu>
+      <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#barre-laterale"></use></svg>
+      <span class="entete-reduire-texte">Réduire le menu</span>
+    </button>
   </div>
 </header>
 <section class="panneau-activite" id="panneau-activite" data-session="connecte" data-roles="DEMANDEUR TECHNICIEN RESPONSABLE" aria-labelledby="activite-titre" hidden>

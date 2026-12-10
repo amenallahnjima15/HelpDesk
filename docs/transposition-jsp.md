@@ -1071,7 +1071,7 @@ Remarques
 | Adresse | `/erreur/403`, `/erreur/404`, `/erreur/500` (routes.mjs : `statut` 403/404/500, sans servlet) ; toute adresse inconnue est servie avec la même vue en 404 (`VUE_ERREUR`). |
 | Servlet et méthodes | Aucune servlet : déclarations `<error-page>` de web.xml (`<error-code>403</error-code>`, `404`, `500`, plus `<exception-type>java.lang.Throwable</exception-type>` -> 500) vers la JSP ; GET seulement. |
 | Vue cible | `/WEB-INF/vues/erreur.jsp` (une vue, trois variantes) |
-| Maquette | contrôleur `pages/erreur.js` (reprend le titre de la variante dans `document.title`) ; le code HTTP est posé par `outils-maquette/serveur.mjs` (`<body data-code-http="…">`), les variantes sont montrées par `ressources/css/gabarit.css` (lignes 356-359 ; sans code : 404). Redirections vers ces pages : `noyau/adresse.js:ADRESSES.erreur403/404/500`, `allerVersErreurInterne`. |
+| Maquette | contrôleur `pages/erreur.js` (reprend le titre de la variante dans `document.title`) ; le code HTTP est posé par `outils-maquette/serveur.mjs` (`<body data-code-http="…">`), les variantes sont montrées par `ressources/css/gabarit.css` (règles `[data-variante-erreur]` selon `body[data-code-http]` ; sans code : 404), dans le panneau `div.erreur-panneau` (refonte R2, statique). Redirections vers ces pages : `noyau/adresse.js:ADRESSES.erreur403/404/500`, `allerVersErreurInterne`. |
 
 Objets de vue (attributs de requête)
 
@@ -1121,6 +1121,8 @@ Inclusion maquette `<!--#include file="/WEB-INF/vues/commun/x.html" -->` -> `<%@
 | `commun/entete.html` | Lien d'évitement « Aller au contenu » (statique) ; nom « HelpDesk SLA » (statique) | — | statique |
 | | Bouton « Menu » `[data-ouvre-tiroir]` et tiroir `#entete-tiroir` `[data-session="connecte"]` | `maquette/gabarit.js:rendre` (retire selon la session) ; `pages/gabarit.js:brancherTiroir` (ouverture sous 768 px, piège du focus, Échap, `inert`) | `c:if test="${not empty sessionScope.utilisateur}"` ; JS du tiroir conservé |
 | | Identité : `span[data-session-champ="nomComplet"]`, `span[data-session-champ="roleLibelle"]` | `maquette/gabarit.js:rendre` (textContent) | `<c:out value="${sessionScope.utilisateur.nomComplet}"/>`, `<c:out value="${sessionScope.utilisateur.roleLibelle}"/>` |
+| | Disposition (refonte R2, DF-46) : avec une session, dès 768 px, barre latérale (nom, menu, « Réduire le menu ») et rangée d'outils `div.entete-rangee` (outils, identité, « Se déconnecter ») ; sous 768 px, barre du haut et tiroir. Icônes du menu (`ressources/icones/menu/*.svg`) et groupes posés par `gabarit.css` d'après l'adresse des liens ; signe du produit `ressources/icones/marque.svg` (masque CSS) | `gabarit.css` seulement (aucun script) | statique : balisage et feuille repris tels quels |
+| | « Réduire le menu » `button.entete-reduire[data-bascule-menu]` `aria-pressed` (DF-47, 1 024 px et plus), après le menu | `pages/gabarit.js:brancherReductionMenu` (préférence `noyau/preferences.js` : clé `helpdesk-preferences:menu-reduit`, localStorage) ; `app.js` pose `html[data-menu-reduit]` avant l'affichage | `c:if` sur la session ; JS conservé (préférence du navigateur, DF-37) |
 | | Formulaire `POST /deconnexion` `[data-formulaire-deconnexion]` « Se déconnecter » | `maquette/gabarit.js:brancherDeconnexion` (interception maquette, à supprimer) | formulaire tel quel (+ jeton CSRF si réalisé) |
 | | Menu `nav.menu-principal` : 13 `li[data-roles="…"]`, ordre du 9.1 ; `aria-current="page"` sur l'entrée active | `maquette/gabarit.js:rendre` (retire les entrées d'autres rôles ; `noyau/adresse.js:estEntreeActive` : même chemin, et même `vue` pour `/app/tickets`) | un `c:if` par entrée sur `sessionScope.utilisateur.role` ; `aria-current` : `c:if` sur l'adresse courante (attribut de requête à fournir par la servlet, non présent dans la maquette) |
 | | Entrées du menu par rôle | Demandeur : Accueil, Mes demandes, Nouveau ticket, Mon profil. Technicien : + Mes tickets (`/app/tickets?vue=mes-tickets`), File de mon équipe (`?vue=file-equipe`). Responsable : + Supervision, Tous les tickets (`?vue=tous`), Rapports. Administrateur : + Utilisateurs, Équipes, Catégories, Politiques SLA. | — |
@@ -1135,7 +1137,8 @@ Blocs `data-complementaire` des fragments (réglage DF-06, `maquette/gabarit.js:
 
 Remarques
 - Pages publiques (connexion, erreur sans session) : `maquette/gabarit.js:rendre` retire tous les `[data-session="connecte"]` (bouton Menu, tiroir, panneau d'activité, palette, aide) : en JSP, un seul `c:if` englobant suffit pour chaque bloc. `deconnexion.html` n'inclut aucun fragment (DF-25).
-- Ordre du code de l'en-tête (DF-43) : outils puis bloc utilisateur avant le menu ; à conserver tel quel dans `entete.jspf`.
+- Ordre du code de l'en-tête (DF-43) : outils puis bloc utilisateur (dans `div.entete-rangee`) avant le menu, puis « Réduire le menu » ; à conserver tel quel dans `entete.jspf`.
+- PG-01 (refonte R2) : panneau de marque `div.connexion-marque` (nom, phrase, illustration SVG en ligne, décorative) à côté du formulaire dès 1 024 px ; statique, à reprendre tel quel dans `connexion.jsp`. Le formulaire et ses messages ne changent pas.
 - Le panneau de démonstration (`maquette/panneau-demonstration.js`, installé par `app.js` sauf sur `deconnexion`) et l'interception des formulaires disparaissent avec le dossier `maquette`.
 
 ## C3. Correspondance des services

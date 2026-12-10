@@ -11,30 +11,80 @@
   <!--#include file="/WEB-INF/vues/commun/entete.html" -->
 
   <main class="contenu contenu-connexion" id="contenu" tabindex="-1">
-    <!--#include file="/WEB-INF/vues/commun/messages.html" -->
+    <!--
+      Refonte R2 : vitrine du produit. Sur grand écran (1 024 px et plus), panneau
+      de marque à côté du formulaire ; plus étroit, le formulaire seul. Le panneau
+      n'a ni lien ni champ ; l'illustration est décorative (aria-hidden), tirée du
+      motif de la jauge d'échéance. Formulaire, textes et messages inchangés.
+    -->
+    <div class="connexion-vitrine">
+      <div class="connexion-marque">
+        <p class="connexion-marque-nom">HelpDesk SLA</p>
+        <svg class="connexion-illustration" viewBox="0 0 360 236" aria-hidden="true" focusable="false">
+          <defs>
+            <pattern id="connexion-hachures" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <line class="illustration-hachure" x1="0" y1="0" x2="0" y2="6" stroke-width="2.5"></line>
+            </pattern>
+          </defs>
+          <!-- Quatre jauges : dans les délais, à risque, suspendue, dépassée. Échéance à x = 240, seuil d'alerte à 80 %. -->
+          <g>
+            <rect class="illustration-piste" x="0" y="8" width="240" height="12" rx="6"></rect>
+            <rect class="illustration-remplissage" x="0" y="8" width="86" height="12" rx="6"></rect>
+            <rect class="illustration-seuil" x="191" y="2" width="3" height="24" rx="1.5"></rect>
+            <rect class="illustration-texte" x="260" y="9" width="72" height="10" rx="5"></rect>
+          </g>
+          <g>
+            <rect class="illustration-piste" x="0" y="68" width="240" height="12" rx="6"></rect>
+            <rect class="illustration-remplissage-fort" x="0" y="68" width="206" height="12" rx="6"></rect>
+            <rect class="illustration-seuil" x="191" y="62" width="3" height="24" rx="1.5"></rect>
+            <rect class="illustration-texte" x="260" y="69" width="56" height="10" rx="5"></rect>
+          </g>
+          <g>
+            <rect class="illustration-piste" x="0" y="128" width="240" height="12" rx="6"></rect>
+            <rect class="illustration-remplissage" x="0" y="128" width="118" height="12" rx="6"></rect>
+            <rect x="112" y="128" width="40" height="12" fill="url(#connexion-hachures)"></rect>
+            <rect class="illustration-seuil" x="191" y="122" width="3" height="24" rx="1.5"></rect>
+            <rect class="illustration-texte" x="260" y="129" width="84" height="10" rx="5"></rect>
+          </g>
+          <g>
+            <rect class="illustration-piste" x="0" y="188" width="240" height="12" rx="6"></rect>
+            <rect class="illustration-zone" x="244" y="188" width="72" height="12" rx="6"></rect>
+            <rect class="illustration-remplissage-fort" x="0" y="188" width="240" height="12" rx="6"></rect>
+            <rect class="illustration-remplissage-fort" x="244" y="188" width="38" height="12" rx="6"></rect>
+            <rect class="illustration-seuil" x="191" y="182" width="3" height="24" rx="1.5"></rect>
+            <rect class="illustration-texte" x="0" y="222" width="96" height="10" rx="5"></rect>
+          </g>
+        </svg>
+        <p class="connexion-marque-phrase">Chaque ticket suit ses échéances de prise en charge et de résolution : le temps restant se lit d’un coup d’œil.</p>
+      </div>
 
-    <section class="connexion" aria-labelledby="connexion-titre">
-      <h1 id="connexion-titre">Connexion</h1>
-      <!-- Décision DF-25 : sous-titre non fixé par le cahier, retenu tel quel. -->
-      <p class="connexion-intro">Gestion des incidents informatiques et suivi des engagements de service.</p>
+      <div class="connexion-colonne">
+        <!--#include file="/WEB-INF/vues/commun/messages.html" -->
 
-      <!-- PG-01 : envoi en POST ; ConnexionServlet authentifie puis redirige. -->
-      <form class="connexion-formulaire" method="post" action="/connexion" novalidate data-formulaire-connexion>
-        <div class="champ">
-          <label for="connexion-email">Adresse électronique <span class="champ-obligatoire">obligatoire</span></label>
-          <input class="champ-controle" type="email" id="connexion-email" name="email" required autocomplete="username" spellcheck="false" aria-describedby="connexion-email-erreur">
-          <p class="champ-erreur" id="connexion-email-erreur" data-erreur-champ="email" hidden></p>
-        </div>
+        <section class="connexion" aria-labelledby="connexion-titre">
+          <h1 id="connexion-titre">Connexion</h1>
+          <!-- Décision DF-25 : sous-titre non fixé par le cahier, retenu tel quel. -->
+          <p class="connexion-intro">Gestion des incidents informatiques et suivi des engagements de service.</p>
 
-        <div class="champ">
-          <label for="connexion-mot-de-passe">Mot de passe <span class="champ-obligatoire">obligatoire</span></label>
-          <input class="champ-controle" type="password" id="connexion-mot-de-passe" name="motDePasse" required autocomplete="current-password" aria-describedby="connexion-mot-de-passe-erreur">
-          <p class="champ-erreur" id="connexion-mot-de-passe-erreur" data-erreur-champ="motDePasse" hidden></p>
-        </div>
+          <!-- PG-01 : envoi en POST ; ConnexionServlet authentifie puis redirige. -->
+          <form class="connexion-formulaire" method="post" action="/connexion" novalidate data-formulaire-connexion>
+            <div class="champ">
+              <label for="connexion-email">Adresse électronique <span class="champ-obligatoire">obligatoire</span></label>
+              <input class="champ-controle" type="email" id="connexion-email" name="email" required autocomplete="username" spellcheck="false" aria-describedby="connexion-email-erreur">
+              <p class="champ-erreur" id="connexion-email-erreur" data-erreur-champ="email" hidden></p>
+            </div>
 
-        <button type="submit" class="bouton-principal connexion-bouton">Se connecter</button>
-      </form>
-    </section>
+            <div class="champ">
+              <label for="connexion-mot-de-passe">Mot de passe <span class="champ-obligatoire">obligatoire</span></label>
+              <input class="champ-controle" type="password" id="connexion-mot-de-passe" name="motDePasse" required autocomplete="current-password" aria-describedby="connexion-mot-de-passe-erreur">
+              <p class="champ-erreur" id="connexion-mot-de-passe-erreur" data-erreur-champ="motDePasse" hidden></p>
+            </div>
+
+            <button type="submit" class="bouton-principal connexion-bouton">Se connecter</button>
+          </form>
+        </section>
+      </div>
+    </div>
   </main>
 
   <!--#include file="/WEB-INF/vues/commun/pied.html" -->

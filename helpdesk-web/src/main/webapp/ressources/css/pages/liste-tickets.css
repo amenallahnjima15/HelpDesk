@@ -343,6 +343,16 @@
     width: 100%;
   }
 
+  /* Correction 4 (refonte R2) : à 360 et 390 px, le panneau du menu de droite
+     (largeur minimale fixe, ancré à gauche) dépassait du bord. Il s'ouvre ici
+     dans le flux, à la largeur de son menu. */
+  .filtre-panneau {
+    position: static;
+    min-width: 0;
+    margin-top: var(--espace-1);
+    box-shadow: none;
+  }
+
   .filtres-resume {
     flex-basis: 100%;
     text-align: left;

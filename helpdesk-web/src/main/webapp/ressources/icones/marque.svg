@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-linecap="round">
+  <!-- Signe de HelpDesk SLA (refonte R2, DF-48) : un cadran dont l'arc consommé
+       rappelle la jauge d'échéance. Employé en masque CSS : le cadran, à demi
+       opaque, et l'arc donnent deux intensités d'une seule couleur. -->
+  <circle cx="14" cy="14" r="11" stroke-width="3" stroke-opacity="0.35"/>
+  <path d="M14 3a11 11 0 0 1 10.46 14.4" stroke-width="3"/>
+  <path d="M14 9v5.5l3.2 2" stroke-width="2.5"/>
+</svg>
