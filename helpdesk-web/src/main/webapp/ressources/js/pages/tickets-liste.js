@@ -17,10 +17,13 @@
 // - B10 : actualisation toutes les 30 s, au retour sur l'onglet et sur signal
 //   de changement ; en pause quand l'onglet est caché ; ni focus déplacé ni
 //   annonce ; échec : lignes conservées et note ; session non prolongée.
-// Décision DF-50 (refonte R3) : sous 768 px, les filtres se replient derrière
-// « Filtres (n) », n = nombre de filtres appliqués ; repliés même avec un filtre
-// appliqué (réponse du 11/12/2026, R4), ouverts d'office seulement si la
-// recherche est refusée ; toujours ouverts au-delà.
+// Décision DF-50 (refonte R3, étendue en R8) : à toutes les largeurs, les
+// filtres se replient derrière « Filtres avancés (n) », n = nombre de filtres
+// appliqués ; repliés même avec un filtre appliqué (réponse du 11/12/2026, R4),
+// ouverts d'office seulement si la recherche est refusée.
+// Refonte R8 (référence « Liste des tickets ») : onglets de statut avec leur
+// nombre (service, DF-26), colonne SLA (temps et état écrits), menu « … » par
+// ligne avec les seules actions permises (ENF-ERG-06), liens vers PG-06.
 // Correction 3 (refonte R3) : le titre complet est aussi dans title (titre coupé
 // par des points de suspension entre 768 et 1 279 px) ; le type est repris en
 // ligne secondaire de la colonne Catégorie.
@@ -33,14 +36,15 @@
 
 import { rechercher, agir, surveillerChangements } from '../maquette/services/tickets.js';
 import { session } from '../maquette/session.js';
-import { verifierSessionSansActivite } from '../maquette/gabarit.js';
+import { appliquerComplementaires, verifierSessionSansActivite } from '../maquette/gabarit.js';
 import {
   ADRESSES, adresseDeListe, filtresDeListe, LIBELLES_VUES, VUE_PAR_DEFAUT, VALEUR_ESCALADE, allerVersErreurInterne,
 } from '../noyau/adresse.js';
 import { zoneMessages, afficherMessage } from '../noyau/messages.js';
-import { creerPastilleStatut, creerPastilleSla, creerPriorite, creerMarqueEscalade } from '../composants/pastille.js';
-import { creerJauge } from '../composants/jauge.js';
+import { creerPastilleStatut, creerPastilleSla, creerPriorite, creerMarqueEscalade, creerTempsSla } from '../composants/pastille.js';
+import { initialiserMenu } from '../composants/menu.js';
 import { creerPagination } from '../composants/pagination.js';
+import { adresseAction } from './tickets-detail.js';
 import { creerLignesSquelette } from '../composants/tableau.js';
 import { definirEnCours, estInactif } from '../composants/bouton.js';
 import { creerIcone } from '../composants/icone.js';
@@ -71,9 +75,6 @@ export function adresseFiche(reference, retour = null) {
   const base = `/app/tickets/detail?ref=${encodeURIComponent(reference)}`;
   return retour ? `${base}&retour=${encodeURIComponent(retour)}` : base;
 }
-
-/** Même seuil que liste-tickets.css : filtres repliables (DF-50). */
-const MEDIA_ETROIT = '(max-width: 767.98px)';
 
 /**
  * Nombre de filtres appliqués parmi ceux que la vue propose (DF-50), pour la
@@ -170,15 +171,10 @@ function remplirFiltres(resultat) {
   ouvrirFiltresDOffice(Boolean(resultat.erreurs.texte));
 }
 
-/** Bascule « Filtres » (DF-50) : repliable sous 768 px seulement. */
-let filtresOuvertsDOffice = false;
-function appliquerRepli() {
-  const repli = $('[data-filtres-repli]');
-  if (repli) repli.open = filtresOuvertsDOffice || !window.matchMedia(MEDIA_ETROIT).matches;
-}
+/** Bascule « Filtres avancés » (DF-50, refonte R8) : ouverte d'office si la recherche est refusée. */
 function ouvrirFiltresDOffice(ouvrir) {
-  filtresOuvertsDOffice = ouvrir;
-  appliquerRepli();
+  const repli = $('[data-filtres-repli]');
+  if (repli && ouvrir) repli.open = true;
 }
 
 function afficherErreurTexte(message) {
@@ -220,8 +216,6 @@ const identifiant = (valeur) => (valeur ? Number(valeur) : null);
 /** Envoi GET intercepté : adresse canonique (adresseDeListe), page 1 (B6, B7). */
 function brancherFiltres(vue) {
   const formulaire = $('[data-filtres]');
-  appliquerRepli();
-  window.matchMedia(MEDIA_ETROIT).addEventListener('change', appliquerRepli);
   formulaire.addEventListener('submit', (evenement) => {
     evenement.preventDefault();
     const d = new FormData(formulaire);
@@ -262,7 +256,7 @@ function brancherFiltres(vue) {
 
 /* ---------- Tableau ---------- */
 
-function remplirLigne(ligne) {
+function remplirLigne(ligne, rang) {
   const tr = cloner('ligne');
   const champ = (nom) => $(`[data-champ="${nom}"]`, tr);
   const emplacement = (nom) => $(`[data-emplacement="${nom}"]`, tr);
@@ -277,18 +271,12 @@ function remplirLigne(ligne) {
   emplacement('statut').replaceWith(creerPastilleStatut(ligne.statut));
   emplacement('statutSecondaire').replaceWith(creerPastilleStatut(ligne.statut));
 
-  // Échéance (B3) : engagement de résolution, puis prise en charge attendue.
+  // SLA (refonte R8) : temps restant ou retard de la résolution, puis l'état écrit.
   const r = ligne.resolution;
-  emplacement('jauge').replaceWith(creerJauge({
-    consomme: ligne.jauge.consomme,
-    seuil: ligne.jauge.seuil,
-    segmentsSuspendus: ligne.jauge.segmentsSuspendus,
-    etat: r.etat,
-    texte: r.tempsRestantTexte ?? '',
-    taille: 'compacte',
-    libelle: 'Résolution',
-  }));
+  if (r.tempsRestantTexte) emplacement('temps').replaceWith(creerTempsSla(r.etat, r.tempsRestantTexte, { avecEtat: false }));
+  else emplacement('temps').remove();
   emplacement('etat').replaceWith(creerPastilleSla(r.etat));
+  // Échéance (B3) : résolution, puis prise en charge attendue.
   champ('echeance').textContent = r.echeanceTexte;
   if (ligne.priseEnChargeAttendue) {
     champ('priseTexte').textContent = ligne.priseEnChargeAttendue.texte;
@@ -299,7 +287,6 @@ function remplirLigne(ligne) {
 
   champ('personne').textContent = ligne.personne.nom;
   champ('personneSecondaire').textContent = ligne.personne.nom;
-  champ('type').textContent = ligne.typeLibelle;
   champ('typeSecondaire').textContent = ligne.typeLibelle;
   champ('categorie').textContent = ligne.categorie.nom;
 
@@ -314,7 +301,57 @@ function remplirLigne(ligne) {
       attribuer.closest('form').remove();
     }
   }
+  remplirMenuLigne(tr, ligne, rang);
   return tr;
+}
+
+/**
+ * Menu « … » d'une ligne (refonte R8) : « Ouvrir la fiche », puis les actions
+ * permises (actionsLigne du service, les mêmes que la fiche), chacune lien vers
+ * sa page d'action PG-06 (adresseAction, retour = cette liste, DF-33).
+ */
+function remplirMenuLigne(tr, ligne, rang) {
+  const menu = $('[data-menu-ligne]', tr);
+  if (!menu) return;
+  const champ = (nom) => $(`[data-champ="${nom}"]`, menu);
+  const id = `menu-ligne-${rang}`;
+  const nom = `Actions du ticket ${ligne.reference}`;
+  menu.dataset.ref = ligne.reference;
+  champ('menuBouton').setAttribute('aria-controls', id);
+  champ('refMenu').textContent = ligne.reference;
+  const liste = champ('menuListe');
+  liste.id = id;
+  liste.setAttribute('aria-label', nom);
+  champ('menuFiche').href = adresseFiche(ligne.reference, cheminCourant());
+  for (const a of ligne.actionsLigne) {
+    const li = cloner('action-ligne');
+    const lien = $('[data-champ="lien"]', li);
+    lien.href = adresseAction(ligne.reference, a.action, cheminCourant());
+    lien.textContent = a.libelle;
+    if (a.complementaire) li.dataset.complementaire = '';
+    liste.append(li);
+  }
+}
+
+/** Après insertion dans la page : menus branchés (aria-controls), complémentaires masquées (DF-06). */
+function brancherMenusLignes(corps) {
+  for (const menu of corps.querySelectorAll('[data-menu-ligne]')) initialiserMenu(menu);
+  appliquerComplementaires(corps);
+}
+
+/** Onglets de statut (refonte R8) : liens vers la même vue, nombre de la liste ouverte. */
+function remplirOngletsStatut(onglets) {
+  const liste = $('[data-onglets-statut]');
+  if (!liste) return;
+  liste.replaceChildren(...onglets.map((o) => {
+    const li = cloner('onglet');
+    const lien = $('[data-champ="lien"]', li);
+    lien.href = adresseDeListe(o.filtres);
+    $('[data-champ="libelle"]', li).textContent = o.libelle ?? liste.dataset.libelleTous;
+    $('[data-champ="nombre"]', li).textContent = String(o.nombre);
+    if (o.actif) lien.setAttribute('aria-current', 'true');
+    return li;
+  }));
 }
 
 function ligneVide(resultat) {
@@ -338,6 +375,9 @@ function remplacerLignes(corps, lignes) {
     cible = actif.matches('a[href]') ? `a[href="${CSS.escape(actif.getAttribute('href'))}"]` : null;
     const ref = actif.closest('form')?.elements.namedItem('ref')?.value;
     if (ref) cible = `[data-formulaire-attribuer]:has(input[name="ref"][value="${CSS.escape(ref)}"]) button`;
+    // Bouton « … » d'une ligne : celui du même ticket reprend le focus.
+    const menu = actif.closest('[data-menu-ligne]');
+    if (menu) cible = `[data-menu-ligne][data-ref="${CSS.escape(menu.dataset.ref)}"] > button`;
   }
   corps.replaceChildren(...lignes);
   if (cible) $(cible, corps)?.focus({ preventScroll: true });
@@ -351,8 +391,10 @@ function afficher(resultat) {
   $('[data-legende]').textContent = resultat.legende;
   $('[data-entete-personne]').textContent = resultat.entetePersonne;
   $('[data-entete-personne-secondaire]').textContent = resultat.entetePersonne;
+  remplirOngletsStatut(resultat.ongletsStatut);
   const lignes = resultat.lignes.length > 0 ? resultat.lignes.map(remplirLigne) : [ligneVide(resultat)];
   remplacerLignes($('[data-lignes]'), lignes);
+  brancherMenusLignes($('[data-lignes]'));
 
   const pagination = $('[data-pagination]');
   if (resultat.pages > 1) {

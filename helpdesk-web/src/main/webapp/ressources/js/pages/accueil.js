@@ -17,9 +17,11 @@
 import { tableauDeBord, surveillerChangements } from '../maquette/services/accueil.js';
 import { session } from '../maquette/session.js';
 import { verifierSessionSansActivite } from '../maquette/gabarit.js';
-import { creerPastilleStatut, creerPastilleSla, creerPriorite } from '../composants/pastille.js';
-import { creerJauge } from '../composants/jauge.js';
+import { creerPastilleStatut, creerPriorite, creerTempsSla } from '../composants/pastille.js';
 import { creerGraphiqueBarres } from '../composants/graphique-barres.js';
+import { creerGraphiqueCourbe } from '../composants/graphique-courbe.js';
+import { creerGraphiqueAnneau } from '../composants/graphique-anneau.js';
+import { EtatSla } from '../domaine/enumerations.js';
 import { ADRESSES } from '../noyau/adresse.js';
 import { adresseFiche as adresseFicheAvecRetour } from './tickets-liste.js';
 
@@ -99,20 +101,14 @@ function remplirLigne(cle, ligne) {
   champ('lien').href = adresseFiche(ligne.reference);
   champ('reference').textContent = ligne.reference;
   champ('titre').textContent = ligne.titre;
+  champ('titre').title = ligne.titre; // titre sur une ligne dans les lignes de ticket (refonte R8)
 
   if (cle === 'aTraiter') {
+    // Refonte R8 (référence « Tickets prioritaires ») : ticket et temps de
+    // résolution (horloge, temps restant ou retard, état écrit), puis priorité et statut.
     emplacement('priorite').replaceWith(creerPriorite(ligne.priorite));
     emplacement('statut').replaceWith(creerPastilleStatut(ligne.statut));
-    emplacement('jauge').append(
-      creerJauge({
-        consomme: ligne.jauge.consomme,
-        seuil: ligne.jauge.seuil,
-        etat: ligne.resolution.etat,
-        texte: ligne.resolution.tempsRestantTexte ?? '',
-        taille: 'compacte',
-        libelle: 'Résolution',
-      }),
-    );
+    emplacement('temps').append(creerTempsSla(ligne.resolution.etat, ligne.resolution.tempsRestantTexte ?? ''));
   } else if (cle === 'aValider') {
     champ('dateResolution').textContent = ligne.resolution.dateTexte ?? '';
     champ('contestation').textContent = texteContestation(ligne);
@@ -123,7 +119,7 @@ function remplirLigne(cle, ligne) {
     emplacement('priorite').replaceWith(creerPriorite(ligne.priorite));
     champ('technicien').textContent = ligne.technicien ? ligne.technicien.nomComplet : 'Non affecté';
     champ('dateEscalade').textContent = ligne.dateEscaladeTexte ?? '';
-    emplacement('sla').replaceWith(creerPastilleSla(ligne.resolution.etat));
+    emplacement('sla').append(creerTempsSla(ligne.resolution.etat, ligne.resolution.tempsRestantTexte ?? ''));
   }
   return li;
 }
@@ -179,6 +175,54 @@ function afficherRepartition(repartition) {
   }
 }
 
+/**
+ * Parts de l'anneau « Taux de respect SLA » (pur) : respectés (ton du temps
+ * dans les délais) et non respectés (ton dépassé), libellés de EtatSla.
+ */
+export function partsRespect(respect) {
+  return [
+    { cle: 'RESPECTE', libelle: EtatSla.RESPECTE, nombre: respect.respectes, ton: 'delais' },
+    { cle: 'NON_RESPECTE', libelle: EtatSla.NON_RESPECTE, nombre: respect.nonRespectes, ton: 'depasse' },
+  ];
+}
+
+/** Valeur du centre de l'anneau : « 79 % » (espace fine insécable). */
+export const texteTaux = (taux) => `${taux}${String.fromCodePoint(0x202f)}%`;
+
+/**
+ * Graphiques de l'accueil (refonte R8, complémentaires) : dessinés à chaque
+ * calcul, sans élément focalisable ; état vide quand il n'y a rien à montrer.
+ */
+function afficherGraphiques(graphiques) {
+  const evolution = document.querySelector('[data-graphique-evolution]');
+  if (!graphiques || !evolution) return;
+  const e = graphiques.evolution;
+  document.querySelector('[data-evolution-du]').textContent = e.du;
+  document.querySelector('[data-evolution-au]').textContent = e.au;
+  const videE = e.totalCrees + e.totalResolus === 0;
+  document.querySelector('[data-vide-evolution]').hidden = !videE;
+  evolution.hidden = videE;
+  evolution.replaceChildren(...(videE ? [] : [creerGraphiqueCourbe({
+    abscisses: e.jours.map((j) => j.libelle),
+    series: [
+      { cle: 'crees', libelle: 'Créés', valeurs: e.jours.map((j) => j.crees) },
+      { cle: 'resolus', libelle: 'Résolus', valeurs: e.jours.map((j) => j.resolus) },
+    ],
+    titre: `Tickets créés et résolus par jour, du ${e.du} au ${e.au}`,
+  })]));
+
+  const respect = document.querySelector('[data-graphique-respect]');
+  const r = graphiques.respect;
+  const videR = r.taux === null;
+  document.querySelector('[data-vide-respect]').hidden = !videR;
+  respect.hidden = videR;
+  respect.replaceChildren(...(videR ? [] : [creerGraphiqueAnneau({
+    parts: partsRespect(r),
+    centre: { valeur: texteTaux(r.taux), libelle: `${r.respectes} sur ${r.resolus}` },
+    etiquette: 'Tickets résolus ou clos selon le respect de l’échéance de résolution',
+  })]));
+}
+
 function afficher(resultat) {
   document.querySelector('[data-indisponible]').hidden = true;
   const t = tableau();
@@ -188,6 +232,7 @@ function afficher(resultat) {
   if (equipe && resultat.equipe) equipe.textContent = resultat.equipe.nom;
   afficherListes(resultat.listes);
   afficherRepartition(resultat.repartition);
+  afficherGraphiques(resultat.graphiques);
   document.querySelector('[data-calcul]').textContent = texteCalcul(resultat.calculeLeTexte);
   t.setAttribute('aria-busy', 'false');
 }

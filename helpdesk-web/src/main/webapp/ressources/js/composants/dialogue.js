@@ -10,6 +10,8 @@
 // « dialogue:ferme » ({ valeur }) sur le <dialog>. Aucun accès au DOM à l'import.
 
 const declencheurs = new WeakMap();
+/** Élément qui avait le focus à l'ouverture (le navigateur le lui rend à la fermeture). */
+const avants = new WeakMap();
 
 /** Éléments qui peuvent recevoir le focus dans un dialogue. */
 export const FOCALISABLES = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
@@ -35,6 +37,7 @@ export function cibleTabulation(elements, actif, arriere) {
 export function ouvrirDialogue(dialogue, declencheur = document.activeElement) {
   if (dialogue.open) return;
   declencheurs.set(dialogue, declencheur);
+  avants.set(dialogue, document.activeElement);
   dialogue.returnValue = '';
   dialogue.showModal();
 }
@@ -51,7 +54,12 @@ export function initialiserDialogue(dialogue) {
   });
   dialogue.addEventListener('close', () => {
     const declencheur = declencheurs.get(dialogue);
-    if (declencheur && document.contains(declencheur)) declencheur.focus();
+    // L'événement close arrive après la fermeture (tâche suivante) : si le focus
+    // a été placé ailleurs entre-temps (autre élément, autre dialogue ouvert),
+    // il n'est pas repris (correction de défaut, lot R8).
+    const actif = document.activeElement;
+    const libre = !actif || actif === document.body || dialogue.contains(actif) || actif === avants.get(dialogue);
+    if (declencheur && document.contains(declencheur) && libre && !document.querySelector('dialog[open]')) declencheur.focus();
     dialogue.dispatchEvent(new CustomEvent('dialogue:ferme', { detail: { valeur: dialogue.returnValue } }));
   });
 }

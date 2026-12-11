@@ -57,12 +57,18 @@ test('GET / : 302 vers /app/accueil', async () => {
   assert.equal(rep.entetes.location, '/app/accueil');
 });
 
+// Refonte R8 (réponse à la décision 2 de R7) : la police Atkinson, retirée du
+// dépôt, n'est plus servie ; le fichier de police vérifié est Plus Jakarta Sans.
 test('GET d\'un fichier de police : 200 font/woff2', async () => {
   const rep = await requete(
-    '/ressources/polices/atkinson-hyperlegible-next/atkinson-hyperlegible-next-latin-wght-normal.woff2',
+    '/ressources/polices/plus-jakarta-sans/plus-jakarta-sans-latin-wght-normal.woff2',
   );
   assert.equal(rep.statut, 200);
   assert.equal(rep.entetes['content-type'], 'font/woff2');
+  const ancienne = await requete(
+    '/ressources/polices/atkinson-hyperlegible-next/atkinson-hyperlegible-next-latin-wght-normal.woff2',
+  );
+  assert.equal(ancienne.statut, 404, 'ancienne police retirée');
 });
 
 test('GET de la police en service (refonte R7, DF-56) : 200 font/woff2', async () => {

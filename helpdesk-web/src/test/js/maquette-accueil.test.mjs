@@ -16,7 +16,9 @@ import {
   ADRESSES_LISTES,
   ADRESSE_ESCALADES,
   LIGNES_PAR_LISTE,
+  ROLES_GRAPHIQUES,
 } from '../../main/webapp/ressources/js/maquette/services/accueil.js';
+import { voitTicket } from '../../main/webapp/ressources/js/domaine/permissions.js';
 import { creerServiceTickets } from '../../main/webapp/ressources/js/maquette/services/tickets.js';
 import { creerServiceSupervision } from '../../main/webapp/ressources/js/maquette/services/supervision.js';
 import { creerServiceReferentiels } from '../../main/webapp/ressources/js/maquette/services/referentiels.js';
@@ -27,7 +29,7 @@ import { creerServeur } from '../../main/webapp/ressources/js/maquette/serveur.j
 import { creerChangements } from '../../main/webapp/ressources/js/maquette/changements.js';
 import { filtresDeListe, adresseDeListe, ADRESSE_LISTE } from '../../main/webapp/ressources/js/noyau/adresse.js';
 import { estActif, Role } from '../../main/webapp/ressources/js/domaine/enumerations.js';
-import { comparerInstants } from '../../main/webapp/ressources/js/domaine/sla.js';
+import { comparerInstants, evolutionTickets, tauxRespectResolution } from '../../main/webapp/ressources/js/domaine/sla.js';
 
 const T0 = '2026-12-08T10:00:00.000Z';
 const COMPTES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((id) => ({ id }));
@@ -154,7 +156,8 @@ test('vue : chaque « Voir tout » ouvre la liste dont l\'accueil montre les pre
 test('vue : titre, salutation, bouton de déclaration, répartition complémentaire, modèles de ligne', () => {
   assert.match(VUE, /<h1>Accueil<\/h1>/);
   assert.match(VUE, /Bonjour, <span data-session-champ="prenom"><\/span>\./);
-  assert.match(VUE, /<a class="bouton-principal[^"]*" href="\/app\/tickets\/nouveau">Déclarer un ticket<\/a>/);
+  // Refonte R8 : icône « plus » décorative (aria-hidden) devant le libellé, comme la référence.
+  assert.match(VUE, /<a class="bouton-principal[^"]*" href="\/app\/tickets\/nouveau">(<svg class="icone" aria-hidden="true" focusable="false">.*?<\/svg>)?Déclarer un ticket<\/a>/);
   assert.match(VUE, /<section class="[^"]*repartition" data-complementaire/);
   for (const cle of ['aTraiter', 'aValider', 'dernieresDemandes', 'escalades']) assert.match(VUE, new RegExp(`<template data-modele="${cle}">`));
   for (const phrase of [
@@ -344,4 +347,29 @@ test('signal : une écriture d\'un service et une action du panneau préviennent
   arreter();
   env.demonstration.avancerHorloge(60);
   assert.deepEqual(recus, ['donnees', 'donnees']);
+});
+
+/* ---------- Graphiques de l'accueil (refonte R8) ---------- */
+
+test('graphiques : calculés par le domaine sur les seuls tickets visibles du compte ; aucun pour l\'administrateur', async () => {
+  const env = environnement();
+  const donnees = env.magasin.lire();
+  const maintenant = env.horloge.maintenant();
+  for (const u of COMPTES) {
+    const t = await env.accueil.tableauDeBord(u);
+    const compte = donnees.utilisateurs.find((x) => x.id === u.id);
+    if (!ROLES_GRAPHIQUES.includes(t.role)) {
+      assert.equal(t.graphiques, undefined, `${u.id}`);
+      continue;
+    }
+    const visibles = donnees.tickets.filter((x) => voitTicket(compte, x));
+    const attendue = evolutionTickets(visibles, maintenant);
+    assert.deepEqual(t.graphiques.evolution.jours.map(({ jour, crees, resolus }) => ({ jour, crees, resolus })), attendue.jours, `${u.id}`);
+    assert.equal(t.graphiques.evolution.totalCrees, attendue.totalCrees);
+    assert.equal(t.graphiques.evolution.jours.length, 7);
+    assert.match(t.graphiques.evolution.du, /^\d{2}\/\d{2}\/\d{4}$/);
+    assert.match(t.graphiques.evolution.jours[0].libelle, /^\d{2}\/\d{2}$/);
+    assert.deepEqual(t.graphiques.respect, tauxRespectResolution(visibles, maintenant), `${u.id}`);
+  }
+  assert.deepEqual([...ROLES_GRAPHIQUES].sort(), ['DEMANDEUR', 'RESPONSABLE', 'TECHNICIEN']);
 });

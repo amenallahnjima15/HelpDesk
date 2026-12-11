@@ -142,3 +142,20 @@ test('typeMotDePasse : texte quand affiché, masqué sinon', () => {
   assert.equal(typeMotDePasse(true), 'text');
   assert.equal(typeMotDePasse(false), 'password');
 });
+
+test('ordonnerParts (R8, décision 4 de R7) : nuances du plus grand au plus petit, égalités stables ; états SLA inchangés', async () => {
+  const { ordonnerParts } = await import('../../main/webapp/ressources/js/composants/graphique-anneau.js');
+  const nuances = [
+    { cle: 'a', nombre: 12, ton: 'nuance-1' },
+    { cle: 'b', nombre: 44, ton: 'nuance-2' },
+    { cle: 'c', nombre: 12, ton: 'nuance-3' },
+    { cle: 'd', nombre: 31, ton: 'nuance-4' },
+  ];
+  const copie = structuredClone(nuances);
+  assert.deepEqual(ordonnerParts(nuances).map((p) => p.cle), ['b', 'd', 'a', 'c']);
+  assert.deepEqual(nuances, copie, 'entrée non modifiée');
+  assert.equal(ordonnerParts(nuances).length, nuances.length, 'aucune part fusionnée ni ajoutée');
+  const etats = [{ cle: 'RESPECTE', nombre: 1, ton: 'delais' }, { cle: 'NON_RESPECTE', nombre: 9, ton: 'depasse' }];
+  assert.deepEqual(ordonnerParts(etats).map((p) => p.cle), ['RESPECTE', 'NON_RESPECTE']);
+  assert.deepEqual(ordonnerParts([{ cle: 'x', nombre: 1, ton: 'nuance-1' }, { cle: 'y', nombre: 2 }]).map((p) => p.cle), ['x', 'y']);
+});

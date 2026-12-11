@@ -64,6 +64,9 @@ export function touchesDeLaPage(page, { aide, naviguer }) {
   if (page === 'tickets-liste') {
     touches['/'] = () => {
       const recherche = document.querySelector('[data-filtres] [name="texte"]');
+      // Filtres repliés derrière « Filtres avancés » (DF-50, refonte R8) : « / » les ouvre.
+      const repli = document.querySelector('[data-filtres-repli]');
+      if (repli && !repli.open) repli.open = true;
       const cible = visible(recherche)
         ? recherche
         : [...document.querySelectorAll('[data-filtres] summary, [data-filtres] select, [data-filtres] input:not([type="hidden"])')].find(visible);

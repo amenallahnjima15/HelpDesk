@@ -182,11 +182,16 @@ export function creerGraphiqueCourbe({ abscisses, series, titre, borne, unite = 
   for (const a of abscisses) etiquettes.append(element('span', '', a));
   dessin.append(graduations, plan, etiquettes);
 
-  // Données pour les lecteurs d'écran : une ligne par abscisse.
-  const tableau = element('table', 'visuellement-masque');
+  // Données pour les lecteurs d'écran : une ligne par abscisse. Le tableau est
+  // posé dans un bloc masqué : une table ignore width: 1px et garderait sa
+  // largeur propre, qui ferait déborder la page sur un petit écran (R8).
+  const masque = element('div', 'visuellement-masque');
+  const tableau = element('table');
   tableau.append(element('caption', '', titre));
   const tete = element('tr');
-  tete.append(element('th', '', ''));
+  const coin = element('th', '', '');
+  coin.setAttribute('scope', 'col');
+  tete.append(coin);
   for (const s of series) {
     const th = element('th', '', s.libelle);
     th.setAttribute('scope', 'col');
@@ -204,7 +209,8 @@ export function creerGraphiqueCourbe({ abscisses, series, titre, borne, unite = 
     tbody.append(tr);
   });
   tableau.append(thead, tbody);
+  masque.append(tableau);
 
-  racine.append(legende, dessin, tableau);
+  racine.append(legende, dessin, masque);
   return racine;
 }

@@ -7,7 +7,8 @@
 // - Ton de chaque part : delais, risque, depasse (couleurs du temps, pour des
 //   parts qui sont des états SLA), principal, neutre, ou nuance-1 à nuance-4
 //   (nuances du bleu, pour des catégories sans sens d'état) : aucune couleur
-//   décorative (règle 8).
+//   décorative (règle 8). Des parts en nuances se rangent du plus grand au
+//   plus petit (ordonnerParts, décision 4 de R7 validée en R8).
 // - La légende écrit chaque libellé, son nombre et sa part en pourcentage ;
 //   la valeur du centre est écrite. Le dessin est aria-hidden.
 //
@@ -63,6 +64,21 @@ export function arcsAnneau(nombres, { circonference = CIRCONFERENCE_ANNEAU, ecar
   });
 }
 
+/**
+ * Ordre des parts (pur ; réponse à la décision 4 de R7, lot R8) : des parts en
+ * nuances du bleu (catégories sans sens d'état) se rangent du plus grand
+ * nombre au plus petit, à égalité dans l'ordre reçu, pour que deux nuances
+ * proches restent repérables par leur rang dans l'anneau et dans la légende.
+ * Aucune part n'est fusionnée ni ajoutée. Les autres parts (états SLA)
+ * gardent leur ordre. L'entrée n'est pas modifiée.
+ * @param {{ nombre: number, ton?: string }[]} parts
+ */
+export function ordonnerParts(parts) {
+  const enNuances = parts.length > 1 && parts.every((p) => /^nuance-\d$/.test(p.ton ?? ''));
+  if (!enNuances) return [...parts];
+  return parts.map((p, i) => [p, i]).sort((a, b) => (b[0].nombre - a[0].nombre) || (a[1] - b[1])).map(([p]) => p);
+}
+
 function svg(balise, attributs = {}) {
   const e = document.createElementNS(ESPACE_SVG, balise);
   for (const [nom, valeur] of Object.entries(attributs)) e.setAttribute(nom, String(valeur));
@@ -86,7 +102,8 @@ function element(balise, classe, texte) {
  *   libellé ; etiquette : nom de la liste de la légende
  * @returns {HTMLElement} <div class="graphique-anneau">
  */
-export function creerGraphiqueAnneau({ parts, centre, etiquette }) {
+export function creerGraphiqueAnneau({ parts: recues, centre, etiquette }) {
+  const parts = ordonnerParts(recues);
   const racine = element('div', 'graphique-anneau');
   const nombres = parts.map((p) => p.nombre);
   const arcs = arcsAnneau(nombres);

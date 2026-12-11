@@ -27,29 +27,44 @@
   <main class="contenu liste-tickets" id="contenu" tabindex="-1">
     <!--#include file="/WEB-INF/vues/commun/messages.html" -->
 
-    <div class="liste-tete">
-      <div class="liste-tete-texte">
+    <div class="liste-tete entete-page">
+      <div class="liste-tete-texte entete-page-textes">
         <h1>Mes demandes</h1>
         <!-- Résumé (B7) : nombre de tickets et filtres appliqués, sous le titre (refonte R3). -->
-        <p class="filtres-resume chiffres" data-resume></p>
+        <p class="filtres-resume entete-page-sous-titre chiffres" data-resume></p>
       </div>
-      <a class="bouton-secondaire" href="/app/tickets/nouveau">Déclarer un ticket</a>
+      <div class="entete-page-actions">
+        <a class="bouton-principal" href="/app/tickets/nouveau"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#plus"></use></svg>Déclarer un ticket</a>
+      </div>
     </div>
 
     <!--
-      Filtres rapides (décision DF-30) : liens GET vers la même vue, qui
-      ajoutent un filtre sans toucher aux autres ; le filtre actif porte
-      aria-current="true" et son lien le retire. Adresses écrites par le
-      contrôleur (adresseDeListe). Absents de la file d'équipe (DF-28 B5).
-      « Escaladés » : fonction complémentaire (EF-ESC-01 à 03).
+      Onglets de statut (refonte R8, référence « Liste des tickets ») : « Tous »
+      puis un onglet par statut, chacun lien GET vers la même vue avec ce seul
+      statut, les autres filtres gardés ; nombre = lignes de la liste ouverte
+      (même sélection, DF-26). Écrits par le contrôleur depuis le service
+      (ongletsStatut, adresseDeListe) ; futur <c:forEach>. Absents de la file.
     -->
-    <nav class="filtres-rapides" aria-label="Filtres rapides" data-vues="mes-demandes mes-tickets tous">
-      <ul class="filtres-rapides-liste">
-        <li><a class="filtre-rapide" data-filtre-rapide="a-risque">À risque</a></li>
-        <li><a class="filtre-rapide" data-filtre-rapide="depasses">Dépassés</a></li>
-        <li data-complementaire><a class="filtre-rapide" data-filtre-rapide="escalades">Escaladés</a></li>
-      </ul>
-    </nav>
+    <div class="liste-barre" data-vues="mes-demandes mes-tickets tous">
+      <nav class="liste-onglets" aria-label="Statut">
+        <ul class="onglets-pastilles" data-onglets-statut data-libelle-tous="Tous"></ul>
+      </nav>
+
+      <!--
+        Filtres rapides (décision DF-30) : liens GET vers la même vue, qui
+        ajoutent un filtre sans toucher aux autres ; le filtre actif porte
+        aria-current="true" et son lien le retire. Adresses écrites par le
+        contrôleur (adresseDeListe). Absents de la file d'équipe (DF-28 B5).
+        « Escaladés » : fonction complémentaire (EF-ESC-01 à 03).
+      -->
+      <nav class="filtres-rapides" aria-label="Filtres rapides" data-vues="mes-demandes mes-tickets tous">
+        <ul class="filtres-rapides-liste">
+          <li><a class="filtre-rapide" data-filtre-rapide="a-risque">À risque</a></li>
+          <li><a class="filtre-rapide" data-filtre-rapide="depasses">Dépassés</a></li>
+          <li data-complementaire><a class="filtre-rapide" data-filtre-rapide="escalades">Escaladés</a></li>
+        </ul>
+      </nav>
+    </div>
 
     <!-- Panneau de la liste (refonte R3) : barre de filtres, tableau et pagination. -->
     <div class="liste-panneau">
@@ -60,14 +75,16 @@
       <input type="hidden" name="escalade" value="oui" data-champ-escalade disabled>
 
       <!--
-        DF-50 : sous 768 px, les filtres se replient derrière « Filtres », avec le
-        nombre de filtres appliqués ; repliés même si un filtre est appliqué (les
-        résultats d'abord), ouverts d'office seulement si la recherche est refusée
-        (message près du champ). Au-delà, toujours ouverts, la bascule est cachée.
-        Les champs, l'envoi en GET et les adresses ne changent pas.
+        DF-50, étendu à toutes les largeurs en refonte R8 (référence : bouton
+        « Filtres avancés ») : les filtres se replient derrière « Filtres
+        avancés », avec le nombre de filtres appliqués ; repliés même si un
+        filtre est appliqué (les résultats d'abord ; les onglets de statut et
+        les filtres rapides restent visibles), ouverts d'office seulement si la
+        recherche est refusée (message près du champ). Les champs, l'envoi en
+        GET et les adresses ne changent pas.
       -->
-      <details class="filtres-repli" data-filtres-repli open>
-        <summary class="filtres-repli-bouton"><span>Filtres<span class="filtre-nombre chiffres" data-nombre-filtres></span></span><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg></summary>
+      <details class="filtres-repli" data-filtres-repli>
+        <summary class="filtres-repli-bouton"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#filtre"></use></svg><span>Filtres avancés<span class="filtre-nombre chiffres" data-nombre-filtres></span></span><svg class="icone filtres-repli-chevron" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg></summary>
         <div class="filtres-grille">
 
       <details class="filtre-menu" data-filtre-menu="statut" data-vues="mes-demandes mes-tickets tous">
@@ -155,16 +172,22 @@
         <table class="tableau liste-tableau" data-tableau aria-busy="true">
           <caption class="visuellement-masque" data-legende>Mes demandes</caption>
           <thead>
+            <!--
+              Refonte R8 (référence « Liste des tickets ») : Ticket (référence et
+              sujet), Priorité, Statut, SLA (temps restant ou retard, état écrit),
+              Échéance (jj/mm/aaaa hh:mm), Technicien ou Demandeur et Catégorie
+              (type dessous) là où la largeur le permet, Actions. Priorité, statut
+              et état SLA restent écrits sur chaque ligne (ENF-ERG-02).
+            -->
             <tr>
               <th scope="col">Ticket<span class="liste-ligne-secondaire liste-personne-secondaire" data-entete-personne-secondaire>Technicien</span></th>
               <th scope="col">Priorité<span class="liste-ligne-secondaire liste-statut-secondaire">Statut</span></th>
               <th scope="col" class="liste-colonne-statut">Statut</th>
-              <th scope="col">Échéance</th>
-              <th scope="col" data-secondaire data-entete-personne>Technicien</th>
-              <!-- Correction 3 (refonte R3) : à partir de 768 px, le type passe en ligne secondaire de la colonne Catégorie ; sa colonne propre est cachée. -->
-              <th scope="col" data-secondaire class="liste-colonne-type">Type</th>
-              <th scope="col" data-secondaire>Catégorie<span class="liste-ligne-secondaire liste-entete-type">Type</span></th>
-              <th scope="col" data-vues="file-equipe">Action</th>
+              <th scope="col">SLA</th>
+              <th scope="col" class="liste-colonne-echeance">Échéance</th>
+              <th scope="col" data-secondaire data-entete-personne class="liste-colonne-personne">Technicien</th>
+              <th scope="col" data-secondaire class="liste-colonne-categorie">Catégorie<span class="liste-ligne-secondaire liste-entete-type">Type</span></th>
+              <th scope="col" class="liste-colonne-actions"><span data-vues="file-equipe">Action</span><span data-vues="mes-demandes mes-tickets tous">Actions</span></th>
             </tr>
           </thead>
           <tbody data-lignes></tbody>
@@ -192,28 +215,41 @@
           <span class="liste-ligne-secondaire liste-personne-secondaire" data-champ="personneSecondaire"></span>
           <span class="liste-escalade" data-emplacement="escalade"></span>
         </td>
-        <!-- Refonte R4 : de 768 à 1 023 px, le statut passe sous la priorité (colonne masquée). -->
+        <!-- Tableau étroit (moins de 58 rem) : le statut passe sous la priorité (colonne masquée, refonte R4 et R8). -->
         <td class="liste-priorite"><span data-emplacement="priorite"></span><span class="liste-ligne-secondaire liste-statut-secondaire"><span data-emplacement="statutSecondaire"></span></span></td>
         <td class="liste-statut"><span data-emplacement="statut"></span></td>
+        <!-- SLA : horloge, temps restant ou retard (couleur de l'état), puis l'état écrit. -->
+        <td class="liste-sla"><span data-emplacement="temps"></span> <span data-emplacement="etat"></span></td>
+        <!-- Échéance de résolution, puis la prise en charge attendue tant qu'elle n'est pas constatée (DF-28 B3). -->
         <td class="liste-echeance">
-          <span class="liste-engagement">
-            <span data-emplacement="jauge"></span> <span data-emplacement="etat"></span>
-            <span class="liste-note-echeance liste-engagement-date">Résolution avant <span class="chiffres" data-champ="echeance"></span></span>
-          </span>
-          <span class="liste-engagement liste-prise-en-charge" data-champ="prise">
+          <span class="liste-echeance-date"><span class="liste-echeance-prefixe">Résolution avant </span><span class="chiffres" data-champ="echeance"></span></span>
+          <span class="liste-prise-en-charge" data-champ="prise">
             <span class="liste-note-echeance chiffres" data-champ="priseTexte"></span> <span data-emplacement="priseEtat"></span>
           </span>
         </td>
         <td class="liste-personne" data-secondaire data-champ="personne"></td>
-        <td class="liste-type liste-colonne-type" data-secondaire data-champ="type"></td>
         <td class="liste-categorie" data-secondaire><span data-champ="categorie"></span><span class="liste-ligne-secondaire" data-champ="typeSecondaire"></span></td>
-        <td class="liste-action" data-vues="file-equipe">
-          <form method="post" action="/app/tickets/action" data-formulaire-attribuer>
-            <input type="hidden" name="ref" data-champ="ref">
-            <input type="hidden" name="action" value="sAttribuer">
-            <input type="hidden" name="versionAttendue" data-champ="version">
-            <button type="submit" class="bouton-secondaire liste-attribuer" data-champ="attribuer">M'attribuer<span class="visuellement-masque"> le ticket <span data-champ="refBouton"></span></span></button>
-          </form>
+        <td class="liste-action">
+          <div class="liste-attribution" data-vues="file-equipe">
+            <form method="post" action="/app/tickets/action" data-formulaire-attribuer>
+              <input type="hidden" name="ref" data-champ="ref">
+              <input type="hidden" name="action" value="sAttribuer">
+              <input type="hidden" name="versionAttendue" data-champ="version">
+              <button type="submit" class="bouton-secondaire liste-attribuer" data-champ="attribuer">M'attribuer<span class="visuellement-masque"> le ticket <span data-champ="refBouton"></span></span></button>
+            </form>
+          </div>
+          <!--
+            Menu « … » de la ligne (refonte R8) : « Ouvrir la fiche », puis
+            exactement les actions permises par le domaine au rôle et au statut
+            (actionsLigne = actions de la fiche, ENF-ERG-06), liens vers la page
+            d'action PG-06 (DF-33) ; complémentaires marquées (DF-06).
+          -->
+          <div class="menu liste-menu" data-menu-ligne data-vues="mes-demandes mes-tickets tous">
+            <button type="button" class="menu-points" aria-haspopup="menu" aria-expanded="false" data-champ="menuBouton"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#plus-d-actions"></use></svg><span class="visuellement-masque">Actions du ticket <span data-champ="refMenu"></span></span></button>
+            <ul class="menu-liste menu-liste-droite" role="menu" hidden data-champ="menuListe">
+              <li role="none"><a class="menu-element" role="menuitem" tabindex="-1" data-champ="menuFiche">Ouvrir la fiche</a></li>
+            </ul>
+          </div>
         </td>
       </tr>
     </template>
@@ -223,6 +259,14 @@
       consigne de la vue et l'action possible. Visuel décoratif (refonte R3) : une
       piste de jauge vide et son repère, tirés de la barre SLA, sans couleur d'état.
     -->
+    <template data-modele="onglet">
+      <li><a class="onglet-pastille" data-champ="lien"><span data-champ="libelle"></span> <span class="onglet-compteur chiffres" data-champ="nombre"></span></a></li>
+    </template>
+
+    <template data-modele="action-ligne">
+      <li role="none"><a class="menu-element" role="menuitem" tabindex="-1" data-champ="lien"></a></li>
+    </template>
+
     <template data-modele="vide">
       <tr class="tableau-ligne-vide liste-vide">
         <td data-champ="cellule">

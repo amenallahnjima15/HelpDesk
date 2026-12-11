@@ -25,7 +25,6 @@
 .connexion,
 .erreur-panneau,
 [data-masquee]:not([hidden]),
-.bande-compteurs,
 .liste-panneau,
 .nouveau-section,
 .formulaire-ticket > [data-bloc="demandeurId"],
@@ -297,17 +296,46 @@ a.carte-indicateur[href]:hover .carte-indicateur-libelle {
   font-variant-numeric: tabular-nums;
 }
 
+/* Libellé en petite taille (référence : « Mes tickets », « En attente ») : deux
+   mots tiennent sur une ligne dans une carte étroite (R8, « Catégories actives »
+   à 360 px). */
 .carte-indicateur-libelle {
   grid-area: libelle;
   color: var(--ardoise);
+  font-size: var(--taille-note);
   font-weight: var(--graisse-moyenne);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 /* Une échéance non nulle (À risque, Dépassés) : la valeur prend la couleur du
    temps ([data-positif], posé par la page) ; le libellé reste écrit. */
 .carte-indicateur[data-ton="risque"][data-positif] .carte-indicateur-valeur { color: var(--temps-risque); }
 .carte-indicateur[data-ton="depasse"][data-positif] .carte-indicateur-valeur { color: var(--temps-depasse); }
+
+/* Petit écran (refonte R8) : une carte par rangée, icône à gauche, valeur et
+   libellé à droite ; le libellé tient sur une ligne (aucun mot seul). */
+@media (max-width: 479.98px) {
+  .cartes-indicateurs {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--espace-2);
+  }
+
+  .carte-indicateur {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-areas: "icone valeur libelle";
+    align-items: center;
+    column-gap: var(--espace-3);
+    padding: var(--espace-3) var(--espace-4);
+  }
+
+  .carte-indicateur-icone {
+    margin-bottom: 0;
+  }
+
+  .carte-indicateur-valeur {
+    font-size: var(--taille-section);
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   a.carte-indicateur[href]:hover {

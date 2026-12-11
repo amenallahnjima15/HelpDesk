@@ -28,13 +28,12 @@ suffisent, aucun sous-ensemble latin-ext.
 | `plus-jakarta-sans-latin-wght-italic.woff2` | 29 600 o | https://cdn.jsdelivr.net/fontsource/fonts/plus-jakarta-sans:vf@latest/latin-wght-italic.woff2 |
 | `OFL.txt` | 4 402 o | https://raw.githubusercontent.com/tokotype/PlusJakartaSans/master/OFL.txt |
 
-## Atkinson Hyperlegible Next (Braille Institute) — plus en service
+## Atkinson Hyperlegible Next (Braille Institute) — retirée
 
 Police des étapes 2 à 18 et des lots R1 à R6 (DF-49), remplacée par
-Plus Jakarta Sans en R7 (DF-56) : aucune feuille de style ne la charge
-plus. Le dossier `atkinson-hyperlegible-next/` est laissé en place, car
-aucun fichier n'est supprimé sans accord explicite (règle 4 de
-CLAUDE.md) ; sa suppression est une décision à valider.
+Plus Jakarta Sans en R7 (DF-56). Le dossier `atkinson-hyperlegible-next/`
+a été supprimé au lot R8, avec l'accord de l'architecte (réponse à la
+décision 2 de R7). Provenance gardée ci-dessous pour mémoire.
 
 - Date du téléchargement : 7 décembre 2026 (21 h 50 UTC)
 - Fontsource : version de paquet 5.3.1, version de police v7, modifiée

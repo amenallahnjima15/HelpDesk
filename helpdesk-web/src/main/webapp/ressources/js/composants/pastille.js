@@ -95,8 +95,10 @@ export function creerPriorite(priorite) {
  * dans la couleur de l'état. Aucune valeur n'est calculée ici.
  * @param {string} etat code de EtatSla
  * @param {string} duree texte de la durée (par exemple « 1 h 23 min »), ou vide
+ * @param {{ avecEtat?: boolean }} [options] avecEtat faux : l'état est écrit à
+ *   côté par une pastille SLA (colonne SLA de la liste, refonte R8)
  */
-export function creerTempsSla(etat, duree) {
+export function creerTempsSla(etat, duree, { avecEtat = true } = {}) {
   const code = Object.hasOwn(EtatSla, etat) ? etat : 'SANS_OBJET';
   const span = document.createElement('span');
   span.className = `temps-sla temps-sla-${modificateur(code)}`;
@@ -107,6 +109,7 @@ export function creerTempsSla(etat, duree) {
     texteDuree.textContent = duree;
     span.append(texteDuree);
   }
+  if (!avecEtat) return span;
   const texteEtat = document.createElement('span');
   texteEtat.className = 'temps-sla-etat';
   texteEtat.textContent = EtatSla[code];

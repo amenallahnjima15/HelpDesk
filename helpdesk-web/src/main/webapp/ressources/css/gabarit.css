@@ -382,15 +382,26 @@ body {
   }
 }
 
-/* Rangée étroite (768 à 1 279 px) : « Se déconnecter » en icône seule (le
-   texte reste le nom accessible et le title) ; sous 1 024 px, l'identité écrite
-   passe aux lecteurs d'écran seulement (les initiales restent). */
-@media (min-width: 768px) and (max-width: 1279.98px) {
+/* « Se déconnecter » (décision R7 n° 3, validée) : bouton secondaire discret à
+   droite du nom, toujours avec son texte ; sans bordure, texte ardoise, fond
+   au survol. Sous 1 024 px, l'identité écrite passe aux lecteurs d'écran
+   seulement (les initiales restent). */
+@media (min-width: 768px) {
   .entete-deconnexion button {
-    gap: 0;
-    min-width: var(--hauteur-controle);
-    padding: 0;
-    font-size: 0;
+    gap: var(--espace-2);
+    padding-inline: var(--espace-3);
+    color: var(--ardoise);
+    font-size: var(--taille-note);
+    font-weight: var(--graisse-forte);
+    background-color: transparent;
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  .entete-deconnexion button:hover {
+    color: var(--encre);
+    background-color: var(--surface-survol);
+    border-color: var(--trait);
   }
 }
 

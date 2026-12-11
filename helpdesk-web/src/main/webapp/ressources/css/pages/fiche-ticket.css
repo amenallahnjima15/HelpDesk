@@ -73,6 +73,29 @@
   margin: 0;
 }
 
+/* Fil d'Ariane (refonte R8) : « Retour à la liste », séparateur, référence. */
+.fil-ariane-liste {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--taille-note);
+}
+
+.fil-ariane-liste > li + li::before {
+  content: "/";
+  margin-right: var(--espace-2);
+  color: var(--ardoise);
+}
+
+.fil-ariane-liste [aria-current] {
+  color: var(--ardoise);
+  font-weight: var(--graisse-forte);
+}
+
 .lien-retour {
   display: inline-flex;
   align-items: center;
@@ -121,9 +144,64 @@
     margin-top: 0;
   }
 
-  .fiche-cycle {
+  .fiche-cycle,
+  .fiche-infos {
     grid-column: 1 / -1;
   }
+}
+
+/* Priorité puis référence, au-dessus du titre (refonte R8). */
+.fiche-surtitre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-2) var(--espace-3);
+  margin: 0;
+}
+
+/* ---------- Rangée d'informations à icônes (refonte R8) ---------- */
+
+.fiche-infos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--espace-3) var(--espace-5);
+  margin: 0;
+  padding-top: var(--espace-4);
+  border-top: 1px solid var(--trait);
+}
+
+.fiche-info {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-content: start;
+  column-gap: var(--espace-3);
+  min-width: 0;
+}
+
+.fiche-info dt {
+  display: contents;
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+}
+
+.fiche-info-icone {
+  display: inline-flex;
+  grid-row: span 2;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--principal);
+  background-color: var(--principal-fond);
+  border-radius: var(--rayon-controle);
+}
+
+.fiche-info dd {
+  grid-column: 2;
+  margin: 0;
+  font-weight: var(--graisse-forte);
+  overflow-wrap: anywhere;
 }
 
 /* ---------- Frise du cycle de vie (DF-52) ----------
@@ -209,6 +287,24 @@
   margin: 0;
   font-size: var(--taille-corps);
   font-weight: var(--graisse-forte);
+}
+
+/* Vignette de la résolution (refonte R8, référence « Fiche ») : le temps
+   restant en grand sur un fond teinté ; la couleur reste celle de l'état SLA,
+   écrit dessous. */
+.engagement[data-engagement="resolution"] {
+  padding: var(--espace-4);
+  background-color: var(--surface-relevee);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-panneau);
+}
+
+.engagement + .engagement[data-engagement="resolution"] {
+  margin-top: var(--espace-2);
+}
+
+.engagement[data-engagement="resolution"] .engagement-temps {
+  font-size: var(--taille-page);
 }
 
 /* Temps restant ou retard en grand ; déjà lu dans l'aria-label de la jauge. */

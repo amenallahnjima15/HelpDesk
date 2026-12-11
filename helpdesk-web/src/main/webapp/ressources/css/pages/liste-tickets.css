@@ -4,10 +4,11 @@
  * jauges) ; priorité, statut et escalade restent à l'encre.
  * Refonte R3 : filtres rapides en onglets segmentés ; barre de filtres,
  * tableau et pagination dans un seul panneau ; seul le menu d'un filtre flotte.
- * Correction 3 : à partir de 1 280 px, titre jamais coupé (il passe à la
- * ligne) ; de 768 à 1 279 px, titre sur une ligne avec points de suspension et
- * texte complet dans title (posé par le contrôleur) ; le type est la ligne
- * secondaire de la colonne Catégorie, sa colonne propre est cachée.
+ * Refonte R8 (référence « Liste des tickets ») : onglets de statut en
+ * pastilles, filtres repliés derrière « Filtres avancés » à toutes les
+ * largeurs, colonnes Ticket, Priorité, Statut, SLA, Échéance, Technicien et
+ * Catégorie (selon la place), Actions ; lignes de hauteur régulière (sujet sur
+ * deux lignes au plus, une sous 50 rem de tableau, texte complet dans title).
  * Zones cliquables d'au moins 44 px (ENF-RSP-03) : 48 px - 4 px, en jetons.
  * Sous 768 px : filtres repliés (DF-50), colonnes secondaires masquées
  * (tableau.css, ENF-RSP-02), chaque ligne en carte (ENF-RSP-01).
@@ -36,6 +37,22 @@
 
 .filtres-resume:empty {
   display: none;
+}
+
+/* ---------- Onglets de statut et filtres rapides (refonte R8) ----------
+   Onglets en pastilles à gauche, filtres rapides à droite ; ils passent l'un
+   sous l'autre quand la place manque. */
+
+.liste-barre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espace-3);
+}
+
+.liste-onglets {
+  min-width: 0;
 }
 
 /* ---------- Filtres rapides (DF-30) : onglets segmentés ---------- */
@@ -84,8 +101,9 @@
 
 /* ---------- Barre de filtres ---------- */
 
-/* Bascule des filtres, puis les actions à droite sur la rangée suivante ; les actions
-   restent hors de la bascule (DF-50). */
+/* Bascule « Filtres avancés » et actions sur une rangée ; ouverte, les champs
+   prennent toute la largeur et les actions passent dessous, à droite. Les
+   actions restent hors de la bascule (DF-50, étendu à toutes les largeurs en R8). */
 .filtres {
   display: flex;
   flex-wrap: wrap;
@@ -96,12 +114,24 @@
 }
 
 .filtres-repli {
-  flex: 1 1 100%;
+  flex: 0 1 auto;
   min-width: 0;
 }
 
-/* Bascule « Filtres » (DF-50) : seulement sous 768 px (plus bas). */
+.filtres-repli[open] {
+  flex-basis: 100%;
+}
+
 .filtres-repli-bouton {
+  display: inline-flex;
+}
+
+.filtres-repli[open] > .filtres-grille {
+  margin-top: var(--espace-3);
+}
+
+/* Repliée : « Filtrer » n'a rien de nouveau à envoyer tant que les champs sont cachés. */
+.filtres-repli:not([open]) ~ .filtres-actions [type="submit"] {
   display: none;
 }
 
@@ -194,7 +224,7 @@
 }
 
 .filtre-menu[open] > .filtre-bouton .icone,
-.filtres-repli[open] > .filtres-repli-bouton .icone {
+.filtres-repli[open] > .filtres-repli-bouton .filtres-repli-chevron {
   transform: rotate(180deg);
 }
 
@@ -318,8 +348,11 @@
   padding-inline: var(--espace-3);
 }
 
+/* Refonte R8 : ligne aérée et de hauteur régulière (référence) ; chaque cellule
+   tient sur une ou deux lignes de texte. */
 .liste-tableau td {
-  height: calc(var(--espace-7) - var(--espace-1)); /* hauteur minimale d'une ligne */
+  height: calc(var(--espace-7) + var(--espace-3)); /* hauteur minimale d'une ligne */
+  padding-block: var(--espace-2);
 }
 
 .liste-tableau tbody tr:not(.tableau-ligne-vide):hover > td {
@@ -335,15 +368,22 @@
 }
 
 .liste-reference {
-  color: var(--ardoise);
+  color: var(--principal);
   white-space: nowrap;
   font-size: var(--taille-note);
   font-weight: var(--graisse-forte);
 }
 
+/* Sujet sur une ligne au plus deux, texte complet dans title (posé par le
+   contrôleur) et sur la fiche : la hauteur des lignes reste régulière. */
 .liste-titre {
+  display: -webkit-box;
+  overflow: hidden;
   font-weight: var(--graisse-forte);
   overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .liste-lien:hover .liste-titre {
@@ -360,36 +400,51 @@
   white-space: nowrap;
 }
 
-/* La cellule reste une cellule de tableau (display: table-cell) : ses deux
-   engagements s'empilent comme blocs flexibles. */
-.liste-echeance {
-  min-width: calc(var(--espace-7) * 4);
+/* SLA : temps restant ou retard (couleur de l'état), puis l'état écrit dessous. */
+.liste-sla {
+  min-width: calc(var(--espace-7) * 3);
 }
 
-/* Jauge resserrée dans la liste : jauge, temps et état tiennent sur une ligne en large. */
-.liste-echeance .jauge {
-  gap: var(--espace-2);
+.liste-sla .temps-sla {
+  display: flex;
+  margin-bottom: var(--espace-1);
+  white-space: nowrap;
 }
 
-.liste-echeance .jauge-compacte .jauge-graphique {
-  width: calc(var(--espace-7) * 1.5);
-  min-width: var(--espace-7);
+.liste-sla .pastille-sla {
+  white-space: nowrap;
 }
 
-.liste-engagement {
+/* Échéance au format jj/mm/aaaa hh:mm, puis la prise en charge attendue. */
+.liste-echeance-date {
+  display: block;
+  white-space: nowrap;
+}
+
+/* « Résolution avant » : écrit sur la carte (sous 768 px) ; dans le tableau,
+   la colonne Échéance le dit, il reste pour les lecteurs d'écran. */
+.liste-echeance-prefixe {
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+}
+
+@media (min-width: 768px) {
+  .liste-echeance-prefixe {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+.liste-prise-en-charge {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--espace-1) var(--espace-2);
-}
-
-.liste-engagement + .liste-engagement {
   margin-top: var(--espace-1);
-}
-
-/* Date de l'échéance : ligne entière sous la jauge et l'état. */
-.liste-engagement-date {
-  flex: 1 1 100%;
 }
 
 .liste-note-echeance .chiffres {
@@ -406,24 +461,26 @@
   overflow-wrap: break-word;
 }
 
-/* Correction 3 : type en ligne secondaire de la colonne Catégorie. */
-.liste-colonne-type {
-  display: none;
-}
-
 .liste-ligne-secondaire {
   display: block;
   color: var(--ardoise);
   font-size: var(--taille-note);
 }
 
-/* Personne sous le titre et statut sous la priorité : seulement de 768 à 1 023 px. */
+/* Personne sous le sujet et statut sous la priorité : seulement quand leur
+   colonne est masquée (plus bas). */
 .liste-ligne-secondaire:is(.liste-personne-secondaire, .liste-statut-secondaire) {
   display: none;
 }
 
 .liste-action {
+  width: 1%;
   white-space: nowrap;
+  text-align: right;
+}
+
+.liste-colonne-actions {
+  text-align: right;
 }
 
 .liste-attribuer {
@@ -478,103 +535,97 @@
   }
 }
 
-/* De 768 à 1 023 px, la catégorie (et son type) rejoint les colonnes secondaires
-   masquées, comme sous 768 px (ENF-RSP-02) : la table tient sans défiler.
-   Refonte R4 : la personne passe en ligne secondaire du ticket, pour laisser à
-   l'échéance la largeur de ses lignes ; les lignes ne sont pas plus hautes qu'à
-   1 440 px. Aucune information retirée. */
-@media (min-width: 768px) and (max-width: 1023.98px) {
-  .liste-tableau .liste-categorie,
-  .liste-tableau th:has(> .liste-entete-type) {
-    display: none;
-  }
+/* ---------- Colonnes selon la place du tableau (refonte R8) ----------
+   Le cadre mesure la place réelle (barre latérale entière ou réduite).
+   Référence, sujet, priorité, statut, SLA, échéance et actions restent
+   toujours ; Technicien (ou Demandeur) et Catégorie apparaissent là où la
+   largeur le permet (ENF-RSP-02). Masquée, la personne passe sous le sujet :
+   aucune information de la ligne n'est perdue, sauf la catégorie (sur la
+   fiche). La table ne défile jamais à partir de 1 280 px. */
 
-  .liste-tableau .liste-ticket {
-    width: calc(var(--espace-7) * 3.5);
-  }
-}
-
-/* Refonte R6 : statut sous la priorité et personne sous le ticket tant que le
-   tableau a moins de 66 rem (avant : de 768 à 1 023 px d'écran seulement ; à
-   1 024 et 1 280 px avec la barre entière, l'échéance passait sur quatre à
-   six lignes). Tableau seulement : sous 768 px, les cartes gardent tout. */
 @media (min-width: 768px) {
-  @container cadre-liste (max-width: 66rem) {
-    .liste-tableau .liste-personne,
-    .liste-tableau th[data-entete-personne],
-    .liste-tableau .liste-statut,
-    .liste-tableau th.liste-colonne-statut {
-      display: none;
-    }
-
-    .liste-ligne-secondaire:is(.liste-personne-secondaire, .liste-statut-secondaire) {
-      display: block;
-      margin-top: var(--espace-1);
-    }
-
-    .liste-echeance .jauge-texte {
-      white-space: nowrap;
-    }
-  }
-}
-
-/* ---------- Table de 768 à 1 279 px : titre sur une ligne (correction 3) ---------- */
-
-@media (min-width: 768px) and (max-width: 1279.98px) {
   .liste-ticket {
-    width: calc(var(--espace-7) * 4);
+    min-width: calc(var(--espace-7) * 4);
   }
 
   .liste-echeance {
     min-width: calc(var(--espace-7) * 3.5);
   }
 
-  .liste-titre {
-    max-width: calc(var(--espace-7) * 5);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-}
-
-/* ---------- Large (1 280 px et plus) : titre entier, jamais tronqué ----------
-   Refonte R5 : un titre de 120 caractères (le maximum) tient en trois lignes
-   au plus ; la colonne s'élargit, l'échéance garde ses lignes. */
-
-@media (min-width: 1280px) {
-  .liste-ticket {
-    min-width: calc(var(--espace-7) * 7);
-  }
-
-  .liste-echeance {
-    min-width: calc(var(--espace-7) * 4.5);
-  }
-}
-
-/* 1 440 px et plus : jauge, temps et état sur une ligne ; noms sur une ligne. */
-@media (min-width: 1440px) {
-  .liste-echeance {
-    min-width: calc(var(--espace-7) * 6.5);
-  }
-
   .liste-personne,
   .liste-categorie {
     white-space: nowrap;
   }
-}
 
-/* Catégorie (visible à partir de 1 024 px) : largeur de « Réseau et Wi-Fi »,
-   jamais coupé au trait d'union (refonte R6 ; avant, à 1 440 px seulement). */
-@media (min-width: 1024px) {
-  .liste-categorie {
-    min-width: calc(var(--espace-7) * 2.5);
+  @container cadre-liste (max-width: 76rem) {
+    .liste-tableau .liste-categorie,
+    .liste-tableau th.liste-colonne-categorie {
+      display: none;
+    }
+  }
+
+  @container cadre-liste (max-width: 62rem) {
+    .liste-tableau .liste-personne,
+    .liste-tableau th.liste-colonne-personne {
+      display: none;
+    }
+
+    .liste-ligne-secondaire.liste-personne-secondaire {
+      display: block;
+      margin-top: var(--espace-1);
+    }
+  }
+
+  /* Tableau étroit : le statut passe sous la priorité. */
+  @container cadre-liste (max-width: 58rem) {
+    .liste-tableau .liste-statut,
+    .liste-tableau th.liste-colonne-statut {
+      display: none;
+    }
+
+    .liste-ligne-secondaire.liste-statut-secondaire {
+      display: block;
+      margin-top: var(--espace-1);
+    }
+  }
+
+  /* Tableau étroit (768 à 1 023 px) : le sujet sur une ligne. */
+  @container cadre-liste (max-width: 50rem) {
+    .liste-titre {
+      display: block;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .liste-ticket {
+      min-width: 8rem;
+    }
+
+    .liste-sla,
+    .liste-echeance {
+      min-width: 0;
+    }
+  }
+
+  /* Tableau large : prise en charge attendue et son état sur une ligne, sous
+     l'échéance ; la ligne garde deux lignes de texte, comme les autres. */
+  @container cadre-liste (min-width: 68rem) {
+    .liste-prise-en-charge {
+      flex-wrap: nowrap;
+      white-space: nowrap;
+    }
   }
 }
 
-/* Écran tactile (ENF-RSP-03) : onglets des filtres rapides de 44 px. */
+/* Écran tactile (ENF-RSP-03) : onglets des filtres rapides et bouton « … » de 44 px. */
 @media (pointer: coarse) {
   .filtre-rapide {
     min-height: calc(var(--espace-7) - var(--espace-1));
+  }
+
+  .liste-menu .menu-points {
+    min-width: var(--cible-tactile);
+    min-height: var(--cible-tactile);
   }
 }
 
@@ -587,12 +638,11 @@
 
   .filtres-repli-bouton {
     display: flex;
-    justify-content: space-between;
     width: 100%;
   }
 
-  .filtres-repli[open] > .filtres-grille {
-    margin-top: var(--espace-3);
+  .filtres-repli-chevron {
+    margin-left: auto;
   }
 
   .filtre-champ,
@@ -620,19 +670,14 @@
     box-shadow: none;
   }
 
-  /* Bascule repliée : « Filtres (n) » et « Effacer les filtres » sur une ligne ;
-     « Filtrer » n'a rien à envoyer de nouveau tant que les champs sont cachés.
-     Ouverte : champs puis actions, chacun sur toute la largeur. */
+  /* Bascule repliée : « Filtres avancés (n) » et « Effacer les filtres » sur une
+     ligne. Ouverte : champs puis actions, chacun sur toute la largeur. */
   .filtres-repli:not([open]) {
-    flex-basis: 0;
+    flex: 1 0 auto;
   }
 
   .filtres-repli[open] ~ .filtres-actions {
     flex-basis: 100%;
-  }
-
-  .filtres-repli:not([open]) ~ .filtres-actions [type="submit"] {
-    display: none;
   }
 
   .filtres-actions {
@@ -655,12 +700,37 @@
   }
 
   .liste-tableau tbody tr {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--espace-2) var(--espace-3);
     padding: var(--espace-3) var(--espace-4);
     border-bottom: 1px solid var(--trait);
+  }
+
+  /* Carte : temps SLA et état sur une ligne ; bouton « … » en haut à droite. */
+  .liste-tableau td.liste-sla {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espace-1) var(--espace-2);
+    min-width: 0;
+  }
+
+  .liste-sla .temps-sla {
+    margin-bottom: 0;
+  }
+
+  .liste-tableau td.liste-action:has([data-menu-ligne]) {
+    position: absolute;
+    top: var(--espace-2);
+    right: var(--espace-2);
+    width: auto;
+  }
+
+  .liste-tableau tr:has(td.liste-action [data-menu-ligne]) td.liste-ticket {
+    padding-right: var(--espace-7);
   }
 
   .liste-tableau tbody tr:last-child {
@@ -682,7 +752,7 @@
 
   .liste-tableau td.liste-ticket,
   .liste-tableau td.liste-echeance,
-  .liste-tableau td.liste-action,
+  .liste-tableau td.liste-action:not(:has([data-menu-ligne])),
   .liste-tableau .tableau-ligne-vide td,
   .liste-tableau .tableau-ligne-squelette td {
     flex: 1 1 100%;

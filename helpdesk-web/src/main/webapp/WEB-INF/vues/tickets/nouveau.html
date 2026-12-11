@@ -27,7 +27,13 @@
   <main class="contenu nouveau-ticket" id="contenu" tabindex="-1">
     <!--#include file="/WEB-INF/vues/commun/messages.html" -->
 
-    <h1>Nouveau ticket</h1>
+    <!-- En-tête de page (refonte R8) : titre et sous-titre, comme la liste et l'accueil. -->
+    <div class="entete-page">
+      <div class="entete-page-textes">
+        <h1>Nouveau ticket</h1>
+        <p class="entete-page-sous-titre">Décrivez votre besoin, puis répondez aux deux questions : la priorité en découle.</p>
+      </div>
+    </div>
 
     <!-- Résumé des erreurs (B5) : chaque ligne mène au champ fautif ; focus posé dessus. -->
     <div class="resume-erreurs" role="alert" tabindex="-1" aria-labelledby="resume-erreurs-titre" data-resume-erreurs hidden>

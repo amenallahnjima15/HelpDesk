@@ -31,13 +31,22 @@
   <main class="contenu fiche-ticket" id="contenu" tabindex="-1">
     <!--#include file="/WEB-INF/vues/commun/messages.html" -->
 
-    <!-- Retour à la liste d'origine (DF-32 B9) : href écrit par le contrôleur d'après « retour ». -->
-    <p class="fiche-retour">
-      <a class="lien-retour" href="/app/tickets?vue=mes-demandes" data-retour>
-        <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-gauche"></use></svg>
-        Retour à la liste
-      </a>
-    </p>
+    <!--
+      Fil d'Ariane (refonte R8, référence « Fiche ») : retour à la liste d'origine
+      (DF-32 B9, href écrit par le contrôleur d'après « retour »), puis la
+      référence du ticket, page courante.
+    -->
+    <nav class="fil-ariane fiche-retour" aria-label="Fil d'Ariane">
+      <ol class="fil-ariane-liste">
+        <li>
+          <a class="lien-retour" href="/app/tickets?vue=mes-demandes" data-retour>
+            <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-gauche"></use></svg>
+            Retour à la liste
+          </a>
+        </li>
+        <li><span class="chiffres" aria-current="page" data-champ="referenceAriane"></span></li>
+      </ol>
+    </nav>
 
     <!-- Chargement impossible (panne simulée) : message écrit par le contrôleur. -->
     <div class="fiche-indisponible" data-indisponible hidden>
@@ -49,18 +58,45 @@
     <div class="fiche" data-fiche aria-busy="true" hidden>
       <!-- Bandeau (B2) : référence, titre, type, priorité, statut, escalade, actions ; puis la frise du cycle de vie (DF-52). -->
       <header class="fiche-bandeau">
+        <!-- Refonte R8 : pastille de priorité et référence, titre, puis statut (pastille, pas un sélecteur), type et escalade. -->
         <div class="fiche-identite">
-          <p class="fiche-reference chiffres" data-champ="reference"></p>
+          <p class="fiche-surtitre">
+            <span data-emplacement="priorite"></span>
+            <span class="fiche-reference chiffres" data-champ="reference"></span>
+          </p>
           <h1 class="fiche-titre" data-champ="titre">Fiche du ticket</h1>
           <p class="fiche-marques">
-            <span data-emplacement="type"></span>
-            <span data-emplacement="priorite"></span>
             <span data-emplacement="statut"></span>
+            <span data-emplacement="type"></span>
             <span data-emplacement="escalade"></span>
           </p>
         </div>
         <!-- Actions permises seulement (RG-STA-06, ENF-ERG-06, B8) ; la première est l'action principale. -->
         <div class="fiche-actions" data-actions></div>
+
+        <!--
+          Rangée d'informations à icônes (refonte R8, référence « Fiche ») :
+          demandeur (et service), équipe, technicien assigné, échéance de
+          résolution. Sorties du panneau Qualification, sans doublon.
+        -->
+        <dl class="fiche-infos">
+          <div class="fiche-info">
+            <dt><span class="fiche-info-icone" aria-hidden="true"><svg class="icone" focusable="false"><use href="/ressources/icones/sprite.svg#utilisateur"></use></svg></span>Demandeur</dt>
+            <dd><span data-champ="demandeur"></span> <span class="qualification-service" data-champ="service"></span></dd>
+          </div>
+          <div class="fiche-info">
+            <dt><span class="fiche-info-icone" aria-hidden="true"><svg class="icone" focusable="false"><use href="/ressources/icones/sprite.svg#equipe"></use></svg></span>Équipe</dt>
+            <dd data-champ="equipe"></dd>
+          </div>
+          <div class="fiche-info">
+            <dt><span class="fiche-info-icone" aria-hidden="true"><svg class="icone" focusable="false"><use href="/ressources/icones/sprite.svg#casque"></use></svg></span>Technicien assigné</dt>
+            <dd data-champ="technicien"></dd>
+          </div>
+          <div class="fiche-info">
+            <dt><span class="fiche-info-icone" aria-hidden="true"><svg class="icone" focusable="false"><use href="/ressources/icones/sprite.svg#calendrier"></use></svg></span>Échéance</dt>
+            <dd class="chiffres" data-champ="echeanceResolution"></dd>
+          </div>
+        </dl>
 
         <!--
           Frise du cycle de vie (DF-52, refonte R3), en lecture seule : étapes calculées
@@ -114,9 +150,6 @@
             <div><dt>Catégorie</dt><dd data-champ="categorie"></dd></div>
             <div><dt>Qui est touché ?</dt><dd data-champ="impact"></dd></div>
             <div><dt>Blocage du travail</dt><dd data-champ="urgence"></dd></div>
-            <div><dt>Demandeur</dt><dd><span data-champ="demandeur"></span> <span class="qualification-service" data-champ="service"></span></dd></div>
-            <div><dt>Équipe</dt><dd data-champ="equipe"></dd></div>
-            <div><dt>Technicien</dt><dd data-champ="technicien"></dd></div>
           </dl>
         </section>
       </div>

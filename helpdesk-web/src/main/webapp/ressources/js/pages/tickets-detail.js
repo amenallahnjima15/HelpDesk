@@ -175,6 +175,7 @@ const ongletActif = () => $('[role="tab"][aria-selected="true"]')?.dataset.ongle
 function rendreBandeau(t) {
   const bandeau = $('.fiche-bandeau');
   texte(bandeau, 'reference', t.reference);
+  texte(document, 'referenceAriane', t.reference);
   texte(bandeau, 'titre', t.titre);
   remplacer(bandeau, 'type', creerEtiquette(t.type));
   remplacer(bandeau, 'priorite', creerPriorite(t.priorite));
@@ -246,10 +247,13 @@ function rendreQualification(t) {
   texte(q, 'categorie', t.categorie.nom);
   texte(q, 'impact', t.impactTexte);
   texte(q, 'urgence', t.urgenceTexte);
-  texte(q, 'demandeur', t.demandeur.nomComplet);
-  texte(q, 'service', t.demandeur.service ? `(${t.demandeur.service})` : '');
-  texte(q, 'equipe', t.equipe.nom);
-  texte(q, 'technicien', t.technicien ? t.technicien.nomComplet : 'Non affecté');
+  // Rangée d'informations du bandeau (refonte R8).
+  const infos = $('.fiche-infos');
+  texte(infos, 'demandeur', t.demandeur.nomComplet);
+  texte(infos, 'service', t.demandeur.service ? `(${t.demandeur.service})` : '');
+  texte(infos, 'equipe', t.equipe.nom);
+  texte(infos, 'technicien', t.technicien ? t.technicien.nomComplet : 'Non affecté');
+  texte(infos, 'echeanceResolution', t.resolution.echeanceTexte);
 }
 
 function rendreContenu(t) {
