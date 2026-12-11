@@ -88,9 +88,20 @@
 
 /* ---------- Barre de filtres ---------- */
 
+/* Bascule des filtres, puis les actions à droite sur la rangée suivante ; les actions
+   restent hors de la bascule (DF-50). */
 .filtres {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--espace-3) var(--espace-2);
   padding: var(--espace-3) var(--espace-4);
   border-bottom: 1px solid var(--trait);
+}
+
+.filtres-repli {
+  flex: 1 1 100%;
+  min-width: 0;
 }
 
 /* Bascule « Filtres » (DF-50) : seulement sous 768 px (plus bas). */
@@ -240,6 +251,7 @@
 /* Actions à droite de la barre. */
 .filtres-actions {
   display: flex;
+  flex: none;
   align-items: center;
   gap: var(--espace-2);
   margin-left: auto;
@@ -403,6 +415,11 @@
   font-size: var(--taille-note);
 }
 
+/* Personne sous le titre et statut sous la priorité : seulement de 768 à 1 023 px. */
+.liste-ligne-secondaire:is(.liste-personne-secondaire, .liste-statut-secondaire) {
+  display: none;
+}
+
 .liste-action {
   white-space: nowrap;
 }
@@ -419,28 +436,6 @@
   gap: var(--espace-2);
   padding: var(--espace-6) var(--espace-4);
   text-align: center;
-}
-
-.liste-vide-visuel {
-  width: calc(var(--espace-7) * 2.5);
-  height: auto;
-  margin-bottom: var(--espace-2);
-}
-
-.liste-vide-cadre {
-  fill: var(--surface-relevee);
-  stroke: var(--trait);
-  stroke-width: 2;
-}
-
-.liste-vide-piste {
-  fill: var(--trait);
-}
-
-.liste-vide-repere {
-  stroke: var(--brume);
-  stroke-width: 2;
-  stroke-linecap: round;
 }
 
 .liste-vide-contenu p {
@@ -480,22 +475,27 @@
 }
 
 /* De 768 à 1 023 px, la catégorie (et son type) rejoint les colonnes secondaires
-   masquées, comme sous 768 px (ENF-RSP-02) : la table tient sans défiler. */
+   masquées, comme sous 768 px (ENF-RSP-02) : la table tient sans défiler.
+   Refonte R4 : la personne passe en ligne secondaire du ticket, pour laisser à
+   l'échéance la largeur de ses lignes ; les lignes ne sont pas plus hautes qu'à
+   1 440 px. Aucune information retirée. */
 @media (min-width: 768px) and (max-width: 1023.98px) {
   .liste-tableau .liste-categorie,
-  .liste-tableau th:has(> .liste-ligne-secondaire) {
+  .liste-tableau th:has(> .liste-entete-type),
+  .liste-tableau .liste-personne,
+  .liste-tableau th[data-entete-personne],
+  .liste-tableau .liste-statut,
+  .liste-tableau th.liste-colonne-statut {
     display: none;
   }
 
-  /* Colonne Échéance étroite : jauge sur sa ligne, temps restant entier dessous. */
-  .liste-echeance .jauge {
-    flex-wrap: wrap;
-    row-gap: var(--espace-1);
+  .liste-ligne-secondaire:is(.liste-personne-secondaire, .liste-statut-secondaire) {
+    display: block;
+    margin-top: var(--espace-1);
   }
 
-  .liste-echeance .jauge-compacte .jauge-graphique {
-    flex: 1 1 100%;
-    width: auto;
+  .liste-tableau .liste-ticket {
+    width: calc(var(--espace-7) * 3.5);
   }
 
   .liste-echeance .jauge-texte {
@@ -602,8 +602,22 @@
     box-shadow: none;
   }
 
+  /* Bascule repliée : « Filtres (n) » et « Effacer les filtres » sur une ligne ;
+     « Filtrer » n'a rien à envoyer de nouveau tant que les champs sont cachés.
+     Ouverte : champs puis actions, chacun sur toute la largeur. */
+  .filtres-repli:not([open]) {
+    flex-basis: 0;
+  }
+
+  .filtres-repli[open] ~ .filtres-actions {
+    flex-basis: 100%;
+  }
+
+  .filtres-repli:not([open]) ~ .filtres-actions [type="submit"] {
+    display: none;
+  }
+
   .filtres-actions {
-    flex: 1 1 100%;
     justify-content: flex-start;
     margin-left: 0;
   }

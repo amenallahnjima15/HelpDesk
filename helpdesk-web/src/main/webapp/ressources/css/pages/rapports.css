@@ -5,8 +5,9 @@
  *   par des traits, nombres en chiffres tabulaires ;
  * - graphiques à l'encre (graphique-barres.css), libellés et valeurs écrits ;
  *   seuls les états SLA de la liste des tickets à risque portent une couleur ;
- * - message d'indisponibilité dans un encart calme, avec « Réessayer » ;
- * - panneaux séparés par des traits, sans ombre ; grille de 4 px, jetons seulement ;
+ * - message d'indisponibilité dans un panneau centré, avec « Réessayer » ;
+ * - synthèse, tableaux et graphiques en panneaux (ombre de rôle panneau,
+ *   refonte R4) ; graphiques avec légende et axe ; grille de 4 px, jetons seulement ;
  * - sous 768 px : lignes des tickets à risque en cartes, tableaux larges
  *   défilant dans leur propre cadre (ENF-RSP-02) ; jamais la page.
  */
@@ -78,17 +79,28 @@
   color: var(--ardoise);
 }
 
+/* Application B indisponible (TF-31, refonte R4) : panneau centré, icône
+   décorative (le message dit tout), phrase en graisse, action de reprise. */
 .rapports-indisponible {
   display: grid;
-  justify-items: start;
+  justify-items: center;
   gap: var(--espace-3);
-  padding: var(--espace-4);
+  padding: var(--espace-6) var(--espace-5);
+  text-align: center;
   background-color: var(--surface);
   border: 1px solid var(--trait);
   border-radius: var(--rayon-panneau);
+  box-shadow: var(--ombre-panneau);
+}
+
+.rapports-indisponible-icone {
+  width: var(--espace-6);
+  height: var(--espace-6);
+  color: var(--brume);
 }
 
 .rapports-indisponible-message {
+  max-width: var(--largeur-lecture);
   margin: 0;
   font-weight: var(--graisse-forte);
 }
@@ -96,6 +108,7 @@
 /* ---------- Corps ---------- */
 
 .rapports-corps {
+  container: corps-rapports / inline-size;
   display: grid;
   gap: var(--espace-6);
   min-width: 0;
@@ -124,15 +137,23 @@
   font-size: var(--taille-note);
 }
 
-/* Bandeau de synthèse : un seul bandeau, découpé par des traits ; six
-   colonnes, puis trois, puis deux (un trait sépare aussi les rangées). */
+/* Synthèse (refonte R4) : un seul panneau, comme le bandeau de l'accueil ;
+   six décomptes découpés par des traits (six colonnes, puis trois, puis
+   deux), puis les quatre mesures sur une rangée plus discrète. */
+.synthese-panneau {
+  overflow: hidden;
+  background-color: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-panneau);
+  box-shadow: var(--ombre-panneau);
+}
+
 .synthese-bande {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   margin: 0;
   padding: 0;
   list-style: none;
-  border-block: 1px solid var(--trait);
 }
 
 .synthese-element {
@@ -158,21 +179,23 @@
   overflow-wrap: anywhere;
 }
 
-/* Quatre mesures : taux et délais moyens. */
+/* Quatre mesures : taux et délais moyens, sous un trait, sur fond relevé. */
 .synthese-mesures {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(calc(var(--espace-7) * 4), 1fr));
-  gap: var(--espace-3);
+  display: flex;
+  flex-wrap: wrap;
   margin: 0;
+  background-color: var(--surface-relevee);
+  border-top: 1px solid var(--trait);
 }
 
 .synthese-mesure {
   display: grid;
+  flex: 1 1 calc(var(--espace-7) * 3);
   gap: var(--espace-1);
+  margin: -1px 0 0 -1px;
   padding: var(--espace-3) var(--espace-4);
-  background-color: var(--surface);
-  border: 1px solid var(--trait);
-  border-radius: var(--rayon-panneau);
+  border-top: 1px solid var(--trait);
+  border-left: 1px solid var(--trait);
 }
 
 .synthese-mesure dt {
@@ -196,12 +219,81 @@
   gap: var(--espace-4);
 }
 
+/* Graphique (refonte R4) : figure en panneau, légende qui dit ce que mesure
+   la barre et dans quelle unité, barres empilées (libellé et valeur écrite
+   sur une ligne, piste dessous, comme les jauges d'échéance), axe gradué
+   aligné sur la piste. La valeur est toujours écrite : rien ne tient à la
+   seule longueur ni à la couleur (barres à l'encre). */
 .rapports-graphique {
+  display: grid;
+  gap: var(--espace-2);
   min-width: 0;
-  padding: var(--espace-2) var(--espace-3);
+  margin: 0;
+  padding: var(--espace-3) var(--espace-4) var(--espace-4);
   background-color: var(--surface);
   border: 1px solid var(--trait);
   border-radius: var(--rayon-panneau);
+  box-shadow: var(--ombre-panneau);
+}
+
+.rapports-legende {
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+  font-weight: var(--graisse-forte);
+}
+
+.rapports-graphique .graphique-barres-corps {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "libelle valeur"
+    "piste piste";
+  gap: var(--espace-1) var(--espace-3);
+  padding-block: var(--espace-2);
+}
+
+.rapports-graphique .graphique-barres-libelle {
+  grid-area: libelle;
+}
+
+.rapports-graphique .graphique-barres-valeur {
+  grid-area: valeur;
+}
+
+.rapports-graphique .graphique-barres-piste {
+  grid-area: piste;
+}
+
+/* Axe : 0 à gauche, borne à droite (et le milieu pour les pourcentages),
+   sous un trait, au retrait de la piste. */
+.rapports-axe {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: none; /* toute la piste, pas la largeur de lecture des paragraphes */
+  margin: 0;
+  padding: var(--espace-1) var(--espace-1) 0;
+  color: var(--ardoise);
+  font-size: var(--taille-micro);
+  border-top: 1px solid var(--trait);
+}
+
+.rapports-axe > :nth-child(2) {
+  text-align: center;
+}
+
+.rapports-axe > :last-child {
+  text-align: right;
+}
+
+/* Deux graduations seulement : 0 et la plus grande valeur, aux deux bouts. */
+.rapports-axe.rapports-axe-deux {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Tableaux à défilement (priorités, charge, volumes) : une cellule ne passe
+   jamais à la ligne ; le cadre défile plutôt (ENF-RSP-02). */
+.rapports-cadre .rapports-tableau td {
+  white-space: nowrap;
 }
 
 .rapports-cadre:focus-visible {
@@ -288,7 +380,9 @@
   max-width: calc(var(--espace-7) * 14);
 }
 
-@media (max-width: 63.99rem) {
+/* Requête de conteneur sur le corps (refonte R4) : la place réelle du contenu,
+   barre latérale réduite ou non, décide de l'empilement et des cartes. */
+@container corps-rapports (max-width: 63.99rem) {
   .rapports-double {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -304,24 +398,10 @@
   .synthese-element:nth-child(n + 4) {
     border-top: 1px solid var(--trait);
   }
-}
 
-@media (max-width: 47.99rem) {
-  .rapports-periode,
-  .rapports-periode .champ {
-    width: 100%;
-    min-width: 0;
-  }
-
-  .rapports-periode .champ {
-    flex: 1 1 calc(var(--espace-7) * 3);
-  }
-
-  .rapports-periode .bouton-secondaire {
-    margin-top: 0;
-  }
-
-  /* Tickets à risque en cartes, comme la liste (ENF-RSP-01). */
+  /* Tickets à risque en cartes sous 64 rem de contenu (refonte R4 : jusqu'à
+     1 279 px, l'échéance sortait du cadre), comme la liste (ENF-RSP-01) ;
+     équipe et technicien masqués sous 768 px seulement. */
   .rapports-risques thead {
     position: absolute;
     width: 1px;
@@ -362,6 +442,22 @@
   .rapports-risques .tableau-ligne-vide td {
     flex: 1 1 100%;
     min-width: 0;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .rapports-periode,
+  .rapports-periode .champ {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .rapports-periode .champ {
+    flex: 1 1 calc(var(--espace-7) * 3);
+  }
+
+  .rapports-periode .bouton-secondaire {
+    margin-top: 0;
   }
 
   .rapports-risques td[data-secondaire] {

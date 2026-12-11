@@ -8,7 +8,7 @@
 // comme l'accueil (B9). Liens vers la fiche par adresseFiche, avec retour
 // vers la supervision (DF-32 B9) ; actions par adresseAction (PG-06).
 
-import { tableauSupervision, surveillerChangements } from '../maquette/services/supervision.js';
+import { tableauSupervision, surveillerChangements, adresseSupervision } from '../maquette/services/supervision.js';
 import { session } from '../maquette/session.js';
 import { verifierSessionSansActivite } from '../maquette/gabarit.js';
 import { creerJauge } from '../composants/jauge.js';
@@ -160,6 +160,36 @@ function rendreFile(file) {
   }
 }
 
+/**
+ * Adresse d'un nombre de la synthèse (DF-53) : la liste filtrée rendue par le
+ * service pour la file, sinon l'adresse de la file entière (DF-34) ; null pour
+ * une file vide (le nombre n'est alors pas un lien).
+ * @param {{ cle: string, nombre: number, lien: { adresse: string }|null }} file
+ * @param {number|null} equipe identifiant de l'équipe filtrée
+ * @param {boolean} avecListe vrai si la file a une liste filtrée (lien.adresse vers /app/tickets)
+ */
+export function adresseSynthese(file, equipe, avecListe) {
+  if (file.nombre === 0) return null;
+  if (avecListe && file.lien) return file.lien.adresse;
+  return adresseSupervision({ equipe, file: file.cle }); // ancre de la file comprise
+}
+
+/** Files sans liste filtrée (DF-34) : leur nombre mène à la file entière. */
+export const FILES_SANS_LISTE = Object.freeze(['retard-prise-en-charge', 'validations-echues']);
+
+function rendreSynthese(vue) {
+  for (const file of vue.files) {
+    const lien = $(`[data-synthese="${file.cle}"]`);
+    if (!lien) continue;
+    $('[data-valeur]', lien).textContent = String(file.nombre);
+    const adresse = adresseSynthese(file, vue.filtre.equipe, !FILES_SANS_LISTE.includes(file.cle));
+    if (adresse) lien.href = adresse;
+    else lien.removeAttribute('href');
+    // Couleur du temps au-dessus de zéro seulement (« À risque », « Dépassés »).
+    lien.toggleAttribute('data-positif', file.nombre > 0);
+  }
+}
+
 function rendreCompteurs(c) {
   const table = $('[data-compteurs]');
   $('[data-lignes]', table).replaceChildren(...c.lignes.map((ligne) => {
@@ -204,6 +234,7 @@ function rendrePolitiques(politiques) {
 function afficher(vue) {
   rendreFiltre(vue);
   $('[data-calcul]').textContent = texteCalcul(vue.calculeLeTexte);
+  rendreSynthese(vue);
   rendreCompteurs(vue.compteurs);
   for (const file of vue.files) rendreFile(file);
   rendreCharge(vue.charge);

@@ -61,8 +61,9 @@
 
       <!--
         DF-50 : sous 768 px, les filtres se replient derrière « Filtres », avec le
-        nombre de filtres appliqués ; ouverts d'office si un filtre est appliqué ou si
-        la recherche est refusée. Au-delà, toujours ouverts, la bascule est cachée.
+        nombre de filtres appliqués ; repliés même si un filtre est appliqué (les
+        résultats d'abord), ouverts d'office seulement si la recherche est refusée
+        (message près du champ). Au-delà, toujours ouverts, la bascule est cachée.
         Les champs, l'envoi en GET et les adresses ne changent pas.
       -->
       <details class="filtres-repli" data-filtres-repli open>
@@ -131,12 +132,14 @@
         </span>
       </div>
 
+        </div>
+      </details>
+
+      <!-- Hors de la bascule (DF-50, refonte R4) : « Effacer les filtres » reste visible bascule repliée. -->
       <div class="filtres-actions">
         <button type="submit" class="bouton-principal">Filtrer</button>
         <a class="bouton-discret" href="/app/tickets?vue=mes-demandes" data-effacer>Effacer les filtres</a>
       </div>
-        </div>
-      </details>
     </form>
 
     <!-- Échec du premier chargement : message écrit par le contrôleur dans la zone role="alert". -->
@@ -153,14 +156,14 @@
           <caption class="visuellement-masque" data-legende>Mes demandes</caption>
           <thead>
             <tr>
-              <th scope="col">Ticket</th>
-              <th scope="col">Priorité</th>
-              <th scope="col">Statut</th>
+              <th scope="col">Ticket<span class="liste-ligne-secondaire liste-personne-secondaire" data-entete-personne-secondaire>Technicien</span></th>
+              <th scope="col">Priorité<span class="liste-ligne-secondaire liste-statut-secondaire">Statut</span></th>
+              <th scope="col" class="liste-colonne-statut">Statut</th>
               <th scope="col">Échéance</th>
               <th scope="col" data-secondaire data-entete-personne>Technicien</th>
               <!-- Correction 3 (refonte R3) : à partir de 768 px, le type passe en ligne secondaire de la colonne Catégorie ; sa colonne propre est cachée. -->
               <th scope="col" data-secondaire class="liste-colonne-type">Type</th>
-              <th scope="col" data-secondaire>Catégorie<span class="liste-ligne-secondaire">Type</span></th>
+              <th scope="col" data-secondaire>Catégorie<span class="liste-ligne-secondaire liste-entete-type">Type</span></th>
               <th scope="col" data-vues="file-equipe">Action</th>
             </tr>
           </thead>
@@ -185,9 +188,12 @@
       <tr>
         <td class="liste-ticket">
           <a class="liste-lien" data-champ="lien"><span class="liste-reference chiffres" data-champ="reference"></span><span class="liste-titre" data-champ="titre"></span></a>
+          <!-- Même principe pour la personne, sous le titre. -->
+          <span class="liste-ligne-secondaire liste-personne-secondaire" data-champ="personneSecondaire"></span>
           <span class="liste-escalade" data-emplacement="escalade"></span>
         </td>
-        <td class="liste-priorite"><span data-emplacement="priorite"></span></td>
+        <!-- Refonte R4 : de 768 à 1 023 px, le statut passe sous la priorité (colonne masquée). -->
+        <td class="liste-priorite"><span data-emplacement="priorite"></span><span class="liste-ligne-secondaire liste-statut-secondaire"><span data-emplacement="statutSecondaire"></span></span></td>
         <td class="liste-statut"><span data-emplacement="statut"></span></td>
         <td class="liste-echeance">
           <span class="liste-engagement">
@@ -221,12 +227,7 @@
       <tr class="tableau-ligne-vide liste-vide">
         <td data-champ="cellule">
           <div class="liste-vide-contenu">
-            <svg class="liste-vide-visuel" viewBox="0 0 120 64" aria-hidden="true" focusable="false">
-              <rect class="liste-vide-cadre" x="1" y="1" width="118" height="62" rx="10"/>
-              <rect class="liste-vide-piste" x="18" y="20" width="84" height="6" rx="3"/>
-              <rect class="liste-vide-piste" x="18" y="38" width="56" height="6" rx="3"/>
-              <path class="liste-vide-repere" d="M80 14v18"/>
-            </svg>
+            <span class="etat-vide-visuel" aria-hidden="true"></span>
             <p class="liste-vide-titre"><strong>Aucun ticket.</strong></p>
             <p class="liste-vide-phrase">
               <span data-vide="filtres">Aucun ticket ne correspond à ces filtres. <a class="bouton-secondaire" data-champ="effacer">Effacer les filtres</a></span>

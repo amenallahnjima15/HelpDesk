@@ -225,6 +225,7 @@ Remarques
 - Rafraîchissement toutes les 30 s, au retour sur l'onglet et au signal des services (`setInterval`, `surveillerChangements`) : comportement de la maquette ; en JSP l'accueil est calculé à chaque GET. Le rafraîchissement ne prolonge pas la session (`verifierSessionSansActivite`).
 - Le service ne rend que les valeurs : les liens des compteurs restent écrits dans la JSP et doivent rester égaux à `ADRESSES_COMPTEURS` (test existant).
 - Les adresses de fiche des lignes sont construites dans le contrôleur de page (avec `retour=/app/accueil`), pas dans le service : à ajouter à l'objet de vue Java.
+- Refonte R4 (présentation seulement, aucun champ nouveau) : les compteurs portent aussi les classes du composant `indicateur` (`ul.indicateurs`, `a.indicateur`, `.indicateur-valeur`, `.indicateur-libelle`, css/composants/panneau.css), la bande est un seul panneau découpé par des traits ; les listes sont des `section.panneau`. Les quatre listes vides sont des blocs `div.etat-vide[data-vide]` (visuel `span.etat-vide-visuel`, masque local icones/etat-vide.svg, et phrase `p.etat-vide-texte` inchangée) : même `c:if` qu'avant.
 
 ### PG-03 — Liste des tickets
 
@@ -233,7 +234,7 @@ Remarques
 | Adresse | /app/tickets. Paramètres GET lus par `filtresDeListe` (noyau/adresse.js) : `vue` (mes-demandes, mes-tickets, file-equipe, tous ; absente ou inconnue -> mes-demandes), `statut` (répétable, codes de StatutTicket), `priorite` (répétable, codes de Priorite), `etatSla` (code de EtatSla), `escalade` (seule valeur lue : `oui`), `texte` (sans blancs aux extrémités), `categorie`, `equipe`, `technicien` (entiers > 0), `page` (entier). Valeur inconnue ou illisible ignorée. Ordre canonique écrit par `adresseDeListe` : vue, statut, priorite, etatSla, escalade, texte, categorie, equipe, technicien, page |
 | Servlet et méthodes | TicketListeServlet (7.3) ; GET : liste filtrée et paginée ; POST : sans objet. Le bouton « M'attribuer » poste vers /app/tickets/action (TicketActionServlet, POST) |
 | Vue cible | /WEB-INF/vues/tickets/liste.jsp |
-| Maquette | contrôleur pages/tickets-liste.js (`demarrer`, `remplirFiltres`, `afficher`, `remplirLigne`, `ligneVide`, `brancherAttribution`) ; services/tickets.js : `rechercher` (qui appelle `selectionnerTickets`), `agir` (M'attribuer), `surveillerChangements` ; noyau/adresse.js : `filtresDeListe`, `adresseDeListe`, `LIBELLES_VUES`, `VUE_PAR_DEFAUT`. Refonte R3 : résumé sous le titre ; filtres dans `details.filtres-repli` replié sous 768 px seulement, ouvert d'office si un filtre est appliqué (DF-50), nombre de filtres par `nombreFiltresAppliques` (calcul de vue, futur attribut ou `fn:length`) ; Type en ligne secondaire de Catégorie (colonne `liste-colonne-type` masquée, cellule `typeSecondaire`) ; titre complet dans `title` (troncature de 768 à 1 279 px) ; état vide avec visuel SVG local |
+| Maquette | contrôleur pages/tickets-liste.js (`demarrer`, `remplirFiltres`, `afficher`, `remplirLigne`, `ligneVide`, `brancherAttribution`) ; services/tickets.js : `rechercher` (qui appelle `selectionnerTickets`), `agir` (M'attribuer), `surveillerChangements` ; noyau/adresse.js : `filtresDeListe`, `adresseDeListe`, `LIBELLES_VUES`, `VUE_PAR_DEFAUT`. Refonte R3 : résumé sous le titre ; filtres dans `details.filtres-repli` replié sous 768 px seulement, même avec un filtre appliqué, ouvert d'office si la recherche est refusée, actions « Filtrer » et « Effacer les filtres » hors de la bascule (DF-50), nombre de filtres par `nombreFiltresAppliques` (calcul de vue, futur attribut ou `fn:length`) ; Type en ligne secondaire de Catégorie (colonne `liste-colonne-type` masquée, cellule `typeSecondaire`) ; titre complet dans `title` (troncature de 768 à 1 279 px) ; état vide avec visuel SVG local |
 
 Objets de vue (attributs de requête)
 
@@ -321,6 +322,7 @@ Blocs dynamiques (C2)
 | `[data-effacer]` href | tickets-liste.js:preparerVue (`adresseDeListe({ vue })`) | c:out d'une adresse préparée |
 | `[data-resume]` | tickets-liste.js:afficher | c:out resume |
 | `th[data-entete-personne]` | tickets-liste.js:afficher | c:out entetePersonne |
+| `[data-entete-personne-secondaire]`, `[data-champ="personneSecondaire"]`, `[data-emplacement="statutSecondaire"]` (refonte R4) | tickets-liste.js:afficher, remplirLigne | mêmes valeurs que la colonne personne et la pastille de statut : c:out entetePersonne, c:out ligne.personne.nom, pastille de statut ; visibles de 768 à 1 023 px seulement (CSS), où les colonnes Statut, personne et Catégorie sont masquées |
 | `tbody[data-lignes]` (template `ligne`) | tickets-liste.js:remplirLigne | c:forEach sur lignes ; c:out ; c:if escalade, priseEnChargeAttendue, actions.sAttribuer |
 | Ligne vide (template `vide`, `[data-vide]`) | tickets-liste.js:ligneVide | c:if lignes vides + c:choose (avecFiltres / vue) |
 | `[data-pagination]` | tickets-liste.js:afficher + composants/pagination.js:creerPagination | c:if pages > 1, c:forEach sur les pages (liens préparés) |
@@ -663,6 +665,8 @@ Blocs dynamiques (C2)
 | `table[data-charge]`, template `ligne-charge` (`data-positif` si aRisque/depasses > 0) | `rendreCharge` | c:forEach vue.charge ; c:if pour data-positif |
 | `table[data-politiques]`, template `ligne-politique` | `rendrePolitiques` | c:forEach vue.politiques ; c:out |
 | `[data-complementaire]` sur les files escalades et validations-echues | gabarit.js (réglage « complementaires ») | c:if sur le réglage |
+| `section.supervision-synthese` (DF-53, refonte R4) : `a[data-synthese="<clé>"] [data-valeur]`, une par file dans l'ordre de la page, `data-complementaire` sur escalades et validations-echues ; `data-positif` si nombre > 0 (couleur du temps sur À risque et Dépassés) | supervision.js `rendreSynthese`, `adresseSynthese` | c:forEach vue.files ; c:out file.nombre ; c:choose : href = file.lien.adresse (liste filtrée), ou adresse de la file entière `/app/supervision?[equipe=<id>&]file=<clé>#<ancre>` pour retard-prise-en-charge et validations-echues (DF-34) ; nombre nul sans href |
+| template `ligne-vide` (`tr.etat-vide-ligne`, refonte R4) | `rendreFile` | même texte « Aucun ticket. » ; le visuel est posé par la CSS (etats.css) |
 
 Remarques
 - Actualisation toutes les 30 s, au retour sur l'onglet et sur signal de changement (`PERIODE_RAFRAICHISSEMENT_MS`, `surveillerChangements`) : rien d'équivalent prévu en JSP dans la maquette.
@@ -740,9 +744,10 @@ Blocs dynamiques (C2)
 | `[data-mesures]` + template `mesure` | rapports.js:rendreSynthese | c:forEach + c:out |
 | `table[data-priorites] [data-lignes]` + template `ligne-priorite`, ligne vide « Aucune priorité. » | rapports.js:rendrePriorites, remplirCorps | c:forEach, c:if (vide), c:out |
 | `[data-graphique="priorites"]` | rapports.js:rendrePriorites (composants/graphique-barres.js) | c:forEach (largeur en style, texte c:out) |
+| `figure.rapports-graphique[data-graphique-cadre]` (refonte R4) : `figcaption.rapports-legende` (unité), axe `p.rapports-axe` (0 %, 50 %, 100 % pour les taux ; 0 et `[data-axe-max]` pour la charge et les volumes) | rapports.js:placerGraphique | légende et axe écrits dans la JSP ; c:out du maximum du groupe (échelle commune) ; la figure des volumes est masquée si vide |
 | `table[data-charge]` + template `ligne-charge`, vide « Aucun technicien actif. » ; `[data-graphique="charge"]` | rapports.js:rendreCharge | c:forEach, c:if, c:out |
 | `[data-champ="nombreARisque"]`, `table[data-a-risque]` + template `ligne-risque`, vide « Aucun ticket. » | rapports.js:rendreARisque | c:forEach, c:if (escalade, vide), c:out ; pastilles priorité/statut/SLA |
-| `table[data-volumes]` + template `ligne-volume`, vide « Aucun ticket créé sur la période. » ; `[data-graphique="volumes"]` masqué si vide | rapports.js:rendreVolumes | c:forEach, c:if, c:out |
+| `table[data-volumes]` + template `ligne-volume`, vide « Aucun ticket créé sur la période. » (`tr.etat-vide-ligne`, visuel posé par la CSS) ; `[data-graphique-cadre="volumes"]` masqué si vide | rapports.js:rendreVolumes | c:forEach, c:if, c:out |
 | `[data-calcul]` | rapports.js:demarrer | c:out |
 
 Remarques

@@ -24,7 +24,7 @@ import { creerChangements } from '../../main/webapp/ressources/js/maquette/chang
 import { comparerInstants, ajouterMinutes } from '../../main/webapp/ressources/js/domaine/sla.js';
 import { estActif, StatutTicket, Priorite } from '../../main/webapp/ressources/js/domaine/enumerations.js';
 import { filtresDeListe, ADRESSE_LISTE } from '../../main/webapp/ressources/js/noyau/adresse.js';
-import { retourDepuisFile, lireFiltres, texteCalcul, LIBELLES_ACTIONS } from '../../main/webapp/ressources/js/pages/supervision.js';
+import { retourDepuisFile, lireFiltres, texteCalcul, LIBELLES_ACTIONS, adresseSynthese, FILES_SANS_LISTE } from '../../main/webapp/ressources/js/pages/supervision.js';
 
 const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const lire = (relatif) => readFileSync(path.join(RACINE, relatif), 'utf8');
@@ -421,6 +421,39 @@ test('vue : ordre des blocs et ancres de B1 ; files complémentaires ; tableaux 
   assert.match(html, /<label for="supervision-equipe">Équipe<\/label>/);
   assert.match(html, /<td data-champ="cellule">Aucun ticket\.<\/td>/);
   assert.match(html, /class="tableau-cadre charge-cadre"/);
+});
+
+test('synthèse des files (DF-53, refonte R4) : nombre du service, lien vers la liste filtrée ou vers la file entière (DF-34), pas de lien à zéro', async () => {
+  const env = environnement();
+  const html = sansCommentaires(lire('src/main/webapp/WEB-INF/vues/supervision.html'));
+  const synthese = html.match(/<section class="supervision-synthese[\s\S]*?<\/section>/)[0];
+  // Une entrée par file, dans l'ordre de la page ; complémentaires marquées.
+  const cles = [...synthese.matchAll(/data-synthese="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(cles, FILES.map((f) => f.cle));
+  for (const f of FILES) {
+    const li = synthese.match(new RegExp(`<li[^>]*><a class="indicateur" data-synthese="${f.cle}"`))[0];
+    assert.equal(/data-complementaire/.test(li), f.complementaire, f.cle);
+  }
+  assert.ok(synthese.indexOf('data-synthese="a-risque" data-etat-sla="A_RISQUE"') > 0);
+  assert.ok(synthese.indexOf('data-synthese="depasses" data-etat-sla="DEPASSE"') > 0);
+  assert.deepEqual([...FILES_SANS_LISTE], FILES.filter((f) => f.liste === null).map((f) => f.cle));
+
+  for (const equipe of [null, 1]) {
+    const t = await env.supervision.tableauSupervision(RESP, { equipe });
+    for (const f of t.files) {
+      const adresse = adresseSynthese(f, t.filtre.equipe, !FILES_SANS_LISTE.includes(f.cle));
+      if (f.nombre === 0) {
+        assert.equal(adresse, null, f.cle);
+      } else if (FILES_SANS_LISTE.includes(f.cle)) {
+        assert.equal(adresse, adresseSupervision({ equipe: t.filtre.equipe, file: f.cle }), f.cle);
+        assert.ok(adresse.endsWith(`#${f.ancre}`), f.cle);
+      } else {
+        // Même liste que le lien de la file : son nombre de lignes vaut le nombre (DF-26).
+        assert.equal(adresse, f.lien.adresse, f.cle);
+        assert.equal(await totalListe(env, adresse), f.nombre, f.cle);
+      }
+    }
+  }
 });
 
 test('CLAUDE.md : ancres de la supervision (E) et règles DF-41 et des cycles d\'import', () => {

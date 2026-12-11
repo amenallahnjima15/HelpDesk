@@ -70,6 +70,26 @@
 
     <div class="supervision-corps" data-corps aria-busy="true" hidden>
 
+      <!--
+        Synthèse des files (DF-53, refonte R4) : le nombre de chaque file, déjà rendu
+        par tableauSupervision, dans l'ordre de la page. Un nombre non nul est un lien :
+        vers la liste filtrée du service (lien.adresse), ou, pour les deux files sans
+        liste (retard de prise en charge, validations échues), vers l'adresse de la
+        file entière (DF-34). Un nombre nul n'est pas un lien (comme le tableau
+        statut × priorité). Futurs <c:out> et <c:if>.
+      -->
+      <section class="supervision-synthese panneau" aria-labelledby="synthese-titre">
+        <h2 class="visuellement-masque" id="synthese-titre">Synthèse des files</h2>
+        <ul class="indicateurs" role="list">
+          <li data-complementaire><a class="indicateur" data-synthese="escalades"><span class="indicateur-valeur chiffres" data-valeur></span><span class="indicateur-libelle">Escaladés</span></a></li>
+          <li><a class="indicateur" data-synthese="retard-prise-en-charge"><span class="indicateur-valeur chiffres" data-valeur></span><span class="indicateur-libelle">En retard de prise en charge</span></a></li>
+          <li><a class="indicateur" data-synthese="a-risque" data-etat-sla="A_RISQUE"><span class="indicateur-valeur chiffres" data-valeur></span><span class="indicateur-libelle">À risque</span></a></li>
+          <li><a class="indicateur" data-synthese="depasses" data-etat-sla="DEPASSE"><span class="indicateur-valeur chiffres" data-valeur></span><span class="indicateur-libelle">Dépassés</span></a></li>
+          <li><a class="indicateur" data-synthese="non-affectes"><span class="indicateur-valeur chiffres" data-valeur></span><span class="indicateur-libelle">Non affectés</span></a></li>
+          <li data-complementaire><a class="indicateur" data-synthese="validations-echues"><span class="indicateur-valeur chiffres" data-valeur></span><span class="indicateur-libelle">Résolus dont la validation est échue</span></a></li>
+        </ul>
+      </section>
+
       <!-- ===== Escaladés, en tête (RG-ESC-07) ; fonction C (EF-ESC-03) ===== -->
       <section class="file" id="escalades" data-file="escalades" aria-labelledby="file-escalades-titre" data-complementaire>
         <div class="file-tete">
@@ -265,8 +285,9 @@
       <td class="file-action"><a class="bouton-secondaire file-bouton" data-champ="action"></a></td>
     </template>
 
+    <!-- File vide (CU-09 A1) : visuel d'état vide posé par la CSS (etat-vide-ligne). -->
     <template data-modele="ligne-vide">
-      <tr class="tableau-ligne-vide"><td data-champ="cellule">Aucun ticket.</td></tr>
+      <tr class="tableau-ligne-vide etat-vide-ligne"><td data-champ="cellule">Aucun ticket.</td></tr>
     </template>
 
     <template data-modele="ligne-compteurs">

@@ -9,7 +9,8 @@
  * - tableau statut × priorité compact, chiffres tabulaires alignés à droite,
  *   totaux en graisse ;
  * - panneaux séparés par des traits, sans ombre ;
- * - sous 768 px : colonnes secondaires des files masquées (tableau.css), le
+ * - sous 1 024 px : lignes des files en cartes (refonte R4) ; sous 768 px,
+ *   colonnes secondaires des files masquées (tableau.css), le
  *   tableau de charge défile dans son propre cadre (ENF-RSP-02).
  */
 
@@ -73,6 +74,7 @@
 }
 
 .supervision-corps {
+  container: corps-supervision / inline-size;
   display: grid;
   gap: var(--espace-6);
   min-width: 0;
@@ -284,19 +286,14 @@
   text-align: left;
 }
 
-/* ---------- Écrans étroits ---------- */
+/* ---------- Files en cartes sous 64 rem de contenu (refonte R4) ----------
+   Le tableau des files défilait dès que le contenu faisait moins de 64 rem
+   (768 à 1 279 px selon la barre latérale) et l'échéance, l'information utile,
+   sortait du cadre : les lignes passent en cartes comme sous 768 px ; équipe
+   et technicien y restent visibles (masqués sous 768 px seulement). Requête de
+   conteneur sur le corps : elle suit la barre latérale réduite ou non. */
 
-@media (max-width: 47.99rem) {
-  .supervision-filtre,
-  .supervision-filtre .champ {
-    width: 100%;
-    min-width: 0;
-  }
-
-  .supervision-filtre .champ {
-    flex: 1 1 auto;
-  }
-
+@container corps-supervision (max-width: 63.99rem) {
   /* Lignes de file en cartes, comme la liste (ENF-RSP-01) : jamais de
      défilement horizontal ; en-têtes gardés pour les lecteurs d'écran. */
   .file-tableau thead {
@@ -345,6 +342,20 @@
 
   .file-tableau .tableau-ligne-vide td {
     padding: var(--espace-4) 0;
+  }
+}
+
+/* ---------- Écrans étroits ---------- */
+
+@media (max-width: 47.99rem) {
+  .supervision-filtre,
+  .supervision-filtre .champ {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .supervision-filtre .champ {
+    flex: 1 1 auto;
   }
 
   /* Colonnes équipe et technicien masquées (ENF-RSP-02). */

@@ -59,6 +59,7 @@
 
       <!-- Application B sans réponse en 3 secondes, ou arrêtée (PG-08, TF-31). -->
       <div class="rapports-indisponible" data-indisponible hidden>
+        <svg class="icone rapports-indisponible-icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#alerte"></use></svg>
         <p class="rapports-indisponible-message" role="alert" data-indisponible-message></p>
         <button type="button" class="bouton-secondaire" data-reessayer>Réessayer</button>
       </div>
@@ -70,8 +71,10 @@
         <!-- ===== Synthèse de la période (EF-RPT-01, 8.6) ===== -->
         <section class="rapports-bloc" aria-labelledby="synthese-titre">
           <h2 id="synthese-titre">Synthèse <span class="rapports-periode-texte" data-champ="periodeTexte"></span></h2>
-          <ul class="synthese-bande" role="list" data-compteurs></ul>
-          <dl class="synthese-mesures" data-mesures></dl>
+          <div class="synthese-panneau">
+            <ul class="synthese-bande" role="list" data-compteurs></ul>
+            <dl class="synthese-mesures" data-mesures></dl>
+          </div>
         </section>
 
         <!-- ===== Respect par priorité (EF-RPT-02) ===== -->
@@ -95,7 +98,11 @@
                 <tbody data-lignes></tbody>
               </table>
             </div>
-            <div class="rapports-graphique" data-graphique="priorites" aria-label="Taux de respect de la résolution par priorité" role="group"></div>
+            <figure class="rapports-graphique" data-graphique-cadre="priorites">
+              <figcaption class="rapports-legende">Taux de respect, en pourcentage des tickets résolus</figcaption>
+              <div data-graphique="priorites" aria-label="Taux de respect de la résolution par priorité" role="group"></div>
+              <p class="rapports-axe" aria-hidden="true"><span class="chiffres">0 %</span><span class="chiffres">50 %</span><span class="chiffres">100 %</span></p>
+            </figure>
           </div>
         </section>
 
@@ -123,7 +130,11 @@
                 <tbody data-lignes></tbody>
               </table>
             </div>
-            <div class="rapports-graphique" data-graphique="charge" aria-label="Charge totale par technicien" role="group"></div>
+            <figure class="rapports-graphique" data-graphique-cadre="charge">
+              <figcaption class="rapports-legende">Charge totale, en nombre de tickets</figcaption>
+              <div data-graphique="charge" aria-label="Charge totale par technicien" role="group"></div>
+              <p class="rapports-axe rapports-axe-deux" aria-hidden="true"><span>0</span><span class="chiffres" data-axe-max="charge"></span></p>
+            </figure>
           </div>
         </section>
 
@@ -167,7 +178,11 @@
                 <tbody data-lignes></tbody>
               </table>
             </div>
-            <div class="rapports-graphique" data-graphique="volumes" aria-label="Tickets créés par catégorie" role="group"></div>
+            <figure class="rapports-graphique" data-graphique-cadre="volumes">
+              <figcaption class="rapports-legende">Tickets créés, par catégorie et par type</figcaption>
+              <div data-graphique="volumes" aria-label="Tickets créés par catégorie" role="group"></div>
+              <p class="rapports-axe rapports-axe-deux" aria-hidden="true"><span>0</span><span class="chiffres" data-axe-max="volumes"></span></p>
+            </figure>
           </div>
         </section>
 
@@ -237,7 +252,7 @@
     </template>
 
     <template data-modele="ligne-vide">
-      <tr class="tableau-ligne-vide"><td data-champ="cellule"></td></tr>
+      <tr class="tableau-ligne-vide etat-vide-ligne"><td data-champ="cellule"></td></tr>
     </template>
   </main>
 

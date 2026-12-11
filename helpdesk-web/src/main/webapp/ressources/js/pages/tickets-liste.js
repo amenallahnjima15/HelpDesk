@@ -18,11 +18,15 @@
 //   de changement ; en pause quand l'onglet est caché ; ni focus déplacé ni
 //   annonce ; échec : lignes conservées et note ; session non prolongée.
 // Décision DF-50 (refonte R3) : sous 768 px, les filtres se replient derrière
-// « Filtres (n) », n = nombre de filtres appliqués ; ouverts d'office si un
-// filtre est appliqué ou si la recherche est refusée ; toujours ouverts au-delà.
+// « Filtres (n) », n = nombre de filtres appliqués ; repliés même avec un filtre
+// appliqué (réponse du 11/12/2026, R4), ouverts d'office seulement si la
+// recherche est refusée ; toujours ouverts au-delà.
 // Correction 3 (refonte R3) : le titre complet est aussi dans title (titre coupé
 // par des points de suspension entre 768 et 1 279 px) ; le type est repris en
 // ligne secondaire de la colonne Catégorie.
+// Refonte R4 : de 768 à 1 023 px, le statut est repris sous la priorité et la
+// personne sous le titre (colonnes Statut et Technicien masquées) : l'échéance
+// garde la largeur de ses lignes, aucune information n'est retirée.
 // Décision DF-30 : filtres rapides « À risque », « Dépassés », « Escaladés »,
 // liens vers la même vue (adresseDeListe) ; actif : aria-current="true", et
 // son lien retire le filtre.
@@ -163,7 +167,7 @@ function remplirFiltres(resultat) {
   for (const menu of formulaire.querySelectorAll('[data-filtre-menu]')) compterCoches(menu);
   const n = nombreFiltresAppliques(f, (nom) => Boolean(formulaire.elements.namedItem(nom)));
   $('[data-nombre-filtres]', formulaire).textContent = n > 0 ? ` (${n})` : '';
-  ouvrirFiltresDOffice(n > 0 || Boolean(resultat.erreurs.texte));
+  ouvrirFiltresDOffice(Boolean(resultat.erreurs.texte));
 }
 
 /** Bascule « Filtres » (DF-50) : repliable sous 768 px seulement. */
@@ -271,6 +275,7 @@ function remplirLigne(ligne) {
   else emplacement('escalade').remove();
   emplacement('priorite').replaceWith(creerPriorite(ligne.priorite));
   emplacement('statut').replaceWith(creerPastilleStatut(ligne.statut));
+  emplacement('statutSecondaire').replaceWith(creerPastilleStatut(ligne.statut));
 
   // Échéance (B3) : engagement de résolution, puis prise en charge attendue.
   const r = ligne.resolution;
@@ -293,6 +298,7 @@ function remplirLigne(ligne) {
   }
 
   champ('personne').textContent = ligne.personne.nom;
+  champ('personneSecondaire').textContent = ligne.personne.nom;
   champ('type').textContent = ligne.typeLibelle;
   champ('typeSecondaire').textContent = ligne.typeLibelle;
   champ('categorie').textContent = ligne.categorie.nom;
@@ -344,6 +350,7 @@ function afficher(resultat) {
   $('[data-resume]').textContent = resultat.resume;
   $('[data-legende]').textContent = resultat.legende;
   $('[data-entete-personne]').textContent = resultat.entetePersonne;
+  $('[data-entete-personne-secondaire]').textContent = resultat.entetePersonne;
   const lignes = resultat.lignes.length > 0 ? resultat.lignes.map(remplirLigne) : [ligneVide(resultat)];
   remplacerLignes($('[data-lignes]'), lignes);
 

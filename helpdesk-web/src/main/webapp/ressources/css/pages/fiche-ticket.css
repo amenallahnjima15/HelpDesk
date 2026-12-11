@@ -372,6 +372,20 @@
   overflow-wrap: anywhere;
 }
 
+/* Refonte R4 : dans une colonne de côté étroite (1 024 px et plus), chaque libellé
+   passe au-dessus de sa valeur, sur une seule ligne, au lieu d'être coupé en deux. */
+.fiche-panneau {
+  container-type: inline-size;
+}
+
+@container (max-width: 20rem) {
+  .engagement-details > div,
+  .qualification-liste > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
 .engagements-suspension {
   padding-top: var(--espace-3);
   border-top: 1px solid var(--trait);

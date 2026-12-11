@@ -6,6 +6,10 @@
  * tête (titre, action secondaire) et éventuellement un pied (pagination).
  * L'indicateur est un compteur : valeur dominante en chiffres tabulaires,
  * libellé clair dessous, lien entier vers la liste filtrée (DF-26).
+ * Refonte R4 : les indicateurs d'une bande sont séparés par des traits qui
+ * suivent le retour à la ligne (trait haut et gauche de chaque case, rogné au
+ * bord de la bande) ; « À risque » et « Dépassés » prennent la couleur du temps
+ * au-dessus de zéro seulement ([data-etat-sla] et [data-positif], posé par la page).
  */
 
 .panneau {
@@ -46,25 +50,48 @@
   border-top: 1px solid var(--trait);
 }
 
-/* Bande d'indicateurs : groupes séparés par un trait vertical. */
+/* Bande d'indicateurs : cases d'au moins 9 rem, séparées par des traits. */
 .indicateurs {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+}
+
+.indicateurs > * {
+  display: flex;
+  flex: 1 1 calc(var(--espace-7) * 3);
+  min-width: 0;
+  margin: -1px 0 0 -1px;
+  border-top: 1px solid var(--trait);
+  border-left: 1px solid var(--trait);
 }
 
 .indicateur {
+  flex: 1 1 auto;
   display: grid;
   align-content: start;
-  gap: 2px;
+  gap: var(--espace-1);
   min-width: 0;
-  padding: var(--espace-3) var(--espace-4);
+  min-height: var(--cible-tactile);
+  padding: var(--espace-3) var(--espace-4) var(--espace-4);
   color: var(--encre);
   text-decoration: none;
-  border-radius: var(--rayon-controle);
 }
 
-a.indicateur:hover {
+a.indicateur[href]:hover {
   background-color: var(--surface-survol);
+}
+
+a.indicateur[href]:hover .indicateur-libelle {
+  text-decoration: underline;
+}
+
+a.indicateur:focus-visible {
+  outline: var(--focus-contour);
+  outline-offset: calc(-1 * var(--focus-decalage));
 }
 
 .indicateur-valeur {
@@ -76,8 +103,9 @@ a.indicateur:hover {
 }
 
 .indicateur-libelle {
-  color: var(--ardoise);
-  font-size: var(--taille-note);
+  color: var(--encre);
+  font-size: var(--taille-corps);
+  overflow-wrap: anywhere;
 }
 
 /* Un indicateur d'échéance non nul prend la couleur du temps (texte et icône). */
@@ -88,6 +116,15 @@ a.indicateur:hover {
 
 .indicateur-depasse .indicateur-valeur,
 .indicateur-depasse .indicateur-libelle {
+  color: var(--temps-depasse);
+}
+
+/* Compteur d'échéance calculé : couleur du temps au-dessus de zéro, valeur seule. */
+.indicateur[data-etat-sla="A_RISQUE"][data-positif] .indicateur-valeur {
+  color: var(--temps-risque);
+}
+
+.indicateur[data-etat-sla="DEPASSE"][data-positif] .indicateur-valeur {
   color: var(--temps-depasse);
 }
 

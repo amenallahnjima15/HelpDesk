@@ -70,8 +70,14 @@ function remplirCorps(table, lignes, videTexte) {
   }
 }
 
-function placerGraphique(cle, graphique) {
+/**
+ * Place un graphique dans sa figure (refonte R4) ; max, s'il est donné, est la
+ * borne droite de l'axe : la plus grande valeur du groupe (échelle commune).
+ */
+function placerGraphique(cle, graphique, max) {
   $(`[data-graphique="${cle}"]`).replaceChildren(graphique);
+  const borne = $(`[data-axe-max="${cle}"]`);
+  if (borne) borne.textContent = String(max ?? 0);
 }
 
 /* ---------- Rendu ---------- */
@@ -125,7 +131,7 @@ function rendreCharge(charge) {
     for (const champ of ['affectes', 'enCours', 'enAttente', 'rouverts', 'chargeTotale', 'aRisque', 'depasses']) texte(tr, champ, String(c[champ]));
     return tr;
   }), 'Aucun technicien actif.');
-  placerGraphique('charge', creerGraphiqueBarres(charge.map((c) => ({ cle: String(c.technicienId), libelle: c.technicien, nombre: c.chargeTotale })), { etiquette: 'Charge totale par technicien' }));
+  placerGraphique('charge', creerGraphiqueBarres(charge.map((c) => ({ cle: String(c.technicienId), libelle: c.technicien, nombre: c.chargeTotale })), { etiquette: 'Charge totale par technicien' }), Math.max(0, ...charge.map((c) => c.chargeTotale)));
 }
 
 function rendreARisque(lignes) {
@@ -158,8 +164,8 @@ function rendreVolumes(volumes) {
     return tr;
   }), 'Aucun ticket créé sur la période.');
   // Aucun ticket créé : la ligne « Aucun ticket créé sur la période. » suffit, pas de cadre vide.
-  $('[data-graphique="volumes"]').hidden = volumes.length === 0;
-  placerGraphique('volumes', creerGraphiqueBarres(volumes.map((v) => ({ cle: `${v.categorie}-${v.type}`, libelle: `${v.categorie} (${v.typeLibelle})`, nombre: v.tickets })), { etiquette: 'Tickets créés par catégorie' }));
+  $('[data-graphique-cadre="volumes"]').hidden = volumes.length === 0;
+  placerGraphique('volumes', creerGraphiqueBarres(volumes.map((v) => ({ cle: `${v.categorie}-${v.type}`, libelle: `${v.categorie} (${v.typeLibelle})`, nombre: v.tickets })), { etiquette: 'Tickets créés par catégorie' }), Math.max(0, ...volumes.map((v) => v.tickets)));
 }
 
 /* ---------- États de la page ---------- */
