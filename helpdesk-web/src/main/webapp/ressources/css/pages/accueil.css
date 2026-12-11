@@ -7,11 +7,13 @@
  *   rangés par groupe nommé ; orange et rouge pour « À risque » et
  *   « Dépassés » seulement, et la valeur colorée au-dessus de zéro
  *   ([data-positif], posé par pages/accueil.js) ;
- * - grille de 12 colonnes (requête de conteneur) : à partir de 68 rem,
- *   « Évolution des tickets », « Taux de respect SLA » et la liste
- *   prioritaire (« À traiter en premier », « Escaladés ») sur une rangée,
- *   comme la référence ; les graphiques sont après les listes dans le code
- *   (aucun élément focalisable) ;
+ * - grille de 12 colonnes (requête de conteneur) : « Évolution des tickets »
+ *   et « Taux de respect SLA » côte à côte à partir de 44 rem ; les
+ *   graphiques sont après les listes dans le code (aucun élément
+ *   focalisable) ; demandeur et responsable : affichés au-dessus des listes ;
+ * - technicien (R10, décision 2.2) : « À traiter en premier » juste après les
+ *   compteurs, en pleine largeur, puis les deux graphiques de même hauteur :
+ *   l'ordre affiché est celui du code ;
  * - listes en cartes : priorité, ticket, statut et temps SLA écrit.
  * Jetons seulement, deux thèmes.
  */
@@ -140,8 +142,8 @@
 /* Les listes et les graphiques sont deux blocs réels (jamais display: contents,
    qui ôterait leur boîte : l'audit et les lecteurs d'écran s'y fient) ; leurs
    cases suivent les colonnes de la grille (subgrid). Les graphiques viennent
-   après les listes dans le code (ils n'ont aucun élément focalisable) et
-   s'affichent au-dessus d'elles. */
+   après les listes dans le code (ils n'ont aucun élément focalisable) ; chez
+   le demandeur et le responsable, ils s'affichent au-dessus d'elles. */
 .accueil-listes,
 .accueil-graphiques {
   display: grid;
@@ -152,6 +154,19 @@
 
 .accueil-graphiques {
   grid-row: 2;
+}
+
+/* Technicien (R10, décision 2.2) : « À traiter en premier », c'est son
+   travail ; les graphiques sont des compléments (DF-06). La liste suit les
+   compteurs et les graphiques viennent ensuite, dans l'ordre du code : ordre
+   de lecture, ordre du focus et ordre affiché sont les mêmes. Les deux cartes
+   de graphique prennent la hauteur de leur rangée, sans vide. */
+.accueil-tableau:has(> .accueil-listes[data-liste-seule]) > .accueil-graphiques {
+  grid-row: auto;
+}
+
+.accueil-tableau:has(> .accueil-listes[data-liste-seule]) > .accueil-graphiques > * {
+  align-self: stretch;
 }
 
 .accueil-graphiques[hidden] {
@@ -183,35 +198,11 @@
   }
 }
 
-/* Large (68 rem et plus), technicien (une seule liste, « À traiter en premier ») :
-   rangée de la référence, évolution et taux à gauche, liste prioritaire à droite. */
+/* Large (68 rem et plus) : évolution sur huit colonnes, taux sur quatre ;
+   chez le responsable, « Escaladés » et la répartition côte à côte. La liste
+   du technicien reste en pleine largeur (R10, décision 2.2 : la rangée de
+   trois cartes de R8 est abandonnée). */
 @container accueil (min-width: 68rem) {
-  .accueil-tableau:has(.accueil-graphiques:not([hidden])) .accueil-listes[data-liste-seule] {
-    grid-column: 9 / -1;
-    grid-row: 2;
-    align-self: stretch;
-  }
-
-  .accueil-tableau:has(.accueil-listes[data-liste-seule]) .accueil-graphiques {
-    grid-column: 1 / span 8;
-    align-self: stretch;
-  }
-
-  .accueil-tableau:has(.accueil-listes[data-liste-seule]) .accueil-evolution {
-    grid-column: 1 / span 5;
-    align-self: stretch;
-  }
-
-  .accueil-tableau:has(.accueil-listes[data-liste-seule]) .accueil-graphiques > .accueil-respect {
-    grid-column: 6 / span 3;
-    align-self: stretch;
-  }
-
-  .accueil-listes[data-liste-seule] > .liste-accueil-prioritaire {
-    height: 100%;
-  }
-
-  /* Demandeur et responsable : graphiques sur une rangée, les listes dessous. */
   .accueil-evolution {
     grid-column: span 8;
   }
@@ -464,6 +455,63 @@
   }
 }
 
+/* Refonte R10, décision 2.2 (lignes compactes) : à partir de 1 024 px, la
+   liste « À traiter en premier » est en pleine largeur et chaque ticket tient
+   sur deux lignes : 1) la référence et le sujet, entier (points de suspension
+   en dernier recours ; titre entier dans le DOM et dans title) ; 2) la
+   priorité, le statut, le temps SLA et son état. Faute de place, la deuxième
+   ligne passe à la ligne entre deux éléments, jamais au milieu d'un élément
+   (chaque élément est insécable). Le code de la ligne garde l'ordre de R8
+   (lien, temps, priorité et statut), que la présentation sous 1 024 px suit
+   encore ; seul le lien est focalisable. Sous 1 024 px, présentation de R8. */
+@media (min-width: 1024px) {
+  [data-liste="aTraiter"] > .ligne-accueil-ticket {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espace-1) var(--espace-2);
+    padding-block: var(--espace-2);
+  }
+
+  [data-liste="aTraiter"] .ligne-accueil-lien {
+    flex: 1 1 100%;
+    display: flex;
+    align-items: baseline;
+    gap: var(--espace-2);
+  }
+
+  [data-liste="aTraiter"] .ligne-accueil-reference {
+    flex: none;
+  }
+
+  [data-liste="aTraiter"] .ligne-accueil-titre {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  /* Priorité et statut ouvrent la deuxième ligne, dans leur boîte (jamais
+     display: contents : l'audit et les lecteurs d'écran s'y fient) ; faute de
+     place, ils passent à la ligne l'un après l'autre. */
+  [data-liste="aTraiter"] .ligne-accueil-details {
+    column-gap: var(--espace-2);
+  }
+
+  /* Le temps et son état, ensemble, à la fin de la deuxième ligne. */
+  [data-liste="aTraiter"] .ligne-accueil-temps {
+    order: 1;
+    margin-inline-start: auto;
+  }
+
+  [data-liste="aTraiter"] .ligne-accueil-temps .temps-sla {
+    display: inline-flex;
+    flex-wrap: nowrap;
+  }
+
+  [data-liste="aTraiter"] .ligne-accueil-temps .temps-sla-etat {
+    font-size: inherit;
+  }
+}
+
 /* ---------- Graphiques (fonction complémentaire, DF-06) ---------- */
 
 .accueil-graphique[hidden],
@@ -475,22 +523,25 @@
   padding-block: var(--espace-4);
 }
 
-/* La courbe occupe la hauteur de sa carte (cartes d'une rangée à même hauteur). */
+/* Les colonnes occupent la hauteur de leur carte (cartes d'une rangée à même
+   hauteur). Refonte R10 : hauteur du dessin de 10 rem au moins (12 rem pour
+   la courbe de R8) ; elle ne grandit que si une autre carte de la rangée est
+   plus haute, pour ne pas laisser de vide sous le graphique. */
 .accueil-evolution {
   grid-template-rows: auto minmax(0, 1fr);
 }
 
 .accueil-evolution .accueil-graphique,
-.accueil-evolution .graphique-courbe {
+.accueil-evolution .graphique-colonnes {
   height: 100%;
 }
 
-.accueil-evolution .graphique-courbe {
+.accueil-evolution .graphique-colonnes {
   grid-template-rows: auto minmax(0, 1fr);
 }
 
-.accueil-evolution .graphique-courbe-dessin {
-  grid-template-rows: minmax(12rem, 1fr) auto;
+.accueil-evolution .graphique-colonnes-dessin {
+  grid-template-rows: minmax(10rem, 1fr) auto;
 }
 
 .accueil-respect .graphique-anneau {

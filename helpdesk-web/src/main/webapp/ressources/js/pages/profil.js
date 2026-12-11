@@ -21,6 +21,7 @@ import { $, texte, texteAdresse, brancherEnvoi, utilisateurConnecte, traiterErre
 import { initiales } from '../composants/pastille.js';
 import { initialiserOnglets } from '../composants/onglets.js';
 import { adresseFiche } from './tickets-liste.js';
+import { segmentsApresArobase } from '../noyau/format.js';
 
 /** Adresse de PG-13 (9.2) : retour après l'envoi. */
 export const ADRESSE_PROFIL = '/app/profil';
@@ -104,7 +105,8 @@ export async function demarrer() {
   }
   texte(corps, 'nom', compte.nom);
   texte(corps, 'prenom', compte.prenom);
-  texteAdresse(corps, 'email', compte.email);
+  // Refonte R10 : sur une ligne à partir de 1 024 px ; plus étroit, coupée après « @ » seulement.
+  texteAdresse(corps, 'email', compte.email, segmentsApresArobase);
   texte(corps, 'roleLibelle', compte.roleLibelle);
   texte(corps, 'equipe', texteEquipe(compte));
   texte(corps, 'service', texteService(compte));

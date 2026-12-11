@@ -106,15 +106,30 @@ export function texteCommentaire({ interne, statutAvant, fiche }) {
 }
 
 /**
- * Répartit les actions permises (DF-32 B8) : actions sans champ d'abord,
- * puis les autres actions de base, puis les complémentaires ; au plus trois
- * boutons, choisis parmi les actions de base ; le reste dans le menu.
- * Une action sans champ est donc toujours un bouton.
- * @param {{ action: string, sansChamp: boolean, complementaire: boolean }[]} actions
+ * Actions qui font avancer le ticket vers sa résolution, puis sa clôture
+ * (refonte R10) : parcours nominal du 4.5 et reprises (T2 Affecter un ticket
+ * Nouveau, T3 M'attribuer, T4, T7, T12 Prendre en charge ou reprendre,
+ * T8 Résoudre, T9 Confirmer, T10 Clôturer d'office). Mettre en attente (T6),
+ * Contester (T11), réaffecter (T5) et les actions complémentaires ne font pas
+ * avancer le ticket.
+ */
+export const ACTIONS_QUI_FONT_AVANCER = Object.freeze(['sAttribuer', 'prendreEnCharge', 'resoudre', 'confirmer', 'cloturerOffice']);
+
+/** L'action fait-elle avancer le ticket (refonte R10) ? Affecter : seulement T2 (ticket Nouveau). */
+export const faitAvancer = (a) => ACTIONS_QUI_FONT_AVANCER.includes(a.action) || (a.action === 'affecter' && a.transition === 'T2');
+
+/**
+ * Répartit les actions permises (DF-32 B8) : l'action qui fait avancer le
+ * ticket d'abord (refonte R10 : elle seule est le bouton principal), puis les
+ * actions sans champ, puis les autres actions de base, puis les
+ * complémentaires ; au plus trois boutons, choisis parmi les actions de base ;
+ * le reste dans le menu. Les actions sans champ font toutes avancer le ticket :
+ * elles restent toujours des boutons.
+ * @param {{ action: string, transition?: string|null, sansChamp: boolean, complementaire: boolean }[]} actions
  * @returns {{ principales: object[], autres: object[] }}
  */
 export function repartirActions(actions) {
-  const rang = (a) => (a.sansChamp ? 0 : a.complementaire ? 2 : 1);
+  const rang = (a) => (a.complementaire ? 3 : faitAvancer(a) ? 0 : a.sansChamp ? 1 : 2);
   const triees = actions.map((a, i) => ({ a, i })).sort((x, y) => rang(x.a) - rang(y.a) || x.i - y.i).map(({ a }) => a);
   const principales = triees.filter((a) => !a.complementaire).slice(0, ACTIONS_PRINCIPALES_MAX);
   return { principales, autres: triees.filter((a) => !principales.includes(a)) };
@@ -204,8 +219,9 @@ function rendreFrise(t, historique) {
     if (e.detour) li.dataset.detour = '';
     if (e.etat === 'courante') li.setAttribute('aria-current', 'step');
     texte(li, 'libelle', e.libelle);
-    // Détour parcouru plusieurs fois (historique) : nombre de passages.
-    texte(li, 'passages', e.detour && e.passages > 1 ? `${e.passages} fois` : '');
+    // Détour parcouru plusieurs fois (historique) : nombre de passages, sauf sur
+    // une étape à venir (refonte R10 : passages lus dans l'historique).
+    texte(li, 'passages', e.detour && e.passages > 1 && e.etat !== 'a-venir' ? `${e.passages} fois` : '');
     texte(li, 'etat', `, ${ETATS_ETAPE[e.etat]}`);
     return li;
   });
@@ -353,7 +369,8 @@ function rendreActions(vue, utilisateur) {
     if (autres.every((a) => a.complementaire)) menu.dataset.complementaire = '';
     elements.push(menu);
   }
-  // Une seule action principale par écran (DF-51) : la première ; les autres en secondaire.
+  // Une seule action principale par écran (DF-51) : la première, qui fait
+  // avancer le ticket quand il y en a une (refonte R10) ; les autres en secondaire.
   elements.forEach((element, rang) => {
     const bouton = element.matches('a, button') ? element : $('button[type="submit"]', element);
     if (!bouton) return;

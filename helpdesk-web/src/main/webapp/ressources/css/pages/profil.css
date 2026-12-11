@@ -264,8 +264,15 @@
   margin: 0;
 }
 
-/* Action et date passent à la ligne d'un seul tenant (« Prise en charge »). */
-.profil-activite-texte [data-champ="action"],
+/* Action et date passent à la ligne d'un seul tenant (« Prise en charge »).
+   Refonte R10 : l'action est un bloc en ligne et non plus insécable ; une
+   action plus longue que la carte (« Échéance de prise en charge dépassée »,
+   carte de 1 280 px) se coupe entre ses mots au lieu de déborder. */
+.profil-activite-texte [data-champ="action"] {
+  display: inline-block;
+  max-width: 100%;
+}
+
 .profil-activite-pied time {
   white-space: nowrap;
 }
@@ -397,12 +404,20 @@
   .profil-champs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  /* Refonte R10 : l'adresse électronique prend toute la largeur de la fiche
+     et tient sur une ligne (elle se coupait au milieu dans une demi-colonne). */
+  .profil-champs > div:has(> .profil-adresse) {
+    grid-column: 1 / -1;
+  }
 }
 
-/* Carte d'identité à gauche, onglets à droite ; le retour dessous. */
+/* Carte d'identité à gauche, onglets à droite ; le retour dessous.
+   Refonte R10 : première colonne de 18,75 rem au plus (au lieu de 18), place
+   de l'adresse sur une ligne à côté de son icône. */
 @media (min-width: 1024px) {
   .profil-corps {
-    grid-template-columns: minmax(15rem, 18rem) minmax(0, 1fr);
+    grid-template-columns: minmax(15rem, 18.75rem) minmax(0, 1fr);
   }
 
   .profil-retour {
@@ -410,11 +425,42 @@
   }
 }
 
-/* Fiche et activité côte à côte, comme la référence ; à partir de 1 440 px
-   seulement : à 1 280 px, la colonne d'activité coupait l'action en deux. */
-@media (min-width: 1440px) {
+/* Fiche et activité côte à côte, comme la référence. Refonte R10 : dès
+   1 280 px (au lieu de 1 440), avec des minimums mesurés au lieu du partage
+   3/2 : 20 rem pour la fiche (adresse de 262 px sur une ligne, plus 48 px de
+   retrait), 18 rem pour l'activité (ligne d'action ou de date de 210 px, plus
+   le rail et le retrait), le reste partagé. Les trois cartes ont la même
+   hauteur : la carte d'identité commence à la hauteur du panneau, sous la
+   rangée des onglets (sous-grille, même écart de rangée que les onglets), et
+   chaque carte s'étire sur la rangée. */
+@media (min-width: 1280px) {
+  .profil-corps {
+    row-gap: var(--espace-4);
+    align-items: stretch;
+  }
+
+  .profil-carte {
+    grid-row: 2;
+    grid-column: 1;
+    align-content: start;
+  }
+
+  .profil-principal {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    grid-template-rows: subgrid;
+  }
+
+  .profil-retour {
+    grid-row: 3;
+  }
+
+  .profil-informations {
+    align-items: stretch;
+  }
+
   .profil-informations:has(.profil-activite:not([hidden])) {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-columns: minmax(20rem, 1fr) minmax(18rem, 1fr);
   }
 }
 

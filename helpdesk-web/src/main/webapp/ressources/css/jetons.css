@@ -112,7 +112,8 @@
   --taille-sous-titre: 1.125rem;   /* 18 px */
   --taille-section: 1.25rem;       /* 20 px */
   --taille-page: 1.75rem;          /* 28 px : titre de page */
-  --taille-mesure: 1.875rem;       /* 30 px : grand chiffre d'un indicateur */
+  --taille-mesure: 1.875rem;       /* 30 px : grand chiffre d'une mesure */
+  --taille-indicateur: 2rem;       /* 32 px : chiffre d'une carte d'indicateur (refonte R10) */
 
   /* Interlignes et approche des titres. */
   --interligne-corps: 1.5;
@@ -162,8 +163,9 @@
   --largeur-contenu: 80rem;
   --hauteur-controle: 2.5rem;
   --cible-tactile: 2.75rem;
-  /* Pastille d'icône des indicateurs (cercle teinté). */
-  --taille-pastille-icone: 2.5rem;
+  /* Pastille d'icône des indicateurs (cercle teinté) ; refonte R10 : 2,75 rem
+     (au lieu de 2,5), pictogramme de 1,5 rem. */
+  --taille-pastille-icone: 2.75rem;
 
   /* Mouvement : durées et courbe d'accélération. */
   --duree-courte: 120ms;

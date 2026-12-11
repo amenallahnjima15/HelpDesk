@@ -178,7 +178,9 @@ const DETOURS_DU_PARCOURS = Object.freeze({ EN_ATTENTE: 'EN_COURS', REOUVERT: 'R
  * transition nouvelle : seulement le statut et, pour les rôles qui le lisent
  * (2.4), l'historique. Sans historique (demandeur, administrateur), les étapes
  * avant le statut courant sont tenues pour franchies ; avec l'historique, une
- * étape sautée (T3 : Nouveau -> En cours) est « non-atteinte ».
+ * étape sautée (T3 : Nouveau -> En cours) est « non-atteinte ». Une étape
+ * située après l'étape courante est toujours « a-venir » (refonte R10), détour
+ * déjà parcouru compris.
  * @param {string} statut code du statut courant
  * @param {{ statutApres: string|null }[]|null} [historique] lignes d'historique, ou null
  * @returns {{ code: string, libelle: string, etat: 'franchie'|'courante'|'a-venir'|'non-atteinte', detour: boolean, passages: number }[]}
@@ -200,7 +202,11 @@ export function etapesDuCycle(statut, historique = null) {
     for (const [detour, depart] of Object.entries(DETOURS_DU_PARCOURS)) {
       if (depart !== code) continue;
       if (statut === detour) etapes.push(etape(detour, 'courante', true));
-      else if (passages(detour) > 0) etapes.push(etape(detour, 'franchie', true));
+      // Refonte R10 : un détour placé après l'étape courante n'est jamais
+      // franchi, même si le ticket y est déjà passé (En cours après une
+      // attente) ; il est « à venir ». Ses passages restent dans l'onglet
+      // Historique et dans « Suspensions cumulées ».
+      else if (passages(detour) > 0) etapes.push(etape(detour, annule || i < rang ? 'franchie' : 'a-venir', true));
     }
   });
   if (annule) etapes.push(etape('ANNULE', 'courante', false));

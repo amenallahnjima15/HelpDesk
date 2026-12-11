@@ -400,11 +400,9 @@
   white-space: nowrap;
 }
 
-/* SLA : temps restant ou retard (couleur de l'état), puis l'état écrit dessous. */
-.liste-sla {
-  min-width: calc(var(--espace-7) * 3);
-}
-
+/* SLA : temps restant ou retard (couleur de l'état), puis l'état écrit dessous.
+   Refonte R10 : plus de largeur minimale ; temps et état sont insécables, la
+   colonne prend leur largeur et laisse le reste au sujet. */
 .liste-sla .temps-sla {
   display: flex;
   margin-bottom: var(--espace-1);
@@ -544,6 +542,19 @@
    fiche). La table ne défile jamais à partir de 1 280 px. */
 
 @media (min-width: 768px) {
+  /* Refonte R10 : la colonne Ticket prend toute la place libre ; les autres
+     colonnes se réduisent à leur contenu, fait de morceaux insécables (dates,
+     noms, pastilles, « Non affecté », temps SLA). Sans cela, le sujet limité à
+     deux lignes annonçait une largeur maximale faible et la table donnait le
+     surplus aux colonnes Statut, SLA et Échéance. Seulement quand le sujet
+     tient sur deux lignes (au-delà de 50 rem) : plus étroit, il est sur une
+     ligne et l'échéance garde sa place. */
+  @container cadre-liste (width > 50rem) {
+    .liste-tableau thead th:first-child {
+      width: 100%;
+    }
+  }
+
   .liste-ticket {
     min-width: calc(var(--espace-7) * 4);
   }

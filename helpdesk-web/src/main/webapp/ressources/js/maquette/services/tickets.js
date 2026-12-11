@@ -325,8 +325,20 @@ export function saisieAction(code, saisie = {}) {
   return d;
 }
 
-/** Constat d'un engagement (EF-SLA-04, DF-32 B3) : « Respecté, 09:12 », heure de Tunis. */
-export const texteConstat = (etatLibelle, date) => `${etatLibelle}, ${formaterHeure(date)}`;
+/**
+ * Constat d'un engagement (EF-SLA-04, DF-32 B3). La valeur est l'instant du
+ * constat (datePriseEnCharge ou dateResolution), pas une durée. Refonte R10 :
+ * « Respecté, 09:12 » se lisait comme une heure ou comme une durée ; il devient
+ * « Respecté, pris en charge le 11/12/2026 09:12 » (date-heure de Tunis au
+ * format jj/mm/aaaa hh:mm, ENF-ERG-07).
+ * @param {string} etatLibelle « Respecté » ou « Non respecté »
+ * @param {string} date instant ISO 8601 UTC du constat
+ * @param {string} evenement « pris en charge » ou « résolu »
+ */
+export const texteConstat = (etatLibelle, date, evenement) => `${etatLibelle}, ${evenement} le ${formaterDateHeure(date)}`;
+
+/** Événement constaté par chaque engagement (refonte R10). */
+export const EVENEMENTS_CONSTAT = Object.freeze({ priseEnCharge: 'pris en charge', resolution: 'résolu' });
 
 /** Libellé en mots courants d'une réponse de PG-04 (DF-32 B4). */
 const reponseEnMots = (question, code) => REPONSES_QUALIFICATION[question].find((r) => r.code === code)?.texte ?? null;
@@ -352,12 +364,12 @@ function engagementsDeFiche(donnees, ticket, fiche, maintenant) {
     urgenceTexte: reponseEnMots('urgence', ticket.urgence),
     priseEnCharge: {
       ...fiche.priseEnCharge,
-      constatTexte: constate(fiche.priseEnCharge) ? texteConstat(fiche.priseEnCharge.etatLibelle, fiche.priseEnCharge.date) : null,
+      constatTexte: constate(fiche.priseEnCharge) ? texteConstat(fiche.priseEnCharge.etatLibelle, fiche.priseEnCharge.date, EVENEMENTS_CONSTAT.priseEnCharge) : null,
       jauge: { consomme: consommeP, seuil: null, segmentsSuspendus: [] },
     },
     resolution: {
       ...fiche.resolution,
-      constatTexte: constate(fiche.resolution) ? texteConstat(fiche.resolution.etatLibelle, fiche.resolution.date) : null,
+      constatTexte: constate(fiche.resolution) ? texteConstat(fiche.resolution.etatLibelle, fiche.resolution.date, EVENEMENTS_CONSTAT.resolution) : null,
       jauge: jaugeResolution(ticket, fiche, chrono, maintenant),
     },
   };

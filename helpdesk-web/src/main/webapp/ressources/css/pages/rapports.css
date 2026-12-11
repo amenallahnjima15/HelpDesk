@@ -405,12 +405,11 @@
 
 /* ---------- Écrans moyens et étroits ---------- */
 
+/* Charge par technicien : tableau de neuf colonnes, trop large pour une
+   demi-largeur ; tableau puis graphique, chacun sur toute la largeur
+   (refonte R10 : le graphique, limité à 42 rem, laissait un vide à droite). */
 .rapports-double.rapports-empile {
   grid-template-columns: minmax(0, 1fr);
-}
-
-.rapports-empile .rapports-graphique {
-  max-width: calc(var(--espace-7) * 14);
 }
 
 /* Requête de conteneur sur le corps (refonte R4) : la place réelle du contenu,

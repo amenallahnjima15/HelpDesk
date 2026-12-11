@@ -19,7 +19,7 @@ import { session } from '../maquette/session.js';
 import { verifierSessionSansActivite } from '../maquette/gabarit.js';
 import { creerPastilleStatut, creerPriorite, creerTempsSla } from '../composants/pastille.js';
 import { creerGraphiqueBarres } from '../composants/graphique-barres.js';
-import { creerGraphiqueCourbe } from '../composants/graphique-courbe.js';
+import { creerGraphiqueColonnes } from '../composants/graphique-colonnes.js';
 import { creerGraphiqueAnneau } from '../composants/graphique-anneau.js';
 import { EtatSla } from '../domaine/enumerations.js';
 import { ADRESSES } from '../noyau/adresse.js';
@@ -202,7 +202,9 @@ function afficherGraphiques(graphiques) {
   const videE = e.totalCrees + e.totalResolus === 0;
   document.querySelector('[data-vide-evolution]').hidden = !videE;
   evolution.hidden = videE;
-  evolution.replaceChildren(...(videE ? [] : [creerGraphiqueCourbe({
+  // Refonte R10 : colonnes groupées par jour (Créés, Résolus) au lieu de deux
+  // courbes ; mêmes séries, mêmes valeurs, même tableau accessible.
+  evolution.replaceChildren(...(videE ? [] : [creerGraphiqueColonnes({
     abscisses: e.jours.map((j) => j.libelle),
     series: [
       { cle: 'crees', libelle: 'Créés', valeurs: e.jours.map((j) => j.crees) },

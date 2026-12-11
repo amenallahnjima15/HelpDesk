@@ -185,8 +185,11 @@
   font-weight: var(--graisse-forte);
 }
 
+/* Refonte R10 : colonne Ticket du gabarit commun plus étroite ; pas de mot
+   seul en dernière ligne du sujet. */
 .file-titre {
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 .file-ticket {
@@ -208,6 +211,16 @@
   gap: var(--espace-1) var(--espace-2);
 }
 
+/* Refonte R10 : un temps (« retard de 27 h 01 ») ne se coupe jamais ; s'il
+   manque de place à côté de la barre, il passe entier dessous. */
+.file-tableau .jauge {
+  flex-wrap: wrap;
+}
+
+.file-tableau .jauge-texte {
+  white-space: nowrap;
+}
+
 .file-note {
   display: block;
   margin-top: var(--espace-1);
@@ -223,9 +236,85 @@
   min-height: calc(var(--espace-7) - var(--espace-1));
 }
 
+/* Refonte R10 : pastilles, équipe et technicien (ou « Non affecté ») ne se
+   coupent jamais, comme dans la liste. */
 .file-priorite,
-.file-statut {
+.file-statut,
+.file-tableau td:is([data-champ="equipe"], [data-champ="technicien"]) {
   white-space: nowrap;
+}
+
+/* ---------- Gabarit commun des files (refonte R10) ----------
+   Les six files ont les mêmes colonnes ; chacune avait ses largeurs, calculées
+   sur son contenu, et les colonnes ne s'alignaient pas d'une carte à l'autre.
+   Gabarit : largeurs fixées (mesurées sur les contenus insécables : pastille
+   la plus longue, « Assistance de proximité », nom complet, « Prise en charge :
+   jj/mm/aaaa hh:mm », bouton « Affecter ») et la colonne Ticket prend le reste.
+   Une file sans colonne Action donne sa place à l'échéance : les cinq premières
+   colonnes et le début de l'échéance tombent au même endroit dans toutes les
+   cartes. « Clôturer d'office » est plus long que « Affecter » : la file des
+   validations échues prend sur son échéance ce qu'il faut à son bouton.
+   Disposition fixe : en disposition automatique, la table redistribue la place
+   libre selon les contenus de chaque file et les colonnes se décalent. Une
+   équipe ou un nom plus long que la colonne (aucun dans le jeu) finit par des
+   points de suspension au lieu de déborder sur la colonne voisine. */
+@container corps-supervision (width >= 68.5rem) {
+  .file-tableau {
+    table-layout: fixed;
+  }
+
+  .file-tableau td:is([data-champ="equipe"], [data-champ="technicien"]) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .file-tableau th,
+  .file-tableau td {
+    padding-inline: var(--espace-2);
+  }
+
+  .file-tableau th:first-child,
+  .file-tableau td:first-child {
+    padding-left: var(--espace-4);
+  }
+
+  .file-tableau th:last-child,
+  .file-tableau td:last-child {
+    padding-right: var(--espace-4);
+  }
+
+  .file-tableau thead th:nth-child(2),
+  .file-tableau thead th:nth-child(3) {
+    width: 7rem;
+  }
+
+  .file-tableau thead th:nth-child(4) {
+    width: 11.75rem;
+  }
+
+  .file-tableau thead th:nth-child(5) {
+    width: 8.5rem;
+  }
+
+  .file-tableau thead th:nth-child(6) {
+    width: 14.5rem;
+  }
+
+  .file-tableau thead th:nth-child(7) {
+    width: 7.5rem;
+  }
+
+  .file-tableau thead th:nth-child(6):last-child {
+    width: 22rem;
+  }
+
+  #validations-echues .file-tableau thead th:nth-child(6) {
+    width: 10.75rem;
+  }
+
+  #validations-echues .file-tableau thead th:nth-child(7) {
+    width: 11.25rem;
+  }
 }
 
 /* ---------- Compteurs statut × priorité (B2) ---------- */
@@ -317,9 +406,11 @@
    (768 à 1 279 px selon la barre latérale) et l'échéance, l'information utile,
    sortait du cadre : les lignes passent en cartes comme sous 768 px ; équipe
    et technicien y restent visibles (masqués sous 768 px seulement). Requête de
-   conteneur sur le corps : elle suit la barre latérale réduite ou non. */
+   conteneur sur le corps : elle suit la barre latérale réduite ou non.
+   Refonte R10 : seuil porté de 64 à 68,5 rem, largeur du gabarit commun
+   (56,25 rem de colonnes fixées et 12 rem au moins pour le ticket). */
 
-@container corps-supervision (max-width: 63.99rem) {
+@container corps-supervision (width < 68.5rem) {
   /* Lignes de file en cartes, comme la liste (ENF-RSP-01) : jamais de
      défilement horizontal ; en-têtes gardés pour les lecteurs d'écran. */
   .file-tableau thead {

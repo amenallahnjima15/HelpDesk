@@ -57,11 +57,13 @@ export function texte(racine, nom, valeur) {
  * texte séparés par <wbr>, pour que la coupure ne tombe qu'après « @ » ou un
  * point (refonte R6). Le texte lu (textContent) reste l'adresse entière.
  * Dans la JSP : un <c:out> par segment, séparés par <wbr>.
+ * decouper : segmentsAdresseElectronique par défaut ; le profil passe
+ * segmentsApresArobase (refonte R10 : coupure après « @ » seulement).
  */
-export function texteAdresse(racine, nom, adresse) {
+export function texteAdresse(racine, nom, adresse, decouper = segmentsAdresseElectronique) {
   for (const element of $$(`[data-champ="${nom}"]`, racine)) {
     const noeuds = [];
-    for (const segment of segmentsAdresseElectronique(adresse)) {
+    for (const segment of decouper(adresse)) {
       if (noeuds.length > 0) noeuds.push(document.createElement('wbr'));
       noeuds.push(document.createTextNode(segment));
     }

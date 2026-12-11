@@ -739,11 +739,30 @@ test('DF-52 : sans historique (demandeur, administrateur), les étapes avant le 
 test('DF-52 : avec l\'historique, étape sautée non atteinte, détours passés signalés avec leur nombre', () => {
   // T3 (Nouveau -> En cours), puis deux attentes (T6, T7).
   const h = passe('NOUVEAU', 'EN_COURS', 'EN_ATTENTE', 'EN_COURS', 'EN_ATTENTE', 'EN_COURS');
-  assert.deepEqual(frise('EN_COURS', h), ['NOUVEAU:franchie', 'AFFECTE:non-atteinte', 'EN_COURS:courante', '~EN_ATTENTE:franchie', 'RESOLU:a-venir', 'CLOS:a-venir']);
+  // Refonte R10 : le détour En attente, placé après l'étape courante, est à venir.
+  assert.deepEqual(frise('EN_COURS', h), ['NOUVEAU:franchie', 'AFFECTE:non-atteinte', 'EN_COURS:courante', '~EN_ATTENTE:a-venir', 'RESOLU:a-venir', 'CLOS:a-venir']);
   assert.equal(etapesDuCycle('EN_COURS', h).find((e) => e.code === 'EN_ATTENTE').passages, 2);
   // Annulé après affectation (T2 puis T15).
   assert.deepEqual(frise('ANNULE', passe('NOUVEAU', 'AFFECTE', 'ANNULE')), ['NOUVEAU:franchie', 'AFFECTE:franchie', 'EN_COURS:non-atteinte', 'RESOLU:non-atteinte', 'CLOS:non-atteinte', 'ANNULE:courante']);
   // Fonction pure : l'historique n'est pas modifié.
   const gele = Object.freeze(h.map((l) => Object.freeze(l)));
   assert.doesNotThrow(() => etapesDuCycle('EN_COURS', gele));
+});
+
+test('Refonte R10 : ticket En cours déjà passé En attente, aucune étape après la courante n\'est franchie', () => {
+  // Nouveau -> Affecté -> En cours -> En attente -> En cours (T2, T4, T6, T7).
+  const h = passe('NOUVEAU', 'AFFECTE', 'EN_COURS', 'EN_ATTENTE', 'EN_COURS');
+  const etapes = etapesDuCycle('EN_COURS', h);
+  assert.deepEqual(frise('EN_COURS', h), ['NOUVEAU:franchie', 'AFFECTE:franchie', 'EN_COURS:courante', '~EN_ATTENTE:a-venir', 'RESOLU:a-venir', 'CLOS:a-venir']);
+  const courante = etapes.findIndex((e) => e.etat === 'courante');
+  assert.ok(etapes.slice(courante + 1).every((e) => e.etat === 'a-venir'), 'après la courante : à venir');
+  assert.ok(etapes.slice(0, courante).every((e) => e.etat !== 'a-venir'), 'avant la courante : jamais à venir');
+  // Le passage reste compté (lu par l'historique), mais l'étape n'est pas franchie.
+  assert.equal(etapes.find((e) => e.code === 'EN_ATTENTE').passages, 1);
+  // Détour avant l'étape courante : franchi (Rouvert puis En attente puis Rouvert -> Clos).
+  assert.deepEqual(frise('CLOS', passe('NOUVEAU', 'AFFECTE', 'EN_COURS', 'EN_ATTENTE', 'EN_COURS', 'RESOLU', 'REOUVERT', 'EN_COURS', 'RESOLU', 'CLOS')),
+    ['NOUVEAU:franchie', 'AFFECTE:franchie', 'EN_COURS:franchie', '~EN_ATTENTE:franchie', 'RESOLU:franchie', '~REOUVERT:franchie', 'CLOS:courante']);
+  // En attente après une réouverture : le détour Rouvert, placé après Résolu, est à venir.
+  assert.deepEqual(frise('EN_ATTENTE', passe('NOUVEAU', 'AFFECTE', 'EN_COURS', 'RESOLU', 'REOUVERT', 'EN_COURS', 'EN_ATTENTE')),
+    ['NOUVEAU:franchie', 'AFFECTE:franchie', 'EN_COURS:franchie', '~EN_ATTENTE:courante', 'RESOLU:a-venir', '~REOUVERT:a-venir', 'CLOS:a-venir']);
 });

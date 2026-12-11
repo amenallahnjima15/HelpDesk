@@ -237,19 +237,20 @@ a.indicateur:focus-visible {
   min-width: 0;
 }
 
+/* Refonte R10 : pastille et chiffre sur une rangée, libellé dessous ; la
+   carte n'a plus de hauteur que celle de son contenu (rangée d'icône seule,
+   marges basses de 24 px retirées). Si le chiffre n'a pas la place à côté de
+   la pastille (carte étroite, nombre long), il passe dessous. */
 .carte-indicateur {
   --ton: var(--principal);
   flex: 1 1 auto;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-areas:
-    "icone ."
-    "valeur valeur"
-    "libelle libelle";
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   align-content: start;
-  gap: var(--espace-1) var(--espace-3);
+  gap: var(--espace-2) var(--espace-3);
   min-width: 0;
-  padding: var(--espace-4) var(--espace-5) var(--espace-5);
+  padding: var(--espace-4);
   color: var(--encre);
   text-decoration: none;
   background-color: var(--surface);
@@ -278,22 +279,22 @@ a.carte-indicateur[href]:hover .carte-indicateur-libelle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: none;
   width: var(--taille-pastille-icone);
   height: var(--taille-pastille-icone);
-  margin-bottom: var(--espace-2);
   color: var(--ton);
   background-color: color-mix(in srgb, var(--ton) 12%, var(--surface));
   border-radius: var(--rayon-pastille);
 }
 
 .carte-indicateur-icone .icone {
-  width: 1.25rem;
-  height: 1.25rem;
+  width: 1.5rem;
+  height: 1.5rem;
 }
 
 .carte-indicateur-valeur {
   grid-area: valeur;
-  font-size: var(--taille-mesure);
+  font-size: var(--taille-indicateur);
   font-weight: var(--graisse-titre);
   line-height: 1.1;
   letter-spacing: var(--approche-titre);
@@ -305,6 +306,7 @@ a.carte-indicateur[href]:hover .carte-indicateur-libelle {
    à 360 px). */
 .carte-indicateur-libelle {
   grid-area: libelle;
+  flex: 1 0 100%;
   color: var(--ardoise);
   font-size: var(--taille-note);
   font-weight: var(--graisse-moyenne);
@@ -326,6 +328,7 @@ a.carte-indicateur[href]:hover .carte-indicateur-libelle {
   }
 
   .carte-indicateur {
+    display: grid;
     grid-template-columns: auto auto minmax(0, 1fr);
     grid-template-areas: "icone valeur libelle";
     align-items: center;
@@ -333,8 +336,16 @@ a.carte-indicateur[href]:hover .carte-indicateur-libelle {
     padding: var(--espace-3) var(--espace-4);
   }
 
+  /* Présentation en ligne de R8 gardée telle quelle (refonte R10) : pastille
+     de 2,5 rem, pictogramme de 1,25 rem, chiffre de 1,25 rem. */
   .carte-indicateur-icone {
-    margin-bottom: 0;
+    width: calc(var(--espace-7) - var(--espace-2));
+    height: calc(var(--espace-7) - var(--espace-2));
+  }
+
+  .carte-indicateur-icone .icone {
+    width: 1.25rem;
+    height: 1.25rem;
   }
 
   .carte-indicateur-valeur {

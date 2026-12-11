@@ -80,3 +80,14 @@ export function libelleTempsRestant(minutesSignees) {
 export function segmentsAdresseElectronique(adresse) {
   return String(adresse ?? '').split(/(?<=[@.])/).filter((segment) => segment !== '');
 }
+
+/**
+ * Adresse électronique en deux segments, coupée seulement après « @ »
+ * (refonte R10, profil) : « tech.proximite1@helpdesk.example » ->
+ * ['tech.proximite1@', 'helpdesk.example'].
+ * @param {string} adresse
+ * @returns {string[]} segments dont la concaténation redonne l'adresse
+ */
+export function segmentsApresArobase(adresse) {
+  return String(adresse ?? '').split(/(?<=@)/).filter((segment) => segment !== '');
+}

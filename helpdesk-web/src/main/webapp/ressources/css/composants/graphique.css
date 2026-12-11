@@ -171,6 +171,110 @@
   font-size: var(--taille-micro);
 }
 
+/* ---------- Colonnes groupées (refonte R10, graphique-colonnes.js) ----------
+   Série 1 : bleu principal ; série 2 : nuance claire du même bleu, bordée du
+   bleu principal (contraste des éléments graphiques, WCAG 1.4.11). */
+
+.graphique-legende-carre {
+  width: 0.75rem;
+  height: 0.75rem;
+  background-color: var(--principal);
+  border: 1px solid var(--principal);
+  border-radius: 2px;
+}
+
+.graphique-legende-element.graphique-serie-2 .graphique-legende-carre {
+  background-color: color-mix(in srgb, var(--principal) 35%, var(--surface));
+}
+
+.graphique-colonnes {
+  display: grid;
+  gap: var(--espace-3);
+}
+
+.graphique-colonnes-dessin {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: 10rem auto;
+  column-gap: var(--espace-3);
+  row-gap: var(--espace-2);
+}
+
+.graphique-colonnes-graduations {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-block: -0.5em;
+  color: var(--ardoise);
+  font-size: var(--taille-micro);
+  text-align: right;
+}
+
+.graphique-colonnes-plan {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+.graphique-colonnes-grille {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-top: 1px solid var(--trait);
+}
+
+.graphique-colonnes-groupe {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+}
+
+.graphique-colonne {
+  flex: 0 1 0.875rem;
+  min-width: 3px;
+  background-color: var(--principal);
+  border: 1px solid var(--principal);
+  border-bottom: 0;
+  border-radius: 3px 3px 0 0;
+}
+
+.graphique-colonne.graphique-serie-2 {
+  background-color: color-mix(in srgb, var(--principal) 35%, var(--surface));
+}
+
+/* Valeur nulle : rien à dessiner (la valeur reste dans le tableau). */
+.graphique-colonne[data-nulle] {
+  border: 0;
+}
+
+.graphique-colonnes-abscisses {
+  grid-column: 2;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  color: var(--ardoise);
+  font-size: var(--taille-micro);
+  text-align: center;
+}
+
+@media (forced-colors: active) {
+  .graphique-colonne,
+  .graphique-legende-carre {
+    background-color: CanvasText;
+    border-color: CanvasText;
+  }
+
+  .graphique-colonne.graphique-serie-2,
+  .graphique-legende-element.graphique-serie-2 .graphique-legende-carre {
+    background-color: Canvas;
+  }
+}
+
 /* ---------- Anneau ---------- */
 
 .graphique-anneau {
