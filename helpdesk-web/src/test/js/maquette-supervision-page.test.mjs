@@ -431,7 +431,8 @@ test('synthèse des files (DF-53, refonte R4) : nombre du service, lien vers la 
   const cles = [...synthese.matchAll(/data-synthese="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(cles, FILES.map((f) => f.cle));
   for (const f of FILES) {
-    const li = synthese.match(new RegExp(`<li[^>]*><a class="indicateur" data-synthese="${f.cle}"`))[0];
+    // Refonte R9 : classe visuelle « carte-indicateur » ajoutée (référence, cartes à icône).
+    const li = synthese.match(new RegExp(`<li[^>]*><a class="indicateur carte-indicateur" data-synthese="${f.cle}"`))[0];
     assert.equal(/data-complementaire/.test(li), f.complementaire, f.cle);
   }
   assert.ok(synthese.indexOf('data-synthese="a-risque" data-etat-sla="A_RISQUE"') > 0);

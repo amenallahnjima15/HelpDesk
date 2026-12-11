@@ -8,7 +8,8 @@
  *   en-tête de file avec son nombre ;
  * - tableau statut × priorité compact, chiffres tabulaires alignés à droite,
  *   totaux en graisse ;
- * - panneaux séparés par des traits, sans ombre ;
+ * - refonte R9 (référence) : en-tête de page, synthèse en cartes d'indicateurs
+ *   à icône, chaque file et chaque bloc dans une carte (titre dans la tête) ;
  * - sous 1 024 px : lignes des files en cartes (refonte R4) ; sous 768 px,
  *   colonnes secondaires des files masquées (tableau.css), le
  *   tableau de charge défile dans son propre cadre (ENF-RSP-02).
@@ -82,11 +83,17 @@
 
 /* ---------- Blocs et files ---------- */
 
+/* Refonte R9 (référence « Supervision » : tableaux dans des cartes) : chaque
+   file et chaque bloc est une carte (surface déclarée dans panneau.css) ; le
+   titre et le lien vers la liste sont dans sa tête, le tableau n'a plus de
+   cadre propre. overflow: clip rogne les coins sans créer de conteneur de
+   défilement (l'en-tête collant du tableau reste possible). */
 .supervision-bloc,
 .file {
   display: grid;
-  gap: var(--espace-3);
+  align-content: start;
   min-width: 0;
+  overflow: clip;
 }
 
 .supervision-bloc[hidden],
@@ -97,21 +104,45 @@
 .supervision-bloc h2,
 .file h2 {
   margin: 0;
-  font-size: var(--taille-section);
+  font-size: var(--taille-fort);
+  font-weight: var(--graisse-titre);
+}
+
+.supervision-bloc > h2 {
+  padding: var(--espace-4) var(--espace-5) 0;
 }
 
 .supervision-aide {
   margin: 0;
+  padding: var(--espace-1) var(--espace-5) 0;
   color: var(--ardoise);
   font-size: var(--taille-note);
+}
+
+.supervision-bloc > .tableau-cadre {
+  margin-top: var(--espace-4);
+}
+
+.supervision-bloc > .tableau-cadre,
+.file > .tableau-cadre {
+  border: 0;
+  border-top: 1px solid var(--trait);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Dernière ligne : le bord de la carte suffit. */
+:is(.supervision-bloc, .file) .tableau > :last-child > tr:last-child > * {
+  border-bottom: 0;
 }
 
 .file-tete {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: var(--espace-2) var(--espace-4);
+  padding: var(--espace-3) var(--espace-5);
 }
 
 .file-nombre {
@@ -123,7 +154,7 @@
   display: inline-flex;
   align-items: center;
   min-height: calc(var(--espace-7) - var(--espace-1));
-  color: var(--encre);
+  color: var(--principal);
   font-weight: var(--graisse-forte);
   text-decoration: underline;
 }
@@ -198,11 +229,6 @@
 }
 
 /* ---------- Compteurs statut × priorité (B2) ---------- */
-
-.compteurs-cadre,
-.politiques-cadre {
-  max-width: calc(var(--espace-7) * 14);
-}
 
 .compteurs-tableau th,
 .compteurs-tableau td {
@@ -348,6 +374,12 @@
 /* ---------- Écrans étroits ---------- */
 
 @media (max-width: 47.99rem) {
+  .file-tete,
+  .supervision-bloc > h2,
+  .supervision-aide {
+    padding-inline: var(--espace-4);
+  }
+
   .supervision-filtre,
   .supervision-filtre .champ {
     width: 100%;

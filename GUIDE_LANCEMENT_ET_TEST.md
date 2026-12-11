@@ -517,6 +517,7 @@ Pour deux rôles côte à côte : deux fenêtres **du même navigateur et du mê
 - Rôle et compte : responsable.
 - Page : /app/rapports (menu « Rapports »).
 - Résultat attendu : période par défaut des trente derniers jours (champs « Du », « Au ») ; blocs « Respect de la résolution par priorité », « Charge par technicien », « Volumes par catégorie » (C), synthèse et date du calcul.
+- Raccourcis (refonte R9) : « 7 j », « 30 j », « 90 j » remplissent « Du » et « Au » (de 7, 30 ou 90 jours avant aujourd'hui à aujourd'hui) et relisent les rapports ; « 30 j » est marqué tant que la période par défaut est affichée. L'anneau « Respect de la résolution » montre les résolus dans le délai et hors délai ; son centre vaut le taux « Respect de la résolution » de la synthèse.
 - Puis : tech.proximite1 résout TK-2026-000023 (il a déjà une intervention ; solution `Câble réseau du poste remplacé ; connexion vérifiée.`) ; recharger /app/rapports → tickets résolus + 1, charge de Walid Chaabane − 1.
 - Panne : voir S-24.
 - Preuve : SD-6 (partiel), TF-31.
@@ -561,7 +562,7 @@ Pour deux rôles côte à côte : deux fenêtres **du même navigateur et du mê
 ### S-21 — Profil et mot de passe (C)
 
 - Rôle et compte : demandeur2.
-- Page : /app/profil (menu « Mon profil »).
+- Page : /app/profil (menu « Mon profil »), onglet « Sécurité » (refonte R9 ; l'onglet « Informations » montre la fiche et l'activité récente, « Préférences » le thème sombre et le menu réduit, mêmes réglages que l'en-tête). /app/profil#securite ouvre directement l'onglet.
 - Données : Mot de passe actuel `Demo2026` ; Nouveau mot de passe `Nouveau2027` ; Confirmation du nouveau mot de passe `Nouveau2027` ; « Changer le mot de passe ».
 - Résultat attendu : « Mot de passe modifié. » ; reconnexion avec `Nouveau2027`.
 - Erreurs : actuel faux → « Mot de passe actuel incorrect. » ; `court1` → « Au moins 8 caractères, dont une lettre et un chiffre. » ; nouveau = actuel → « Le nouveau mot de passe doit différer de l’actuel. » ; confirmation différente → « La confirmation ne correspond pas. »

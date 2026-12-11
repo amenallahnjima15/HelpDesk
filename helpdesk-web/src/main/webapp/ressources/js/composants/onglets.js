@@ -27,12 +27,15 @@ export function initialiserOnglets(liste) {
   for (const onglet of onglets) {
     onglet.addEventListener('click', () => selectionner(onglets, onglet));
     onglet.addEventListener('keydown', (evenement) => {
-      const i = onglets.indexOf(onglet);
+      // Un onglet masqué (fonction complémentaire décochée, DF-06) est sauté.
+      const visibles = onglets.filter((o) => !o.hidden);
+      const i = visibles.indexOf(onglet);
+      if (i < 0) return;
       const cibles = {
-        ArrowRight: onglets[(i + 1) % onglets.length],
-        ArrowLeft: onglets[(i - 1 + onglets.length) % onglets.length],
-        Home: onglets[0],
-        End: onglets[onglets.length - 1],
+        ArrowRight: visibles[(i + 1) % visibles.length],
+        ArrowLeft: visibles[(i - 1 + visibles.length) % visibles.length],
+        Home: visibles[0],
+        End: visibles[visibles.length - 1],
       };
       const cible = cibles[evenement.key];
       if (!cible) return;

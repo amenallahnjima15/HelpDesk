@@ -35,14 +35,18 @@
 .fiche-onglets,
 .action-rappel,
 .formulaire-action,
-.synthese-panneau,
 .rapports-indisponible,
 .rapports-graphique,
 .admin-panneau,
 .admin-formulaire-panneau,
 .admin-rappel,
 .admin-vue-confirmation,
+.supervision-bloc,
+.file,
 .profil-fiche,
+.profil-carte,
+.profil-activite,
+.profil-preferences,
 .profil-mot-de-passe {
   background-color: var(--surface);
   border: 1px solid var(--trait);
@@ -305,6 +309,7 @@ a.carte-indicateur[href]:hover .carte-indicateur-libelle {
   font-size: var(--taille-note);
   font-weight: var(--graisse-moyenne);
   overflow-wrap: break-word;
+  text-wrap: balance;
 }
 
 /* Une échéance non nulle (À risque, Dépassés) : la valeur prend la couleur du

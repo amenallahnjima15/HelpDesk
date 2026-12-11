@@ -564,7 +564,11 @@
     }
   }
 
-  @container cadre-liste (max-width: 62rem) {
+  /* Décision R8 n° 6 (réponse reçue en R9) : à 1 280 px, la colonne Technicien
+     reste visible dans « Tous les tickets » du responsable (cadre de 60 rem) ;
+     pour lui laisser la place, le statut passe d'abord sous la priorité (64 rem),
+     la personne ne passe sous le sujet qu'en tableau étroit (52 rem). */
+  @container cadre-liste (max-width: 52rem) {
     .liste-tableau .liste-personne,
     .liste-tableau th.liste-colonne-personne {
       display: none;
@@ -577,7 +581,7 @@
   }
 
   /* Tableau étroit : le statut passe sous la priorité. */
-  @container cadre-liste (max-width: 58rem) {
+  @container cadre-liste (max-width: 64rem) {
     .liste-tableau .liste-statut,
     .liste-tableau th.liste-colonne-statut {
       display: none;
@@ -607,11 +611,14 @@
     }
   }
 
-  /* Tableau large : prise en charge attendue et son état sur une ligne, sous
-     l'échéance ; la ligne garde deux lignes de texte, comme les autres. */
-  @container cadre-liste (min-width: 68rem) {
-    .liste-prise-en-charge {
-      flex-wrap: nowrap;
+  /* La prise en charge attendue et son état se replient sous l'échéance
+     (ils restent sur une ligne quand la colonne en a la place) : la règle
+     « sur une ligne à partir de 68 rem » faisait défiler la table de 18 px à
+     1 440 px et de 72 px à 1 920 px (mesuré en R9). À partir de 56 rem,
+     « Prise en charge avant jj/mm/aaaa hh:mm » tient sur une ligne et l'état
+     passe dessous : trois lignes au plus, comme la cellule du ticket. */
+  @container cadre-liste (min-width: 56rem) {
+    .liste-note-echeance {
       white-space: nowrap;
     }
   }

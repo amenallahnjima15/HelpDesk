@@ -29,10 +29,10 @@
   <main class="contenu supervision" id="contenu" tabindex="-1">
     <!--#include file="/WEB-INF/vues/commun/messages.html" -->
 
-    <div class="supervision-tete">
-      <div class="supervision-titres">
+    <div class="supervision-tete entete-page">
+      <div class="supervision-titres entete-page-textes">
         <h1>Supervision</h1>
-        <p class="supervision-calcul" data-calcul></p>
+        <p class="supervision-calcul entete-page-sous-titre" data-calcul></p>
       </div>
       <!-- Filtre par équipe (PG-07, B7) : GET, paramètre equipe. -->
       <form class="supervision-filtre" method="get" action="/app/supervision" data-filtre>
@@ -78,15 +78,17 @@
         file entière (DF-34). Un nombre nul n'est pas un lien (comme le tableau
         statut × priorité). Futurs <c:out> et <c:if>.
       -->
-      <section class="supervision-synthese panneau" aria-labelledby="synthese-titre">
+      <section class="supervision-synthese" aria-labelledby="synthese-titre">
         <h2 class="visuellement-masque" id="synthese-titre">Synthèse des files</h2>
-        <ul class="indicateurs" role="list">
-          <li data-complementaire><a class="indicateur" data-synthese="escalades"><span class="indicateur-valeur chiffres" data-valeur></span><span class="indicateur-libelle">Escaladés</span></a></li>
-          <li><a class="indicateur" data-synthese="retard-prise-en-charge"><span class="indicateur-valeur chiffres" data-valeur></span><span class="indicateur-libelle">En retard de prise en charge</span></a></li>
-          <li><a class="indicateur" data-synthese="a-risque" data-etat-sla="A_RISQUE"><span class="indicateur-valeur chiffres" data-valeur></span><span class="indicateur-libelle">À risque</span></a></li>
-          <li><a class="indicateur" data-synthese="depasses" data-etat-sla="DEPASSE"><span class="indicateur-valeur chiffres" data-valeur></span><span class="indicateur-libelle">Dépassés</span></a></li>
-          <li><a class="indicateur" data-synthese="non-affectes"><span class="indicateur-valeur chiffres" data-valeur></span><span class="indicateur-libelle">Non affectés</span></a></li>
-          <li data-complementaire><a class="indicateur" data-synthese="validations-echues"><span class="indicateur-valeur chiffres" data-valeur></span><span class="indicateur-libelle">Résolus dont la validation est échue</span></a></li>
+        <!-- Refonte R9 (référence « Supervision ») : cartes d'indicateurs à icône ;
+             orange et rouge seulement pour « À risque » et « Dépassés » non nuls. -->
+        <ul class="cartes-indicateurs" role="list">
+          <li data-complementaire><a class="indicateur carte-indicateur" data-synthese="escalades"><span class="carte-indicateur-icone" aria-hidden="true"><svg class="icone" focusable="false"><use href="/ressources/icones/sprite.svg#fleche-montante"></use></svg></span><span class="carte-indicateur-valeur chiffres" data-valeur></span><span class="carte-indicateur-libelle">Escaladés</span></a></li>
+          <li><a class="indicateur carte-indicateur" data-synthese="retard-prise-en-charge"><span class="carte-indicateur-icone" aria-hidden="true"><svg class="icone" focusable="false"><use href="/ressources/icones/sprite.svg#pause"></use></svg></span><span class="carte-indicateur-valeur chiffres" data-valeur></span><span class="carte-indicateur-libelle">En retard de prise en charge</span></a></li>
+          <li><a class="indicateur carte-indicateur" data-synthese="a-risque" data-etat-sla="A_RISQUE" data-ton="risque"><span class="carte-indicateur-icone" aria-hidden="true"><svg class="icone" focusable="false"><use href="/ressources/icones/sprite.svg#horloge"></use></svg></span><span class="carte-indicateur-valeur chiffres" data-valeur></span><span class="carte-indicateur-libelle">À risque</span></a></li>
+          <li><a class="indicateur carte-indicateur" data-synthese="depasses" data-etat-sla="DEPASSE" data-ton="depasse"><span class="carte-indicateur-icone" aria-hidden="true"><svg class="icone" focusable="false"><use href="/ressources/icones/sprite.svg#alerte"></use></svg></span><span class="carte-indicateur-valeur chiffres" data-valeur></span><span class="carte-indicateur-libelle">Dépassés</span></a></li>
+          <li><a class="indicateur carte-indicateur" data-synthese="non-affectes"><span class="carte-indicateur-icone" aria-hidden="true"><svg class="icone" focusable="false"><use href="/ressources/icones/sprite.svg#utilisateur"></use></svg></span><span class="carte-indicateur-valeur chiffres" data-valeur></span><span class="carte-indicateur-libelle">Non affectés</span></a></li>
+          <li data-complementaire><a class="indicateur carte-indicateur" data-synthese="validations-echues"><span class="carte-indicateur-icone" aria-hidden="true"><svg class="icone" focusable="false"><use href="/ressources/icones/sprite.svg#coche"></use></svg></span><span class="carte-indicateur-valeur chiffres" data-valeur></span><span class="carte-indicateur-libelle">Résolus dont la validation est échue</span></a></li>
         </ul>
       </section>
 

@@ -1,8 +1,8 @@
 /*
  * rapports.css — PG-08, rapports SLA (étape 13, décision DF-35).
  * Direction DF-05 :
- * - bandeau de synthèse dans le style de l'accueil : un seul bandeau découpé
- *   par des traits, nombres en chiffres tabulaires ;
+ * - refonte R9 : synthèse en cartes d'indicateurs à icône, anneau du respect
+ *   de la résolution, mesures en cartes ; raccourcis de période 7, 30, 90 j ;
  * - graphiques à l'encre (graphique-barres.css), libellés et valeurs écrits ;
  *   seuls les états SLA de la liste des tickets à risque portent une couleur ;
  * - message d'indisponibilité dans un panneau centré, avec « Réessayer » ;
@@ -64,11 +64,20 @@
   margin-top: calc(var(--espace-5) + var(--espace-1));
 }
 
+/* Raccourcis 7 j, 30 j, 90 j (refonte R9) : à droite du formulaire, alignés
+   sur ses champs. */
+.rapports-rapides {
+  display: flex;
+  align-items: center;
+  min-height: calc(var(--espace-7) - var(--espace-1));
+  margin-inline-end: auto;
+}
+
 .rapports-lien {
   display: inline-flex;
   align-items: center;
   min-height: calc(var(--espace-7) - var(--espace-1));
-  color: var(--encre);
+  color: var(--principal);
   font-weight: var(--graisse-forte);
 }
 
@@ -133,73 +142,61 @@
   font-size: var(--taille-note);
 }
 
-/* Synthèse (refonte R4) : un seul panneau, comme le bandeau de l'accueil ;
-   six décomptes découpés par des traits (six colonnes, puis trois, puis
-   deux), puis les quatre mesures sur une rangée plus discrète. */
-.synthese-panneau {
-  overflow: hidden;
+/* Synthèse (refonte R9, référence « Supervision & Analytique ») : six cartes
+   d'indicateurs à icône (décomptes de la période, sans lien : aucune liste ne
+   leur correspond), puis, côte à côte, l'anneau du respect de la résolution et
+   les quatre mesures en cartes (deux par rangée). Un seul ton, le bleu : ce
+   sont des décomptes, pas des états du temps (règle 8). */
+@media (min-width: 480px) {
+  .synthese-cartes {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+  }
 }
 
-.synthese-bande {
+.synthese-rangee {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: stretch;
+  gap: var(--espace-4);
 }
 
-.synthese-element {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espace-1);
-  min-width: 0;
-  padding: var(--espace-3) var(--espace-4) var(--espace-4);
-  border-inline-start: 1px solid var(--trait);
+.synthese-respect .graphique-anneau {
+  align-self: center;
 }
 
-.synthese-element:first-child {
-  border-inline-start: 0;
-}
-
-.synthese-valeur {
-  font-size: var(--taille-page);
-  font-weight: var(--graisse-titre);
-  line-height: 1.2;
-}
-
-.synthese-libelle {
-  overflow-wrap: anywhere;
-}
-
-/* Quatre mesures : taux et délais moyens, sous un trait, sur fond relevé. */
 .synthese-mesures {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espace-4);
   margin: 0;
-  background-color: var(--surface-relevee);
-  border-top: 1px solid var(--trait);
 }
 
 .synthese-mesure {
-  display: grid;
-  flex: 1 1 calc(var(--espace-7) * 3);
-  gap: var(--espace-1);
-  margin: -1px 0 0 -1px;
-  padding: var(--espace-3) var(--espace-4);
-  border-top: 1px solid var(--trait);
-  border-left: 1px solid var(--trait);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--espace-2);
+  min-width: 0;
+  padding: var(--espace-4) var(--espace-5);
+  background-color: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-panneau);
+  box-shadow: var(--ombre-panneau);
 }
 
 .synthese-mesure dt {
   color: var(--ardoise);
   font-size: var(--taille-note);
-  font-weight: var(--graisse-forte);
+  font-weight: var(--graisse-moyenne);
+  text-wrap: balance;
 }
 
 .synthese-mesure dd {
   margin: 0;
-  font-size: var(--taille-section);
+  font-size: var(--taille-mesure);
   font-weight: var(--graisse-titre);
+  line-height: 1.1;
+  letter-spacing: var(--approche-titre);
 }
 
 /* Tableau et graphique côte à côte sur grand écran ; la charge, large,
@@ -423,16 +420,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .synthese-bande {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .synthese-element:nth-child(3n + 1) {
-    border-inline-start: 0;
-  }
-
-  .synthese-element:nth-child(n + 4) {
-    border-top: 1px solid var(--trait);
+  .synthese-rangee {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   /* Tickets à risque en cartes sous 64 rem de contenu (refonte R4 : jusqu'à
@@ -500,23 +489,7 @@
     display: none;
   }
 
-  .synthese-bande {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .synthese-element {
-    padding-inline: var(--espace-3);
-  }
-
-  .synthese-element:nth-child(3n + 1) {
-    border-inline-start: 1px solid var(--trait);
-  }
-
-  .synthese-element:nth-child(2n + 1) {
-    border-inline-start: 0;
-  }
-
-  .synthese-element:nth-child(n + 3) {
-    border-top: 1px solid var(--trait);
+  .synthese-mesures {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

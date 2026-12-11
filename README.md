@@ -121,9 +121,29 @@ passe du dépôt ; il n'existe que pour la démonstration.
 
 ### Interface
 
-Refonte visuelle (branche `refonte-visuelle`, lots R1 à R6) : même
-fonctionnement, mêmes adresses, mêmes textes. La couleur reste réservée au
-temps (états SLA).
+Refonte visuelle (branche `refonte-visuelle`, lots R1 à R9) : même
+fonctionnement, mêmes adresses, mêmes textes métier. Depuis R7, une maquette
+de référence en six écrans (connexion, accueil, liste, fiche, supervision,
+profil) fixe le langage visuel de toute l'application : barre latérale bleu
+marine, bleu principal pour l'interaction et l'identité, cartes blanches,
+police Plus Jakarta Sans hébergée dans le dépôt (DF-56). Chaque couleur porte
+un sens et accompagne toujours un texte : bleu pour l'interaction et
+l'identité ; vert, orange et rouge pour les états du temps SLA ; points de
+couleur pour les priorités et les statuts (DF-55). Aucun chiffre, graphique
+ou bouton n'est inventé : tout vient des services et du domaine existants.
+
+- **Accueil** : cartes d'indicateurs à icône (compteurs du rôle), « À traiter
+  en premier », et pour le demandeur, le technicien et le responsable, deux
+  graphiques calculés sur leurs tickets visibles (fonction C).
+- **Liste** : onglets de statut avec leur nombre, « Filtres avancés » (avec le
+  nombre de filtres appliqués), menu « … » par ligne avec les seules actions
+  permises.
+- **Supervision** : synthèse en cartes à icône, chaque file dans une carte.
+- **Rapports** (C) : raccourcis de période 7 j, 30 j, 90 j (30 j = période par
+  défaut), synthèse en cartes, anneau du respect de la résolution.
+- **Profil** : carte d'identité, onglets Informations (fiche et activité
+  récente), Sécurité (mot de passe, C) et Préférences (thème sombre, menu
+  réduit : les mêmes réglages que l'en-tête).
 
 - **Barre latérale** (768 px et plus, une fois connecté) : nom du produit et
   menu du rôle (entrées et ordre du 9.1). « Réduire le menu », en bas de la

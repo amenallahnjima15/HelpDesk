@@ -8,9 +8,10 @@
 // reporting indisponible » et « Réessayer » (PG-08, TF-31). Réglage
 // « complementaires » décoché : phrase de DF-41 seulement.
 
-import { lireRapports, periodeDemandee, surveillerChangements, MESSAGE_REPORTING_INDISPONIBLE, SANS_VALEUR } from '../maquette/services/rapports.js';
+import { lireRapports, periodeDemandee, periodesRapides, surveillerChangements, MESSAGE_REPORTING_INDISPONIBLE, SANS_VALEUR } from '../maquette/services/rapports.js';
 import { session } from '../maquette/session.js';
 import { creerGraphiqueBarres, axeGradue } from '../composants/graphique-barres.js';
+import { creerGraphiqueAnneau } from '../composants/graphique-anneau.js';
 import { creerPastilleSla, creerPastilleStatut, creerPriorite, creerMarqueEscalade } from '../composants/pastille.js';
 import { adresseFiche } from './tickets-liste.js';
 
@@ -97,11 +98,62 @@ function graphiqueGradue(cle, barres, etiquette) {
 
 /* ---------- Rendu ---------- */
 
+/** Icône décorative de chaque compteur de la synthèse (refonte R9), par clé du 8.5. */
+export const ICONES_COMPTEURS = Object.freeze({
+  ticketsCrees: 'plus',
+  ticketsResolus: 'coche',
+  ticketsClos: 'cadenas',
+  ticketsAnnules: 'barre-oblique',
+  ticketsRouverts: 'fleche-montante',
+  stockOuvert: 'menu',
+});
+
+/**
+ * Raccourcis de période (refonte R9) : adresse GET de chacun et période
+ * affichée (aria-current) ; données pures, sans DOM.
+ * @param {{ jours: number, du: string, au: string }[]} periodes du service
+ * @param {{ du: string, au: string }} courante période affichée
+ */
+export function liensPeriodes(periodes, courante) {
+  return periodes.map((p) => ({
+    ...p,
+    adresse: `/app/rapports?${new URLSearchParams({ du: p.du, au: p.au })}`,
+    libelle: `${p.jours} j`,
+    detail: ` : ${p.jours} derniers jours, ${textePeriode(p)}`,
+    actif: p.du === courante.du && p.au === courante.au,
+  }));
+}
+
+function rendrePeriodesRapides(courante) {
+  $('[data-periodes-rapides]').replaceChildren(...liensPeriodes(periodesRapides(), courante).map((p) => {
+    const li = cloner('periode-rapide');
+    const lien = $('[data-champ="lien"]', li);
+    lien.href = p.adresse;
+    if (p.actif) lien.setAttribute('aria-current', 'true');
+    texte(li, 'jours', p.libelle);
+    texte(li, 'detail', p.detail);
+    return li;
+  }));
+}
+
+/** Anneau du respect de la résolution (refonte R9) : parts du reporting, centre écrit. */
+function rendreRespect(respect) {
+  placerGraphique('respect', creerGraphiqueAnneau({
+    parts: [
+      { cle: 'dansDelai', libelle: 'Dans le délai', nombre: respect.dansDelai, ton: 'delais' },
+      { cle: 'horsDelai', libelle: 'Hors délai', nombre: respect.horsDelai, ton: 'depasse' },
+    ],
+    centre: { valeur: respect.texte, libelle: 'Dans le délai' },
+    etiquette: 'Tickets résolus sur la période',
+  }));
+}
+
 function rendreSynthese(vue) {
   texte(document, 'periodeTexte', textePeriode(vue.periode));
   $('[data-compteurs]').replaceChildren(...vue.synthese.compteurs.map((c) => {
     const li = cloner('compteur');
     li.dataset.compteur = c.cle;
+    $('[data-champ="icone"]', li).setAttribute('href', `/ressources/icones/sprite.svg#${ICONES_COMPTEURS[c.cle] ?? 'menu'}`);
     texte(li, 'valeur', String(c.nombre));
     texte(li, 'libelle', c.libelle);
     return li;
@@ -234,7 +286,10 @@ export async function demarrer() {
   const utilisateur = { id: courante.compte.id };
   const filtres = lireFiltres(location.search);
   // Période écrite dès l'affichage (défaut : trente derniers jours), même si B ne répond pas.
-  remplirPeriode(periodeDemandee(filtres));
+  const demandee = periodeDemandee(filtres);
+  remplirPeriode(demandee);
+  // Raccourcis écrits dès l'affichage, eux aussi (ils ne demandent rien à B).
+  rendrePeriodesRapides(demandee);
   let enCours = null;
 
   async function calculer() {
@@ -247,7 +302,9 @@ export async function demarrer() {
         if (vue.masquee) return;
         afficherErreursPeriode({});
         remplirPeriode(vue.periode);
+        rendrePeriodesRapides(vue.periode);
         rendreSynthese(vue);
+        rendreRespect(vue.respect);
         rendrePriorites(vue.priorites);
         rendreCharge(vue.charge);
         rendreARisque(vue.aRisque);

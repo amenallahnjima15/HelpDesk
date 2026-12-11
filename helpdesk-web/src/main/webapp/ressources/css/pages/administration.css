@@ -1,5 +1,9 @@
 /*
  * administration.css — PG-09 à PG-12, administration (étape 14, décision DF-36).
+ * Refonte R9 : alignée sur la liste des tickets : bouton « … » bordé
+ * (menu-points), « Modifier » en lien d'action bleu, état en pastille neutre,
+ * bouton « Créer » aligné sur le bas du résumé (comme entete-page), hauteurs
+ * des boutons et des champs communes (44 px sur écran tactile seulement).
  * Refonte R5 : même niveau de finition que la liste des tickets.
  * - Liste : titre, résumé dessous, « Créer » à droite du titre (768 px et
  *   plus), puis un panneau qui réunit la barre de filtres, le tableau et la
@@ -77,8 +81,9 @@
 
 .admin-liste {
   gap: var(--espace-4);
-  /* Le résumé se rapproche du titre, comme sous « Tous les tickets ». */
-  margin-top: calc(var(--espace-4) * -1);
+  /* Le résumé se rapproche du titre, à l'écart de l'en-tête de page de la
+     liste (entete-page-textes : espace-1). */
+  margin-top: calc((var(--espace-5) - var(--espace-1)) * -1);
 }
 
 .admin-resume {
@@ -149,7 +154,7 @@
   display: none;
 }
 
-/* Lignes compactes : la cible de 44 px des actions fait la hauteur ; les
+/* Lignes : même retrait vertical que la liste des tickets (espace-2) ; les
    cellules intérieures sont resserrées (les bords gardent leur retrait). */
 .admin-tableau td,
 .admin-tableau th[scope="row"] {
@@ -202,37 +207,53 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: var(--espace-1);
+  gap: var(--espace-3);
 }
 
-/* Cibles de 44 px : boutons, liens d'action, filtres, menu. */
-.administration .bouton-principal,
-.administration .bouton-secondaire,
-.administration .bouton-discret,
-.administration .bouton-danger,
-.administration .champ-controle,
-.administration .menu-element {
-  min-height: calc(var(--espace-7) - var(--espace-1));
+/* « Modifier » (refonte R9) : lien d'action bleu, comme la référence et le
+   titre d'un ticket dans la liste ; puis le bouton « … » bordé de la liste
+   (menu-points). Le lien reste direct : le passer dans le menu ajouterait un
+   clic (contrôle des trois clics, SD-2). */
+.admin-modifier {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  color: var(--principal);
+  font-weight: var(--graisse-forte);
+  text-decoration: none;
 }
 
-.administration .bouton-icone {
-  min-width: calc(var(--espace-7) - var(--espace-1));
+.admin-modifier:hover {
+  text-decoration: underline;
 }
 
-/* État d'un référentiel : point et texte, sans fond ni couleur. Actif : point
-   plein, discret ; inactif : point creux. La forme distingue les deux états
-   en niveaux de gris comme en couleurs forcées. */
+@media (pointer: coarse) {
+  .admin-modifier {
+    min-height: var(--cible-tactile);
+  }
+}
+
+/* Cibles de 44 px : sur écran tactile seulement, par les règles communes
+   (bouton.css, champ.css, menu.css) ; à la souris, boutons et champs ont la
+   hauteur de ceux de la liste des tickets (refonte R9, mêmes espacements). */
+
+/* État d'un référentiel (refonte R9) : pastille comme les statuts de la
+   liste, mais neutre (DF-05 : l'état n'a pas de couleur) : fond gris à 10 %,
+   point et texte. Actif : point plein ; inactif : point creux et contour,
+   comme Clos et Annulé. La forme distingue les deux états en niveaux de gris
+   comme en couleurs forcées ; le texte porte l'état. */
 .pastille-etat {
-  gap: var(--espace-2);
-  padding-inline: 0;
+  gap: 0.375rem;
   color: var(--encre);
+  background-color: color-mix(in srgb, var(--gris) 10%, var(--surface));
+  font-weight: var(--graisse-forte);
   white-space: nowrap;
 }
 
 .pastille-etat::before {
   flex: none;
-  width: var(--espace-2);
-  height: var(--espace-2);
+  width: 0.5rem;
+  height: 0.5rem;
   background-color: currentColor;
   border: 1.5px solid currentColor;
   border-radius: var(--rayon-pastille);
@@ -241,16 +262,24 @@
 
 .pastille-etat-inactif {
   color: var(--ardoise);
+  border-color: var(--trait);
 }
 
 .pastille-etat-inactif::before {
   background-color: transparent;
 }
 
-/* Ligne sans menu : place réservée, « Modifier » reste aligné. */
+/* Ligne sans menu : place réservée de la taille du bouton « … », « Modifier »
+   reste aligné. */
 .admin-actions-vide {
   display: inline-block;
-  width: calc(var(--espace-7) - var(--espace-1));
+  width: 2.25rem;
+}
+
+@media (pointer: coarse) {
+  .admin-actions-vide {
+    width: var(--cible-tactile);
+  }
 }
 
 /* Menu d'une ligne : placé sous son bouton, hors du cadre qui défile. */
@@ -469,10 +498,17 @@
 /* ---------- 768 px et plus : « Créer » à droite du titre ---------- */
 
 @media (min-width: 768px) {
+  /* Comme l'en-tête de page de la liste (entete-page, align-items: flex-end) :
+     le bas du bouton s'aligne sur le bas du résumé, première ligne de la vue. */
+  .admin-liste {
+    position: relative;
+  }
+
   .admin-liste .admin-barre {
     position: absolute;
     top: 0;
     right: 0;
+    transform: translateY(calc(1lh - 100%));
   }
 
   .admin:has(.admin-liste:not([hidden])) > h1 {

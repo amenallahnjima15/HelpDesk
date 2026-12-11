@@ -30,7 +30,11 @@
   <main class="contenu rapports" id="contenu" tabindex="-1">
     <!--#include file="/WEB-INF/vues/commun/messages.html" -->
 
-    <h1>Rapports SLA</h1>
+    <div class="entete-page rapports-entete">
+      <div class="entete-page-textes">
+        <h1>Rapports SLA</h1>
+      </div>
+    </div>
 
     <!-- Fonction complémentaire masquée, page ouverte par son adresse (DF-41). -->
     <div class="rapports-masquee" data-masquee hidden>
@@ -54,6 +58,15 @@
           </div>
           <button type="submit" class="bouton-secondaire">Afficher</button>
         </form>
+        <!--
+          Raccourcis de période (refonte R9, référence « 7j 30j 90j ») : liens GET
+          vers la même page (du, au), calculés par le service (periodesRapides,
+          domaine/sla.js:periodeGlissante) ; « 30 j » est la période par défaut
+          du 8.5 ; la période affichée porte aria-current. Futur <c:forEach>.
+        -->
+        <nav class="rapports-rapides" aria-label="Période rapide">
+          <ul class="onglets-pastilles" data-periodes-rapides></ul>
+        </nav>
         <a class="rapports-lien" href="/app/supervision">Voir la supervision</a>
       </div>
 
@@ -71,8 +84,16 @@
         <!-- ===== Synthèse de la période (EF-RPT-01, 8.6) ===== -->
         <section class="rapports-bloc" aria-labelledby="synthese-titre">
           <h2 id="synthese-titre">Synthèse <span class="rapports-periode-texte" data-champ="periodeTexte"></span></h2>
-          <div class="synthese-panneau">
-            <ul class="synthese-bande" role="list" data-compteurs></ul>
+          <!-- Refonte R9 (référence « Supervision & Analytique ») : six cartes
+               d'indicateurs à icône, puis l'anneau du respect de la résolution
+               (résolus dans le délai et hors délai, rendus par le reporting) et
+               les quatre mesures en cartes. -->
+          <ul class="cartes-indicateurs synthese-cartes" role="list" data-compteurs></ul>
+          <div class="synthese-rangee">
+            <figure class="rapports-graphique synthese-respect" data-graphique-cadre="respect">
+              <figcaption class="rapports-legende">Respect de la résolution, en nombre de tickets résolus</figcaption>
+              <div data-graphique="respect"></div>
+            </figure>
             <dl class="synthese-mesures" data-mesures></dl>
           </div>
         </section>
@@ -191,12 +212,17 @@
     </div>
 
     <!-- Modèles : clonés et remplis par textContent ou par attribut (ENF-SEC-05). -->
+    <!-- Icône choisie par le contrôleur selon la clé du compteur (décorative). -->
     <template data-modele="compteur">
-      <li class="synthese-element"><span class="synthese-valeur chiffres" data-champ="valeur"></span><span class="synthese-libelle" data-champ="libelle"></span></li>
+      <li class="synthese-element"><span class="carte-indicateur"><span class="carte-indicateur-icone" aria-hidden="true"><svg class="icone" focusable="false"><use data-champ="icone"></use></svg></span><span class="synthese-valeur carte-indicateur-valeur chiffres" data-champ="valeur"></span><span class="synthese-libelle carte-indicateur-libelle" data-champ="libelle"></span></span></li>
     </template>
 
     <template data-modele="mesure">
       <div class="synthese-mesure"><dt data-champ="libelle"></dt><dd class="chiffres" data-champ="valeur"></dd></div>
+    </template>
+
+    <template data-modele="periode-rapide">
+      <li><a class="onglet-pastille" data-champ="lien"><span data-champ="jours"></span><span class="visuellement-masque" data-champ="detail"></span></a></li>
     </template>
 
     <template data-modele="ligne-priorite">

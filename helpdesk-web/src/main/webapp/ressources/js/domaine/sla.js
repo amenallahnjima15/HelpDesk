@@ -396,6 +396,23 @@ export function derniersJours(maintenant, jours = JOURS_EVOLUTION) {
   return Array.from({ length: n }, (_, i) => JOUR_TUNIS.format(ms - (n - 1 - i) * MS_PAR_JOUR));
 }
 
+/** Raccourcis de période des rapports (PG-08, refonte R9), en jours. */
+export const PERIODES_RAPIDES = Object.freeze([7, 30, 90]);
+
+/**
+ * Période glissante des rapports (PG-08, refonte R9) : de `jours` jours avant
+ * le jour civil de `maintenant` (Tunis) jusqu'à ce jour, bornes comprises,
+ * comme la période par défaut du 8.5 (trente jours avant aujourd'hui à
+ * aujourd'hui) : periodeGlissante(m, 30) donne la période par défaut.
+ * @param {string} maintenant ISO 8601 UTC
+ * @param {number} jours au moins 1
+ * @returns {{ du: string, au: string }} AAAA-MM-JJ
+ */
+export function periodeGlissante(maintenant, jours) {
+  const suite = derniersJours(maintenant, Math.max(1, Math.trunc(jours)) + 1);
+  return { du: suite[0], au: suite[suite.length - 1] };
+}
+
 /**
  * Tickets créés et résolus par jour civil de Tunis (PG-02, « Évolution des
  * tickets ») :
