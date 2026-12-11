@@ -8,9 +8,11 @@
 // remplacé par la barre latérale et le bouton n'est pas affiché.
 //
 // « Réduire le menu » (refonte R2, DF-47, 1 024 px et plus) : bascule à
-// libellé fixe, état dans aria-pressed et sur html[data-menu-reduit] (lu par
-// gabarit.css), mémorisé par noyau/preferences.js ; un choix fait dans un
-// autre onglet s'applique aussitôt.
+// libellé fixe, préférence dans aria-pressed, mémorisée par noyau/preferences.js ;
+// un choix fait dans un autre onglet s'applique aussitôt. html[data-menu-reduit]
+// (lu par gabarit.css) porte l'état affiché : la préférence, ou d'office la
+// largeur de 768 à 1 023 px (refonte R3), où la barre entière prendrait la
+// place du contenu. Sous 768 px, le tiroir ne lit pas cet état.
 //
 // Améliorations intégrées de l'étape 15 (DF-37), pour un compte connecté :
 // bouton « Thème sombre » (B4), fil d'activité (B2), palette Ctrl K et
@@ -35,8 +37,12 @@ export async function demarrer() {
   commandes.demarrerCommandes();
 }
 
-/** Pose ou retire l'état « menu réduit » sur la racine (DF-47). */
-function appliquerMenuReduit(racine, reduit) {
+/** Largeur où la barre est réduite d'office (mêmes seuils que gabarit.css). */
+const MEDIA_BARRE_REDUITE = '(min-width: 768px) and (max-width: 1023.98px)';
+
+/** Pose ou retire l'état affiché « menu réduit » sur la racine (DF-47, refonte R3). */
+export function appliquerMenuReduit(racine = document.documentElement, fenetre = window) {
+  const reduit = preferences.menuReduit() || fenetre.matchMedia(MEDIA_BARRE_REDUITE).matches;
   if (reduit) racine.dataset.menuReduit = '';
   else delete racine.dataset.menuReduit;
 }
@@ -45,11 +51,11 @@ function brancherReductionMenu(bouton) {
   if (!bouton) return;
   const racine = document.documentElement;
   const maj = () => {
-    const reduit = preferences.menuReduit();
-    appliquerMenuReduit(racine, reduit);
-    bouton.setAttribute('aria-pressed', String(reduit));
+    appliquerMenuReduit(racine);
+    bouton.setAttribute('aria-pressed', String(preferences.menuReduit()));
   };
   maj();
+  window.matchMedia(MEDIA_BARRE_REDUITE).addEventListener('change', maj);
   bouton.addEventListener('click', () => {
     preferences.definirMenuReduit(!preferences.menuReduit());
     maj();

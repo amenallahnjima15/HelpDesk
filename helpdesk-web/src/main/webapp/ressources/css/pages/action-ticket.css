@@ -4,8 +4,11 @@
  * alignée à gauche :
  * - le rappel du ticket en tête, puis la conséquence dans un encart à
  *   l'encre, puis le formulaire et les boutons ;
- * - même pour une action irréversible, le bouton principal reste à l'encre :
- *   la gravité est dite par la phrase de conséquence, pas par une couleur ;
+ * - action sans retour (annulation, retrait, clôture d'office) : bouton
+ *   en style danger (DF-51, refonte R3), en plus de la phrase de conséquence
+ *   qui dit la gravité ; libellé inchangé ;
+ * - refonte R3 : colonne centrée à partir de 1 024 px ; rappel, conséquence et
+ *   formulaire sur des surfaces ;
  * - la couleur ne sert qu'à l'état SLA du rappel (jauge, pastille) ;
  * - techniciens : nom, équipe, charge en chiffres tabulaires alignés à
  *   droite ; la ligne choisie a un trait épais et le radio coché ;
@@ -15,6 +18,12 @@
 
 .action-ticket {
   justify-items: start;
+}
+
+@media (min-width: 1024px) {
+  .action-ticket {
+    justify-items: center;
+  }
 }
 
 .action-indisponible,
@@ -46,10 +55,11 @@
 .action-rappel {
   display: grid;
   gap: var(--espace-2);
-  padding: var(--espace-4);
+  padding: var(--espace-4) var(--espace-5);
   background-color: var(--surface);
   border: 1px solid var(--trait);
   border-radius: var(--rayon-panneau);
+  box-shadow: var(--ombre-panneau);
   min-width: 0;
 }
 
@@ -105,7 +115,7 @@
   background-color: var(--surface);
   border: 1px solid var(--trait);
   border-left: var(--espace-1) solid var(--encre);
-  border-radius: var(--rayon-controle);
+  border-radius: var(--rayon-panneau);
 }
 
 .action-consequence p,
@@ -123,6 +133,11 @@
   display: grid;
   gap: var(--espace-5);
   min-width: 0;
+  padding: var(--espace-5);
+  background-color: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-panneau);
+  box-shadow: var(--ombre-panneau);
 }
 
 .formulaire-action[hidden] {

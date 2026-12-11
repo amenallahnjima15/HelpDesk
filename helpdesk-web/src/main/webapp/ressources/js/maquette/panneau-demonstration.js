@@ -56,6 +56,8 @@ function construire() {
     attributs: { type: 'button', 'aria-expanded': 'false', 'aria-controls': 'panneau-demo-corps' },
   });
   bascule.append(creerIcone('horloge'), el('span', { texte: 'Démonstration' }));
+  // Mention de la bande (refonte R3) : la bande se lit comme un outil de la maquette.
+  const mention = el('p', { classe: 'panneau-demo-mention', texte: 'Maquette : absent de l\'application réelle' });
 
   const corps = el('div', { classe: 'panneau-demo-corps', attributs: { id: 'panneau-demo-corps' } });
   corps.hidden = true;
@@ -143,7 +145,7 @@ function construire() {
   dialogue.append(formulaire);
 
   corps.append(tete, etat, sComptes, sHorloge, sPannes, sAffichage, sDonnees);
-  racine.append(bascule, corps, dialogue);
+  racine.append(mention, bascule, corps, dialogue);
   return { racine, bascule, corps, fermer, etat, liste, instant, decalage, avances, reel, cases, lents, complementaires, reinitialiser, dialogue };
 }
 

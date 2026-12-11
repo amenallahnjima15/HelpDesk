@@ -47,18 +47,32 @@
 
     <!-- Masquée jusqu'au rendu : aucun libellé vide pendant le chargement. -->
     <div class="fiche" data-fiche aria-busy="true" hidden>
-      <!-- Bandeau (B2) : référence, titre, type, priorité, statut, escalade, actions. -->
+      <!-- Bandeau (B2) : référence, titre, type, priorité, statut, escalade, actions ; puis la frise du cycle de vie (DF-52). -->
       <header class="fiche-bandeau">
-        <p class="fiche-reference chiffres" data-champ="reference"></p>
-        <h1 class="fiche-titre" data-champ="titre">Fiche du ticket</h1>
-        <p class="fiche-marques">
-          <span data-emplacement="type"></span>
-          <span data-emplacement="priorite"></span>
-          <span data-emplacement="statut"></span>
-          <span data-emplacement="escalade"></span>
-        </p>
-        <!-- Actions permises seulement (RG-STA-06, ENF-ERG-06, B8). -->
+        <div class="fiche-identite">
+          <p class="fiche-reference chiffres" data-champ="reference"></p>
+          <h1 class="fiche-titre" data-champ="titre">Fiche du ticket</h1>
+          <p class="fiche-marques">
+            <span data-emplacement="type"></span>
+            <span data-emplacement="priorite"></span>
+            <span data-emplacement="statut"></span>
+            <span data-emplacement="escalade"></span>
+          </p>
+        </div>
+        <!-- Actions permises seulement (RG-STA-06, ENF-ERG-06, B8) ; la première est l'action principale. -->
         <div class="fiche-actions" data-actions></div>
+
+        <!--
+          Frise du cycle de vie (DF-52, refonte R3), en lecture seule : étapes calculées
+          par etapesDuCycle (domaine/cycle-de-vie.js) à partir du statut et, pour le
+          support, de l'historique (2.4). Statuts écrits en toutes lettres ; l'étape
+          courante porte aria-current="step" ; l'état de chaque étape est écrit pour
+          les lecteurs d'écran. Future boucle <c:forEach> sur l'objet de vue.
+        -->
+        <section class="fiche-cycle" aria-labelledby="cycle-titre">
+          <h2 class="visuellement-masque" id="cycle-titre">Cycle de vie</h2>
+          <ol class="frise" data-frise></ol>
+        </section>
       </header>
 
       <!-- Panneaux de côté : à droite à partir de 1 024 px, sous le bandeau en dessous (B2). -->
@@ -245,6 +259,15 @@
         <p class="historique-action" data-champ="action"></p>
         <p class="historique-statuts" data-bloc-statuts hidden><span data-champ="statutAvant"></span> → <span data-champ="statutApres"></span></p>
         <p class="historique-detail" data-champ="detail"></p>
+      </li>
+    </template>
+
+    <template data-modele="etape">
+      <li class="frise-etape">
+        <span class="frise-repere" aria-hidden="true"></span>
+        <span class="frise-libelle" data-champ="libelle"></span>
+        <span class="frise-passages chiffres" data-champ="passages"></span>
+        <span class="visuellement-masque" data-champ="etat"></span>
       </li>
     </template>
 

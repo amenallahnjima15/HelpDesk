@@ -1,13 +1,16 @@
 /*
  * onglets.css — onglets (modèle ARIA). L'onglet actif est souligné d'un
  * trait de 3px et écrit en graisse forte : pas seulement une couleur.
+ * Filet de la liste en ombre intérieure (refonte R3) : l'onglet n'a plus de
+ * marge négative, et la liste défilante ne déborde plus en hauteur (une barre
+ * de défilement verticale apparaissait à côté des onglets de la fiche).
  */
 
 .onglets-liste {
   display: flex;
   gap: var(--espace-1);
   overflow-x: auto;
-  border-bottom: 1px solid var(--trait);
+  box-shadow: inset 0 -1px 0 var(--trait);
 }
 
 .onglet {
@@ -15,7 +18,6 @@
   align-items: center;
   gap: var(--espace-2);
   min-height: 2.5rem;
-  margin-bottom: -1px;
   padding: 0 var(--espace-3);
   font: inherit;
   color: var(--ardoise);

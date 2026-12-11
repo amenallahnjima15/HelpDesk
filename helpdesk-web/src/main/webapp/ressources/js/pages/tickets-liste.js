@@ -17,6 +17,12 @@
 // - B10 : actualisation toutes les 30 s, au retour sur l'onglet et sur signal
 //   de changement ; en pause quand l'onglet est caché ; ni focus déplacé ni
 //   annonce ; échec : lignes conservées et note ; session non prolongée.
+// Décision DF-50 (refonte R3) : sous 768 px, les filtres se replient derrière
+// « Filtres (n) », n = nombre de filtres appliqués ; ouverts d'office si un
+// filtre est appliqué ou si la recherche est refusée ; toujours ouverts au-delà.
+// Correction 3 (refonte R3) : le titre complet est aussi dans title (titre coupé
+// par des points de suspension entre 768 et 1 279 px) ; le type est repris en
+// ligne secondaire de la colonne Catégorie.
 // Décision DF-30 : filtres rapides « À risque », « Dépassés », « Escaladés »,
 // liens vers la même vue (adresseDeListe) ; actif : aria-current="true", et
 // son lien retire le filtre.
@@ -60,6 +66,24 @@ export const texteAttribution = (fiche) => `Ticket ${fiche.reference} attribué 
 export function adresseFiche(reference, retour = null) {
   const base = `/app/tickets/detail?ref=${encodeURIComponent(reference)}`;
   return retour ? `${base}&retour=${encodeURIComponent(retour)}` : base;
+}
+
+/** Même seuil que liste-tickets.css : filtres repliables (DF-50). */
+const MEDIA_ETROIT = '(max-width: 767.98px)';
+
+/**
+ * Nombre de filtres appliqués parmi ceux que la vue propose (DF-50), pour la
+ * bascule « Filtres » : chaque critère compte une fois (Statut, Priorité,
+ * recherche, Catégorie, Équipe, Technicien, État SLA).
+ * @param {object} f filtresAppliques du service (texte refusé : null)
+ * @param {(nom: string) => boolean} propose le champ existe dans la vue
+ */
+export function nombreFiltresAppliques(f, propose) {
+  const criteres = [
+    ['statut', f.statuts.length > 0], ['priorite', f.priorites.length > 0], ['texte', f.texte !== null],
+    ['categorie', f.categorie !== null], ['equipe', f.equipe !== null], ['technicien', f.technicien !== null], ['etatSla', f.etatSla !== null],
+  ];
+  return criteres.filter(([nom, applique]) => applique && propose(nom)).length;
 }
 
 const cheminCourant = () => `${location.pathname}${location.search}`;
@@ -137,6 +161,20 @@ function remplirFiltres(resultat) {
   remplirFiltresRapides(resultat.filtresRapides);
   afficherErreurTexte(resultat.erreurs.texte ?? null);
   for (const menu of formulaire.querySelectorAll('[data-filtre-menu]')) compterCoches(menu);
+  const n = nombreFiltresAppliques(f, (nom) => Boolean(formulaire.elements.namedItem(nom)));
+  $('[data-nombre-filtres]', formulaire).textContent = n > 0 ? ` (${n})` : '';
+  ouvrirFiltresDOffice(n > 0 || Boolean(resultat.erreurs.texte));
+}
+
+/** Bascule « Filtres » (DF-50) : repliable sous 768 px seulement. */
+let filtresOuvertsDOffice = false;
+function appliquerRepli() {
+  const repli = $('[data-filtres-repli]');
+  if (repli) repli.open = filtresOuvertsDOffice || !window.matchMedia(MEDIA_ETROIT).matches;
+}
+function ouvrirFiltresDOffice(ouvrir) {
+  filtresOuvertsDOffice = ouvrir;
+  appliquerRepli();
 }
 
 function afficherErreurTexte(message) {
@@ -178,6 +216,8 @@ const identifiant = (valeur) => (valeur ? Number(valeur) : null);
 /** Envoi GET intercepté : adresse canonique (adresseDeListe), page 1 (B6, B7). */
 function brancherFiltres(vue) {
   const formulaire = $('[data-filtres]');
+  appliquerRepli();
+  window.matchMedia(MEDIA_ETROIT).addEventListener('change', appliquerRepli);
   formulaire.addEventListener('submit', (evenement) => {
     evenement.preventDefault();
     const d = new FormData(formulaire);
@@ -226,6 +266,7 @@ function remplirLigne(ligne) {
   champ('lien').href = adresseFiche(ligne.reference, cheminCourant());
   champ('reference').textContent = ligne.reference;
   champ('titre').textContent = ligne.titre;
+  champ('titre').title = ligne.titre; // titre coupé entre 768 et 1 279 px : texte complet (correction 3)
   if (ligne.escalade) emplacement('escalade').replaceWith(creerMarqueEscalade());
   else emplacement('escalade').remove();
   emplacement('priorite').replaceWith(creerPriorite(ligne.priorite));
@@ -253,6 +294,7 @@ function remplirLigne(ligne) {
 
   champ('personne').textContent = ligne.personne.nom;
   champ('type').textContent = ligne.typeLibelle;
+  champ('typeSecondaire').textContent = ligne.typeLibelle;
   champ('categorie').textContent = ligne.categorie.nom;
 
   // « M'attribuer » : seulement si le domaine le permet (ENF-ERG-06, RG-AFF-09).

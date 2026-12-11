@@ -11,6 +11,11 @@
  *   menu « Autres actions » ; boutons d'action d'au moins 44 px ;
  * - note interne : mention, icône et fond --surface sur la page --givre,
  *   jamais la couleur.
+ * Refonte R3 : bandeau, panneaux de côté, description et suivi sur des
+ * surfaces ; actions à droite du titre à partir de 1 024 px, une seule
+ * principale (DF-51) ; frise du cycle de vie (DF-52) sous le titre, en étapes
+ * horizontales à partir de 768 px, verticales en dessous ; échanges en bulles
+ * sobres ; historique sur un rail.
  */
 
 .fiche-ticket {
@@ -39,6 +44,29 @@
   }
 }
 
+/* 1 024 à 1 279 px : colonne de côté et marges resserrées, pour que les trois
+   onglets tiennent sans défilement dans la colonne principale. */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .fiche {
+    grid-template-columns: minmax(0, 1fr) calc(var(--espace-7) * 5.5);
+    column-gap: var(--espace-4);
+  }
+
+  .fiche-panneau,
+  .fiche-section {
+    padding-inline: var(--espace-4);
+  }
+
+  .fiche-onglets {
+    padding-inline: var(--espace-3);
+  }
+
+  .fiche-onglets .onglet {
+    gap: var(--espace-1);
+    padding-inline: var(--espace-2);
+  }
+}
+
 /* ---------- Retour à la liste (B9) ---------- */
 
 .fiche-retour {
@@ -55,13 +83,166 @@
 
 /* ---------- Bandeau (B2) ---------- */
 
+/* Surfaces de la fiche : bandeau, panneaux de côté, description, solution, suivi. */
+.fiche-bandeau,
+.fiche-panneau,
+.fiche-section,
+.fiche-onglets {
+  padding: var(--espace-5);
+  background-color: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-panneau);
+  box-shadow: var(--ombre-panneau);
+}
+
 .fiche-bandeau {
   grid-area: bandeau;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-4);
+  min-width: 0;
+}
+
+.fiche-identite {
+  display: grid;
   gap: var(--espace-2);
   min-width: 0;
-  padding-bottom: var(--espace-4);
-  border-bottom: 1px solid var(--trait);
+}
+
+@media (min-width: 1024px) {
+  .fiche-bandeau {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--espace-6);
+  }
+
+  .fiche-bandeau .fiche-actions {
+    align-self: start;
+    justify-content: flex-end;
+    max-width: calc(var(--espace-7) * 9);
+    margin-top: 0;
+  }
+
+  .fiche-cycle {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- Frise du cycle de vie (DF-52) ----------
+   L'état se lit sans la couleur : repère plein (franchie), cerclé épais et
+   libellé en graisse forte (statut actuel), creux (à venir), en tirets (non
+   atteinte) ; détour (En attente, Rouvert) en repère carré. Le texte de l'état
+   est écrit pour les lecteurs d'écran. */
+
+.fiche-cycle {
+  padding-top: var(--espace-4);
+  border-top: 1px solid var(--trait);
+}
+
+.frise {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.frise-etape {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--espace-1);
+  padding-inline: var(--espace-1);
+  font-size: var(--taille-note);
+  text-align: center;
+  color: var(--ardoise);
+}
+
+/* Liaison avec l'étape précédente, à hauteur des repères. */
+.frise-etape + .frise-etape::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--espace-3) / 2 + 1px);
+  right: calc(50% + var(--espace-3));
+  left: calc(-50% + var(--espace-3));
+  height: 2px;
+  background-color: var(--trait);
+  border-radius: 1px;
+}
+
+.frise-etape:is([data-etat="franchie"], [data-etat="courante"])::before {
+  background-color: var(--encre);
+}
+
+.frise-repere {
+  width: calc(var(--espace-3) + 4px);
+  height: calc(var(--espace-3) + 4px);
+  background-color: var(--surface);
+  border: 2px solid var(--trait-fort);
+  border-radius: var(--rayon-pastille);
+}
+
+.frise-etape[data-detour] .frise-repere {
+  border-radius: var(--rayon-marque);
+}
+
+.frise-etape[data-etat="franchie"] {
+  color: var(--encre);
+}
+
+.frise-etape[data-etat="franchie"] .frise-repere {
+  background-color: var(--encre);
+  border-color: var(--encre);
+}
+
+.frise-etape[data-etat="courante"] {
+  font-weight: var(--graisse-forte);
+  color: var(--encre);
+}
+
+.frise-etape[data-etat="courante"] .frise-repere {
+  border: 4px solid var(--encre);
+  box-shadow: 0 0 0 3px var(--surface-survol);
+}
+
+.frise-etape[data-etat="non-atteinte"] .frise-repere {
+  border-style: dashed;
+  border-color: var(--brume);
+}
+
+.frise-passages:empty {
+  display: none;
+}
+
+.frise-passages {
+  font-size: var(--taille-micro);
+  color: var(--ardoise);
+}
+
+/* Étroit : étapes en colonne, liaison verticale. */
+@media (max-width: 767.98px) {
+  .frise {
+    grid-auto-flow: row;
+    gap: var(--espace-2);
+  }
+
+  .frise-etape {
+    display: flex;
+    align-items: center;
+    gap: var(--espace-2);
+    padding-inline: 0;
+    text-align: left;
+  }
+
+  .frise-etape + .frise-etape::before {
+    top: calc(-1 * var(--espace-2) - 50% + var(--espace-3) / 2 + 2px);
+    right: auto;
+    bottom: calc(50% + var(--espace-3) / 2 + 2px);
+    left: calc(var(--espace-3) / 2 + 1px);
+    width: 2px;
+    height: auto;
+  }
 }
 
 .fiche-reference {
@@ -115,10 +296,6 @@
   min-width: 0;
 }
 
-.fiche-panneau + .fiche-panneau {
-  padding-top: var(--espace-5);
-  border-top: 1px solid var(--trait);
-}
 
 .fiche-panneau-titre,
 .fiche-section-titre {
@@ -228,12 +405,12 @@
 }
 
 .fiche-solution {
-  padding-top: var(--espace-4);
-  border-top: 1px solid var(--trait);
+  border-left: var(--espace-1) solid var(--encre);
 }
 
 .fiche-onglets {
   min-width: 0;
+  padding-top: var(--espace-3);
 }
 
 /* À 360 px, les trois onglets tiennent sur la ligne sans défiler : les
@@ -256,6 +433,7 @@
   display: grid;
   gap: var(--espace-4);
   padding-top: var(--espace-4);
+  padding-bottom: 0;
 }
 
 .fiche-vide {
@@ -274,13 +452,46 @@
   list-style: none;
 }
 
+/* Échanges : bulles sobres, sur la surface relevée. */
+.fil,
+.interventions {
+  gap: var(--espace-3);
+}
+
 .fil-element,
-.intervention,
-.historique-element {
+.intervention {
   display: grid;
   gap: var(--espace-1);
-  padding: var(--espace-3) 0;
-  border-bottom: 1px solid var(--trait);
+  padding: var(--espace-3) var(--espace-4);
+  background-color: var(--surface-relevee);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-panneau);
+}
+
+/* Historique : rail vertical, un repère par ligne. */
+.historique-element {
+  position: relative;
+  display: grid;
+  gap: var(--espace-1);
+  padding: 0 0 var(--espace-4) var(--espace-5);
+  border-left: 2px solid var(--trait);
+  margin-left: var(--espace-1);
+}
+
+.historique-element:last-child {
+  padding-bottom: 0;
+}
+
+.historique-element::before {
+  content: "";
+  position: absolute;
+  top: var(--espace-1);
+  left: calc(-1 * var(--espace-1) - 3px);
+  width: var(--espace-3);
+  height: var(--espace-3);
+  background-color: var(--surface);
+  border: 2px solid var(--brume);
+  border-radius: var(--rayon-pastille);
 }
 
 .fil-entete,
@@ -304,9 +515,8 @@
 /* Note interne : mention, icône et fond légèrement différent du fond de page
    (--givre) : la surface des panneaux, sans couleur. */
 .fil-element-interne {
-  padding-inline: var(--espace-3);
   background-color: var(--surface);
-  border-radius: var(--rayon-controle);
+  border: 1px dashed var(--trait-fort);
 }
 
 .fil-interne {
@@ -346,6 +556,12 @@
   gap: var(--espace-4);
   padding-top: var(--espace-4);
   border-top: 1px solid var(--trait);
+}
+
+.fiche-vide + .formulaire-fiche,
+.fil:empty + .fiche-vide[hidden] + .formulaire-fiche {
+  padding-top: 0;
+  border-top: 0;
 }
 
 .formulaire-fiche-titre {
@@ -440,4 +656,9 @@
     align-items: center;
     min-height: 2.75rem;
   }
+}
+
+/* Date d'échéance des engagements : jamais coupée entre le jour et l'heure. */
+.fiche-panneau dd[data-champ="echeance"] {
+  white-space: nowrap;
 }

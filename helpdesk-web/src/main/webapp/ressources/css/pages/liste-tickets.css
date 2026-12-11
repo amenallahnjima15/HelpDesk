@@ -1,60 +1,104 @@
 /*
- * liste-tickets.css — PG-03, liste des tickets (étape 8).
+ * liste-tickets.css — PG-03, liste des tickets (étape 8, refonte R3).
  * Direction DF-05 : la couleur ne sert qu'aux états SLA (pastilles et
- * jauges) ; priorité, statut et escalade restent à l'encre. Lignes séparées
- * par des traits, sans ombre ; seul le menu déroulant d'un filtre flotte.
+ * jauges) ; priorité, statut et escalade restent à l'encre.
+ * Refonte R3 : filtres rapides en onglets segmentés ; barre de filtres,
+ * tableau et pagination dans un seul panneau ; seul le menu d'un filtre flotte.
+ * Correction 3 : à partir de 1 280 px, titre jamais coupé (il passe à la
+ * ligne) ; de 768 à 1 279 px, titre sur une ligne avec points de suspension et
+ * texte complet dans title (posé par le contrôleur) ; le type est la ligne
+ * secondaire de la colonne Catégorie, sa colonne propre est cachée.
  * Zones cliquables d'au moins 44 px (ENF-RSP-03) : 48 px - 4 px, en jetons.
- * Sous 768 px : colonnes secondaires masquées (tableau.css, ENF-RSP-02), et
- * chaque ligne passe en carte pour ne jamais défiler horizontalement (ENF-RSP-01).
+ * Sous 768 px : filtres repliés (DF-50), colonnes secondaires masquées
+ * (tableau.css, ENF-RSP-02), chaque ligne en carte (ENF-RSP-01).
  */
 
 .liste-tete {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: var(--espace-3);
 }
 
-/* ---------- Filtres rapides (DF-30) ---------- */
+.liste-tete-texte {
+  display: grid;
+  gap: var(--espace-1);
+  min-width: 0;
+}
 
-/* Liens à l'encre ; le filtre actif est souligné d'un trait épais, et
-   aria-current le dit aux lecteurs d'écran (jamais la couleur seule). */
-.filtres-rapides-liste {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--espace-1) var(--espace-2);
+/* Résumé : nombre de tickets et filtres appliqués (B7), sous le titre. */
+.filtres-resume {
+  max-width: none;
   margin: 0;
-  padding: 0;
+  color: var(--ardoise);
+}
+
+.filtres-resume:empty {
+  display: none;
+}
+
+/* ---------- Filtres rapides (DF-30) : onglets segmentés ---------- */
+
+/* Le filtre actif : fond de surface, trait épais sous le libellé et graisse
+   forte ; aria-current le dit aux lecteurs d'écran (jamais la couleur seule). */
+.filtres-rapides-liste {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--espace-1);
+  margin: 0;
+  padding: var(--espace-1);
   list-style: none;
+  background-color: var(--surface-survol);
+  border-radius: var(--rayon-controle);
 }
 
 .filtre-rapide {
   display: inline-flex;
   align-items: center;
-  min-height: calc(var(--espace-7) - var(--espace-1));
+  min-height: calc(var(--espace-7) - var(--espace-1) - var(--espace-2));
   padding: 0 var(--espace-3);
-  color: var(--encre);
-  font-weight: var(--graisse-forte);
+  color: var(--ardoise);
   text-decoration: none;
-  border: 1px solid var(--trait);
-  border-radius: var(--rayon-controle);
+  border-radius: calc(var(--rayon-controle) - 2px);
 }
 
 .filtre-rapide:hover {
-  background-color: var(--givre);
-  border-color: var(--ardoise);
+  color: var(--encre);
+  text-decoration: underline;
 }
 
 .filtre-rapide[aria-current="true"] {
+  font-weight: var(--graisse-forte);
+  color: var(--encre);
   background-color: var(--surface);
-  border-color: var(--encre);
-  box-shadow: inset 0 calc(var(--espace-1) * -1) 0 var(--encre);
+  box-shadow: var(--ombre-panneau), inset 0 -2px 0 var(--encre);
+}
+
+/* ---------- Panneau de la liste ---------- */
+
+.liste-panneau {
+  display: grid;
+  min-width: 0;
+  background-color: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-panneau);
+  box-shadow: var(--ombre-panneau);
 }
 
 /* ---------- Barre de filtres ---------- */
 
 .filtres {
+  padding: var(--espace-3) var(--espace-4);
+  border-bottom: 1px solid var(--trait);
+}
+
+/* Bascule « Filtres » (DF-50) : seulement sous 768 px (plus bas). */
+.filtres-repli-bouton {
+  display: none;
+}
+
+.filtres-grille {
   position: relative;
   display: flex;
   flex-wrap: wrap;
@@ -63,7 +107,7 @@
 }
 
 /* Le message du texte recherché se place sous son champ : la barre lui réserve la place. */
-.filtres:has(.filtre-erreur:not([hidden])) {
+.filtres-grille:has(.filtre-erreur:not([hidden])) {
   padding-bottom: var(--espace-6);
 }
 
@@ -71,7 +115,7 @@
   position: relative;
   display: grid;
   gap: var(--espace-1);
-  width: calc(var(--espace-7) * 2.25);
+  width: calc(var(--espace-7) * 2.75);
 }
 
 .filtre-champ > label {
@@ -81,7 +125,7 @@
 }
 
 .filtre-texte {
-  width: calc(var(--espace-7) * 3);
+  width: calc(var(--espace-7) * 4);
 }
 
 .filtre-champ .champ-controle {
@@ -106,8 +150,8 @@
   position: relative;
 }
 
-.filtre-bouton {
-  display: inline-flex;
+.filtre-bouton,
+.filtres-repli-bouton {
   align-items: center;
   gap: var(--espace-2);
   min-height: calc(var(--espace-7) - var(--espace-1));
@@ -116,26 +160,34 @@
   font-weight: var(--graisse-forte);
   white-space: nowrap;
   background-color: var(--surface);
-  border: 1px solid var(--ardoise);
+  border: 1px solid var(--trait-fort);
   border-radius: var(--rayon-controle);
   list-style: none;
   cursor: pointer;
 }
 
-.filtre-bouton::-webkit-details-marker {
+.filtre-bouton {
+  display: inline-flex;
+}
+
+.filtre-bouton::-webkit-details-marker,
+.filtres-repli-bouton::-webkit-details-marker {
   display: none;
 }
 
-.filtre-bouton:hover {
+.filtre-bouton:hover,
+.filtres-repli-bouton:hover {
   border-color: var(--encre);
 }
 
-.filtre-menu[open] > .filtre-bouton {
-  background-color: var(--givre);
+.filtre-menu[open] > .filtre-bouton,
+.filtres-repli[open] > .filtres-repli-bouton {
+  background-color: var(--surface-survol);
   border-color: var(--encre);
 }
 
-.filtre-menu[open] > .filtre-bouton .icone {
+.filtre-menu[open] > .filtre-bouton .icone,
+.filtres-repli[open] > .filtres-repli-bouton .icone {
   transform: rotate(180deg);
 }
 
@@ -151,7 +203,7 @@
   padding: var(--espace-2);
   background-color: var(--surface);
   border: 1px solid var(--trait);
-  border-radius: var(--rayon-panneau);
+  border-radius: var(--rayon-flottant);
   box-shadow: var(--ombre-flottant);
 }
 
@@ -182,27 +234,19 @@
 }
 
 .filtre-case:hover {
-  background-color: var(--givre);
+  background-color: var(--surface-survol);
 }
 
+/* Actions à droite de la barre. */
 .filtres-actions {
   display: flex;
   align-items: center;
   gap: var(--espace-2);
+  margin-left: auto;
 }
 
 .filtres-actions > * {
   min-height: calc(var(--espace-7) - var(--espace-1));
-}
-
-/* Résumé : nombre de tickets et filtres appliqués, à droite (B7). */
-.filtres-resume {
-  flex: 1 1 calc(var(--espace-7) * 3);
-  align-self: center;
-  max-width: none;
-  margin: 0;
-  color: var(--ardoise);
-  text-align: right;
 }
 
 /* ---------- États ---------- */
@@ -211,6 +255,7 @@
   display: grid;
   justify-items: start;
   gap: var(--espace-3);
+  padding: var(--espace-4);
 }
 
 .liste-indisponible[hidden],
@@ -220,16 +265,35 @@
 
 .liste-corps {
   display: grid;
-  gap: var(--espace-3);
+  min-width: 0;
 }
 
 .liste-note {
   margin: 0;
+  padding: var(--espace-2) var(--espace-4);
   color: var(--ardoise);
   font-size: var(--taille-note);
+  border-bottom: 1px solid var(--trait);
 }
 
 .liste-note[hidden] {
+  display: none;
+}
+
+/* Le tableau est dans le panneau : son cadre n'a plus de bord propre. */
+.liste-panneau .liste-cadre {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Pagination en pied de panneau. */
+.liste-pagination {
+  padding: var(--espace-3) var(--espace-4);
+  border-top: 1px solid var(--trait);
+}
+
+.liste-pagination:empty {
   display: none;
 }
 
@@ -237,31 +301,34 @@
 
 .liste-tableau th,
 .liste-tableau td {
-  padding-inline: var(--espace-2);
+  padding-inline: var(--espace-3);
 }
 
 .liste-tableau td {
   height: calc(var(--espace-7) - var(--espace-1)); /* hauteur minimale d'une ligne */
 }
 
-.liste-ticket {
-  min-width: calc(var(--espace-7) * 3);
+.liste-tableau tbody tr:not(.tableau-ligne-vide):hover > td {
+  background-color: var(--surface-relevee);
 }
 
 .liste-lien {
   display: grid;
-  gap: var(--espace-1);
+  gap: 2px;
+  min-width: 0;
   color: var(--encre);
   text-decoration: none;
 }
 
 .liste-reference {
   color: var(--ardoise);
+  white-space: nowrap;
   font-size: var(--taille-note);
   font-weight: var(--graisse-forte);
 }
 
 .liste-titre {
+  font-weight: var(--graisse-forte);
   overflow-wrap: anywhere;
 }
 
@@ -285,6 +352,16 @@
   min-width: calc(var(--espace-7) * 4);
 }
 
+/* Jauge resserrée dans la liste : jauge, temps et état tiennent sur une ligne en large. */
+.liste-echeance .jauge {
+  gap: var(--espace-2);
+}
+
+.liste-echeance .jauge-compacte .jauge-graphique {
+  width: calc(var(--espace-7) * 1.5);
+  min-width: var(--espace-7);
+}
+
 .liste-engagement {
   display: flex;
   flex-wrap: wrap;
@@ -296,11 +373,13 @@
   margin-top: var(--espace-1);
 }
 
-.liste-engagement-detail {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--espace-1) var(--espace-2);
+/* Date de l'échéance : ligne entière sous la jauge et l'état. */
+.liste-engagement-date {
+  flex: 1 1 100%;
+}
+
+.liste-note-echeance .chiffres {
+  white-space: nowrap;
 }
 
 .liste-note-echeance {
@@ -310,7 +389,18 @@
 
 .liste-personne,
 .liste-categorie {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+}
+
+/* Correction 3 : type en ligne secondaire de la colonne Catégorie. */
+.liste-colonne-type {
+  display: none;
+}
+
+.liste-ligne-secondaire {
+  display: block;
+  color: var(--ardoise);
+  font-size: var(--taille-note);
 }
 
 .liste-action {
@@ -321,13 +411,172 @@
   min-height: calc(var(--espace-7) - var(--espace-1));
 }
 
-.liste-vide p {
+/* ---------- Liste vide : visuel, titre, consigne et action ---------- */
+
+.liste-vide-contenu {
+  display: grid;
+  justify-items: center;
+  gap: var(--espace-2);
+  padding: var(--espace-6) var(--espace-4);
+  text-align: center;
+}
+
+.liste-vide-visuel {
+  width: calc(var(--espace-7) * 2.5);
+  height: auto;
+  margin-bottom: var(--espace-2);
+}
+
+.liste-vide-cadre {
+  fill: var(--surface-relevee);
+  stroke: var(--trait);
+  stroke-width: 2;
+}
+
+.liste-vide-piste {
+  fill: var(--trait);
+}
+
+.liste-vide-repere {
+  stroke: var(--brume);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.liste-vide-contenu p {
   margin: 0;
 }
 
-/* ---------- Écrans étroits : une carte par ligne ---------- */
+.liste-vide-titre {
+  font-size: var(--taille-fort);
+  color: var(--encre);
+}
+
+.liste-vide-phrase {
+  display: grid;
+  justify-items: center;
+  gap: var(--espace-3);
+  color: var(--ardoise);
+}
+
+.liste-vide-phrase > span {
+  display: grid;
+  justify-items: center;
+  gap: var(--espace-3);
+}
+
+/* ---------- Table sous 1 440 px : cellules resserrées ---------- */
+
+@media (min-width: 768px) and (max-width: 1439.98px) {
+  .liste-tableau th,
+  .liste-tableau td {
+    padding-inline: var(--espace-2);
+  }
+
+  .liste-tableau th:first-child,
+  .liste-tableau td:first-child {
+    padding-left: var(--espace-3);
+  }
+}
+
+/* De 768 à 1 023 px, la catégorie (et son type) rejoint les colonnes secondaires
+   masquées, comme sous 768 px (ENF-RSP-02) : la table tient sans défiler. */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .liste-tableau .liste-categorie,
+  .liste-tableau th:has(> .liste-ligne-secondaire) {
+    display: none;
+  }
+
+  /* Colonne Échéance étroite : jauge sur sa ligne, temps restant entier dessous. */
+  .liste-echeance .jauge {
+    flex-wrap: wrap;
+    row-gap: var(--espace-1);
+  }
+
+  .liste-echeance .jauge-compacte .jauge-graphique {
+    flex: 1 1 100%;
+    width: auto;
+  }
+
+  .liste-echeance .jauge-texte {
+    white-space: nowrap;
+  }
+}
+
+/* ---------- Table de 768 à 1 279 px : titre sur une ligne (correction 3) ---------- */
+
+@media (min-width: 768px) and (max-width: 1279.98px) {
+  .liste-ticket {
+    width: calc(var(--espace-7) * 4);
+  }
+
+  .liste-echeance {
+    min-width: calc(var(--espace-7) * 3.5);
+  }
+
+  .liste-titre {
+    max-width: calc(var(--espace-7) * 5);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* ---------- Large (1 280 px et plus) : titre entier, sur deux lignes au plus ---------- */
+
+@media (min-width: 1280px) {
+  .liste-ticket {
+    min-width: calc(var(--espace-7) * 5);
+  }
+
+  .liste-echeance {
+    min-width: calc(var(--espace-7) * 4.5);
+  }
+}
+
+/* 1 440 px et plus : jauge, temps et état sur une ligne ; noms sur une ligne. */
+@media (min-width: 1440px) {
+  .liste-ticket {
+    min-width: calc(var(--espace-7) * 5.5);
+  }
+
+  .liste-echeance {
+    min-width: calc(var(--espace-7) * 6.5);
+  }
+
+  .liste-personne {
+    white-space: nowrap;
+  }
+
+  .liste-categorie {
+    min-width: calc(var(--espace-7) * 3);
+  }
+}
+
+/* Écran tactile (ENF-RSP-03) : onglets des filtres rapides de 44 px. */
+@media (pointer: coarse) {
+  .filtre-rapide {
+    min-height: calc(var(--espace-7) - var(--espace-1));
+  }
+}
+
+/* ---------- Écrans étroits : filtres repliés, une carte par ligne ---------- */
 
 @media (max-width: 767.98px) {
+  .filtres {
+    padding: var(--espace-3);
+  }
+
+  .filtres-repli-bouton {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .filtres-repli[open] > .filtres-grille {
+    margin-top: var(--espace-3);
+  }
+
   .filtre-champ,
   .filtre-texte {
     flex: 1 1 calc(var(--espace-7) * 5);
@@ -353,9 +602,10 @@
     box-shadow: none;
   }
 
-  .filtres-resume {
-    flex-basis: 100%;
-    text-align: left;
+  .filtres-actions {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+    margin-left: 0;
   }
 
   /* En-têtes gardés pour les lecteurs d'écran, masqués à l'œil. */
@@ -394,6 +644,10 @@
     border: 0;
   }
 
+  .liste-tableau tbody tr:not(.tableau-ligne-vide):hover > td {
+    background-color: transparent;
+  }
+
   .liste-tableau td.liste-ticket,
   .liste-tableau td.liste-echeance,
   .liste-tableau td.liste-action,
@@ -404,7 +658,7 @@
   }
 
   .liste-tableau .tableau-ligne-vide td {
-    padding: var(--espace-4) 0;
+    padding: 0;
   }
 
   /* Colonnes secondaires (ENF-RSP-02) : l'emporte sur td:last-child ci-dessus. */

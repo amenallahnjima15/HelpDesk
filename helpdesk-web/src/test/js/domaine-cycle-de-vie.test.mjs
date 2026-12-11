@@ -14,6 +14,8 @@ import {
   appliquerAction,
   evaluerActions,
   delaiValidationEchu,
+  etapesDuCycle,
+  PARCOURS_NOMINAL,
 } from '../../main/webapp/ressources/js/domaine/cycle-de-vie.js';
 import { StatutTicket, ActionHistorique } from '../../main/webapp/ressources/js/domaine/enumerations.js';
 
@@ -709,4 +711,39 @@ test('A4 : la ligne RESOLUTION garde le motif de dépassement, effacé du ticket
   const rouvert = reussir(agir(r.ticket, 'contester', { motif: 'Le poste s’éteint encore.' }, D1, '2026-12-08T09:00:00Z'));
   assert.equal(rouvert.ticket.motifDepassement, null);
   assert.ok(r.historique[0].detail.includes(motif));
+});
+
+/* ---------- Frise du cycle de vie (DF-52, refonte R3) ---------- */
+
+const frise = (statut, historique) => etapesDuCycle(statut, historique).map((e) => `${e.detour ? '~' : ''}${e.code}:${e.etat}`);
+const passe = (...statuts) => statuts.map((statutApres) => ({ statutApres }));
+
+test('DF-52 : frise = parcours nominal du 4.5, statuts écrits en toutes lettres, aucun statut inventé', () => {
+  assert.deepEqual(PARCOURS_NOMINAL, ['NOUVEAU', 'AFFECTE', 'EN_COURS', 'RESOLU', 'CLOS']);
+  for (const statut of Object.keys(StatutTicket)) {
+    const etapes = etapesDuCycle(statut);
+    assert.ok(etapes.every((e) => Object.hasOwn(StatutTicket, e.code) && e.libelle === StatutTicket[e.code]), statut);
+    assert.equal(etapes.filter((e) => e.etat === 'courante').length, 1, `${statut} : une seule étape courante`);
+    assert.equal(etapes.find((e) => e.etat === 'courante').code, statut);
+  }
+});
+
+test('DF-52 : sans historique (demandeur, administrateur), les étapes avant le statut sont franchies', () => {
+  assert.deepEqual(frise('EN_COURS'), ['NOUVEAU:franchie', 'AFFECTE:franchie', 'EN_COURS:courante', 'RESOLU:a-venir', 'CLOS:a-venir']);
+  assert.deepEqual(frise('EN_ATTENTE'), ['NOUVEAU:franchie', 'AFFECTE:franchie', 'EN_COURS:franchie', '~EN_ATTENTE:courante', 'RESOLU:a-venir', 'CLOS:a-venir']);
+  assert.deepEqual(frise('REOUVERT'), ['NOUVEAU:franchie', 'AFFECTE:franchie', 'EN_COURS:franchie', 'RESOLU:franchie', '~REOUVERT:courante', 'CLOS:a-venir']);
+  assert.deepEqual(frise('CLOS'), ['NOUVEAU:franchie', 'AFFECTE:franchie', 'EN_COURS:franchie', 'RESOLU:franchie', 'CLOS:courante']);
+  assert.deepEqual(frise('ANNULE'), ['NOUVEAU:franchie', 'AFFECTE:non-atteinte', 'EN_COURS:non-atteinte', 'RESOLU:non-atteinte', 'CLOS:non-atteinte', 'ANNULE:courante']);
+});
+
+test('DF-52 : avec l\'historique, étape sautée non atteinte, détours passés signalés avec leur nombre', () => {
+  // T3 (Nouveau -> En cours), puis deux attentes (T6, T7).
+  const h = passe('NOUVEAU', 'EN_COURS', 'EN_ATTENTE', 'EN_COURS', 'EN_ATTENTE', 'EN_COURS');
+  assert.deepEqual(frise('EN_COURS', h), ['NOUVEAU:franchie', 'AFFECTE:non-atteinte', 'EN_COURS:courante', '~EN_ATTENTE:franchie', 'RESOLU:a-venir', 'CLOS:a-venir']);
+  assert.equal(etapesDuCycle('EN_COURS', h).find((e) => e.code === 'EN_ATTENTE').passages, 2);
+  // Annulé après affectation (T2 puis T15).
+  assert.deepEqual(frise('ANNULE', passe('NOUVEAU', 'AFFECTE', 'ANNULE')), ['NOUVEAU:franchie', 'AFFECTE:franchie', 'EN_COURS:non-atteinte', 'RESOLU:non-atteinte', 'CLOS:non-atteinte', 'ANNULE:courante']);
+  // Fonction pure : l'historique n'est pas modifié.
+  const gele = Object.freeze(h.map((l) => Object.freeze(l)));
+  assert.doesNotThrow(() => etapesDuCycle('EN_COURS', gele));
 });

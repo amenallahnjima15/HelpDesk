@@ -25,6 +25,7 @@ import { initialiserOnglets } from '../composants/onglets.js';
 import { initialiserMenu } from '../composants/menu.js';
 import { initialiserCompteurs } from '../composants/champ.js';
 import { definirEnCours, estInactif } from '../composants/bouton.js';
+import { etapesDuCycle } from '../domaine/cycle-de-vie.js';
 
 /* ---------- Textes (purs, testés) ---------- */
 
@@ -182,6 +183,34 @@ function rendreBandeau(t) {
   document.title = `${t.reference} ${t.titre} — HelpDesk SLA`;
 }
 
+/** État d'une étape de la frise, écrit pour les lecteurs d'écran (DF-52). */
+export const ETATS_ETAPE = Object.freeze({
+  franchie: 'étape franchie',
+  courante: 'statut actuel',
+  'a-venir': 'à venir',
+  'non-atteinte': 'étape non atteinte',
+});
+
+/**
+ * Frise du cycle de vie (DF-52, refonte R3) : aperçu en lecture seule, calculé
+ * par une fonction pure du domaine (DF-31) sur le statut et, pour le support,
+ * l'historique ; null pour le demandeur et l'administrateur (2.4).
+ */
+function rendreFrise(t, historique) {
+  const etapes = etapesDuCycle(t.statut, historique).map((e) => {
+    const li = cloner('etape');
+    li.dataset.etat = e.etat;
+    if (e.detour) li.dataset.detour = '';
+    if (e.etat === 'courante') li.setAttribute('aria-current', 'step');
+    texte(li, 'libelle', e.libelle);
+    // Détour parcouru plusieurs fois (historique) : nombre de passages.
+    texte(li, 'passages', e.detour && e.passages > 1 ? `${e.passages} fois` : '');
+    texte(li, 'etat', `, ${ETATS_ETAPE[e.etat]}`);
+    return li;
+  });
+  $('[data-frise]').replaceChildren(...etapes);
+}
+
 function rendreEngagement(cle, libelle, e) {
   const bloc = $(`[data-engagement="${cle}"]`);
   const grand = texteEngagement(e);
@@ -320,6 +349,13 @@ function rendreActions(vue, utilisateur) {
     if (autres.every((a) => a.complementaire)) menu.dataset.complementaire = '';
     elements.push(menu);
   }
+  // Une seule action principale par écran (DF-51) : la première ; les autres en secondaire.
+  elements.forEach((element, rang) => {
+    const bouton = element.matches('a, button') ? element : $('button[type="submit"]', element);
+    if (!bouton) return;
+    bouton.classList.toggle('bouton-principal', rang === 0);
+    bouton.classList.toggle('bouton-secondaire', rang !== 0);
+  });
   const zone = $('[data-actions]');
   zone.replaceChildren(...elements);
   zone.hidden = elements.length === 0;
@@ -380,6 +416,7 @@ function preparerOnglets(vue) {
 function rendre(vue, utilisateur) {
   const t = vue.ticket;
   rendreBandeau(t);
+  rendreFrise(t, vue.historique);
   rendreEngagements(t);
   rendreQualification(t);
   rendreContenu(t);
