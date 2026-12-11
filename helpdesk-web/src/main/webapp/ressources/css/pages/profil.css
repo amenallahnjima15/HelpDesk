@@ -1,10 +1,15 @@
 /*
- * profil.css — PG-13, Mon profil (étape 15, DF-37 B1). Fiche en deux
- * colonnes à partir de 768 px ; formulaire du mot de passe en dessous, étroit.
+ * profil.css — PG-13, Mon profil (étape 15, DF-37 B1).
+ * Refonte R5 : deux panneaux. « Mon compte » : identité en tête (initiales
+ * décoratives, prénom et nom, rôle), puis la fiche en deux colonnes à partir
+ * de 768 px. « Changer mon mot de passe » (fonction C) : formulaire en
+ * panneau, action en pied. À partir de 1 024 px, les deux panneaux sont côte
+ * à côte ; si la fonction complémentaire est masquée, la fiche reste seule.
  */
 
 .profil-corps {
   display: grid;
+  align-items: start;
   gap: var(--espace-5);
   min-width: 0;
 }
@@ -25,20 +30,54 @@
   display: grid;
   gap: var(--espace-4);
   min-width: 0;
-  padding: var(--espace-4);
+  padding: var(--espace-5);
   background-color: var(--surface);
   border: 1px solid var(--trait);
   border-radius: var(--rayon-panneau);
+  box-shadow: var(--ombre-panneau);
 }
 
-.profil-fiche h2,
-.profil-mot-de-passe h2 {
+.profil-titre {
+  font-size: var(--taille-fort);
+  letter-spacing: var(--approche-titre);
+}
+
+/* Identité : initiales, prénom et nom, rôle ; un trait la sépare de la fiche. */
+.profil-identite {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-3);
+  padding-bottom: var(--espace-4);
+  border-bottom: 1px solid var(--trait);
+}
+
+.profil-avatar.avatar-grand {
+  width: var(--espace-7);
+  height: var(--espace-7);
+  font-size: var(--taille-fort);
+}
+
+.profil-identite-texte {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+}
+
+.profil-identite-nom {
   font-size: var(--taille-sous-titre);
+  font-weight: var(--graisse-forte);
+  line-height: var(--interligne-titre);
+  overflow-wrap: anywhere;
+}
+
+.profil-identite-role {
+  color: var(--ardoise);
 }
 
 .profil-champs {
   display: grid;
-  gap: var(--espace-3) var(--espace-5);
+  gap: var(--espace-4) var(--espace-5);
   margin: 0;
 }
 
@@ -59,19 +98,25 @@
   overflow-wrap: anywhere;
 }
 
-.profil-mot-de-passe {
-  max-width: calc(var(--espace-7) * 12);
-}
-
 .profil-formulaire {
   display: grid;
   gap: var(--espace-4);
 }
 
-.profil-formulaire .formulaire-actions {
+.profil-formulaire .champ {
+  max-width: none;
+}
+
+/* Action en pied du panneau, sur surface relevée, comme les formulaires d'administration. */
+.profil-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--espace-3);
+  margin: var(--espace-2) calc(var(--espace-5) * -1) calc(var(--espace-5) * -1);
+  padding: var(--espace-4) var(--espace-5);
+  background-color: var(--surface-relevee);
+  border-top: 1px solid var(--trait);
+  border-radius: 0 0 var(--rayon-panneau) var(--rayon-panneau);
 }
 
 .profil-formulaire .formulaire-actions button {
@@ -80,6 +125,10 @@
 
 .profil .resume-erreurs-liste a {
   display: inline;
+}
+
+.profil-retour {
+  margin: 0;
 }
 
 .profil-retour a {
@@ -92,9 +141,28 @@
   .profil-champs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
 
+/* Côte à côte : la fiche à gauche, le mot de passe à droite ; le lien de
+   retour dessous, sur toute la largeur. */
+@media (min-width: 1024px) {
+  .profil-corps:has(.profil-mot-de-passe:not([hidden])) {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+
+  .profil-retour {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 767.98px) {
   .profil-fiche,
   .profil-mot-de-passe {
-    padding: var(--espace-5);
+    padding: var(--espace-4);
+  }
+
+  .profil-actions {
+    margin: var(--espace-2) calc(var(--espace-4) * -1) calc(var(--espace-4) * -1);
+    padding: var(--espace-3) var(--espace-4);
   }
 }

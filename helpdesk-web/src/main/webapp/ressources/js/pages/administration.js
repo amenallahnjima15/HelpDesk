@@ -143,10 +143,14 @@ export function traiterErreurChargement(erreur, relancer) {
 
 /* ---------- Éléments de liste ---------- */
 
-/** État d'un référentiel : pastille à contour, sans couleur (DF-05). */
+/**
+ * État d'un référentiel, sans couleur (DF-05) : « Actif » discret (point plein
+ * et texte), « Inactif » avec un point creux ; la ligne inactive est atténuée
+ * par la feuille (refonte R5). Le texte porte toujours l'état.
+ */
 export function creerPastilleEtat(actif) {
   const span = document.createElement('span');
-  span.className = 'pastille pastille-etat';
+  span.className = actif ? 'pastille pastille-etat' : 'pastille pastille-etat pastille-etat-inactif';
   span.textContent = actif ? 'Actif' : 'Inactif';
   return span;
 }

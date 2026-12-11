@@ -33,6 +33,26 @@
   z-index: var(--plan-collant);
 }
 
+/* En-tête collant sous la rangée d'outils (refonte R5) : seulement quand le
+   tableau tient dans son cadre (data-sans-defilement, posé par
+   tableau.js:suivreEntetesCollants, 768 px et plus). Le cadre ne défile plus
+   alors ; dès que le tableau déborde, l'attribut tombe, le cadre redevient
+   défilant et l'en-tête n'est plus collant (limite assumée). */
+/* min-width et max-width : sans défilement, un élément de grille ou de flex
+   prendrait la largeur de son tableau ; borné, il laisse voir le débordement,
+   que l'observateur détecte pour rendre le défilement. */
+.tableau-cadre[data-sans-defilement] {
+  min-width: 0;
+  max-width: 100%;
+  overflow: visible;
+}
+
+.tableau-cadre[data-sans-defilement] thead th {
+  position: sticky;
+  top: var(--hauteur-entete);
+  z-index: var(--plan-collant);
+}
+
 .tableau {
   width: 100%;
   border-collapse: collapse;

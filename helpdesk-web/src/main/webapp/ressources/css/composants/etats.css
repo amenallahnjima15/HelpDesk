@@ -32,10 +32,9 @@
 
 /* Visuel d'un état vide (refonte R3, R4) : une piste vide et son repère
    (icones/etat-vide.svg, local, en masque), décoratif, couleur des icônes et
-   jamais une couleur d'état. Sur un élément vide de la vue, ou posé devant le
-   texte d'une ligne vide de tableau (.etat-vide-ligne). */
-.etat-vide-visuel,
-.etat-vide-ligne > td::before {
+   jamais une couleur d'état. Version complète seulement pour une page ou un
+   bloc entier vide (.etat-vide-visuel). */
+.etat-vide-visuel {
   display: block;
   width: calc(var(--espace-7) * 2.5);
   aspect-ratio: 120 / 64;
@@ -44,15 +43,22 @@
   mask: url("/ressources/icones/etat-vide.svg") center / contain no-repeat;
 }
 
+/* Ligne vide d'un tableau (réponse R4, refonte R5) : version réduite, petite
+   icône devant le texte sur la même ligne, sans grande illustration. */
 .etat-vide-ligne > td::before {
+  display: inline-block;
+  width: calc(var(--espace-5) * 1.5);
+  aspect-ratio: 120 / 64;
+  margin-right: var(--espace-2);
+  vertical-align: -0.2em;
+  background-color: var(--brume);
+  mask: url("/ressources/icones/etat-vide.svg") center / contain no-repeat;
   content: "";
-  margin-bottom: var(--espace-3);
 }
 
 .etat-vide-ligne > td {
-  padding-block: var(--espace-6);
-  color: var(--encre);
-  font-weight: var(--graisse-forte);
+  padding-block: var(--espace-4);
+  color: var(--ardoise);
   text-align: center;
 }
 

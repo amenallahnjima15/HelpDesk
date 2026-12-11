@@ -6,6 +6,7 @@
  * - 768 à 1 279 px : icônes seules (libellés gardés pour les lecteurs
  *   d'écran), le nombre de nouveautés reste écrit ;
  * - 1 280 px et plus : libellés complets.
+ * Refonte R5 : « Thème sombre » en interrupteur (.interrupteur).
  */
 
 .entete-outils {
@@ -27,14 +28,82 @@
   flex: none;
 }
 
-/* Bouton du thème : icône du thème tant qu'il n'est pas pressé, coche du
-   composant bascule (étape 3) quand il l'est. */
-.entete-outil[aria-pressed="true"] .entete-outil-icone-theme {
-  display: none;
+/* Bouton du thème (refonte R5) : icône de lune fixe, libellé fixe et
+   interrupteur. Pressé (thème sombre actif) : curseur à droite sur une piste
+   pleine ; la position du curseur porte l'état, la couleur seulement l'appuie.
+   Plus de cadre enfoncé ni de changement de graisse dans la rangée. */
+.entete-outil-theme[aria-pressed="true"] {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
 }
 
-.entete-outil[aria-pressed="true"] {
-  font-weight: var(--graisse-forte);
+.entete-outil-theme[aria-pressed="true"]:hover {
+  background-color: var(--surface-survol);
+}
+
+.interrupteur {
+  position: relative;
+  flex: none;
+  display: inline-block;
+  width: calc(var(--espace-5) * 1.5);
+  height: calc(var(--espace-4) + var(--espace-1));
+  margin-left: var(--espace-1);
+  background-color: var(--surface);
+  border: 1px solid var(--trait-fort);
+  border-radius: var(--rayon-pastille);
+}
+
+.interrupteur::after {
+  position: absolute;
+  top: 50%;
+  left: 3px;
+  width: calc(var(--espace-3) + 1px);
+  height: calc(var(--espace-3) + 1px);
+  background-color: var(--ardoise);
+  border-radius: var(--rayon-pastille);
+  transform: translateY(-50%);
+  transition: left var(--duree-courte) ease-out;
+  content: "";
+}
+
+[aria-pressed="true"] > .interrupteur {
+  background-color: var(--encre);
+  border-color: var(--encre);
+}
+
+[aria-pressed="true"] > .interrupteur::after {
+  left: calc(100% - var(--espace-3) - 4px);
+  background-color: var(--surface);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .interrupteur::after {
+    transition: none;
+  }
+}
+
+/* Couleurs forcées : piste et curseur aux couleurs du système, la position
+   du curseur porte l'état. */
+@media (forced-colors: active) {
+  .interrupteur {
+    forced-color-adjust: none;
+    background-color: Canvas;
+    border-color: ButtonText;
+  }
+
+  .interrupteur::after {
+    background-color: ButtonText;
+  }
+
+  [aria-pressed="true"] > .interrupteur {
+    background-color: Highlight;
+    border-color: Highlight;
+  }
+
+  [aria-pressed="true"] > .interrupteur::after {
+    background-color: HighlightText;
+  }
 }
 
 .entete-outil-nombre {
@@ -92,5 +161,10 @@
   .entete-outil {
     justify-content: flex-start;
     width: 100%;
+  }
+
+  /* Dans le tiroir : l'interrupteur au bout de la ligne. */
+  .interrupteur {
+    margin-left: auto;
   }
 }

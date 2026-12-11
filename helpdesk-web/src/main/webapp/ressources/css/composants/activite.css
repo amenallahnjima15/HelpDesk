@@ -3,17 +3,21 @@
  * dans le flux, sous l'en-tête, aligné sur le contenu : pas une couche
  * flottante (les seules sont la palette et l'aide). Une nouveauté est
  * signalée par un trait à gauche et le mot « Nouveau », jamais par une couleur.
+ * Refonte R5 : panneau aux marges du contenu (tête, note, liste) ; une ligne
+ * par événement : référence et action, puis le titre, puis l'auteur et
+ * l'ancienneté ; deux colonnes à partir de 1 024 px ; « Nouveau » discret
+ * (point plein et mot) au lieu d'une pastille cerclée.
  */
 
 .panneau-activite {
   display: grid;
-  gap: var(--espace-3);
-  width: 100%;
-  max-width: calc(var(--espace-7) * 25 + var(--espace-4) * 2);
-  margin-inline: auto;
-  padding: var(--espace-4);
+  width: calc(100% - var(--espace-4) * 2);
+  max-width: var(--largeur-contenu);
+  margin: var(--espace-4) auto 0;
   background-color: var(--surface);
-  border-bottom: 1px solid var(--trait);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-panneau);
+  box-shadow: var(--ombre-panneau);
 }
 
 .panneau-activite[hidden] {
@@ -26,10 +30,12 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--espace-2) var(--espace-4);
+  padding: var(--espace-3) var(--espace-3) 0 var(--espace-5);
 }
 
 .panneau-activite-titre {
-  font-size: var(--taille-sous-titre);
+  font-size: var(--taille-fort);
+  letter-spacing: var(--approche-titre);
 }
 
 .panneau-activite-titre:focus {
@@ -56,8 +62,17 @@
 }
 
 .panneau-activite-note {
+  max-width: none;
+  padding: 0 var(--espace-5) var(--espace-3);
   color: var(--ardoise);
   font-size: var(--taille-note);
+  border-bottom: 1px solid var(--trait);
+}
+
+/* « Aucune activité récente. » : en bas du panneau, sans trait. */
+.panneau-activite-note:last-child {
+  padding-top: var(--espace-3);
+  border-bottom: 0;
 }
 
 .panneau-activite-note[hidden],
@@ -67,18 +82,18 @@
 
 .activite-liste {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--espace-7) * 7)), 1fr));
-  gap: var(--espace-2) var(--espace-4);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 var(--espace-5);
   max-height: min(60vh, calc(var(--espace-7) * 10));
   overflow-y: auto;
   margin: 0;
-  padding: 0;
+  padding: var(--espace-1) var(--espace-5) var(--espace-3);
   list-style: none;
 }
 
 .activite-element {
   display: grid;
-  gap: var(--espace-1);
+  gap: 2px;
   min-width: 0;
   padding: var(--espace-2) var(--espace-3);
   border-left: 3px solid transparent;
@@ -92,8 +107,9 @@
 .activite-tete {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: 0 var(--espace-2);
+  margin: 0;
 }
 
 .activite-reference {
@@ -102,33 +118,67 @@
   min-height: calc(var(--espace-7) - var(--espace-1));
   font-weight: var(--graisse-forte);
   color: var(--encre);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 }
 
 .activite-action {
+  color: var(--ardoise);
+}
+
+/* « Nouveau » : point plein et mot, à l'encre, sans cadre. */
+.activite-nouveau {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espace-1);
+  font-size: var(--taille-note);
   font-weight: var(--graisse-forte);
 }
 
-.activite-nouveau {
-  padding: 0 var(--espace-2);
-  font-size: var(--taille-note);
-  border: 1px solid var(--encre);
+.activite-nouveau::before {
+  width: 6px;
+  height: 6px;
+  background-color: currentColor;
   border-radius: var(--rayon-pastille);
+  content: "";
 }
 
 .activite-titre {
+  margin: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .activite-pied {
+  margin: 0;
   color: var(--ardoise);
   font-size: var(--taille-note);
 }
 
 @media (min-width: 768px) {
   .panneau-activite {
-    padding-inline: var(--espace-5);
-    max-width: calc(var(--espace-7) * 25 + var(--espace-5) * 2);
+    width: calc(100% - var(--espace-6) * 2);
+    margin-top: var(--espace-5);
+  }
+}
+
+@media (min-width: 1024px) {
+  .activite-liste {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767.98px) {
+  .panneau-activite-tete {
+    padding-left: var(--espace-4);
+  }
+
+  .panneau-activite-note {
+    padding-inline: var(--espace-4);
+  }
+
+  .activite-liste {
+    padding-inline: var(--espace-4);
   }
 }

@@ -24,7 +24,7 @@ import { creerChangements } from '../../main/webapp/ressources/js/maquette/chang
 import { comparerInstants, ajouterMinutes } from '../../main/webapp/ressources/js/domaine/sla.js';
 import { estActif, StatutTicket, Priorite } from '../../main/webapp/ressources/js/domaine/enumerations.js';
 import { filtresDeListe, ADRESSE_LISTE } from '../../main/webapp/ressources/js/noyau/adresse.js';
-import { retourDepuisFile, lireFiltres, texteCalcul, LIBELLES_ACTIONS, adresseSynthese, FILES_SANS_LISTE } from '../../main/webapp/ressources/js/pages/supervision.js';
+import { retourDepuisFile, lireFiltres, texteCalcul, LIBELLES_ACTIONS, adresseSynthese, FILES_SANS_LISTE, FILES_DE_LA_PAGE } from '../../main/webapp/ressources/js/pages/supervision.js';
 
 const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const lire = (relatif) => readFileSync(path.join(RACINE, relatif), 'utf8');
@@ -423,7 +423,7 @@ test('vue : ordre des blocs et ancres de B1 ; files complémentaires ; tableaux 
   assert.match(html, /class="tableau-cadre charge-cadre"/);
 });
 
-test('synthèse des files (DF-53, refonte R4) : nombre du service, lien vers la liste filtrée ou vers la file entière (DF-34), pas de lien à zéro', async () => {
+test('synthèse des files (DF-53, refonte R4) : nombre du service, lien vers la liste filtrée, vers la file entière (DF-34) ou, pour « Escaladés », vers sa file comme à l\'accueil ; pas de lien à zéro', async () => {
   const env = environnement();
   const html = sansCommentaires(lire('src/main/webapp/WEB-INF/vues/supervision.html'));
   const synthese = html.match(/<section class="supervision-synthese[\s\S]*?<\/section>/)[0];
@@ -444,6 +444,10 @@ test('synthèse des files (DF-53, refonte R4) : nombre du service, lien vers la 
       const adresse = adresseSynthese(f, t.filtre.equipe, !FILES_SANS_LISTE.includes(f.cle));
       if (f.nombre === 0) {
         assert.equal(adresse, null, f.cle);
+      } else if (FILES_DE_LA_PAGE.includes(f.cle)) {
+        // Réponse R4 : « Escaladés » mène, comme le compteur de l'accueil, à sa file sur cette page.
+        assert.equal(adresse, `${adresseSupervision({ equipe: t.filtre.equipe })}#${f.ancre}`, f.cle);
+        if (t.filtre.equipe === null) assert.equal(adresse, ADRESSE_ESCALADES, f.cle);
       } else if (FILES_SANS_LISTE.includes(f.cle)) {
         assert.equal(adresse, adresseSupervision({ equipe: t.filtre.equipe, file: f.cle }), f.cle);
         assert.ok(adresse.endsWith(`#${f.ancre}`), f.cle);

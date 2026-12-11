@@ -284,10 +284,51 @@
   text-align: right;
 }
 
-/* Deux graduations seulement : 0 et la plus grande valeur, aux deux bouts. */
-.rapports-axe.rapports-axe-deux {
-  display: flex;
-  justify-content: space-between;
+/* Axe gradué (refonte R5) : borne au palier lisible (axeGradue), graduations
+   régulières placées par rapports.js à leur part de la piste ; chacune est
+   centrée sur son repère, la première calée à gauche, la dernière à droite.
+   L'axe couvre exactement la piste (même retrait que le corps des barres). */
+.rapports-axe.rapports-axe-gradue {
+  position: relative;
+  display: block;
+  min-height: calc(var(--taille-micro) * 1.5 + var(--espace-1));
+  margin-inline: var(--espace-1);
+  padding-inline: 0;
+}
+
+.rapports-graduation {
+  position: absolute;
+  top: var(--espace-1);
+  transform: translateX(-50%);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.rapports-graduation::before {
+  position: absolute;
+  top: calc(-1 * var(--espace-1));
+  left: 50%;
+  width: 1px;
+  height: var(--espace-1);
+  background-color: var(--trait-fort);
+  content: "";
+}
+
+.rapports-graduation:first-child {
+  transform: none;
+}
+
+.rapports-graduation:first-child::before {
+  left: 0;
+}
+
+.rapports-graduation:last-child {
+  transform: translateX(-100%);
+}
+
+.rapports-graduation:last-child::before {
+  left: auto;
+  right: 0;
 }
 
 /* Tableaux à défilement (priorités, charge, volumes) : une cellule ne passe

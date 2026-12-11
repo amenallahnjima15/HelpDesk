@@ -28,7 +28,16 @@
 
     <div class="profil-corps" data-profil data-page-admin aria-busy="true" hidden>
       <section class="profil-fiche" aria-labelledby="profil-fiche-titre">
-        <h2 id="profil-fiche-titre">Mon compte</h2>
+        <h2 class="profil-titre" id="profil-fiche-titre">Mon compte</h2>
+        <!-- Refonte R5 : identité en tête de la fiche (initiales décoratives,
+             prénom et nom, rôle), valeurs de la session déjà lues ci-dessous. -->
+        <div class="profil-identite">
+          <span class="avatar avatar-grand profil-avatar" aria-hidden="true" data-avatar></span>
+          <p class="profil-identite-texte">
+            <span class="profil-identite-nom" data-champ="nomComplet"></span>
+            <span class="profil-identite-role" data-champ="roleLibelle"></span>
+          </p>
+        </div>
         <dl class="profil-champs">
           <div><dt>Nom</dt><dd data-champ="nom"></dd></div>
           <div><dt>Prénom</dt><dd data-champ="prenom"></dd></div>
@@ -40,7 +49,7 @@
       </section>
 
       <section class="profil-mot-de-passe" aria-labelledby="profil-mdp-titre" data-complementaire data-vue-mot-de-passe>
-        <h2 id="profil-mdp-titre">Changer mon mot de passe</h2>
+        <h2 class="profil-titre" id="profil-mdp-titre">Changer mon mot de passe</h2>
         <div class="resume-erreurs" role="alert" tabindex="-1" aria-labelledby="profil-resume-titre" data-resume-erreurs hidden>
           <h3 class="resume-erreurs-titre" id="profil-resume-titre" data-resume-titre></h3>
           <ul class="resume-erreurs-liste" data-resume-liste></ul>
@@ -62,7 +71,7 @@
             <input class="champ-controle" type="password" id="profil-confirmation" name="confirmation" autocomplete="new-password" required aria-describedby="profil-confirmation-erreur">
             <p class="champ-erreur" id="profil-confirmation-erreur" data-erreur-champ="confirmation" hidden></p>
           </div>
-          <div class="formulaire-actions">
+          <div class="formulaire-actions profil-actions">
             <button type="submit" class="bouton-principal" data-envoi>Changer le mot de passe</button>
           </div>
         </form>

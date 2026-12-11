@@ -13,13 +13,37 @@
 /**
  * Largeur de chaque barre, en pourcentage de la piste, sur l'échelle commune
  * du groupe (maximum du groupe = 100 %). Groupe entièrement à zéro : 0 %.
+ * Avec une borne (axe gradué, refonte R5), la piste vaut la borne : une barre
+ * occupe nombre / borne de la piste, et l'axe dit vrai.
  * @param {{ nombre: number }[]} barres
+ * @param {number} [borne] borne droite de l'axe (au moins le maximum du groupe)
  * @returns {number[]}
  */
-export function echelleBarres(barres) {
+export function echelleBarres(barres, borne) {
   const nombres = barres.map((b) => (Number.isFinite(b.nombre) && b.nombre > 0 ? b.nombre : 0));
-  const maximum = Math.max(0, ...nombres);
+  const maximum = Math.max(0, ...nombres, Number.isFinite(borne) && borne > 0 ? borne : 0);
   return nombres.map((n) => (maximum === 0 ? 0 : Math.round((n / maximum) * 1000) / 10));
+}
+
+/**
+ * Axe d'un groupe de décomptes (refonte R5, pur) : borne droite arrondie au
+ * palier lisible supérieur ou égal au maximum (5, 10, 20, 50, 100, 200…) et
+ * graduations régulières entières : cinq intervalles pour 5, 10, 50, 100…,
+ * quatre pour 20, 200… Les valeurs des barres ne changent pas.
+ * @param {number} maximum plus grande valeur du groupe
+ * @returns {{ borne: number, graduations: number[] }}
+ */
+export function axeGradue(maximum) {
+  const m = Number.isFinite(maximum) && maximum > 0 ? maximum : 0;
+  let borne = 5;
+  let chiffre = 5; // premier chiffre du palier : 1, 2 ou 5
+  for (let puissance = 1; borne < m; ) {
+    if (chiffre === 5) { chiffre = 1; puissance *= 10; } else chiffre = chiffre === 1 ? 2 : 5;
+    borne = chiffre * puissance;
+  }
+  const intervalles = chiffre === 2 ? 4 : 5;
+  const pas = borne / intervalles;
+  return { borne, graduations: Array.from({ length: intervalles + 1 }, (_, i) => i * pas) };
 }
 
 /** Nom accessible d'une barre (pur). */
@@ -37,11 +61,12 @@ function span(classe, texte) {
 /**
  * Crée un groupe de barres.
  * @param {{ cle?: string, libelle: string, nombre: number, adresse?: string }[]} barres
- * @param {{ etiquette?: string }} [options] etiquette : nom de la liste (aria-label)
+ * @param {{ etiquette?: string, borne?: number }} [options] etiquette : nom de la liste
+ *   (aria-label) ; borne : borne droite de l'axe gradué (axeGradue), sinon le maximum
  * @returns {HTMLUListElement} <ul class="graphique-barres">
  */
-export function creerGraphiqueBarres(barres, { etiquette } = {}) {
-  const largeurs = echelleBarres(barres);
+export function creerGraphiqueBarres(barres, { etiquette, borne } = {}) {
+  const largeurs = echelleBarres(barres, borne);
   const liste = document.createElement('ul');
   liste.className = 'graphique-barres';
   liste.setAttribute('role', 'list');

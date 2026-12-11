@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { echelleBarres, nomBarre, creerGraphiqueBarres } from '../../main/webapp/ressources/js/composants/graphique-barres.js';
+import { echelleBarres, nomBarre, creerGraphiqueBarres, axeGradue } from '../../main/webapp/ressources/js/composants/graphique-barres.js';
 
 class Element {
   constructor(balise) {
@@ -57,6 +57,30 @@ test('échelle commune : la plus grande valeur du groupe occupe toute la piste',
 test('groupe à zéro : toutes les pistes restent vides, sans division par zéro', () => {
   assert.deepEqual(echelleBarres([{ nombre: 0 }, { nombre: 0 }]), [0, 0]);
   assert.deepEqual(echelleBarres([]), []);
+});
+
+test('axe gradué (refonte R5) : borne au palier lisible supérieur (5, 10, 20, 50, 100…), graduations régulières entières', () => {
+  assert.deepEqual(axeGradue(0), { borne: 5, graduations: [0, 1, 2, 3, 4, 5] });
+  assert.deepEqual(axeGradue(3), { borne: 5, graduations: [0, 1, 2, 3, 4, 5] });
+  assert.deepEqual(axeGradue(5), { borne: 5, graduations: [0, 1, 2, 3, 4, 5] });
+  assert.deepEqual(axeGradue(7), { borne: 10, graduations: [0, 2, 4, 6, 8, 10] });
+  assert.deepEqual(axeGradue(11), { borne: 20, graduations: [0, 5, 10, 15, 20] });
+  assert.deepEqual(axeGradue(47), { borne: 50, graduations: [0, 10, 20, 30, 40, 50] });
+  assert.deepEqual(axeGradue(51), { borne: 100, graduations: [0, 20, 40, 60, 80, 100] });
+  assert.deepEqual(axeGradue(101), { borne: 200, graduations: [0, 50, 100, 150, 200] });
+  for (let m = 0; m <= 1200; m += 1) {
+    const { borne, graduations } = axeGradue(m);
+    assert.ok(borne >= m && borne >= 5, `borne ${borne} pour ${m}`);
+    assert.equal(graduations.at(-1), borne);
+    const pas = graduations[1] - graduations[0];
+    assert.ok(Number.isInteger(pas) && graduations.every((g, i) => g === i * pas), `graduations ${graduations}`);
+  }
+});
+
+test('échelle sur la borne de l\'axe : la barre occupe nombre / borne de la piste ; une borne trop petite est ignorée', () => {
+  assert.deepEqual(echelleBarres([{ nombre: 2 }, { nombre: 7 }, { nombre: 0 }], 10), [20, 70, 0]);
+  assert.deepEqual(echelleBarres([{ nombre: 8 }], 5), [100]);
+  assert.deepEqual(echelleBarres([{ nombre: 0 }], 5), [0]);
 });
 
 test('nom accessible « Libellé : N »', () => {

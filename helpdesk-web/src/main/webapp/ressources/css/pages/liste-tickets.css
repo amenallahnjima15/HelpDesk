@@ -460,9 +460,11 @@
   gap: var(--espace-3);
 }
 
-/* ---------- Table sous 1 440 px : cellules resserrées ---------- */
+/* ---------- Table sous 1 600 px : cellules resserrées ----------
+   Refonte R5 : jusqu'à 1 599 px (au lieu de 1 439 px), pour laisser au titre
+   la largeur de ses trois lignes sans faire défiler la table. */
 
-@media (min-width: 768px) and (max-width: 1439.98px) {
+@media (min-width: 768px) and (max-width: 1599.98px) {
   .liste-tableau th,
   .liste-tableau td {
     padding-inline: var(--espace-2);
@@ -522,11 +524,13 @@
   }
 }
 
-/* ---------- Large (1 280 px et plus) : titre entier, sur deux lignes au plus ---------- */
+/* ---------- Large (1 280 px et plus) : titre entier, jamais tronqué ----------
+   Refonte R5 : un titre de 120 caractères (le maximum) tient en trois lignes
+   au plus ; la colonne s'élargit, l'échéance garde ses lignes. */
 
 @media (min-width: 1280px) {
   .liste-ticket {
-    min-width: calc(var(--espace-7) * 5);
+    min-width: calc(var(--espace-7) * 7);
   }
 
   .liste-echeance {
@@ -536,10 +540,6 @@
 
 /* 1 440 px et plus : jauge, temps et état sur une ligne ; noms sur une ligne. */
 @media (min-width: 1440px) {
-  .liste-ticket {
-    min-width: calc(var(--espace-7) * 5.5);
-  }
-
   .liste-echeance {
     min-width: calc(var(--espace-7) * 6.5);
   }
@@ -549,7 +549,7 @@
   }
 
   .liste-categorie {
-    min-width: calc(var(--espace-7) * 3);
+    min-width: calc(var(--espace-7) * 2.5);
   }
 }
 

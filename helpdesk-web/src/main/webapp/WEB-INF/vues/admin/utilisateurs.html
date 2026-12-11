@@ -44,7 +44,11 @@
       </div>
 
       <!-- ===== Liste (action absente) ===== -->
-      <section class="admin-vue" data-vue-action="liste" hidden>
+      <!-- Refonte R5 : résumé sous le titre, « Créer » à droite du titre (grand
+           écran), puis un panneau qui réunit filtres, tableau et pagination,
+           comme la liste des tickets. -->
+      <section class="admin-vue admin-liste" data-vue-action="liste" hidden>
+        <p class="admin-resume chiffres" data-resume></p>
         <div class="admin-barre">
           <a class="bouton-principal" href="/app/admin/utilisateurs?action=nouveau">
             <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#plus"></use></svg>
@@ -52,68 +56,69 @@
           </a>
         </div>
 
-        <!-- Filtres GET (DF-26) : les compteurs de l'accueil mènent ici. -->
-        <form class="admin-filtres" method="get" action="/app/admin/utilisateurs" data-filtres>
-          <div class="champ">
-            <label for="filtre-role">Rôle</label>
-            <span class="champ-select">
-              <select class="champ-controle" id="filtre-role" name="role" data-filtre-role>
-                <option value="">Tous les rôles</option>
-              </select>
-              <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg>
-            </span>
-          </div>
-          <div class="champ">
-            <label for="filtre-etat">État</label>
-            <span class="champ-select">
-              <select class="champ-controle" id="filtre-etat" name="etat" data-filtre-etat>
-                <option value="">Tous les états</option>
-                <option value="actif">Actifs</option>
-                <option value="inactif">Inactifs</option>
-              </select>
-              <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg>
-            </span>
-          </div>
-          <button type="submit" class="bouton-secondaire">Filtrer</button>
-          <a class="bouton-discret" href="/app/admin/utilisateurs" data-effacer hidden>Effacer les filtres</a>
-        </form>
+        <div class="admin-panneau">
+          <!-- Filtres GET (DF-26) : les compteurs de l'accueil mènent ici. -->
+          <form class="admin-filtres" method="get" action="/app/admin/utilisateurs" data-filtres>
+            <div class="champ">
+              <label for="filtre-role">Rôle</label>
+              <span class="champ-select">
+                <select class="champ-controle" id="filtre-role" name="role" data-filtre-role>
+                  <option value="">Tous les rôles</option>
+                </select>
+                <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg>
+              </span>
+            </div>
+            <div class="champ">
+              <label for="filtre-etat">État</label>
+              <span class="champ-select">
+                <select class="champ-controle" id="filtre-etat" name="etat" data-filtre-etat>
+                  <option value="">Tous les états</option>
+                  <option value="actif">Actifs</option>
+                  <option value="inactif">Inactifs</option>
+                </select>
+                <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg>
+              </span>
+            </div>
+            <button type="submit" class="bouton-secondaire">Filtrer</button>
+            <a class="bouton-discret" href="/app/admin/utilisateurs" data-effacer hidden>Effacer les filtres</a>
+          </form>
 
-        <p class="admin-resume chiffres" data-resume></p>
-        <div class="tableau-cadre admin-cadre">
-          <table class="tableau admin-tableau">
-            <caption class="visuellement-masque">Comptes de l'application, par rôle puis par nom</caption>
-            <thead>
-              <tr>
-                <th scope="col">Nom</th>
-                <th scope="col">Prénom</th>
-                <th scope="col" data-secondaire>Adresse</th>
-                <th scope="col">Rôle</th>
-                <th scope="col" data-secondaire>Équipe</th>
-                <th scope="col">État</th>
-                <th scope="col" class="tableau-nombre" data-secondaire>Dernière connexion</th>
-                <th scope="col"><span class="visuellement-masque">Actions</span></th>
-              </tr>
-            </thead>
-            <tbody data-lignes></tbody>
-          </table>
+          <div class="tableau-cadre admin-cadre" data-entete-collant>
+            <table class="tableau admin-tableau">
+              <caption class="visuellement-masque">Comptes de l'application, par rôle puis par nom</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Nom</th>
+                  <th scope="col">Prénom</th>
+                  <th scope="col" class="admin-col-adresse" data-secondaire>Adresse</th>
+                  <th scope="col">Rôle</th>
+                  <th scope="col" class="admin-col-equipe" data-secondaire>Équipe</th>
+                  <th scope="col">État</th>
+                  <th scope="col" class="tableau-nombre admin-col-connexion" data-secondaire>Dernière connexion</th>
+                  <th scope="col"><span class="visuellement-masque">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody data-lignes></tbody>
+            </table>
+          </div>
+          <div class="admin-pagination" data-pagination></div>
         </div>
-        <div data-pagination></div>
       </section>
 
       <!-- ===== Formulaire (action=nouveau ou modifier) ===== -->
-      <section class="admin-vue admin-etroite" data-vue-action="formulaire" hidden>
+      <section class="admin-vue admin-etroite admin-vue-formulaire" data-vue-action="formulaire" hidden>
         <div class="resume-erreurs" role="alert" tabindex="-1" aria-labelledby="compte-resume-titre" data-resume-erreurs hidden>
           <h2 class="resume-erreurs-titre" id="compte-resume-titre" data-resume-titre></h2>
           <ul class="resume-erreurs-liste" data-resume-liste></ul>
         </div>
 
-        <form class="admin-formulaire" method="post" action="/app/admin/utilisateurs" novalidate data-formulaire>
-          <div class="champ" data-bloc="nom" data-libelle-erreur="Nom">
+        <form class="admin-formulaire admin-formulaire-panneau" method="post" action="/app/admin/utilisateurs" novalidate data-formulaire>
+          <div class="champ admin-demi" data-bloc="nom" data-libelle-erreur="Nom">
             <label for="compte-nom">Nom <span class="champ-obligatoire">obligatoire</span></label>
             <input class="champ-controle" type="text" id="compte-nom" name="nom" maxlength="60" autocomplete="off" aria-describedby="compte-nom-erreur">
             <p class="champ-erreur" id="compte-nom-erreur" data-erreur-champ="nom" hidden></p>
           </div>
-          <div class="champ" data-bloc="prenom" data-libelle-erreur="Prénom">
+          <div class="champ admin-demi" data-bloc="prenom" data-libelle-erreur="Prénom">
             <label for="compte-prenom">Prénom <span class="champ-obligatoire">obligatoire</span></label>
             <input class="champ-controle" type="text" id="compte-prenom" name="prenom" maxlength="60" autocomplete="off" aria-describedby="compte-prenom-erreur">
             <p class="champ-erreur" id="compte-prenom-erreur" data-erreur-champ="prenom" hidden></p>
@@ -146,12 +151,12 @@
             </span>
             <p class="champ-erreur" id="compte-equipe-erreur" data-erreur-champ="equipeId" hidden></p>
           </div>
-          <div class="champ" data-bloc="service" data-libelle-erreur="Service">
+          <div class="champ admin-demi admin-debut" data-bloc="service" data-libelle-erreur="Service">
             <label for="compte-service">Service <span class="champ-obligatoire">facultatif</span></label>
             <input class="champ-controle" type="text" id="compte-service" name="service" maxlength="80" autocomplete="off" aria-describedby="compte-service-erreur">
             <p class="champ-erreur" id="compte-service-erreur" data-erreur-champ="service" hidden></p>
           </div>
-          <div class="champ" data-bloc="telephone" data-libelle-erreur="Téléphone">
+          <div class="champ admin-demi" data-bloc="telephone" data-libelle-erreur="Téléphone">
             <label for="compte-telephone">Téléphone <span class="champ-obligatoire">facultatif</span></label>
             <input class="champ-controle admin-champ-court" type="tel" id="compte-telephone" name="telephone" maxlength="20" autocomplete="off" aria-describedby="compte-telephone-erreur">
             <p class="champ-erreur" id="compte-telephone-erreur" data-erreur-champ="telephone" hidden></p>
@@ -171,7 +176,7 @@
       </section>
 
       <!-- ===== Confirmation (action=desactiver ou activer), page étroite (9.1) ===== -->
-      <section class="admin-vue admin-etroite" data-vue-action="confirmation" hidden>
+      <section class="admin-vue admin-etroite admin-vue-confirmation" data-vue-action="confirmation" hidden>
         <div class="admin-rappel">
           <p class="admin-rappel-titre" data-champ="nomComplet"></p>
           <p class="admin-rappel-detail"><span data-champ="email"></span> · <span data-champ="role"></span></p>
@@ -188,7 +193,7 @@
         <div class="admin-consequence" data-consequence="activer" hidden>
           <p>Ce compte pourra de nouveau se connecter avec son mot de passe actuel.</p>
         </div>
-        <form class="admin-formulaire" method="post" action="/app/admin/utilisateurs" novalidate data-formulaire-confirmation>
+        <form class="admin-formulaire admin-formulaire-confirmation" method="post" action="/app/admin/utilisateurs" novalidate data-formulaire-confirmation>
           <div class="formulaire-actions">
             <button type="submit" class="bouton-principal" data-envoi></button>
             <a class="bouton-discret" href="/app/admin/utilisateurs" data-renoncer>Renoncer</a>
@@ -197,7 +202,7 @@
       </section>
 
       <!-- ===== Réinitialisation du mot de passe (action=mot-de-passe), fonction C (EF-ADM-02) ===== -->
-      <section class="admin-vue admin-etroite" data-vue-action="mot-de-passe" hidden>
+      <section class="admin-vue admin-etroite admin-vue-formulaire" data-vue-action="mot-de-passe" hidden>
         <div class="admin-vue" data-complementaire>
           <div class="admin-rappel">
             <p class="admin-rappel-titre" data-champ="nomComplet"></p>
@@ -207,7 +212,7 @@
             <h2 class="resume-erreurs-titre" id="mdp-resume-titre" data-resume-titre></h2>
             <ul class="resume-erreurs-liste" data-resume-liste></ul>
           </div>
-          <form class="admin-formulaire" method="post" action="/app/admin/utilisateurs" novalidate data-formulaire-mot-de-passe>
+          <form class="admin-formulaire admin-formulaire-panneau" method="post" action="/app/admin/utilisateurs" novalidate data-formulaire-mot-de-passe>
             <div class="champ" data-bloc="motDePasse" data-libelle-erreur="Nouveau mot de passe">
               <label for="mdp-nouveau">Nouveau mot de passe <span class="champ-obligatoire">obligatoire</span></label>
               <p class="champ-aide" id="mdp-nouveau-aide">Au moins 8 caractères, dont une lettre et un chiffre.</p>
@@ -233,11 +238,11 @@
       <tr>
         <td class="admin-nom" data-champ="nom"></td>
         <td data-champ="prenom"></td>
-        <td class="admin-adresse" data-secondaire data-champ="email"></td>
+        <td class="admin-adresse admin-col-adresse" data-secondaire data-champ="email"></td>
         <td data-champ="role"></td>
-        <td data-secondaire data-champ="equipe"></td>
+        <td class="admin-col-equipe" data-secondaire data-champ="equipe"></td>
         <td data-emplacement="etat"></td>
-        <td class="tableau-nombre" data-secondaire data-champ="derniereConnexion"></td>
+        <td class="tableau-nombre admin-col-connexion" data-secondaire data-champ="derniereConnexion"></td>
         <td class="admin-actions" data-emplacement="actions"></td>
       </tr>
     </template>
@@ -259,7 +264,7 @@
     </template>
 
     <template data-modele="ligne-vide">
-      <tr class="tableau-ligne-vide"><td colspan="8">Aucun compte ne correspond à ces filtres.</td></tr>
+      <tr class="tableau-ligne-vide etat-vide-ligne"><td colspan="8">Aucun compte ne correspond à ces filtres.</td></tr>
     </template>
 
     <template data-modele="erreur">

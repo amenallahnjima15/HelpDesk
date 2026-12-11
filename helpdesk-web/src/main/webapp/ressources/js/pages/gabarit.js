@@ -21,6 +21,7 @@
 
 import { preferences } from '../noyau/preferences.js';
 import { initialiserBasculeTheme } from '../composants/theme.js';
+import { suivreEntetesCollants } from '../composants/tableau.js';
 
 /** Même seuil que gabarit.css. */
 const MEDIA_TIROIR = '(max-width: 767.98px)';
@@ -31,6 +32,7 @@ export async function demarrer() {
   brancherTiroir();
   if (document.body.dataset.etatSession !== 'connecte') return;
   brancherReductionMenu(document.querySelector('[data-bascule-menu]'));
+  suivreEntetesCollants(document);
   initialiserBasculeTheme(document.querySelector('[data-bascule-theme]'), { preferences });
   const [fil, commandes] = await Promise.all([import('./fil-activite.js'), import('./palette-commandes.js')]);
   fil.demarrerFil();

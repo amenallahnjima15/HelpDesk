@@ -10,7 +10,7 @@
 
 import { lireRapports, periodeDemandee, surveillerChangements, MESSAGE_REPORTING_INDISPONIBLE, SANS_VALEUR } from '../maquette/services/rapports.js';
 import { session } from '../maquette/session.js';
-import { creerGraphiqueBarres } from '../composants/graphique-barres.js';
+import { creerGraphiqueBarres, axeGradue } from '../composants/graphique-barres.js';
 import { creerPastilleSla, creerPastilleStatut, creerPriorite, creerMarqueEscalade } from '../composants/pastille.js';
 import { adresseFiche } from './tickets-liste.js';
 
@@ -71,13 +71,28 @@ function remplirCorps(table, lignes, videTexte) {
 }
 
 /**
- * Place un graphique dans sa figure (refonte R4) ; max, s'il est donné, est la
- * borne droite de l'axe : la plus grande valeur du groupe (échelle commune).
+ * Place un graphique dans sa figure (refonte R4). axe, s'il est donné, vient
+ * de axeGradue (refonte R5) : borne arrondie au palier lisible et graduations
+ * régulières, chacune placée à sa part de la piste (style left, aucune donnée
+ * saisie). Les valeurs écrites des barres ne changent pas.
  */
-function placerGraphique(cle, graphique, max) {
+function placerGraphique(cle, graphique, axe) {
   $(`[data-graphique="${cle}"]`).replaceChildren(graphique);
-  const borne = $(`[data-axe-max="${cle}"]`);
-  if (borne) borne.textContent = String(max ?? 0);
+  const ligne = $(`[data-axe="${cle}"]`);
+  if (!ligne || !axe) return;
+  ligne.replaceChildren(...axe.graduations.map((g) => {
+    const graduation = document.createElement('span');
+    graduation.className = 'rapports-graduation chiffres';
+    graduation.style.left = `${(g / axe.borne) * 100}%`;
+    graduation.textContent = String(g);
+    return graduation;
+  }));
+}
+
+/** Groupe de décomptes avec son axe gradué : barres sur la borne, axe dessous. */
+function graphiqueGradue(cle, barres, etiquette) {
+  const axe = axeGradue(Math.max(0, ...barres.map((b) => b.nombre)));
+  placerGraphique(cle, creerGraphiqueBarres(barres, { etiquette, borne: axe.borne }), axe);
 }
 
 /* ---------- Rendu ---------- */
@@ -131,7 +146,7 @@ function rendreCharge(charge) {
     for (const champ of ['affectes', 'enCours', 'enAttente', 'rouverts', 'chargeTotale', 'aRisque', 'depasses']) texte(tr, champ, String(c[champ]));
     return tr;
   }), 'Aucun technicien actif.');
-  placerGraphique('charge', creerGraphiqueBarres(charge.map((c) => ({ cle: String(c.technicienId), libelle: c.technicien, nombre: c.chargeTotale })), { etiquette: 'Charge totale par technicien' }), Math.max(0, ...charge.map((c) => c.chargeTotale)));
+  graphiqueGradue('charge', charge.map((c) => ({ cle: String(c.technicienId), libelle: c.technicien, nombre: c.chargeTotale })), 'Charge totale par technicien');
 }
 
 function rendreARisque(lignes) {
@@ -165,7 +180,7 @@ function rendreVolumes(volumes) {
   }), 'Aucun ticket créé sur la période.');
   // Aucun ticket créé : la ligne « Aucun ticket créé sur la période. » suffit, pas de cadre vide.
   $('[data-graphique-cadre="volumes"]').hidden = volumes.length === 0;
-  placerGraphique('volumes', creerGraphiqueBarres(volumes.map((v) => ({ cle: `${v.categorie}-${v.type}`, libelle: `${v.categorie} (${v.typeLibelle})`, nombre: v.tickets })), { etiquette: 'Tickets créés par catégorie' }), Math.max(0, ...volumes.map((v) => v.tickets)));
+  graphiqueGradue('volumes', volumes.map((v) => ({ cle: `${v.categorie}-${v.type}`, libelle: `${v.categorie} (${v.typeLibelle})`, nombre: v.tickets })), 'Tickets créés par catégorie');
 }
 
 /* ---------- États de la page ---------- */

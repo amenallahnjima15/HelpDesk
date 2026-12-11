@@ -163,19 +163,26 @@ function rendreFile(file) {
 /**
  * Adresse d'un nombre de la synthèse (DF-53) : la liste filtrée rendue par le
  * service pour la file, sinon l'adresse de la file entière (DF-34) ; null pour
- * une file vide (le nombre n'est alors pas un lien).
+ * une file vide (le nombre n'est alors pas un lien). « Escaladés » mène à sa
+ * file sur cette même page (#escalades), comme le compteur de l'accueil
+ * (réponse R4 : un même chiffre mène au même endroit partout), filtre d'équipe
+ * gardé.
  * @param {{ cle: string, nombre: number, lien: { adresse: string }|null }} file
  * @param {number|null} equipe identifiant de l'équipe filtrée
  * @param {boolean} avecListe vrai si la file a une liste filtrée (lien.adresse vers /app/tickets)
  */
 export function adresseSynthese(file, equipe, avecListe) {
   if (file.nombre === 0) return null;
+  if (FILES_DE_LA_PAGE.includes(file.cle)) return `${adresseSupervision({ equipe })}#${file.cle}`;
   if (avecListe && file.lien) return file.lien.adresse;
   return adresseSupervision({ equipe, file: file.cle }); // ancre de la file comprise
 }
 
 /** Files sans liste filtrée (DF-34) : leur nombre mène à la file entière. */
 export const FILES_SANS_LISTE = Object.freeze(['retard-prise-en-charge', 'validations-echues']);
+
+/** Files dont le nombre mène à leur ancre sur cette page, comme à l'accueil (ADRESSE_ESCALADES). */
+export const FILES_DE_LA_PAGE = Object.freeze(['escalades']);
 
 function rendreSynthese(vue) {
   for (const file of vue.files) {

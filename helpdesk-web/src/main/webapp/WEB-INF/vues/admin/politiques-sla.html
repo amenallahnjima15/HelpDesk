@@ -39,8 +39,8 @@
       </div>
 
       <!-- ===== Liste : quatre lignes (RG-REF-07) ===== -->
-      <section class="admin-vue" data-vue-action="liste" hidden>
-        <div class="tableau-cadre admin-cadre">
+      <section class="admin-vue admin-liste" data-vue-action="liste" hidden>
+        <div class="tableau-cadre admin-cadre admin-panneau">
           <table class="tableau admin-tableau">
             <caption class="visuellement-masque">Politiques SLA, de la priorité Critique à la priorité Basse</caption>
             <thead>
@@ -59,12 +59,12 @@
       </section>
 
       <!-- ===== Formulaire d'une priorité (RG-SLA-09) ===== -->
-      <section class="admin-vue admin-etroite" data-vue-action="formulaire" hidden>
+      <section class="admin-vue admin-etroite admin-vue-formulaire" data-vue-action="formulaire" hidden>
         <div class="resume-erreurs" role="alert" tabindex="-1" aria-labelledby="politique-resume-titre" data-resume-erreurs hidden>
           <h2 class="resume-erreurs-titre" id="politique-resume-titre" data-resume-titre></h2>
           <ul class="resume-erreurs-liste" data-resume-liste></ul>
         </div>
-        <form class="admin-formulaire" method="post" action="/app/admin/politiques-sla" novalidate data-formulaire>
+        <form class="admin-formulaire admin-formulaire-panneau" method="post" action="/app/admin/politiques-sla" novalidate data-formulaire>
           <p class="admin-contraintes">Prise en charge strictement positive ; résolution supérieure à la prise en charge ; seuil d'alerte de 50 à 95&nbsp;% ; les délais ne décroissent pas de Critique à Basse.</p>
           <div class="champ" data-bloc="delaiPriseEnChargeMin" data-libelle-erreur="Délai de prise en charge">
             <label for="politique-pec">Délai de prise en charge, en minutes <span class="champ-obligatoire">obligatoire</span></label>

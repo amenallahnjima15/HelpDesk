@@ -10,7 +10,7 @@ import { spawnSync } from 'node:child_process';
 
 import { RACINE_WEBAPP } from '../../../outils-maquette/serveur.mjs';
 import { texteCompteur } from '../../main/webapp/ressources/js/composants/champ.js';
-import { sensSuivant, CROISSANT, DECROISSANT } from '../../main/webapp/ressources/js/composants/tableau.js';
+import { sensSuivant, CROISSANT, DECROISSANT, enteteCollantPossible } from '../../main/webapp/ressources/js/composants/tableau.js';
 import { initiales, ICONES_SLA, ICONES_STATUT, modificateur, niveauPriorite } from '../../main/webapp/ressources/js/composants/pastille.js';
 import { ETATS_JAUGE, LIBELLES_ETATS } from '../../main/webapp/ressources/js/composants/jauge.js';
 import { EtatSla, StatutTicket, Priorite } from '../../main/webapp/ressources/js/domaine/enumerations.js';
@@ -149,6 +149,13 @@ test('tri : croissant d\'abord, puis alternance', () => {
   assert.equal(sensSuivant(null), CROISSANT);
   assert.equal(sensSuivant('ascending'), DECROISSANT);
   assert.equal(sensSuivant('descending'), CROISSANT);
+});
+
+test('en-tête collant (refonte R5) : seulement si le tableau tient dans son cadre, sur grand écran', () => {
+  assert.equal(enteteCollantPossible(900, 900, true), true);
+  assert.equal(enteteCollantPossible(900.4, 900, true), true);
+  assert.equal(enteteCollantPossible(901, 900, true), false); // défile horizontalement : pas collant
+  assert.equal(enteteCollantPossible(600, 900, false), false); // sous 768 px : pas de rangée fixe
 });
 
 test('initiales d\'un nom', () => {

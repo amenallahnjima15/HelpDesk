@@ -11,6 +11,7 @@
 
 import { profil, changerMotDePasse } from '../maquette/services/comptes.js';
 import { $, texte, brancherEnvoi, utilisateurConnecte, traiterErreurChargement, lireSaisie } from './administration.js';
+import { initiales } from '../composants/pastille.js';
 
 /** Adresse de PG-13 (9.2) : retour après l'envoi. */
 export const ADRESSE_PROFIL = '/app/profil';
@@ -37,6 +38,10 @@ export async function demarrer() {
   texte(corps, 'roleLibelle', compte.roleLibelle);
   texte(corps, 'equipe', texteEquipe(compte));
   texte(corps, 'service', texteService(compte));
+  // En-tête d'identité (refonte R5) : prénom et nom, initiales décoratives (aria-hidden).
+  const nomComplet = `${compte.prenom} ${compte.nom}`;
+  texte(corps, 'nomComplet', nomComplet);
+  $('[data-avatar]', corps).textContent = initiales(nomComplet);
   corps.hidden = false;
   corps.removeAttribute('aria-busy');
 

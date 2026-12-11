@@ -127,6 +127,8 @@ async function afficherConfirmation(utilisateur, action, id) {
   const formulaire = $('[data-formulaire-confirmation]', vue);
   const bouton = $('[data-envoi]', formulaire);
   bouton.textContent = action === 'desactiver' ? 'Désactiver' : 'Activer';
+  // DF-51 : la désactivation en style danger ; l'activation reste l'action principale.
+  bouton.className = action === 'desactiver' ? 'bouton-danger' : 'bouton-principal';
   definirTitre(TITRES[action]);
   if (action === 'desactiver' && c.refusDesactivation) {
     // Refus connu d'avance (RG-AFF-07, RG-REF-08) : aucun bouton qui échouerait.
