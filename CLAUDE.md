@@ -52,8 +52,12 @@ Documents :
 7. Affichage sûr : aucune donnée saisie insérée par innerHTML ; utilise
    textContent ou des nœuds créés un par un.
 8. Design : uniquement les jetons de jetons.css (à partir de l'étape 2) ;
-   la couleur est réservée aux états SLA ; casse de phrase ; aucun bouton
-   décoratif présenté comme fonctionnel.
+   chaque couleur porte un sens et accompagne toujours un texte : bleu pour
+   l'interaction et l'identité ; vert, orange et rouge pour les états du
+   temps SLA ; points de couleur pour les priorités et les statuts. Aucune
+   couleur décorative (DF-55, refonte R7) ; casse de phrase ; aucun bouton
+   décoratif présenté comme fonctionnel. Police : Plus Jakarta Sans,
+   hébergée dans le dépôt (DF-56, refonte R7).
 9. Qualité : HTML sémantique, libellés associés, focus visible, largeurs
    de 360 à 1 920 px, console sans erreur, commentaires là où une règle
    métier n'est pas évidente.

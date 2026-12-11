@@ -82,8 +82,80 @@ textarea.champ-controle {
   border-color: var(--encre);
 }
 
+/* Refonte R7 : au focus, bordure bleue sous le contour de focus commun. */
 .champ-controle:focus-visible {
-  border-color: var(--encre);
+  border-color: var(--principal);
+}
+
+/* ---------- Champ à icône intégrée (refonte R7, référence « Connexion ») ----------
+   <div class="champ-saisie">
+     <svg class="icone champ-saisie-icone" aria-hidden="true">…</svg>
+     <input class="champ-controle" …>
+     [<button type="button" class="champ-saisie-bouton" aria-pressed="false" aria-label="…">…</button>]
+   </div>
+   L'icône est décorative (le libellé du champ reste au-dessus) ; le bouton
+   facultatif, à droite, agit sur le champ seul (afficher le mot de passe). */
+.champ-saisie {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.champ-saisie .champ-controle {
+  min-height: calc(var(--hauteur-controle) + var(--espace-1) * 2);
+  padding-left: calc(var(--espace-3) * 2 + 1.25rem);
+}
+
+.champ-saisie-icone {
+  position: absolute;
+  left: var(--espace-3);
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--ardoise);
+  pointer-events: none;
+}
+
+.champ-saisie:focus-within .champ-saisie-icone {
+  color: var(--principal);
+}
+
+.champ-saisie:has(.champ-saisie-bouton) .champ-controle {
+  padding-right: calc(var(--cible-tactile) + var(--espace-1));
+}
+
+.champ-saisie-bouton {
+  position: absolute;
+  right: var(--espace-1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--hauteur-controle);
+  height: var(--hauteur-controle);
+  padding: 0;
+  color: var(--ardoise);
+  background: none;
+  border: 0;
+  border-radius: var(--rayon-controle);
+  cursor: pointer;
+}
+
+.champ-saisie-bouton:hover {
+  color: var(--encre);
+  background-color: var(--surface-survol);
+}
+
+.champ-saisie-bouton[aria-pressed="true"] {
+  color: var(--principal);
+}
+
+/* L'icône montrée suit l'état : œil pour afficher, œil barré pour masquer. */
+.champ-saisie-bouton .icone-masquer,
+.champ-saisie-bouton[aria-pressed="true"] .icone-afficher {
+  display: none;
+}
+
+.champ-saisie-bouton[aria-pressed="true"] .icone-masquer {
+  display: inline-block;
 }
 
 .champ-controle[aria-invalid="true"] {
@@ -135,7 +207,7 @@ textarea.champ-controle {
   width: 1.125rem;
   height: 1.125rem;
   margin: 0.15em 0 0;
-  accent-color: var(--encre);
+  accent-color: var(--principal);
 }
 
 .choix-natif:has(input:disabled) {
@@ -162,6 +234,11 @@ textarea.champ-controle {
 @media (pointer: coarse) {
   .champ-controle {
     min-height: var(--cible-tactile);
+  }
+
+  .champ-saisie-bouton {
+    width: var(--cible-tactile);
+    height: var(--cible-tactile);
   }
 
   .choix-natif {

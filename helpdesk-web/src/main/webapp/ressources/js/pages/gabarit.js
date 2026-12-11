@@ -22,6 +22,7 @@
 import { preferences } from '../noyau/preferences.js';
 import { initialiserBasculeTheme } from '../composants/theme.js';
 import { suivreEntetesCollants } from '../composants/tableau.js';
+import { initiales } from '../composants/pastille.js';
 
 /** Même seuil que gabarit.css. */
 const MEDIA_TIROIR = '(max-width: 767.98px)';
@@ -31,12 +32,25 @@ const FOCALISABLES = 'a[href], button:not([disabled]), input:not([disabled]), se
 export async function demarrer() {
   brancherTiroir();
   if (document.body.dataset.etatSession !== 'connecte') return;
+  ecrireInitiales(document);
   brancherReductionMenu(document.querySelector('[data-bascule-menu]'));
   suivreEntetesCollants(document);
   initialiserBasculeTheme(document.querySelector('[data-bascule-theme]'), { preferences });
   const [fil, commandes] = await Promise.all([import('./fil-activite.js'), import('./palette-commandes.js')]);
   fil.demarrerFil();
   commandes.demarrerCommandes();
+}
+
+/**
+ * Avatar de l'en-tête (refonte R7) : initiales du champ de session déjà écrit
+ * dans la page (data-initiales-de="nomComplet" lit [data-session-champ="nomComplet"]).
+ * Décoratif (aria-hidden) : le nom complet reste écrit à côté.
+ */
+export function ecrireInitiales(racine) {
+  for (const avatar of racine.querySelectorAll('[data-initiales-de]')) {
+    const source = racine.querySelector(`[data-session-champ="${avatar.dataset.initialesDe}"]`);
+    if (source?.textContent) avatar.textContent = initiales(source.textContent);
+  }
 }
 
 /** Largeur où la barre est réduite d'office (mêmes seuils que gabarit.css). */

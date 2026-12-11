@@ -1,6 +1,6 @@
 /*
  * pagination.css — pagination en liens GET.
- * Page courante : fond encre et graisse forte ; aux extrémités, les liens
+ * Page courante : fond bleu et graisse forte ; aux extrémités, les liens
  * Précédent et Suivant sont absents (pas seulement grisés).
  */
 
@@ -50,11 +50,18 @@
   border-color: var(--trait);
 }
 
+/* Refonte R7 : page courante en bleu plein, graisse forte (aria-current). */
 .pagination-lien[aria-current="page"] {
-  color: var(--encre-inverse);
-  background-color: var(--encre);
-  border-color: var(--encre);
+  color: var(--sur-principal);
+  background-color: var(--principal);
+  border-color: var(--principal);
   font-weight: var(--graisse-titre);
+}
+
+/* Les autres numéros : petites cartes bordées, comme la référence. */
+.pagination-lien:not([aria-current="page"]) {
+  background-color: var(--surface);
+  border-color: var(--trait);
 }
 
 .pagination-ellipse {

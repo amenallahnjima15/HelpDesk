@@ -106,7 +106,8 @@ body {
   min-height: var(--cible-tactile);
 }
 
-/* Nom du produit, précédé de son signe (icones/marque.svg, en masque). */
+/* Nom du produit, précédé de son signe (icones/marque.svg, en masque : le
+   casque, refonte R7), en bleu (identité). */
 .entete-nom {
   display: inline-flex;
   align-items: center;
@@ -122,7 +123,7 @@ body {
   flex: none;
   width: 1.75rem;
   height: 1.75rem;
-  background-color: currentColor;
+  background-color: var(--principal);
   mask: url("/ressources/icones/marque.svg") center / contain no-repeat;
 }
 
@@ -130,7 +131,27 @@ body {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--espace-2) var(--espace-4);
+  gap: var(--espace-2) var(--espace-3);
+}
+
+/* Initiales de l'utilisateur (refonte R7) : cercle bleu, décoratif. */
+.entete-avatar {
+  width: 2.25rem;
+  height: 2.25rem;
+  font-size: var(--taille-note);
+  font-weight: var(--graisse-titre);
+  color: var(--sur-principal);
+  background-color: var(--principal);
+  border-color: var(--principal);
+}
+
+.entete-avatar:empty {
+  display: none;
+}
+
+.entete-deconnexion button .icone {
+  width: 1.125rem;
+  height: 1.125rem;
 }
 
 .entete-identite {
@@ -174,8 +195,10 @@ body {
   min-height: var(--cible-tactile);
   padding: 0 var(--espace-3);
   color: var(--encre);
+  font-weight: var(--graisse-moyenne);
   text-decoration: none;
   border-radius: var(--rayon-controle);
+  transition: background-color var(--duree-courte) var(--courbe-sortie), color var(--duree-courte) var(--courbe-sortie);
 }
 
 /* Icône de l'entrée (DF-48) : fichier de icones/menu/ choisi d'après l'adresse. */
@@ -216,10 +239,12 @@ body {
   background-color: var(--surface-survol);
 }
 
-/* Entrée active : fond, trait à gauche et graisse forte (jamais une couleur). */
+/* Entrée active (refonte R7) : fond bleu, trait à gauche et graisse forte ;
+   le trait et la graisse la distinguent aussi sans la couleur. */
 .menu-principal a[aria-current="page"] {
-  font-weight: var(--graisse-forte);
-  background-color: var(--surface-survol);
+  font-weight: var(--graisse-titre);
+  color: var(--principal);
+  background-color: var(--principal-fond);
 }
 
 .menu-principal a[aria-current="page"]::after {
@@ -264,9 +289,15 @@ body {
 
   body[data-etat-session="connecte"] .entete-barre {
     flex: none;
-    min-height: var(--hauteur-entete);
+    min-height: calc(var(--hauteur-entete) + var(--espace-2));
     padding-inline: var(--espace-2);
     color: var(--nuit-actif);
+  }
+
+  body[data-etat-session="connecte"] .entete-nom::before {
+    width: 2rem;
+    height: 2rem;
+    background-color: var(--nuit-marque);
   }
 
   .entete-bouton-menu,
@@ -297,6 +328,7 @@ body {
   }
 
   .entete-utilisateur {
+    flex: none;
     flex-wrap: nowrap;
     gap: var(--espace-3);
     padding-left: var(--espace-3);
@@ -304,7 +336,12 @@ body {
   }
 
   .entete-identite {
-    text-align: right;
+    text-align: left;
+  }
+
+  .entete-identite-nom {
+    overflow-wrap: normal;
+    white-space: nowrap;
   }
 
   .menu-principal {
@@ -313,14 +350,19 @@ body {
   }
 
   .menu-principal a {
-    min-height: var(--hauteur-controle);
+    min-height: calc(var(--hauteur-controle) + var(--espace-1));
     color: var(--nuit-texte);
   }
 
-  .menu-principal a:hover,
-  .menu-principal a[aria-current="page"] {
+  .menu-principal a:hover {
     color: var(--nuit-actif);
     background-color: var(--nuit-survol);
+  }
+
+  /* Entrée active : bleu posé sur la nuit (référence). */
+  .menu-principal a[aria-current="page"] {
+    color: var(--nuit-actif);
+    background-color: var(--nuit-selection);
   }
 
   .menu-principal a[aria-current="page"]::after {
@@ -337,6 +379,30 @@ body {
   .contenu {
     padding: var(--espace-6) var(--espace-6) var(--espace-7);
     max-width: calc(var(--largeur-contenu) + var(--espace-6) * 2);
+  }
+}
+
+/* Rangée étroite (768 à 1 279 px) : « Se déconnecter » en icône seule (le
+   texte reste le nom accessible et le title) ; sous 1 024 px, l'identité écrite
+   passe aux lecteurs d'écran seulement (les initiales restent). */
+@media (min-width: 768px) and (max-width: 1279.98px) {
+  .entete-deconnexion button {
+    gap: 0;
+    min-width: var(--hauteur-controle);
+    padding: 0;
+    font-size: 0;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .entete-identite {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 
@@ -506,10 +572,6 @@ body {
     align-items: stretch;
   }
 
-  .menu-principal a[aria-current="page"] {
-    background-color: var(--givre);
-  }
-
   .entete-bouton-menu,
   .entete-deconnexion button {
     min-height: var(--cible-tactile);
@@ -533,6 +595,11 @@ body {
   .erreur-liens a {
     display: inline-flex;
     align-items: center;
+  }
+
+  .entete-deconnexion button,
+  .entete-outil {
+    min-width: var(--cible-tactile);
   }
 }
 
@@ -582,106 +649,262 @@ body {
   display: none;
 }
 
+.connexion-bouton .icone {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.connexion h1 {
+  font-size: var(--taille-page);
+}
+
+/* Refonte R7 (référence « Page de connexion ») : à partir de 1 024 px, la page
+   est partagée en deux, panneau marine plein cadre à gauche, formulaire à
+   droite. L'en-tête commun (nom et casque) est posé sur le panneau ; le pied
+   est sous le formulaire. Les zones sont placées par la grille du corps de la
+   page ; l'ordre du code (en-tête, contenu, pied) ne change pas. */
 @media (min-width: 1024px) {
+  body[data-page="connexion"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    background-color: var(--surface);
+  }
+
+  body[data-page="connexion"] .entete {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    padding: var(--espace-6) var(--espace-7);
+    color: var(--nuit-actif);
+    /* Fond propre égal au coin du panneau marine (le halo s'y est effacé) :
+       le nom reste lisible et mesurable quel que soit ce qui est dessous. */
+    background-color: var(--nuit);
+    border: 0;
+  }
+
+  body[data-page="connexion"] .entete-nom {
+    gap: var(--espace-3);
+    font-size: var(--taille-section);
+  }
+
+  body[data-page="connexion"] .entete-nom::before {
+    width: 2.5rem;
+    height: 2.5rem;
+    background-color: var(--nuit-marque);
+  }
+
   .contenu-connexion {
-    align-content: center;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    grid-column: 1 / -1;
+    grid-row: 1 / -1;
+    max-width: none;
+    padding: 0;
+  }
+
+  body[data-page="connexion"] .pied {
+    grid-column: 2;
+    grid-row: 2;
+    justify-content: center;
+    padding: var(--espace-4) var(--espace-6) var(--espace-5);
+    border: 0;
   }
 
   .connexion-vitrine {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    max-width: calc(var(--espace-7) * 21);
-    margin-top: 0;
-    background-color: var(--surface);
-    border: 1px solid var(--trait);
-    border-radius: var(--rayon-flottant);
-    box-shadow: var(--ombre-panneau);
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    max-width: none;
+    /* Toute la hauteur de la grille du corps (100vh, réserve de la maquette déduite). */
+    min-height: 100%;
+    margin: 0;
   }
 
+  /* Panneau marine : un halo bleu de la même famille (identité) éclaire l'illustration. */
   .connexion-marque {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: center;
     gap: var(--espace-6);
-    padding: var(--espace-6);
+    padding: calc(var(--espace-7) * 2.25) var(--espace-7) var(--espace-7);
     color: var(--nuit-texte);
     background-color: var(--nuit);
-    border-radius: calc(var(--rayon-flottant) - 1px) 0 0 calc(var(--rayon-flottant) - 1px);
+    background-image: radial-gradient(ellipse 50% 40% at 50% 45%, var(--nuit-survol), transparent 68%);
   }
 
-  .connexion-marque-nom {
-    display: inline-flex;
-    align-items: center;
+  .connexion-accroche {
+    display: grid;
     gap: var(--espace-3);
-    color: var(--nuit-actif);
-    font-size: var(--taille-section);
-    font-weight: var(--graisse-titre);
-    letter-spacing: var(--approche-titre);
   }
 
-  .connexion-marque-nom::before {
-    content: "";
-    flex: none;
-    width: 2.25rem;
-    height: 2.25rem;
-    background-color: currentColor;
-    mask: url("/ressources/icones/marque.svg") center / contain no-repeat;
+  .connexion-accroche-titre {
+    max-width: 22ch;
+    color: var(--nuit-actif);
+    font-size: 2.125rem;
+    font-weight: var(--graisse-titre);
+    line-height: 1.15;
+    letter-spacing: var(--approche-titre);
+    text-wrap: balance;
   }
 
   .connexion-marque-phrase {
-    max-width: 30ch;
-    color: var(--nuit-actif);
-    font-size: var(--taille-sous-titre);
+    max-width: 46ch;
+    color: var(--nuit-texte);
+    font-size: var(--taille-corps);
+  }
+
+  /* Trois points forts sur une rangée, comme la référence. */
+  .connexion-points {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--espace-4);
+    max-width: 40rem;
+    margin: 0;
+    padding: 0;
+    color: var(--nuit-texte);
+    font-size: var(--taille-note);
+    list-style: none;
+  }
+
+  .connexion-points li {
+    display: flex;
+    align-items: center;
+    gap: var(--espace-3);
     line-height: var(--interligne-titre);
   }
 
-  /* Illustration tirée de la jauge d'échéance : pistes, remplissages, repère du
-     seuil, hachures et zone de dépassement, en tons de la barre « nuit » (DF-45 :
-     aucune couleur d'état dans un décor). */
+  .connexion-point-icone {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    color: var(--nuit-marque);
+    background-color: var(--nuit-survol);
+    border: 1px solid var(--nuit-trait);
+    border-radius: var(--rayon-controle);
+  }
+
+  .connexion-point-icone .icone {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  /* Illustration plate (écran, liste de tickets, bouclier), dans les tons de la
+     nuit et le bleu de l'identité ; décorative. */
   .connexion-illustration {
     display: block;
-    width: 100%;
+    width: min(100%, 30rem);
     height: auto;
+    margin-inline: auto;
   }
 
-  .illustration-piste {
+  .illustration-anneau,
+  .illustration-anneau-fin {
+    fill: none;
+    stroke: var(--nuit-marque);
+    stroke-width: 1.5;
+    opacity: 0.45;
+  }
+
+  .illustration-anneau-fin {
+    opacity: 0.25;
+  }
+
+  .illustration-carte {
     fill: var(--nuit-survol);
+    stroke: var(--nuit-trait);
+    stroke-width: 1.5;
   }
 
-  .illustration-remplissage {
+  .illustration-ecran {
+    fill: var(--nuit-survol);
+    stroke: var(--nuit-marque);
+    stroke-width: 2;
+  }
+
+  .illustration-barre {
+    fill: var(--nuit-trait);
+  }
+
+  .illustration-socle {
+    fill: var(--nuit-trait);
+    stroke: var(--nuit-marque);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+
+  .illustration-ligne {
+    fill: var(--nuit-trait);
+  }
+
+  .illustration-ligne-claire {
     fill: var(--nuit-texte);
+    opacity: 0.7;
   }
 
-  .illustration-remplissage-fort {
-    fill: var(--nuit-actif);
+  .illustration-point {
+    fill: var(--nuit-marque);
+    opacity: 0.6;
   }
 
-  .illustration-zone {
-    fill: var(--nuit-trait);
+  .illustration-pastille {
+    fill: var(--nuit-marque);
   }
 
-  .illustration-seuil {
-    fill: var(--brume);
+  .illustration-bouclier-ombre {
+    fill: var(--nuit);
+    opacity: 0.6;
   }
 
-  .illustration-hachure {
-    stroke: var(--nuit-texte);
+  .illustration-bouclier {
+    fill: var(--principal);
+    stroke: var(--nuit-marque);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
   }
 
-  .illustration-texte {
-    fill: var(--nuit-trait);
+  .illustration-coche {
+    fill: none;
+    stroke: var(--nuit-actif);
+    stroke-width: 9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   .connexion-colonne {
     align-content: center;
-    padding: var(--espace-6);
+    justify-items: center;
+    padding: var(--espace-7) var(--espace-6) calc(var(--espace-7) * 1.5);
+  }
+
+  .connexion-colonne > * {
+    width: min(100%, 26rem);
   }
 
   /* Dans la vitrine, le formulaire n'a plus son propre cadre. */
   .connexion-vitrine .connexion {
+    gap: var(--espace-5);
     padding: 0;
     background: none;
     border: 0;
     box-shadow: none;
+  }
+
+  .connexion h1 {
+    font-size: 2rem;
+  }
+}
+
+/* Thème sombre : le bouclier reste bleu soutenu sur la nuit. */
+:root[data-theme="sombre"] .illustration-bouclier {
+  fill: var(--nuit-selection);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="clair"]) .illustration-bouclier {
+    fill: var(--nuit-selection);
   }
 }
 
@@ -700,41 +923,113 @@ body:not([data-code-http]) [data-variante-erreur="404"] {
   gap: var(--espace-3);
 }
 
-/* Panneau centré : code, titre, phrase, lien de retour. */
+/* Panneau centré (refonte R7) : illustration, code en pastille, titre, phrase,
+   bouton de retour ; texte centré. */
 .erreur-panneau {
   display: grid;
-  gap: var(--espace-5);
+  justify-items: center;
+  gap: var(--espace-4);
   width: 100%;
   max-width: calc(var(--espace-7) * 12);
   margin: var(--espace-6) auto 0;
-  padding: var(--espace-6);
+  padding: var(--espace-6) var(--espace-6) var(--espace-6);
+  text-align: center;
+}
+
+.erreur-panneau .erreur {
+  justify-items: center;
+}
+
+.erreur-panneau .erreur p:not(.erreur-code) {
+  color: var(--ardoise);
+}
+
+.erreur-visuel {
+  margin-bottom: 0;
 }
 
 .erreur-code {
-  color: var(--ardoise);
+  justify-self: center;
+  padding: var(--espace-1) var(--espace-3);
+  color: var(--principal);
+  background-color: var(--principal-fond);
+  border-radius: var(--rayon-pastille);
   font-size: var(--taille-note);
-  font-weight: var(--graisse-forte);
+  font-weight: var(--graisse-titre);
 }
 
 .erreur-liens {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: var(--espace-4);
-  padding-top: var(--espace-4);
+  width: 100%;
+  padding-top: var(--espace-5);
   border-top: 1px solid var(--trait);
 }
 
-/* DF-41 : même panneau, titre de la page au-dessus ; phrase et lien, rien d'autre. */
+/* Lien de retour dessiné en bouton principal (refonte R7). La vue garde des
+   liens nus (<a data-session href>), comme la future JSP : le style vient d'ici. */
+.erreur-liens a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--hauteur-controle);
+  padding: 0 var(--espace-4);
+  color: var(--sur-principal);
+  font-weight: var(--graisse-forte);
+  text-decoration: none;
+  background-color: var(--principal);
+  border: 1px solid var(--principal);
+  border-radius: var(--rayon-controle);
+  transition: background-color var(--duree-courte) var(--courbe-sortie);
+}
+
+.erreur-liens a:hover {
+  background-color: var(--principal-survol);
+  border-color: var(--principal-survol);
+}
+
+@media (pointer: coarse) {
+  .erreur-liens a {
+    min-height: var(--cible-tactile);
+  }
+}
+
+/* DF-41 : même panneau, titre de la page au-dessus ; phrase et lien, rien
+   d'autre. Refonte R7 : petit visuel des états vides devant la phrase. */
 [data-masquee]:not([hidden]) {
   display: grid;
   justify-items: start;
   gap: var(--espace-3);
   max-width: calc(var(--espace-7) * 12);
-  padding: var(--espace-5);
+  padding: var(--espace-5) var(--espace-5) var(--espace-5) calc(var(--espace-5) * 2 + var(--espace-7) * 1.5);
+  position: relative;
+}
+
+[data-masquee]:not([hidden])::before {
+  content: "";
+  position: absolute;
+  top: var(--espace-5);
+  left: var(--espace-5);
+  width: calc(var(--espace-7) * 1.5);
+  aspect-ratio: 120 / 64;
+  background-color: var(--principal);
+  mask: url("/ressources/icones/etat-vide.svg") center / contain no-repeat;
 }
 
 [data-masquee]:not([hidden]) p {
   margin: 0;
+}
+
+@media (max-width: 479.98px) {
+  [data-masquee]:not([hidden]) {
+    padding: calc(var(--espace-5) * 2 + var(--espace-6)) var(--espace-4) var(--espace-5);
+  }
+
+  [data-masquee]:not([hidden])::before {
+    left: var(--espace-4);
+  }
 }
 
 @media (max-width: 767.98px) {

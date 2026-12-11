@@ -1,31 +1,39 @@
 /*
- * pastille.css — état SLA, statut, priorité, type, escalade.
- * Chaque marque porte une icône ou un glyphe ET un libellé : lisible en
- * niveaux de gris (ENF-ACC-02). Refonte R1 :
- * - état SLA calme par défaut : « Dans les délais » et « Respecté » en
- *   version discrète (glyphe et texte verts, sans fond) ; seuls « À risque »,
- *   « Dépassé » et « Non respecté », qui demandent une action, ont une
- *   pastille pleine ; « Suspendu » est neutre ;
- * - statut : pastille neutre (fond relevé, texte à l'encre) ;
- * - priorité : marque carrée dont la forme et la densité d'encre portent le
- *   niveau (Critique en encre pleine, Basse en pointillé), jamais une teinte.
- * Une bordure (même transparente) reste sur chaque pastille : en couleurs
- * forcées, elle devient visible (contrôle de l'audit).
+ * pastille.css — état SLA, temps SLA, statut, priorité, type, escalade.
+ * Chaque marque porte un point, une icône ou un glyphe ET un libellé : la
+ * couleur accompagne toujours un texte (règle 8, DF-55 ; ENF-ACC-02).
+ * Refonte R7 (référence, écran « Liste des tickets ») :
+ * - priorité : pastille à point de couleur (Critique rouge, Haute orange,
+ *   Moyenne bleue, Basse verte), fond teinté, texte de la même couleur ;
+ * - statut : pastille à point (glyphe du statut) de couleur : Nouveau gris,
+ *   Affecté violet, En cours bleu, En attente orange, Résolu vert, Clos et
+ *   Annulé gris ;
+ * - état SLA : calme par défaut (R1) : « Dans les délais » et « Respecté »
+ *   discrets (glyphe et texte verts, sans fond) ; « À risque », « Dépassé »
+ *   et « Non respecté », qui demandent une action, en pastille pleine ;
+ *   « Suspendu » neutre ;
+ * - temps SLA : horloge, temps restant ou retard, état écrit, dans la couleur
+ *   de l'état.
+ * Les fonds teintés sont à 10 % sur la surface (contraste vérifié par
+ * contraste.test.mjs). Une bordure (même transparente) reste sur chaque
+ * pastille : en couleurs forcées, elle devient visible.
  */
 
 .pastille,
+.priorite,
 .marque-escalade {
   display: inline-flex;
   align-items: center;
-  gap: var(--espace-1);
+  gap: 0.375rem;
   font-size: var(--taille-note);
   line-height: var(--interligne-titre);
   white-space: nowrap;
 }
 
-.pastille {
+.pastille,
+.priorite {
   min-height: 1.5rem;
-  padding: 0 var(--espace-2);
+  padding: 0 0.625rem 0 var(--espace-2);
   border: 1px solid transparent;
   border-radius: var(--rayon-pastille);
 }
@@ -50,7 +58,7 @@
   padding-inline: 0;
   color: var(--temps-delais);
   background-color: transparent;
-  font-weight: var(--graisse-normale);
+  font-weight: var(--graisse-moyenne);
 }
 
 .pastille-sla-dans-les-delais .icone {
@@ -74,7 +82,7 @@
 .pastille-sla-suspendu {
   color: var(--ardoise);
   background-color: var(--surface-survol);
-  font-weight: var(--graisse-normale);
+  font-weight: var(--graisse-moyenne);
 }
 
 .pastille-sla-sans-objet {
@@ -83,13 +91,48 @@
   font-weight: var(--graisse-normale);
 }
 
+/* ---------- Temps SLA (horloge, durée, état écrit) ---------- */
+
+.temps-sla {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.375rem;
+  font-size: var(--taille-note);
+  line-height: var(--interligne-titre);
+  color: var(--ardoise);
+}
+
+.temps-sla .icone {
+  flex: none;
+  width: 1.05em;
+  height: 1.05em;
+}
+
+.temps-sla-duree {
+  font-weight: var(--graisse-titre);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.temps-sla-etat {
+  font-weight: var(--graisse-moyenne);
+  white-space: nowrap;
+}
+
+.temps-sla-dans-les-delais { color: var(--temps-delais); }
+.temps-sla-a-risque { color: var(--temps-risque); }
+.temps-sla-depasse { color: var(--temps-depasse); }
+.temps-sla-suspendu,
+.temps-sla-sans-objet { color: var(--ardoise); }
+
 /* ---------- Statut ---------- */
 
 .pastille-statut {
-  padding-inline: var(--espace-2) calc(var(--espace-2) + 1px);
-  color: var(--encre);
-  background-color: var(--surface-survol);
-  font-weight: var(--graisse-normale);
+  --couleur-statut: var(--gris);
+  color: var(--couleur-statut);
+  background-color: color-mix(in srgb, var(--couleur-statut) 10%, var(--surface));
+  font-weight: var(--graisse-forte);
 }
 
 .pastille-statut .icone {
@@ -97,71 +140,45 @@
   height: 0.875em;
 }
 
-.pastille-statut-clos {
-  font-weight: var(--graisse-forte);
+.pastille-statut-nouveau { --couleur-statut: var(--statut-nouveau); }
+.pastille-statut-affecte { --couleur-statut: var(--statut-affecte); }
+.pastille-statut-en-cours { --couleur-statut: var(--statut-en-cours); }
+.pastille-statut-en-attente { --couleur-statut: var(--statut-en-attente); }
+.pastille-statut-resolu { --couleur-statut: var(--statut-resolu); }
+.pastille-statut-clos { --couleur-statut: var(--statut-clos); }
+.pastille-statut-annule { --couleur-statut: var(--statut-annule); }
+
+/* Clos et Annulé : fin du cycle, contour en plus du fond (pas seulement le gris). */
+.pastille-statut-clos,
+.pastille-statut-annule {
+  border-color: var(--trait);
 }
 
 /* ---------- Priorité ---------- */
 
 .priorite {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 1.5rem;
-  padding: 0 var(--espace-2) 0 6px;
-  font-size: var(--taille-note);
-  line-height: var(--interligne-titre);
-  color: var(--encre);
-  border: 1px solid var(--trait);
-  border-radius: var(--rayon-marque);
-  white-space: nowrap;
-}
-
-.priorite-barres {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 0.6875rem;
-}
-
-.priorite-barre {
-  width: 3px;
-  background-color: currentColor;
-  border-radius: 1px;
-  opacity: 0.25;
-}
-
-.priorite-barre:nth-child(1) { height: 36%; }
-.priorite-barre:nth-child(2) { height: 55%; }
-.priorite-barre:nth-child(3) { height: 80%; }
-.priorite-barre:nth-child(4) { height: 100%; }
-
-.priorite[data-niveau="1"] .priorite-barre:nth-child(-n + 1),
-.priorite[data-niveau="2"] .priorite-barre:nth-child(-n + 2),
-.priorite[data-niveau="3"] .priorite-barre:nth-child(-n + 3),
-.priorite[data-niveau="4"] .priorite-barre {
-  opacity: 1;
-}
-
-/* Critique : encre pleine, texte inversé. */
-.priorite[data-niveau="4"] {
-  color: var(--encre-inverse);
-  background-color: var(--encre);
-  border-color: var(--encre);
-  font-weight: var(--graisse-titre);
-}
-
-/* Haute : contour fort, graisse appuyée. */
-.priorite[data-niveau="3"] {
-  border-color: var(--trait-fort);
+  --couleur-priorite: var(--priorite-moyenne);
+  color: var(--couleur-priorite);
+  background-color: color-mix(in srgb, var(--couleur-priorite) 10%, var(--surface));
   font-weight: var(--graisse-forte);
 }
 
-/* Basse : contour en pointillé ; le texte reste à l'ardoise, contraste AA. */
-.priorite[data-niveau="1"] {
-  color: var(--ardoise);
-  border-style: dashed;
-  border-color: var(--trait-fort);
+.priorite-point {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  background-color: currentColor;
+  border-radius: var(--rayon-pastille);
+}
+
+.priorite[data-niveau="4"] { --couleur-priorite: var(--priorite-critique); }
+.priorite[data-niveau="3"] { --couleur-priorite: var(--priorite-haute); }
+.priorite[data-niveau="2"] { --couleur-priorite: var(--priorite-moyenne); }
+.priorite[data-niveau="1"] { --couleur-priorite: var(--priorite-basse); }
+
+/* Critique : graisse la plus forte, lisible même sans la couleur. */
+.priorite[data-niveau="4"] {
+  font-weight: var(--graisse-titre);
 }
 
 /* ---------- Type de ticket ---------- */
@@ -185,10 +202,14 @@
   font-weight: var(--graisse-titre);
 }
 
-/* Couleurs forcées : les pastilles gardent leur contour, la priorité aussi. */
+/* Couleurs forcées : les pastilles gardent leur contour, le point aussi. */
 @media (forced-colors: active) {
   .pastille,
   .priorite {
     border-color: CanvasText;
+  }
+
+  .priorite-point {
+    background-color: CanvasText;
   }
 }

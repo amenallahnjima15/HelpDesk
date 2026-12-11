@@ -1338,19 +1338,22 @@ Dossiers entiers : `js/maquette/` et `css/maquette/` → Supprimer (chaque fichi
 | css/composants/bouton.css | Garder | Boutons |
 | css/composants/champ.css | Garder | Champs, libellés, erreurs près des champs |
 | css/composants/choix.css | Garder | Cases et boutons radio |
+| css/composants/chronologie.css | Garder | Ligne de temps (rail, point, date, texte) de l'historique de la fiche (refonte R7) |
 | css/composants/dialogue.css | Garder | Dialogues natifs |
 | css/composants/entete-outils.css | Garder | Outils de l'en-tête (recherche, activité, thème) |
 | css/composants/etats.css | Garder | États vides, chargement, indisponibilité |
+| css/composants/frise.css | Garder | Frise du cycle de vie de la fiche (DF-52), sortie de pages/fiche-ticket.css à la refonte R7 ; mêmes classes et attributs data-etat écrits par la JSP |
 | css/composants/graphique-barres.css | Garder | Barres de répartition |
+| css/composants/graphique.css | Garder | Cartes de graphique, courbe et anneau (refonte R7) ; tons porteurs de sens seulement |
 | css/composants/icone.css | Garder | Icônes du sprite |
 | css/composants/jauge.css | Garder | Jauge d'échéance SLA |
-| css/composants/menu.css | Garder | Menu « Autres actions » |
+| css/composants/menu.css | Garder | Menu « Autres actions » ; menu « … » d’une ligne (refonte R7) |
 | css/composants/notification.css | Garder | Notifications passagères |
-| css/composants/onglets.css | Garder | Onglets de la fiche |
+| css/composants/onglets.css | Garder | Onglets de la fiche ; onglets en pastilles avec compteur (refonte R7) |
 | css/composants/pagination.css | Garder | Pagination en liens GET |
 | css/composants/palette.css | Garder | Palette Ctrl+K |
 | css/composants/panneau.css | Garder | Panneaux et indicateurs (refonte R1) ; surface de panneau et encart à filet déclarés une seule fois pour les blocs des pages qui en ont le rôle (refonte R6) |
-| css/composants/pastille.css | Garder | Pastilles statut, priorité, état SLA ; classes `pastille-sla-<code>` écrites par la JSP |
+| css/composants/pastille.css | Garder | Pastilles statut, priorité, état SLA, temps SLA (refonte R7 : points de couleur porteurs de sens) ; classes `pastille-sla-<code>` écrites par la JSP |
 | css/composants/tableau.css | Garder | Tableaux de listes |
 | css/pages/accueil.css | Garder | PG-02 |
 | css/pages/action-ticket.css | Garder | PG-06 |
@@ -1370,9 +1373,11 @@ Dossiers entiers : `js/maquette/` et `css/maquette/` → Supprimer (chaque fichi
 |---|---|---|
 | js/app.js | Adapter | Point d'entrée gardé ; retirer le chargement de maquette/gabarit.js et du panneau ; les contrôleurs de page ne gardent que les comportements (voir pages/) |
 | js/composants/bouton.js | Garder | Bascule aria-pressed, état « en cours » d'un bouton d'envoi |
-| js/composants/champ.js | Garder | Compteur de caractères des zones de texte |
+| js/composants/champ.js | Garder | Compteur de caractères des zones de texte ; bouton « Afficher le mot de passe » (aria-pressed, refonte R7) |
 | js/composants/dialogue.js | Garder | Dialogue modal : focus gardé, Échap, retour au déclencheur (DF-38) |
+| js/composants/graphique-anneau.js | Adapter | Anneau de parts (refonte R7) : la JSP écrit la légende (c:forEach, c:out) et la valeur du centre ; le script ne garde que le calcul des arcs et des pourcentages entiers (fonctions pures) |
 | js/composants/graphique-barres.js | Adapter | Les barres sont écrites par la JSP (c:forEach) ; le script ne garde que la mise à l'échelle |
+| js/composants/graphique-courbe.js | Adapter | Courbe d'une ou deux séries (refonte R7) : la JSP écrit la légende et le tableau des valeurs (c:forEach) ; le script ne garde que le tracé (interpolation monotone, fonctions pures) |
 | js/composants/icone.js | Garder | Icônes créées par les scripts gardés ; la JSP écrit les `<svg><use>` directement |
 | js/composants/jauge.js | Garder | Lit les attributs data-* posés par la JSP (valeurs déjà calculées par le service) ; aucune règle |
 | js/composants/menu.js | Garder | Menu déroulant ARIA « menu button » |

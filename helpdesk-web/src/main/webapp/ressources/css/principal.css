@@ -26,6 +26,12 @@
 @import url('composants/graphique-barres.css');
 @import url('composants/panneau.css');
 
+/* Composants de la maquette de référence (refonte R7) : graphiques en SVG,
+   frise d'étapes, ligne de temps. */
+@import url('composants/graphique.css');
+@import url('composants/frise.css');
+@import url('composants/chronologie.css');
+
 /* Gabarit commun : en-tête, menu, messages, contenu, pied (étape 6). */
 @import url('gabarit.css');
 

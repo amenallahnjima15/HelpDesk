@@ -2,7 +2,7 @@
  * choix.css — cartes-réponses : boutons radio natifs présentés en cartes.
  * Le radio reste dans le document (masqué visuellement) : flèches, Tab et
  * Espace gardent leur fonctionnement natif. L'option choisie a une bordure
- * de 2px à l'encre et une coche (pas seulement une couleur).
+ * de 2px bleue et une coche (pas seulement une couleur).
  */
 
 .choix {
@@ -43,7 +43,7 @@
 
 .choix-carte:hover {
   background-color: var(--surface-relevee);
-  border-color: var(--encre);
+  border-color: var(--principal);
 }
 
 /* Le radio est masqué visuellement mais reste focalisable et annoncé. */
@@ -84,15 +84,18 @@
   height: 1rem;
 }
 
+/* Refonte R7 : option choisie en bleu (bordure épaisse, fond teinté, coche) :
+   jamais signalée par la seule couleur. */
 .choix-carte:has(input:checked) {
   padding: calc(var(--espace-4) - 1px);
-  border: var(--epaisseur-contour) solid var(--encre);
+  background-color: var(--principal-fond);
+  border: var(--epaisseur-contour) solid var(--principal);
 }
 
 .choix-carte:has(input:checked) .choix-indicateur {
-  color: var(--encre-inverse);
-  background-color: var(--encre);
-  border-color: var(--encre);
+  color: var(--sur-principal);
+  background-color: var(--principal);
+  border-color: var(--principal);
 }
 
 .choix-carte:has(input:checked) .choix-indicateur .icone {

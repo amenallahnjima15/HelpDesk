@@ -18,13 +18,17 @@ import { EtatSla, StatutTicket, Priorite } from '../../main/webapp/ressources/js
 const DOSSIER_COMPOSANTS = path.join(RACINE_WEBAPP, 'ressources', 'js', 'composants');
 const SPRITE = path.join(RACINE_WEBAPP, 'ressources', 'icones', 'sprite.svg');
 
-/** Les 24 pictogrammes demandés à l'étape 3, puis les 4 ajoutés par la refonte R1 (DF-48). */
+/** Les 24 pictogrammes demandés à l'étape 3, les 4 de la refonte R1 (DF-48), puis les 11 de la refonte R7. */
 const ICONES_ATTENDUES = [
   'cercle-plein', 'pause', 'coche', 'croix', 'barre-oblique', 'horloge', 'alerte', 'exclamation',
   'tiret', 'recherche', 'plus', 'chevron-bas', 'chevron-droite', 'chevron-gauche', 'tri', 'tri-haut',
   'tri-bas', 'fermer', 'menu', 'utilisateur', 'filtre', 'information', 'fleche-montante', 'plus-d-actions',
   // Refonte R1 : thème (lune, soleil), déconnexion, barre latérale.
   'lune', 'soleil', 'sortie', 'barre-laterale',
+  // Refonte R7 (maquette de référence) : activité, champs à icône, mot de passe
+  // affiché ou masqué, commentaire, rangée d'informations, marque, points forts.
+  'cloche', 'enveloppe', 'cadenas', 'oeil', 'oeil-barre', 'envoyer', 'calendrier', 'equipe',
+  'casque', 'bouclier', 'fleche-droite',
 ];
 
 test('chaque module de composants s\'importe sans DOM (aucun accès au DOM à l\'import)', async () => {
@@ -53,7 +57,7 @@ test('chaque script de webapp est syntaxiquement valide (node --check)', () => {
 const sprite = readFileSync(SPRITE, 'utf8');
 const symboles = [...sprite.matchAll(/<symbol\b[^>]*\bid="([\w-]+)"/g)].map((m) => m[1]);
 
-test('le sprite contient exactement les 28 icônes demandées (24 de l’étape 3, 4 de la refonte R1)', () => {
+test('le sprite contient exactement les 39 icônes demandées (24 de l’étape 3, 4 de la refonte R1, 11 de la refonte R7)', () => {
   assert.deepEqual([...symboles].sort(), [...ICONES_ATTENDUES].sort());
   assert.equal(new Set(symboles).size, symboles.length, 'identifiants en double');
 });

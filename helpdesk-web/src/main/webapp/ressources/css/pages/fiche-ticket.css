@@ -127,121 +127,12 @@
 }
 
 /* ---------- Frise du cycle de vie (DF-52) ----------
-   L'état se lit sans la couleur : repère plein (franchie), cerclé épais et
-   libellé en graisse forte (statut actuel), creux (à venir), en tirets (non
-   atteinte) ; détour (En attente, Rouvert) en repère carré. Le texte de l'état
-   est écrit pour les lecteurs d'écran. */
+   Le dessin de la frise est un composant (composants/frise.css, refonte R7) ;
+   la fiche ne garde que sa place sous le titre. */
 
 .fiche-cycle {
   padding-top: var(--espace-4);
   border-top: 1px solid var(--trait);
-}
-
-.frise {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.frise-etape {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: var(--espace-1);
-  padding-inline: var(--espace-1);
-  font-size: var(--taille-note);
-  text-align: center;
-  color: var(--ardoise);
-}
-
-/* Liaison avec l'étape précédente, à hauteur des repères. */
-.frise-etape + .frise-etape::before {
-  content: "";
-  position: absolute;
-  top: calc(var(--espace-3) / 2 + 1px);
-  right: calc(50% + var(--espace-3));
-  left: calc(-50% + var(--espace-3));
-  height: 2px;
-  background-color: var(--trait);
-  border-radius: 1px;
-}
-
-.frise-etape:is([data-etat="franchie"], [data-etat="courante"])::before {
-  background-color: var(--encre);
-}
-
-.frise-repere {
-  width: calc(var(--espace-3) + 4px);
-  height: calc(var(--espace-3) + 4px);
-  background-color: var(--surface);
-  border: var(--epaisseur-contour) solid var(--trait-fort);
-  border-radius: var(--rayon-pastille);
-}
-
-.frise-etape[data-detour] .frise-repere {
-  border-radius: var(--rayon-marque);
-}
-
-.frise-etape[data-etat="franchie"] {
-  color: var(--encre);
-}
-
-.frise-etape[data-etat="franchie"] .frise-repere {
-  background-color: var(--encre);
-  border-color: var(--encre);
-}
-
-.frise-etape[data-etat="courante"] {
-  font-weight: var(--graisse-forte);
-  color: var(--encre);
-}
-
-.frise-etape[data-etat="courante"] .frise-repere {
-  border: var(--epaisseur-filet) solid var(--encre);
-  box-shadow: 0 0 0 var(--epaisseur-repere) var(--surface-survol);
-}
-
-.frise-etape[data-etat="non-atteinte"] .frise-repere {
-  border-style: dashed;
-  border-color: var(--brume);
-}
-
-.frise-passages:empty {
-  display: none;
-}
-
-.frise-passages {
-  font-size: var(--taille-micro);
-  color: var(--ardoise);
-}
-
-/* Étroit : étapes en colonne, liaison verticale. */
-@media (max-width: 767.98px) {
-  .frise {
-    grid-auto-flow: row;
-    gap: var(--espace-2);
-  }
-
-  .frise-etape {
-    display: flex;
-    align-items: center;
-    gap: var(--espace-2);
-    padding-inline: 0;
-    text-align: left;
-  }
-
-  .frise-etape + .frise-etape::before {
-    top: calc(-1 * var(--espace-2) - 50% + var(--espace-3) / 2 + 2px);
-    right: auto;
-    bottom: calc(50% + var(--espace-3) / 2 + 2px);
-    left: calc(var(--espace-3) / 2 + 1px);
-    width: 2px;
-    height: auto;
-  }
 }
 
 .fiche-reference {
@@ -481,31 +372,8 @@
   border-radius: var(--rayon-panneau);
 }
 
-/* Historique : rail vertical, un repère par ligne. */
-.historique-element {
-  position: relative;
-  display: grid;
-  gap: var(--espace-1);
-  padding: 0 0 var(--espace-4) var(--espace-5);
-  border-left: var(--epaisseur-contour) solid var(--trait);
-  margin-left: var(--espace-1);
-}
-
-.historique-element:last-child {
-  padding-bottom: 0;
-}
-
-.historique-element::before {
-  content: "";
-  position: absolute;
-  top: var(--espace-1);
-  left: calc(-1 * var(--espace-1) - 3px);
-  width: var(--espace-3);
-  height: var(--espace-3);
-  background-color: var(--surface);
-  border: var(--epaisseur-contour) solid var(--brume);
-  border-radius: var(--rayon-pastille);
-}
+/* Historique : rail vertical, un repère par ligne (composants/chronologie.css,
+   refonte R7). */
 
 .fil-entete,
 .intervention-entete,

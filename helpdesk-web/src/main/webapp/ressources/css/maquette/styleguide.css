@@ -190,6 +190,7 @@
 }
 
 .sg-graisse-normale { font-weight: var(--graisse-normale); }
+.sg-graisse-moyenne { font-weight: var(--graisse-moyenne); }
 .sg-graisse-forte { font-weight: var(--graisse-forte); }
 .sg-graisse-titre { font-weight: var(--graisse-titre); }
 .sg-italique { font-style: italic; }
@@ -289,6 +290,30 @@
 
 .sg-ombre-panneau {
   box-shadow: var(--ombre-panneau);
+}
+
+.sg-ombre-survol {
+  box-shadow: var(--ombre-survol);
+}
+
+/* Refonte R7 : cadre de démonstration sur la surface (en-tête de page, frise,
+   ligne de temps), et grille des cartes de graphique. */
+.sg-cadre-clair {
+  padding: var(--espace-5);
+  background-color: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-panneau);
+  box-shadow: var(--ombre-panneau);
+}
+
+.sg-graphiques {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--espace-4);
+}
+
+.sg-graphiques > :first-child {
+  grid-column: 1 / -1;
 }
 
 /* Légende de la jauge (refonte R1, correction 6). */

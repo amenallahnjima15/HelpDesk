@@ -12,50 +12,79 @@
 
   <main class="contenu contenu-connexion" id="contenu" tabindex="-1">
     <!--
-      Refonte R2 : vitrine du produit. Sur grand écran (1 024 px et plus), panneau
-      de marque à côté du formulaire ; plus étroit, le formulaire seul. Le panneau
-      n'a ni lien ni champ ; l'illustration est décorative (aria-hidden), tirée du
-      motif de la jauge d'échéance. Formulaire, textes et messages inchangés.
+      Refonte R2 : vitrine du produit. Refonte R7 (maquette de référence) : sur
+      grand écran (1 024 px et plus), panneau marine plein cadre à gauche
+      (illustration, accroche, trois points forts), formulaire à droite ; le nom
+      du produit est celui de l'en-tête commun, posé sur le panneau. Plus étroit,
+      le formulaire seul. Le panneau n'a ni lien ni champ ; l'illustration (écran,
+      liste de tickets et bouclier, dessinée pour le projet) est décorative
+      (aria-hidden). Les points forts disent ce que l'application fait : suivi
+      des échéances, respect des engagements, historique de chaque ticket.
+      Formulaire, libellés et messages inchangés ; « Se souvenir de moi », « Mot
+      de passe oublié ? » et la connexion par un service tiers sont exclus
+      (absents du cahier ; aucun courriel, H-04).
     -->
     <div class="connexion-vitrine">
       <div class="connexion-marque">
-        <p class="connexion-marque-nom">HelpDesk SLA</p>
-        <svg class="connexion-illustration" viewBox="0 0 360 236" aria-hidden="true" focusable="false">
-          <defs>
-            <pattern id="connexion-hachures" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-              <line class="illustration-hachure" x1="0" y1="0" x2="0" y2="6" stroke-width="2.5"></line>
-            </pattern>
-          </defs>
-          <!-- Quatre jauges : dans les délais, à risque, suspendue, dépassée. Échéance à x = 240, seuil d'alerte à 80 %. -->
+        <svg class="connexion-illustration" viewBox="0 0 420 270" aria-hidden="true" focusable="false">
+          <!-- Socle : deux anneaux elliptiques. -->
+          <ellipse class="illustration-anneau" cx="200" cy="226" rx="176" ry="30"></ellipse>
+          <ellipse class="illustration-anneau-fin" cx="200" cy="226" rx="140" ry="21"></ellipse>
+          <!-- Fiche flottante, derrière l'écran. -->
+          <rect class="illustration-carte" x="58" y="40" width="118" height="78" rx="10"></rect>
+          <rect class="illustration-ligne-claire" x="72" y="58" width="56" height="7" rx="3.5"></rect>
+          <rect class="illustration-ligne" x="72" y="74" width="86" height="6" rx="3"></rect>
+          <rect class="illustration-ligne" x="72" y="88" width="70" height="6" rx="3"></rect>
+          <!-- Écran portable : liste de tickets, chacun avec sa pastille. -->
+          <rect class="illustration-ecran" x="108" y="66" width="200" height="132" rx="12"></rect>
+          <rect class="illustration-barre" x="108" y="66" width="200" height="22" rx="12"></rect>
+          <rect class="illustration-barre" x="108" y="78" width="200" height="10"></rect>
+          <circle class="illustration-point" cx="122" cy="77" r="3.5"></circle>
+          <circle class="illustration-point" cx="134" cy="77" r="3.5"></circle>
           <g>
-            <rect class="illustration-piste" x="0" y="8" width="240" height="12" rx="6"></rect>
-            <rect class="illustration-remplissage" x="0" y="8" width="86" height="12" rx="6"></rect>
-            <rect class="illustration-seuil" x="191" y="2" width="3" height="24" rx="1.5"></rect>
-            <rect class="illustration-texte" x="260" y="9" width="72" height="10" rx="5"></rect>
+            <circle class="illustration-pastille" cx="128" cy="106" r="5"></circle>
+            <rect class="illustration-ligne-claire" x="142" y="102" width="92" height="7" rx="3.5"></rect>
+            <rect class="illustration-ligne" x="246" y="102" width="40" height="7" rx="3.5"></rect>
           </g>
           <g>
-            <rect class="illustration-piste" x="0" y="68" width="240" height="12" rx="6"></rect>
-            <rect class="illustration-remplissage-fort" x="0" y="68" width="206" height="12" rx="6"></rect>
-            <rect class="illustration-seuil" x="191" y="62" width="3" height="24" rx="1.5"></rect>
-            <rect class="illustration-texte" x="260" y="69" width="56" height="10" rx="5"></rect>
+            <circle class="illustration-pastille" cx="128" cy="130" r="5"></circle>
+            <rect class="illustration-ligne-claire" x="142" y="126" width="76" height="7" rx="3.5"></rect>
+            <rect class="illustration-ligne" x="246" y="126" width="40" height="7" rx="3.5"></rect>
           </g>
           <g>
-            <rect class="illustration-piste" x="0" y="128" width="240" height="12" rx="6"></rect>
-            <rect class="illustration-remplissage" x="0" y="128" width="118" height="12" rx="6"></rect>
-            <rect x="112" y="128" width="40" height="12" fill="url(#connexion-hachures)"></rect>
-            <rect class="illustration-seuil" x="191" y="122" width="3" height="24" rx="1.5"></rect>
-            <rect class="illustration-texte" x="260" y="129" width="84" height="10" rx="5"></rect>
+            <circle class="illustration-pastille" cx="128" cy="154" r="5"></circle>
+            <rect class="illustration-ligne-claire" x="142" y="150" width="84" height="7" rx="3.5"></rect>
+            <rect class="illustration-ligne" x="246" y="150" width="40" height="7" rx="3.5"></rect>
           </g>
-          <g>
-            <rect class="illustration-piste" x="0" y="188" width="240" height="12" rx="6"></rect>
-            <rect class="illustration-zone" x="244" y="188" width="72" height="12" rx="6"></rect>
-            <rect class="illustration-remplissage-fort" x="0" y="188" width="240" height="12" rx="6"></rect>
-            <rect class="illustration-remplissage-fort" x="244" y="188" width="38" height="12" rx="6"></rect>
-            <rect class="illustration-seuil" x="191" y="182" width="3" height="24" rx="1.5"></rect>
-            <rect class="illustration-texte" x="0" y="222" width="96" height="10" rx="5"></rect>
-          </g>
+          <rect class="illustration-ligne" x="142" y="174" width="60" height="7" rx="3.5"></rect>
+          <path class="illustration-socle" d="M88 198h240l-16 18H104z"></path>
+          <!-- Bouclier et coche : les engagements tenus. -->
+          <path class="illustration-bouclier-ombre" d="M318 72l52 18v40c0 34-22 58-52 68-30-10-52-34-52-68V90z"></path>
+          <path class="illustration-bouclier" d="M314 66l52 18v40c0 34-22 58-52 68-30-10-52-34-52-68V84z"></path>
+          <path class="illustration-coche" d="M290 128l16 16 32-34"></path>
+          <!-- Petits repères autour. -->
+          <circle class="illustration-point" cx="50" cy="168" r="4"></circle>
+          <circle class="illustration-point" cx="384" cy="56" r="3"></circle>
+          <rect class="illustration-point" x="372" y="168" width="8" height="8" rx="2"></rect>
         </svg>
-        <p class="connexion-marque-phrase">Chaque ticket suit ses échéances de prise en charge et de résolution : le temps restant se lit d’un coup d’œil.</p>
+        <div class="connexion-accroche">
+          <p class="connexion-accroche-titre">Vos incidents informatiques, suivis jusqu’à leur résolution</p>
+          <p class="connexion-marque-phrase">Chaque ticket suit ses échéances de prise en charge et de résolution : le temps restant se lit d’un coup d’œil.</p>
+        </div>
+        <ul class="connexion-points">
+          <li>
+            <span class="connexion-point-icone"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#horloge"></use></svg></span>
+            Suivi des échéances SLA
+          </li>
+          <li>
+            <span class="connexion-point-icone"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#bouclier"></use></svg></span>
+            Respect des engagements
+          </li>
+          <li>
+            <span class="connexion-point-icone"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#calendrier"></use></svg></span>
+            Historique complet de chaque ticket
+          </li>
+        </ul>
       </div>
 
       <div class="connexion-colonne">
@@ -68,19 +97,32 @@
 
           <!-- PG-01 : envoi en POST ; ConnexionServlet authentifie puis redirige. -->
           <form class="connexion-formulaire" method="post" action="/connexion" novalidate data-formulaire-connexion>
+            <!-- Refonte R7 : champs à icône intégrée (décorative) ; le libellé reste au-dessus. -->
             <div class="champ">
               <label for="connexion-email">Adresse électronique <span class="champ-obligatoire">obligatoire</span></label>
-              <input class="champ-controle" type="email" id="connexion-email" name="email" required autocomplete="username" spellcheck="false" aria-describedby="connexion-email-erreur">
+              <div class="champ-saisie">
+                <svg class="icone champ-saisie-icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#enveloppe"></use></svg>
+                <input class="champ-controle" type="email" id="connexion-email" name="email" required autocomplete="username" spellcheck="false" aria-describedby="connexion-email-erreur">
+              </div>
               <p class="champ-erreur" id="connexion-email-erreur" data-erreur-champ="email" hidden></p>
             </div>
 
+            <!-- « Afficher le mot de passe » : bascule (aria-pressed), libellé fixe ;
+                 elle ne change que le type du champ (composants/champ.js). -->
             <div class="champ">
               <label for="connexion-mot-de-passe">Mot de passe <span class="champ-obligatoire">obligatoire</span></label>
-              <input class="champ-controle" type="password" id="connexion-mot-de-passe" name="motDePasse" required autocomplete="current-password" aria-describedby="connexion-mot-de-passe-erreur">
+              <div class="champ-saisie">
+                <svg class="icone champ-saisie-icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#cadenas"></use></svg>
+                <input class="champ-controle" type="password" id="connexion-mot-de-passe" name="motDePasse" required autocomplete="current-password" aria-describedby="connexion-mot-de-passe-erreur">
+                <button type="button" class="champ-saisie-bouton" aria-pressed="false" aria-controls="connexion-mot-de-passe" aria-label="Afficher le mot de passe" title="Afficher le mot de passe" data-affiche-mot-de-passe>
+                  <svg class="icone icone-afficher" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#oeil"></use></svg>
+                  <svg class="icone icone-masquer" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#oeil-barre"></use></svg>
+                </button>
+              </div>
               <p class="champ-erreur" id="connexion-mot-de-passe-erreur" data-erreur-champ="motDePasse" hidden></p>
             </div>
 
-            <button type="submit" class="bouton-principal connexion-bouton">Se connecter</button>
+            <button type="submit" class="bouton-principal connexion-bouton">Se connecter<svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#fleche-droite"></use></svg></button>
           </form>
         </section>
       </div>

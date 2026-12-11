@@ -1,7 +1,9 @@
-// pastille.js — pastilles d'état SLA, de statut, priorité, type et escalade.
-// Règle de design : seule la pastille d'état SLA est teintée ; statut,
-// priorité et type restent à l'encre. Chaque pastille porte une icône et un
-// libellé : lisible en niveaux de gris (ENF-ACC-02).
+// pastille.js — pastilles d'état SLA, de temps SLA, de statut, priorité,
+// type et escalade.
+// Règle de design (refonte R7, DF-55) : chaque couleur accompagne un texte ;
+// priorités et statuts ont un point (ou le glyphe du statut) de couleur, le
+// temps SLA la couleur de son état. Chaque pastille porte une icône ou un
+// point et un libellé : lisible en niveaux de gris (ENF-ACC-02).
 // Codes et libellés viennent de domaine/enumerations.js (DF-13) : ce module
 // n'ajoute que la présentation (icône, nombre de barres, classe CSS).
 // Aucun accès au DOM à l'import.
@@ -68,22 +70,47 @@ export function creerPastilleStatut(statut) {
   return pastille(`pastille pastille-statut pastille-statut-${modificateur(statut)}`, ICONES_STATUT[statut], texte);
 }
 
+/**
+ * Pastille de priorité (refonte R7) : point de couleur et libellé. Le niveau
+ * (4 Critique à 1 Basse) choisit la couleur dans pastille.css ; le libellé
+ * reste écrit : la couleur ne porte jamais seule l'information.
+ */
 export function creerPriorite(priorite) {
   const texteLibelle = libelle(Priorite, priorite);
   const span = document.createElement('span');
-  span.className = 'priorite';
+  span.className = `priorite priorite-${modificateur(priorite)}`;
   span.dataset.niveau = String(niveauPriorite(priorite));
-  const barres = document.createElement('span');
-  barres.className = 'priorite-barres';
-  barres.setAttribute('aria-hidden', 'true');
-  for (let i = 0; i < 4; i += 1) {
-    const barre = document.createElement('span');
-    barre.className = 'priorite-barre';
-    barres.append(barre);
-  }
+  const point = document.createElement('span');
+  point.className = 'priorite-point';
+  point.setAttribute('aria-hidden', 'true');
   const texte = document.createElement('span');
   texte.textContent = texteLibelle;
-  span.append(barres, texte);
+  span.append(point, texte);
+  return span;
+}
+
+/**
+ * Temps SLA (refonte R7, référence « Liste des tickets ») : horloge, durée
+ * déjà mise en forme par le service (temps restant ou retard) et état écrit,
+ * dans la couleur de l'état. Aucune valeur n'est calculée ici.
+ * @param {string} etat code de EtatSla
+ * @param {string} duree texte de la durée (par exemple « 1 h 23 min »), ou vide
+ */
+export function creerTempsSla(etat, duree) {
+  const code = Object.hasOwn(EtatSla, etat) ? etat : 'SANS_OBJET';
+  const span = document.createElement('span');
+  span.className = `temps-sla temps-sla-${modificateur(code)}`;
+  span.append(creerIcone('horloge'));
+  if (duree) {
+    const texteDuree = document.createElement('span');
+    texteDuree.className = 'temps-sla-duree';
+    texteDuree.textContent = duree;
+    span.append(texteDuree);
+  }
+  const texteEtat = document.createElement('span');
+  texteEtat.className = 'temps-sla-etat';
+  texteEtat.textContent = EtatSla[code];
+  span.append(texteEtat);
   return span;
 }
 

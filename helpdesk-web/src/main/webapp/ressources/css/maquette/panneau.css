@@ -13,6 +13,9 @@
    aucun contenu, au repos comme au défilement. Filet en tirets et mention : elle
    se distingue du produit. Hauteur : cible de 44 px, deux marges, le filet. */
 body.avec-panneau-demo {
+  /* Refonte R7 : la réserve est comprise dans la hauteur minimale (100vh) ;
+     une page courte (connexion) tient dans l'écran, pied au-dessus de la bande. */
+  box-sizing: border-box;
   padding-bottom: calc(var(--cible-tactile) + var(--espace-1) * 2 + var(--epaisseur-contour));
 }
 

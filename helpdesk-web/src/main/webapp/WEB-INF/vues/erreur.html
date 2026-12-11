@@ -21,8 +21,12 @@
   <main class="contenu contenu-erreur" id="contenu" tabindex="-1">
     <!--#include file="/WEB-INF/vues/commun/messages.html" -->
 
-    <!-- Refonte R2 : panneau centré (code, titre, phrase, lien de retour), même gabarit pour les trois codes. -->
+    <!-- Refonte R2 : panneau centré (code, titre, phrase, lien de retour), même gabarit pour les trois codes.
+         Refonte R7 : petite illustration décorative (bac vide et loupe, celle des
+         états vides), code en pastille bleue, lien de retour dessiné en bouton principal
+         par gabarit.css (.erreur-liens a). -->
     <div class="erreur-panneau">
+      <span class="etat-vide-visuel erreur-visuel" aria-hidden="true"></span>
       <section class="erreur" data-variante-erreur="403" aria-labelledby="erreur-titre-403">
         <p class="erreur-code chiffres">Erreur 403</p>
         <h1 id="erreur-titre-403">Accès refusé</h1>

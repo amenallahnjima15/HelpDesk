@@ -201,3 +201,48 @@ for (const [nomTheme, jetons] of Object.entries(THEMES)) {
     assert.deepEqual(echecs, []);
   });
 }
+
+/* ---------- Refonte R7 (DF-55) : couleur principale et couleurs de sens ---------- */
+
+// Bleu de l'interaction (liens, onglet choisi, bouton secondaire), texte du
+// bouton principal, entrée active de la barre latérale ; chaque couleur de sens
+// (priorités, statuts, temps) en texte sur les surfaces et sur son fond teinté
+// à 10 % (pastilles), comme les pastilles l'emploient.
+const SENS = ['--rouge', '--orange', '--vert', '--bleu', '--violet', '--gris'];
+const PAIRES_R7 = [
+  ['--principal', '--surface'],
+  ['--principal', '--givre'],
+  ['--principal', '--surface-relevee'],
+  ['--principal', '--surface-survol'],
+  ['--principal', '--principal-fond'],
+  ['--sur-principal', '--principal'],
+  ['--sur-principal', '--principal-survol'],
+  ['--nuit-actif', '--nuit-selection'],
+  ['--encre', '--principal-fond'],
+  ...SENS.flatMap((c) => [[c, '--surface'], [c, '--givre'], [c, '--surface-relevee'], [c, '--surface-survol']]),
+];
+
+for (const [nomTheme, jetons] of Object.entries(THEMES)) {
+  test(`refonte R7, thème ${nomTheme} : bleu principal, entrée active et couleurs de sens atteignent 4,5`, () => {
+    const echecs = [];
+    for (const [texte, fond] of PAIRES_R7) {
+      const rapport = rapportContraste(resoudre(`var(${texte})`, jetons), resoudre(`var(${fond})`, jetons));
+      if (!atteintAA(rapport)) echecs.push(`${texte} sur ${fond} : ${rapport.toFixed(2)}`);
+    }
+    for (const c of SENS) {
+      const fond = resoudre(`color-mix(in srgb, var(${c}) 10%, var(--surface))`, jetons);
+      const rapport = rapportContraste(resoudre(`var(${c})`, jetons), fond);
+      if (!atteintAA(rapport)) echecs.push(`${c} sur son fond à 10 % : ${rapport.toFixed(2)}`);
+    }
+    assert.deepEqual(echecs, []);
+  });
+
+  test(`refonte R7, thème ${nomTheme} : le focus bleu atteint 3 sur le fond bleu et le bouton principal`, () => {
+    const echecs = [];
+    for (const fond of ['--principal-fond', '--surface-relevee', '--surface-survol']) {
+      const rapport = rapportContraste(resoudre('var(--focus)', jetons), resoudre(`var(${fond})`, jetons));
+      if (rapport < 3) echecs.push(`--focus sur ${fond} : ${rapport.toFixed(2)}`);
+    }
+    assert.deepEqual(echecs, []);
+  });
+}

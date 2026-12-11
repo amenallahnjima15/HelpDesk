@@ -45,7 +45,8 @@ test('GET /styleguide : 200, HTML UTF-8, en-tête inclus, aucune directive resta
   assert.match(rep.corps, /Aller au contenu/);
   assert.match(rep.corps, /année universitaire 2026-2027/);
   // Accents et guillemets français servis intacts (UTF-8 de bout en bout).
-  assert.match(rep.corps, /La couleur est réservée au temps : seules les échéances en portent une\./);
+  // Refonte R7 (DF-55) : la phrase de la règle de couleur a changé avec la règle 8.
+  assert.match(rep.corps, /Chaque couleur porte un sens et accompagne toujours un texte : bleu pour l’interaction et l’identité ; vert, orange et rouge pour les états du temps SLA/);
   assert.match(rep.corps, /« chemin réseau introuvable »/);
   assert.doesNotMatch(rep.corps, /#include/);
 });
@@ -62,6 +63,14 @@ test('GET d\'un fichier de police : 200 font/woff2', async () => {
   );
   assert.equal(rep.statut, 200);
   assert.equal(rep.entetes['content-type'], 'font/woff2');
+});
+
+test('GET de la police en service (refonte R7, DF-56) : 200 font/woff2', async () => {
+  for (const style of ['normal', 'italic']) {
+    const rep = await requete(`/ressources/polices/plus-jakarta-sans/plus-jakarta-sans-latin-wght-${style}.woff2`);
+    assert.equal(rep.statut, 200, style);
+    assert.equal(rep.entetes['content-type'], 'font/woff2', style);
+  }
 });
 
 test('GET /ressources/css/base.css : 200 text/css', async () => {
