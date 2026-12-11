@@ -87,10 +87,6 @@
   gap: var(--espace-3);
   padding: var(--espace-6) var(--espace-5);
   text-align: center;
-  background-color: var(--surface);
-  border: 1px solid var(--trait);
-  border-radius: var(--rayon-panneau);
-  box-shadow: var(--ombre-panneau);
 }
 
 .rapports-indisponible-icone {
@@ -142,10 +138,6 @@
    deux), puis les quatre mesures sur une rangée plus discrète. */
 .synthese-panneau {
   overflow: hidden;
-  background-color: var(--surface);
-  border: 1px solid var(--trait);
-  border-radius: var(--rayon-panneau);
-  box-shadow: var(--ombre-panneau);
 }
 
 .synthese-bande {
@@ -230,10 +222,6 @@
   min-width: 0;
   margin: 0;
   padding: var(--espace-3) var(--espace-4) var(--espace-4);
-  background-color: var(--surface);
-  border: 1px solid var(--trait);
-  border-radius: var(--rayon-panneau);
-  box-shadow: var(--ombre-panneau);
 }
 
 .rapports-legende {
@@ -335,6 +323,13 @@
    jamais à la ligne ; le cadre défile plutôt (ENF-RSP-02). */
 .rapports-cadre .rapports-tableau td {
   white-space: nowrap;
+}
+
+/* Refonte R6 : les en-têtes de deux mots (« Charge totale », « En attente »)
+   peuvent passer sur deux lignes avant que le cadre ne défile ; à 1 024 px la
+   charge défilait pour quelques pixels. Les cellules restent sur une ligne. */
+.rapports-cadre .rapports-tableau thead th {
+  white-space: normal;
 }
 
 .rapports-cadre:focus-visible {

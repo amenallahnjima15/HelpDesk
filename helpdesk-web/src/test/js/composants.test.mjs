@@ -128,14 +128,21 @@ test('A1 : l\'ancien code du statut Rouvert a disparu de helpdesk-web (code REOU
   assert.deepEqual(fautifs, []);
 });
 
-test('A3 : bouton de thème à libellé fixe « Thème sombre », état dans aria-pressed', () => {
+// Refonte R6 (décision R5 validée) : la bascule de thème devient un
+// interrupteur WAI-ARIA, role="switch" et état dans aria-checked.
+test('A3 : interrupteur de thème à libellé fixe « Thème sombre », role="switch", état dans aria-checked', () => {
   const page = readFileSync(path.join(RACINE_WEBAPP, 'WEB-INF', 'vues', 'outils', 'styleguide.html'), 'utf8');
   const bouton = page.match(/<button[^>]*data-bascule-theme[^>]*>([\s\S]*?)<\/button>/);
   assert.ok(bouton, 'bouton de thème absent');
-  assert.match(bouton[0], /aria-pressed="false"/);
-  assert.equal(bouton[1].replace(/<svg[\s\S]*?<\/svg>/, '').trim(), 'Thème sombre');
+  assert.match(bouton[0], /role="switch" aria-checked="false"/);
+  assert.doesNotMatch(bouton[0], /aria-pressed/);
+  assert.equal(bouton[1].replace(/<svg[\s\S]*?<\/svg>/, '').replace(/<span class="interrupteur" aria-hidden="true"><\/span>/, '').trim(), 'Thème sombre');
   const controleur = readFileSync(path.join(RACINE_WEBAPP, 'ressources', 'js', 'maquette', 'styleguide.js'), 'utf8');
   assert.ok(!controleur.includes('Thème clair'), 'le contrôleur change encore le libellé');
+  assert.match(controleur, /function majBascule\(bouton\) \{\s*bouton\.setAttribute\('aria-checked'/, 'styleguide.js : état dans aria-checked');
+  const theme = readFileSync(path.join(RACINE_WEBAPP, 'ressources', 'js', 'composants', 'theme.js'), 'utf8');
+  assert.match(theme, /setAttribute\('aria-checked'/, 'theme.js : état dans aria-checked');
+  assert.doesNotMatch(theme, /setAttribute\('aria-pressed'/, "theme.js : plus d'aria-pressed");
 });
 
 test('compteur de caractères : « 120 / 4 000 caractères », dépassement signalé en texte', () => {

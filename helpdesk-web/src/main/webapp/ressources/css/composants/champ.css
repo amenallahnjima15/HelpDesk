@@ -19,8 +19,10 @@
   font-weight: var(--graisse-forte);
 }
 
+/* Séparée du libellé par l'espace du code, sans marge : quand un long
+   libellé la renvoie à la ligne, elle s'aligne à gauche, sans retrait
+   (refonte R6). */
 .champ-obligatoire {
-  margin-left: var(--espace-1);
   color: var(--ardoise);
   font-size: var(--taille-note);
   font-weight: var(--graisse-normale);
@@ -85,7 +87,7 @@ textarea.champ-controle {
 }
 
 .champ-controle[aria-invalid="true"] {
-  border: 2px solid var(--erreur);
+  border: var(--epaisseur-contour) solid var(--erreur);
 }
 
 .champ-controle:disabled {
@@ -159,11 +161,11 @@ textarea.champ-controle {
 
 @media (pointer: coarse) {
   .champ-controle {
-    min-height: 44px;
+    min-height: var(--cible-tactile);
   }
 
   .choix-natif {
-    min-height: 44px;
+    min-height: var(--cible-tactile);
     align-items: center;
   }
 

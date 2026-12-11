@@ -143,9 +143,9 @@ function themeEffectif() {
   return mediaSombre.matches ? 'sombre' : 'clair';
 }
 
-/** Bouton bascule WAI-ARIA : libellé fixe « Thème sombre », état dans aria-pressed. */
+/** Interrupteur WAI-ARIA (role="switch") : libellé fixe « Thème sombre », état dans aria-checked. */
 function majBascule(bouton) {
-  bouton.setAttribute('aria-pressed', String(themeEffectif() === 'sombre'));
+  bouton.setAttribute('aria-checked', String(themeEffectif() === 'sombre'));
 }
 
 function majTout(bouton) {

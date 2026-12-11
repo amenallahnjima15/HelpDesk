@@ -7,6 +7,7 @@
  *   d'écran), le nombre de nouveautés reste écrit ;
  * - 1 280 px et plus : libellés complets.
  * Refonte R5 : « Thème sombre » en interrupteur (.interrupteur).
+ * Refonte R6 : role="switch", état dans aria-checked.
  */
 
 .entete-outils {
@@ -28,20 +29,10 @@
   flex: none;
 }
 
-/* Bouton du thème (refonte R5) : icône de lune fixe, libellé fixe et
-   interrupteur. Pressé (thème sombre actif) : curseur à droite sur une piste
-   pleine ; la position du curseur porte l'état, la couleur seulement l'appuie.
-   Plus de cadre enfoncé ni de changement de graisse dans la rangée. */
-.entete-outil-theme[aria-pressed="true"] {
-  background-color: transparent;
-  border-color: transparent;
-  box-shadow: none;
-}
-
-.entete-outil-theme[aria-pressed="true"]:hover {
-  background-color: var(--surface-survol);
-}
-
+/* Interrupteur du thème (refonte R5, role="switch" en R6) : icône de lune
+   fixe, libellé fixe. Coché (thème sombre actif) : curseur à droite sur une
+   piste pleine ; la position du curseur porte l'état, la couleur seulement
+   l'appuie. Le bouton garde sa forme : aucun cadre enfoncé. */
 .interrupteur {
   position: relative;
   flex: none;
@@ -67,12 +58,12 @@
   content: "";
 }
 
-[aria-pressed="true"] > .interrupteur {
+[aria-checked="true"] > .interrupteur {
   background-color: var(--encre);
   border-color: var(--encre);
 }
 
-[aria-pressed="true"] > .interrupteur::after {
+[aria-checked="true"] > .interrupteur::after {
   left: calc(100% - var(--espace-3) - 4px);
   background-color: var(--surface);
 }
@@ -96,12 +87,12 @@
     background-color: ButtonText;
   }
 
-  [aria-pressed="true"] > .interrupteur {
+  [aria-checked="true"] > .interrupteur {
     background-color: Highlight;
     border-color: Highlight;
   }
 
-  [aria-pressed="true"] > .interrupteur::after {
+  [aria-checked="true"] > .interrupteur::after {
     background-color: HighlightText;
   }
 }

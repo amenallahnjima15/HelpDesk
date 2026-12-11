@@ -80,10 +80,6 @@
 .liste-panneau {
   display: grid;
   min-width: 0;
-  background-color: var(--surface);
-  border: 1px solid var(--trait);
-  border-radius: var(--rayon-panneau);
-  box-shadow: var(--ombre-panneau);
 }
 
 /* ---------- Barre de filtres ---------- */
@@ -299,6 +295,12 @@
   box-shadow: none;
 }
 
+/* Le cadre mesure la place réelle du tableau (barre latérale entière ou
+   réduite) : la disposition compacte en dépend (refonte R6). */
+.liste-cadre {
+  container: cadre-liste / inline-size;
+}
+
 /* Pagination en pied de panneau. */
 .liste-pagination {
   padding: var(--espace-3) var(--espace-4);
@@ -483,25 +485,36 @@
    1 440 px. Aucune information retirée. */
 @media (min-width: 768px) and (max-width: 1023.98px) {
   .liste-tableau .liste-categorie,
-  .liste-tableau th:has(> .liste-entete-type),
-  .liste-tableau .liste-personne,
-  .liste-tableau th[data-entete-personne],
-  .liste-tableau .liste-statut,
-  .liste-tableau th.liste-colonne-statut {
+  .liste-tableau th:has(> .liste-entete-type) {
     display: none;
-  }
-
-  .liste-ligne-secondaire:is(.liste-personne-secondaire, .liste-statut-secondaire) {
-    display: block;
-    margin-top: var(--espace-1);
   }
 
   .liste-tableau .liste-ticket {
     width: calc(var(--espace-7) * 3.5);
   }
+}
 
-  .liste-echeance .jauge-texte {
-    white-space: nowrap;
+/* Refonte R6 : statut sous la priorité et personne sous le ticket tant que le
+   tableau a moins de 66 rem (avant : de 768 à 1 023 px d'écran seulement ; à
+   1 024 et 1 280 px avec la barre entière, l'échéance passait sur quatre à
+   six lignes). Tableau seulement : sous 768 px, les cartes gardent tout. */
+@media (min-width: 768px) {
+  @container cadre-liste (max-width: 66rem) {
+    .liste-tableau .liste-personne,
+    .liste-tableau th[data-entete-personne],
+    .liste-tableau .liste-statut,
+    .liste-tableau th.liste-colonne-statut {
+      display: none;
+    }
+
+    .liste-ligne-secondaire:is(.liste-personne-secondaire, .liste-statut-secondaire) {
+      display: block;
+      margin-top: var(--espace-1);
+    }
+
+    .liste-echeance .jauge-texte {
+      white-space: nowrap;
+    }
   }
 }
 
@@ -544,10 +557,15 @@
     min-width: calc(var(--espace-7) * 6.5);
   }
 
-  .liste-personne {
+  .liste-personne,
+  .liste-categorie {
     white-space: nowrap;
   }
+}
 
+/* Catégorie (visible à partir de 1 024 px) : largeur de « Réseau et Wi-Fi »,
+   jamais coupé au trait d'union (refonte R6 ; avant, à 1 440 px seulement). */
+@media (min-width: 1024px) {
   .liste-categorie {
     min-width: calc(var(--espace-7) * 2.5);
   }

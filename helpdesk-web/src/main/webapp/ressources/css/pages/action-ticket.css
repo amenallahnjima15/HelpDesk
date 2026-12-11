@@ -56,10 +56,6 @@
   display: grid;
   gap: var(--espace-2);
   padding: var(--espace-4) var(--espace-5);
-  background-color: var(--surface);
-  border: 1px solid var(--trait);
-  border-radius: var(--rayon-panneau);
-  box-shadow: var(--ombre-panneau);
   min-width: 0;
 }
 
@@ -112,9 +108,6 @@
   display: grid;
   gap: var(--espace-2);
   padding: var(--espace-4);
-  background-color: var(--surface);
-  border: 1px solid var(--trait);
-  border-left: var(--espace-1) solid var(--encre);
   border-radius: var(--rayon-panneau);
 }
 
@@ -134,10 +127,6 @@
   gap: var(--espace-5);
   min-width: 0;
   padding: var(--espace-5);
-  background-color: var(--surface);
-  border: 1px solid var(--trait);
-  border-radius: var(--rayon-panneau);
-  box-shadow: var(--ombre-panneau);
 }
 
 .formulaire-action[hidden] {
@@ -193,7 +182,7 @@
 
 /* Erreur : bordure épaisse et texte près du champ, jamais la couleur seule. */
 .formulaire-action .bloc-en-erreur .champ-controle {
-  border-width: 2px;
+  border-width: var(--epaisseur-contour);
   border-color: var(--erreur);
 }
 
@@ -256,7 +245,7 @@
 
 .technicien:has(input:checked) {
   padding: calc(var(--espace-2) - 1px) calc(var(--espace-4) - 1px);
-  border: 2px solid var(--encre);
+  border: var(--epaisseur-contour) solid var(--encre);
 }
 
 .technicien:has(input:focus-visible) {
@@ -281,7 +270,7 @@
 
 .bloc-en-erreur .technicien {
   padding: calc(var(--espace-2) - 1px) calc(var(--espace-4) - 1px);
-  border: 2px solid var(--erreur);
+  border: var(--epaisseur-contour) solid var(--erreur);
 }
 
 /* Étroit : l'équipe passe sous le nom, la charge reste à droite. */

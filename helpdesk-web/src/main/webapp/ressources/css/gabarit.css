@@ -228,9 +228,9 @@ body {
   top: var(--espace-2);
   bottom: var(--espace-2);
   left: 0;
-  width: 3px;
+  width: var(--epaisseur-repere);
   background-color: currentColor;
-  border-radius: 0 3px 3px 0;
+  border-radius: 0 var(--epaisseur-repere) var(--epaisseur-repere) 0;
 }
 
 /* ---------- Large, avec une session : barre latérale et rangée d'outils (768 px et plus) ---------- */
@@ -562,10 +562,6 @@ body {
   gap: var(--espace-4);
   width: 100%;
   padding: var(--espace-5);
-  background-color: var(--surface);
-  border: 1px solid var(--trait);
-  border-radius: var(--rayon-panneau);
-  box-shadow: var(--ombre-panneau);
 }
 
 .connexion-intro {
@@ -712,10 +708,6 @@ body:not([data-code-http]) [data-variante-erreur="404"] {
   max-width: calc(var(--espace-7) * 12);
   margin: var(--espace-6) auto 0;
   padding: var(--espace-6);
-  background-color: var(--surface);
-  border: 1px solid var(--trait);
-  border-radius: var(--rayon-panneau);
-  box-shadow: var(--ombre-panneau);
 }
 
 .erreur-code {
@@ -739,10 +731,6 @@ body:not([data-code-http]) [data-variante-erreur="404"] {
   gap: var(--espace-3);
   max-width: calc(var(--espace-7) * 12);
   padding: var(--espace-5);
-  background-color: var(--surface);
-  border: 1px solid var(--trait);
-  border-radius: var(--rayon-panneau);
-  box-shadow: var(--ombre-panneau);
 }
 
 [data-masquee]:not([hidden]) p {
@@ -773,6 +761,12 @@ body:not([data-code-http]) [data-variante-erreur="404"] {
 .pied-nom {
   font-weight: var(--graisse-forte);
   color: var(--encre);
+}
+
+/* « année universitaire 2026-2027 » d'un tenant : jamais coupé au trait
+   d'union de l'année (refonte R6). */
+.pied-annee {
+  white-space: nowrap;
 }
 
 @media (min-width: 768px) {

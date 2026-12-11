@@ -1,9 +1,9 @@
 // theme.js — thème clair ou sombre (décision DF-37, B4).
-// <button type="button" class="bouton-discret" aria-pressed="false" data-bascule-theme>
-//   <svg class="icone bouton-bascule-coche">…</svg> Thème sombre
+// <button type="button" class="…" role="switch" aria-checked="false" data-bascule-theme>
+//   <svg class="icone">…</svg> Thème sombre <span class="interrupteur"></span>
 // </button>
-// Bouton bascule de l'étape 3 : libellé fixe « Thème sombre », état dans
-// aria-pressed. Avant tout choix, la page suit la préférence du système
+// Interrupteur (refonte R6, role="switch") : libellé fixe « Thème sombre »,
+// état dans aria-checked (vrai = thème sombre affiché). Avant tout choix, la page suit la préférence du système
 // (prefers-color-scheme, jetons.css) ; le choix fait est mémorisé par
 // noyau/preferences.js et posé en html[data-theme], que jetons.css lit.
 // Un choix fait dans un autre onglet s'applique aussitôt (événement storage).
@@ -35,7 +35,7 @@ export function appliquerTheme(racine, choix) {
  */
 export function initialiserBasculeTheme(bouton, { preferences, racine = document.documentElement, media = window.matchMedia(MEDIA_SOMBRE) }) {
   const actuel = () => themeEffectif(preferences.lireTheme(), media.matches);
-  const majBouton = () => bouton?.setAttribute('aria-pressed', String(actuel() === 'sombre'));
+  const majBouton = () => bouton?.setAttribute('aria-checked', String(actuel() === 'sombre'));
 
   appliquerTheme(racine, preferences.lireTheme());
   majBouton();

@@ -53,9 +53,10 @@
           <span class="entete-outil-texte">Activité, </span><span class="entete-outil-nombre chiffres" data-nombre-activite>0</span><span class="entete-outil-texte" data-mot-nouveautes> nouvelle</span>
         </button>
         <!-- Refonte R5 : interrupteur dessiné (curseur à gauche, puis à droite
-             et piste pleine quand le thème sombre est actif) ; l'état reste
-             dans aria-pressed, le libellé est fixe. -->
-        <button type="button" class="bouton-discret entete-outil entete-outil-theme" aria-pressed="false" data-bascule-theme title="Thème sombre">
+             et piste pleine quand le thème sombre est actif) ; libellé fixe.
+             Refonte R6 : interrupteur WAI-ARIA (role="switch"), état dans
+             aria-checked ; Entrée et Espace l'actionnent comme tout bouton. -->
+        <button type="button" class="bouton-discret entete-outil entete-outil-theme" role="switch" aria-checked="false" data-bascule-theme title="Thème sombre">
           <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#lune"></use></svg>
           <span class="entete-outil-texte">Thème sombre</span>
           <span class="interrupteur" aria-hidden="true"></span>

@@ -13,11 +13,11 @@
    aucun contenu, au repos comme au défilement. Filet en tirets et mention : elle
    se distingue du produit. Hauteur : cible de 44 px, deux marges, le filet. */
 body.avec-panneau-demo {
-  padding-bottom: calc(2.75rem + var(--espace-1) * 2 + 2px);
+  padding-bottom: calc(var(--cible-tactile) + var(--espace-1) * 2 + var(--epaisseur-contour));
 }
 
 html:has(body.avec-panneau-demo) {
-  scroll-padding-bottom: calc(2.75rem + var(--espace-1) * 2 + 2px + var(--espace-3));
+  scroll-padding-bottom: calc(var(--cible-tactile) + var(--espace-1) * 2 + var(--epaisseur-contour) + var(--espace-3));
 }
 
 .panneau-demo {
@@ -32,7 +32,7 @@ html:has(body.avec-panneau-demo) {
   gap: var(--espace-3);
   padding: var(--espace-1) var(--espace-3);
   background-color: var(--surface);
-  border-top: 2px dashed var(--ardoise);
+  border-top: var(--epaisseur-contour) dashed var(--ardoise);
 }
 
 @media (min-width: 768px) {
@@ -61,14 +61,14 @@ html:has(body.avec-panneau-demo) {
   display: inline-flex;
   align-items: center;
   gap: var(--espace-2);
-  min-height: 2.75rem;
+  min-height: var(--cible-tactile);
   padding: 0 var(--espace-4);
   font-family: inherit;
   font-size: var(--taille-note);
   font-weight: var(--graisse-forte);
   color: var(--encre);
   background-color: var(--surface);
-  border: 2px dashed var(--ardoise);
+  border: var(--epaisseur-contour) dashed var(--ardoise);
   border-radius: var(--rayon-pastille);
   cursor: pointer;
 }
@@ -91,7 +91,7 @@ html:has(body.avec-panneau-demo) {
   overflow-y: auto;
   color: var(--encre);
   background-color: var(--surface);
-  border: 2px dashed var(--ardoise);
+  border: var(--epaisseur-contour) dashed var(--ardoise);
   border-radius: var(--rayon-panneau);
   box-shadow: var(--ombre-flottant);
 }
@@ -167,7 +167,7 @@ html:has(body.avec-panneau-demo) {
   color: var(--encre);
   background-color: var(--surface);
   border: 1px solid var(--trait);
-  border-left: 4px solid transparent;
+  border-left: var(--epaisseur-filet) solid transparent;
   border-radius: var(--rayon-controle);
   cursor: pointer;
 }

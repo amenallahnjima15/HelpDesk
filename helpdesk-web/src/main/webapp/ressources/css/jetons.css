@@ -97,6 +97,15 @@
   --rayon-flottant: 12px;
   --rayon-pastille: 999px;
 
+  /* Épaisseurs des traits porteurs d'état (refonte R6) : repère d'élément actif
+     ou nouveau (entrée du menu, onglet, option de la palette, nouveauté du fil),
+     filet d'un message ou d'une notification, cercle de l'étape courante ;
+     contour appuyé d'un contrôle (case, choix, champ en erreur, carte
+     sélectionnée, repère de frise, cadre du panneau de démonstration). */
+  --epaisseur-contour: 2px;
+  --epaisseur-repere: 3px;
+  --epaisseur-filet: 4px;
+
   /* Plans (z-index), du plus bas au plus haut. */
   --plan-collant: 10;
   --plan-menu: 20;

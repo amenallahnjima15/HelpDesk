@@ -31,10 +31,6 @@
   gap: var(--espace-4);
   min-width: 0;
   padding: var(--espace-5);
-  background-color: var(--surface);
-  border: 1px solid var(--trait);
-  border-radius: var(--rayon-panneau);
-  box-shadow: var(--ombre-panneau);
 }
 
 .profil-titre {
@@ -96,6 +92,13 @@
   margin: 0;
   font-weight: var(--graisse-forte);
   overflow-wrap: anywhere;
+}
+
+/* Adresse électronique (refonte R6) : coupée seulement aux <wbr> posés après
+   « @ » et chaque point (texteAdresse) ; au milieu d'un mot en dernier
+   recours, si un segment seul ne tient pas dans la colonne. */
+.profil-champs .profil-adresse {
+  overflow-wrap: break-word;
 }
 
 .profil-formulaire {

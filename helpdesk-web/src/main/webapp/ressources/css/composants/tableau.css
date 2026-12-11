@@ -166,7 +166,7 @@
 
 @media (pointer: coarse) {
   .tableau-tri {
-    min-height: 44px;
+    min-height: var(--cible-tactile);
   }
 }
 

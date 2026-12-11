@@ -65,7 +65,10 @@
           <ul class="resume-erreurs-liste" data-resume-liste></ul>
         </div>
         <form class="admin-formulaire admin-formulaire-panneau" method="post" action="/app/admin/politiques-sla" novalidate data-formulaire>
-          <p class="admin-contraintes">Prise en charge strictement positive ; résolution supérieure à la prise en charge ; seuil d'alerte de 50 à 95&nbsp;% ; les délais ne décroissent pas de Critique à Basse.</p>
+          <!-- Refonte R6 : « Modifiée le », colonne secondaire masquée selon la
+               largeur dans la liste, reste lisible ici. -->
+          <p class="admin-contraintes">Modifiée le <span class="chiffres" data-champ="modification"></span>.</p>
+          <p class="admin-contraintes">Prise en charge strictement positive&nbsp;; résolution supérieure à la prise en charge&nbsp;; seuil d'alerte de 50 à 95&nbsp;%&nbsp;; les délais ne décroissent pas de Critique à Basse.</p>
           <div class="champ" data-bloc="delaiPriseEnChargeMin" data-libelle-erreur="Délai de prise en charge">
             <label for="politique-pec">Délai de prise en charge, en minutes <span class="champ-obligatoire">obligatoire</span></label>
             <p class="champ-aide" id="politique-pec-aide">Actuellement <span data-champ="pecActuel"></span>.</p>

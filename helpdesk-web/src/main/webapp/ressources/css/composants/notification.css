@@ -24,7 +24,7 @@
   color: var(--encre);
   background-color: var(--surface);
   border: 1px solid var(--trait);
-  border-left: 4px solid var(--encre);
+  border-left: var(--epaisseur-filet) solid var(--encre);
   border-radius: var(--rayon-flottant);
   box-shadow: var(--ombre-flottant);
 }
@@ -66,7 +66,7 @@
   color: var(--encre);
   background-color: var(--surface);
   border: 1px solid var(--trait);
-  border-left: 4px solid var(--encre);
+  border-left: var(--epaisseur-filet) solid var(--encre);
   border-radius: var(--rayon-panneau);
 }
 

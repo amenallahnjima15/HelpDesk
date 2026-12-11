@@ -26,6 +26,7 @@ import { creerIcone } from '../composants/icone.js';
 import { initialiserMenu } from '../composants/menu.js';
 import { definirEnCours, estInactif } from '../composants/bouton.js';
 import { MESSAGE_INDISPONIBLE } from './tickets-liste.js';
+import { segmentsAdresseElectronique } from '../noyau/format.js';
 
 export { MESSAGE_INDISPONIBLE };
 
@@ -49,6 +50,23 @@ export function cloner(cle) {
 /** Écrit une valeur par textContent dans [data-champ="nom"] (ENF-SEC-05). */
 export function texte(racine, nom, valeur) {
   for (const element of $$(`[data-champ="${nom}"]`, racine)) element.textContent = valeur ?? '';
+}
+
+/**
+ * Comme texte(), pour une adresse électronique : segments écrits en nœuds de
+ * texte séparés par <wbr>, pour que la coupure ne tombe qu'après « @ » ou un
+ * point (refonte R6). Le texte lu (textContent) reste l'adresse entière.
+ * Dans la JSP : un <c:out> par segment, séparés par <wbr>.
+ */
+export function texteAdresse(racine, nom, adresse) {
+  for (const element of $$(`[data-champ="${nom}"]`, racine)) {
+    const noeuds = [];
+    for (const segment of segmentsAdresseElectronique(adresse)) {
+      if (noeuds.length > 0) noeuds.push(document.createElement('wbr'));
+      noeuds.push(document.createTextNode(segment));
+    }
+    element.replaceChildren(...noeuds);
+  }
 }
 
 /**

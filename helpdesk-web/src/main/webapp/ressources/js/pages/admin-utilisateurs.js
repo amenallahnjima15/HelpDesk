@@ -10,7 +10,7 @@ import {
 } from '../maquette/services/referentiels.js';
 import { creerPagination } from '../composants/pagination.js';
 import {
-  $, cloner, texte, lireParametres, adresseAdmin, montrerVue, definirTitre, afficherMasquee, traiterErreurChargement,
+  $, cloner, texte, texteAdresse, lireParametres, adresseAdmin, montrerVue, definirTitre, afficherMasquee, traiterErreurChargement,
   creerPastilleEtat, creerActionsLigne, remplacerLignes, remplirSelect, brancherEnvoi, lireSaisie, afficherRefus, utilisateurConnecte,
 } from './administration.js';
 
@@ -42,7 +42,7 @@ function ligneCompte(c) {
   const ligne = cloner('ligne');
   texte(ligne, 'nom', c.nom);
   texte(ligne, 'prenom', c.prenom);
-  texte(ligne, 'email', c.email);
+  texteAdresse(ligne, 'email', c.email);
   texte(ligne, 'role', c.roleLibelle);
   texte(ligne, 'equipe', c.equipe?.nom ?? '—');
   texte(ligne, 'derniereConnexion', c.derniereConnexionTexte ?? 'Jamais');
@@ -93,6 +93,9 @@ async function afficherFormulaire(utilisateur, action, id) {
   for (const nom of ['nom', 'prenom', 'email', 'service', 'telephone']) formulaire.elements.namedItem(nom).value = c?.[nom] ?? '';
   // Le mot de passe initial n'existe qu'à la création (RG-REF-02) ; jamais prérempli.
   $('[data-bloc-creation]', formulaire).hidden = action !== 'nouveau';
+  // Dernière connexion (colonne secondaire de la liste) : rappelée en modification.
+  $('[data-bloc-modification]', formulaire).hidden = !c;
+  if (c) texte(formulaire, 'derniereConnexion', c.derniereConnexionTexte ?? 'Jamais');
   // Équipe : seulement pour le rôle qui en a une (RG-REF-03).
   const majEquipe = () => {
     blocEquipe.hidden = role.value !== f.roleAvecEquipe;
@@ -121,7 +124,7 @@ async function afficherConfirmation(utilisateur, action, id) {
   }
   const vue = $('[data-vue-action="confirmation"]');
   texte(vue, 'nomComplet', c.nomComplet);
-  texte(vue, 'email', c.email);
+  texteAdresse(vue, 'email', c.email);
   texte(vue, 'role', c.equipe ? `${c.roleLibelle}, ${c.equipe.nom}` : c.roleLibelle);
   $(`[data-consequence="${action}"]`, vue).hidden = false;
   const formulaire = $('[data-formulaire-confirmation]', vue);
@@ -158,7 +161,7 @@ async function afficherMotDePasse(utilisateur, id) {
   }
   const vue = $('[data-vue-action="mot-de-passe"]');
   texte(vue, 'nomComplet', f.compte.nomComplet);
-  texte(vue, 'email', f.compte.email);
+  texteAdresse(vue, 'email', f.compte.email);
   const formulaire = $('[data-formulaire-mot-de-passe]', vue);
   brancherEnvoi(formulaire, {
     vue,

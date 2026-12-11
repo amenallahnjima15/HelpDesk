@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { formaterDateHeure, formaterDuree, libelleTempsRestant } from '../../main/webapp/ressources/js/noyau/format.js';
+import { formaterDateHeure, formaterDuree, libelleTempsRestant, segmentsAdresseElectronique } from '../../main/webapp/ressources/js/noyau/format.js';
 
 const NBSP = ' ';
 const lisible = (texte) => texte.replaceAll(NBSP, ' ');
@@ -54,6 +54,17 @@ test('libelleTempsRestant : « 3 h 20 restantes », « retard de 1 h 05 » (9.1)
   assert.equal(lisible(libelleTempsRestant(0)), '0 min restante');
   assert.equal(lisible(libelleTempsRestant(60)), '1 h restante');
   assert.throws(() => libelleTempsRestant(2.5), RangeError);
+});
+
+test('segmentsAdresseElectronique : coupure seulement après « @ » et après un point (refonte R6)', () => {
+  assert.deepEqual(segmentsAdresseElectronique('tech.proximite1@helpdesk.example'), ['tech.', 'proximite1@', 'helpdesk.', 'example']);
+  assert.deepEqual(segmentsAdresseElectronique('admin@helpdesk.example'), ['admin@', 'helpdesk.', 'example']);
+  assert.deepEqual(segmentsAdresseElectronique('sansarobase'), ['sansarobase']);
+  assert.deepEqual(segmentsAdresseElectronique(''), []);
+  assert.deepEqual(segmentsAdresseElectronique(null), []);
+  const adresse = 'responsable.equipe@service.helpdesk.example';
+  assert.equal(segmentsAdresseElectronique(adresse).join(''), adresse, 'rien perdu ni ajouté');
+  for (const s of segmentsAdresseElectronique(adresse).slice(0, -1)) assert.match(s, /[@.]$/);
 });
 
 // Étape 17 (rubrique E, ENF-ERG-07) : l'affichage ne dépend pas du fuseau du

@@ -17,14 +17,14 @@
   display: inline-flex;
   align-items: center;
   gap: var(--espace-2);
-  min-height: 2.5rem;
+  min-height: var(--hauteur-controle);
   padding: 0 var(--espace-3);
   font: inherit;
   color: var(--ardoise);
   white-space: nowrap;
   background: none;
   border: 0;
-  border-bottom: 3px solid transparent;
+  border-bottom: var(--epaisseur-repere) solid transparent;
   border-radius: var(--rayon-controle) var(--rayon-controle) 0 0;
   cursor: pointer;
 }
@@ -58,6 +58,6 @@
 
 @media (pointer: coarse) {
   .onglet {
-    min-height: 44px;
+    min-height: var(--cible-tactile);
   }
 }

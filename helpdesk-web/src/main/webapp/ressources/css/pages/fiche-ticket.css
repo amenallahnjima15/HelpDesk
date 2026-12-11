@@ -89,10 +89,6 @@
 .fiche-section,
 .fiche-onglets {
   padding: var(--espace-5);
-  background-color: var(--surface);
-  border: 1px solid var(--trait);
-  border-radius: var(--rayon-panneau);
-  box-shadow: var(--ombre-panneau);
 }
 
 .fiche-bandeau {
@@ -109,7 +105,10 @@
   min-width: 0;
 }
 
-@media (min-width: 1024px) {
+/* Actions à droite du titre à partir de 1 280 px (refonte R6 ; avant : 1 024 px,
+   où trois boutons réduisaient le titre à deux mots par ligne). En dessous,
+   les actions passent sous le titre. */
+@media (min-width: 1280px) {
   .fiche-bandeau {
     grid-template-columns: minmax(0, 1fr) auto;
     column-gap: var(--espace-6);
@@ -179,7 +178,7 @@
   width: calc(var(--espace-3) + 4px);
   height: calc(var(--espace-3) + 4px);
   background-color: var(--surface);
-  border: 2px solid var(--trait-fort);
+  border: var(--epaisseur-contour) solid var(--trait-fort);
   border-radius: var(--rayon-pastille);
 }
 
@@ -202,8 +201,8 @@
 }
 
 .frise-etape[data-etat="courante"] .frise-repere {
-  border: 4px solid var(--encre);
-  box-shadow: 0 0 0 3px var(--surface-survol);
+  border: var(--epaisseur-filet) solid var(--encre);
+  box-shadow: 0 0 0 var(--epaisseur-repere) var(--surface-survol);
 }
 
 .frise-etape[data-etat="non-atteinte"] .frise-repere {
@@ -488,7 +487,7 @@
   display: grid;
   gap: var(--espace-1);
   padding: 0 0 var(--espace-4) var(--espace-5);
-  border-left: 2px solid var(--trait);
+  border-left: var(--epaisseur-contour) solid var(--trait);
   margin-left: var(--espace-1);
 }
 
@@ -504,7 +503,7 @@
   width: var(--espace-3);
   height: var(--espace-3);
   background-color: var(--surface);
-  border: 2px solid var(--brume);
+  border: var(--epaisseur-contour) solid var(--brume);
   border-radius: var(--rayon-pastille);
 }
 
@@ -640,7 +639,7 @@
 
 /* Erreur : bordure épaisse et texte près du champ, jamais la couleur seule. */
 .formulaire-fiche .bloc-en-erreur .champ-controle {
-  border-width: 2px;
+  border-width: var(--epaisseur-contour);
   border-color: var(--erreur);
 }
 

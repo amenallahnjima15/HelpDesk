@@ -113,6 +113,10 @@
         </div>
 
         <form class="admin-formulaire admin-formulaire-panneau" method="post" action="/app/admin/utilisateurs" novalidate data-formulaire>
+          <!-- Refonte R6 : « Dernière connexion », colonne secondaire masquée
+               selon la largeur dans la liste, reste lisible ici (modification
+               seulement ; futur <c:if>). -->
+          <p class="admin-contraintes" data-bloc-modification hidden>Dernière connexion : <span class="chiffres" data-champ="derniereConnexion"></span>.</p>
           <div class="champ admin-demi" data-bloc="nom" data-libelle-erreur="Nom">
             <label for="compte-nom">Nom <span class="champ-obligatoire">obligatoire</span></label>
             <input class="champ-controle" type="text" id="compte-nom" name="nom" maxlength="60" autocomplete="off" aria-describedby="compte-nom-erreur">
@@ -125,7 +129,7 @@
           </div>
           <div class="champ" data-bloc="email" data-libelle-erreur="Adresse électronique">
             <label for="compte-email">Adresse électronique <span class="champ-obligatoire">obligatoire</span></label>
-            <p class="champ-aide" id="compte-email-aide">Identifiant de connexion, unique ; enregistrée en minuscules.</p>
+            <p class="champ-aide" id="compte-email-aide">Identifiant de connexion, unique&nbsp;; enregistrée en minuscules.</p>
             <input class="champ-controle" type="email" id="compte-email" name="email" maxlength="120" autocomplete="off" spellcheck="false" aria-describedby="compte-email-aide compte-email-erreur">
             <p class="champ-erreur" id="compte-email-erreur" data-erreur-champ="email" hidden></p>
           </div>
@@ -188,7 +192,7 @@
         </div>
         <div class="admin-consequence" data-consequence="desactiver" hidden>
           <p>Ce compte ne pourra plus se connecter ni être affecté à un ticket.</p>
-          <p>Ses tickets, ses échanges et son historique sont conservés ; il pourra être réactivé.</p>
+          <p>Ses tickets, ses échanges et son historique sont conservés&nbsp;; il pourra être réactivé.</p>
         </div>
         <div class="admin-consequence" data-consequence="activer" hidden>
           <p>Ce compte pourra de nouveau se connecter avec son mot de passe actuel.</p>

@@ -14,10 +14,55 @@
 
 .panneau {
   min-width: 0;
+}
+
+/* Surface de panneau, déclarée une seule fois (refonte R6) : le composant et
+   les blocs des pages qui en ont le rôle, sans changer leurs classes (les
+   tests et les futures JSP s'y accrochent). Chaque feuille de page, chargée
+   après, ne garde que sa disposition et ses écarts voulus (filet de l'aperçu
+   de priorité, rayon flottant de la vitrine de connexion). */
+.panneau,
+.connexion,
+.erreur-panneau,
+[data-masquee]:not([hidden]),
+.bande-compteurs,
+.liste-panneau,
+.nouveau-section,
+.formulaire-ticket > [data-bloc="demandeurId"],
+.apercu-priorite,
+.fiche-bandeau,
+.fiche-panneau,
+.fiche-section,
+.fiche-onglets,
+.action-rappel,
+.formulaire-action,
+.synthese-panneau,
+.rapports-indisponible,
+.rapports-graphique,
+.admin-panneau,
+.admin-formulaire-panneau,
+.admin-rappel,
+.admin-vue-confirmation,
+.profil-fiche,
+.profil-mot-de-passe {
   background-color: var(--surface);
   border: 1px solid var(--trait);
   border-radius: var(--rayon-panneau);
   box-shadow: var(--ombre-panneau);
+}
+
+/* Encart à filet (refonte R6) : conséquence d'une action, refus, rappel de
+   règle. Filet gauche à l'encre, sans ombre ; le rayon suit la place de
+   l'encart (panneau seul sur la page, contrôle dans une carte), réglé par
+   la feuille de page. */
+.action-consequence,
+.action-impossible,
+.admin-consequence,
+.admin-refus,
+.admin-rappel-regle {
+  background-color: var(--surface);
+  border: 1px solid var(--trait);
+  border-left: var(--espace-1) solid var(--encre);
 }
 
 .panneau-tete {

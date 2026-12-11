@@ -114,12 +114,12 @@
   .bouton-discret,
   .bouton-danger,
   .bouton-compact {
-    min-height: 44px;
+    min-height: var(--cible-tactile);
   }
 
   .bouton-icone,
   .bouton-icone.bouton-compact {
-    min-width: 44px;
+    min-width: var(--cible-tactile);
   }
 }
 
@@ -141,7 +141,7 @@
   content: "";
   width: 1em;
   height: 1em;
-  border: 2px solid currentColor;
+  border: var(--epaisseur-contour) solid currentColor;
   border-right-color: transparent;
   border-radius: var(--rayon-pastille);
   animation: bouton-rotation calc(var(--duree-jauge) * 3) linear infinite;

@@ -81,6 +81,27 @@ p {
   max-width: var(--largeur-lecture);
 }
 
+/* Refonte R6 : jamais un mot seul en dernière ligne. Libellés courts
+   (en-têtes de tableau, termes, libellés de champ et d'indicateur, choix)
+   équilibrés sur leurs lignes ; textes courants coupés « joliment ». Sans
+   effet sur le contenu ; un navigateur qui ne connaît pas ces valeurs garde
+   la coupure ordinaire. */
+th,
+dt,
+label,
+legend,
+summary,
+.indicateur-libelle {
+  text-wrap: balance;
+}
+
+p,
+li,
+td,
+dd {
+  text-wrap: pretty;
+}
+
 small {
   font-size: var(--taille-note);
 }

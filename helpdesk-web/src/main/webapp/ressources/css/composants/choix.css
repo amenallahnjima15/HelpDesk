@@ -74,7 +74,7 @@
   justify-content: center;
   width: 1.5rem;
   height: 1.5rem;
-  border: 2px solid var(--trait-fort);
+  border: var(--epaisseur-contour) solid var(--trait-fort);
   border-radius: var(--rayon-pastille);
 }
 
@@ -86,7 +86,7 @@
 
 .choix-carte:has(input:checked) {
   padding: calc(var(--espace-4) - 1px);
-  border: 2px solid var(--encre);
+  border: var(--epaisseur-contour) solid var(--encre);
 }
 
 .choix-carte:has(input:checked) .choix-indicateur {

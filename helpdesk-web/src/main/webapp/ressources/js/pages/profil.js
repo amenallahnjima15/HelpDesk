@@ -10,7 +10,7 @@
 // et messages viennent du service.
 
 import { profil, changerMotDePasse } from '../maquette/services/comptes.js';
-import { $, texte, brancherEnvoi, utilisateurConnecte, traiterErreurChargement, lireSaisie } from './administration.js';
+import { $, texte, texteAdresse, brancherEnvoi, utilisateurConnecte, traiterErreurChargement, lireSaisie } from './administration.js';
 import { initiales } from '../composants/pastille.js';
 
 /** Adresse de PG-13 (9.2) : retour après l'envoi. */
@@ -34,7 +34,7 @@ export async function demarrer() {
   }
   texte(corps, 'nom', compte.nom);
   texte(corps, 'prenom', compte.prenom);
-  texte(corps, 'email', compte.email);
+  texteAdresse(corps, 'email', compte.email);
   texte(corps, 'roleLibelle', compte.roleLibelle);
   texte(corps, 'equipe', texteEquipe(compte));
   texte(corps, 'service', texteService(compte));

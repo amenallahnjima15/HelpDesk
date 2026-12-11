@@ -198,7 +198,7 @@ Si le port reste occupé, voir 7.2. Vérifié : après arrêt du processus, `Get
 ### 2.5 Avant chaque séance de test
 
 1. Connectez-vous avec n'importe quel compte (ou restez sur /connexion).
-2. Cliquez sur **« Démonstration »** (bouton en bas à droite de chaque page).
+2. Cliquez sur **« Démonstration »** (bouton à droite de la bande en tirets fixée en bas de chaque page, « Maquette : absent de l'application réelle »).
 3. Section **Données** : **« Réinitialiser les données »**, puis **« Réinitialiser »** dans la boîte de confirmation. L'horloge revient aussi à l'heure réelle.
 4. Section **Pannes** : décochez « Serveur », « Rapports » et « Rapports lents » (la réinitialisation ne les décoche pas).
 5. Section **Affichage** : cochez « Montrer les fonctions complémentaires (C) ».
@@ -242,7 +242,7 @@ Les dix connexions ont été vérifiées le 10/12/2026 dans Chrome sans tête, s
 
 Menus relevés dans le navigateur pour chacun des dix comptes ; identiques au tableau 9.1 du cahier. Les entrées (C) disparaissent si le réglage des fonctions complémentaires est décoché.
 
-Dans l'en-tête, en plus du menu : « Rechercher » (palette, Ctrl+K), « Activité » (sauf l'administrateur), « Thème sombre », le nom et le rôle de l'utilisateur, « Se déconnecter ». Sous 768 px de large, tout cela est dans le tiroir « Menu ».
+À partir de 768 px de large, le menu est dans la barre latérale sombre, à gauche ; « Réduire le menu », en bas de la barre, la réduit aux icônes (à partir de 1 024 px ; de 768 à 1 023 px, elle est réduite d'office, et le libellé de chaque entrée apparaît au survol et au focus). En haut, la rangée d'outils : « Rechercher » (palette, Ctrl+K), « Activité » (sauf l'administrateur), l'interrupteur « Thème sombre », le nom et le rôle de l'utilisateur, « Se déconnecter ». Sous 768 px de large, tout cela est dans le tiroir « Menu ».
 
 Comportement commun des refus (vérifié) :
 
@@ -574,7 +574,7 @@ Pour deux rôles côte à côte : deux fenêtres **du même navigateur et du mê
 - Rôle et compte : demandeur1 (fil, palette), puis admin (absence du fil).
 - Fil d'activité : bouton « Activité, n nouvelles » → panneau « Activité récente » (« Les 20 événements les plus récents de vos tickets, hors vos propres actions. ») ; « Tout marquer comme lu » → compteur à 0. L'administrateur n'a pas ce bouton (vérifié).
 - Palette : **Ctrl+K** (Cmd+K sur Mac) ou « Rechercher » ; taper `Sauvegarde` → TK-2026-000025, Entrée ouvre la fiche ; texte sans résultat → « Aucun résultat. » ; Échap ferme. Une référence complète hors périmètre (`TK-2026-000021`) propose « Ouvrir la fiche », qui mène à la page 404.
-- Thème : « Thème sombre » bascule le thème ; le choix est gardé après rechargement.
+- Thème : l'interrupteur « Thème sombre » (curseur à droite = thème sombre ; annoncé « activé » ou « désactivé » par un lecteur d'écran, à la souris comme avec Entrée ou Espace) bascule le thème ; le choix est gardé après rechargement.
 - Raccourcis : « ? » ouvre l'aide ; dans une liste, « / » va à la recherche, « n » ouvre un nouveau ticket ; dans un champ de saisie, les raccourcis d'une touche n'agissent pas.
 - Preuve : tests node (preferences, palette, raccourcis) ; audit (dialogues, focus).
 - Résultat obtenu : ____

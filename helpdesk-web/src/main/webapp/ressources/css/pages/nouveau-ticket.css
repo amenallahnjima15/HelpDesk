@@ -35,10 +35,6 @@
   display: grid;
   gap: var(--espace-5);
   padding: var(--espace-5);
-  background-color: var(--surface);
-  border: 1px solid var(--trait);
-  border-radius: var(--rayon-panneau);
-  box-shadow: var(--ombre-panneau);
 }
 
 .formulaire-ticket > [data-bloc="demandeurId"][hidden] {
@@ -120,7 +116,14 @@
   grid-row: 1;
 }
 
-@media (min-width: 48rem) {
+/* Trois cartes côte à côte quand la section en a la place (refonte R6 : avant,
+   dès 768 px d'écran ; à 1 024 px, à côté de l'aperçu, chaque carte n'avait
+   que 7 rem, le rond mordait sur le bord et « à » restait seul). */
+.nouveau-section {
+  container: section-nouveau / inline-size;
+}
+
+@container section-nouveau (min-width: 34rem) {
   .question .choix-options {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -129,7 +132,7 @@
 /* Question sans réponse : bordure épaisse de chaque carte, en plus du message. */
 .question.bloc-en-erreur .choix-carte {
   padding: calc(var(--espace-4) - 1px);
-  border: 2px solid var(--erreur);
+  border: var(--epaisseur-contour) solid var(--erreur);
 }
 
 /* ---------- Aperçu de la priorité (B3) ---------- */
@@ -138,11 +141,7 @@
   display: grid;
   gap: var(--espace-1);
   padding: var(--espace-4) var(--espace-5);
-  background-color: var(--surface);
-  border: 1px solid var(--trait);
   border-left: var(--espace-1) solid var(--encre);
-  border-radius: var(--rayon-panneau);
-  box-shadow: var(--ombre-panneau);
 }
 
 .apercu-attente {

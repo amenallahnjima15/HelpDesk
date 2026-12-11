@@ -119,10 +119,31 @@ passe du dépôt ; il n'existe que pour la démonstration.
 | demandeur3@helpdesk.example | Amira Toumi | Demandeur | aucune |
 | demandeur4@helpdesk.example | Hatem Gharbi | Demandeur | aucune |
 
+### Interface
+
+Refonte visuelle (branche `refonte-visuelle`, lots R1 à R6) : même
+fonctionnement, mêmes adresses, mêmes textes. La couleur reste réservée au
+temps (états SLA).
+
+- **Barre latérale** (768 px et plus, une fois connecté) : nom du produit et
+  menu du rôle (entrées et ordre du 9.1). « Réduire le menu », en bas de la
+  barre, la réduit aux icônes à partir de 1 024 px (choix gardé dans le
+  navigateur) ; de 768 à 1 023 px, elle est réduite d'office.
+- **Rangée d'outils**, en haut : « Rechercher » (Ctrl+K), « Activité »
+  (sauf l'administrateur), l'interrupteur « Thème sombre », le nom et le rôle,
+  « Se déconnecter ».
+- **Sous 768 px** : barre du haut avec le bouton « Menu », qui ouvre le
+  tiroir (outils et identité, puis menu).
+- **Thème** : clair ou sombre selon le système, jusqu'au premier choix fait
+  avec « Thème sombre ».
+- **Référence de design** : http://localhost:5173/styleguide (jetons,
+  typographie, composants dans leurs états, deux thèmes).
+
 ### Panneau de démonstration
 
-Le bouton « Démonstration », en bas à droite de chaque page, ouvre un
-panneau propre à la maquette :
+Le bouton « Démonstration », dans la bande en tirets fixée en bas de
+l'écran (« Maquette : absent de l'application réelle »), ouvre un panneau
+propre à la maquette ; sa place est réservée, il ne cache aucun contenu :
 
 - Changer de compte : connexion directe à l'un des dix comptes, dans l'onglet courant ;
 - Horloge : avancer de 15 min, 1 h ou 1 jour, ou revenir à l'heure réelle ; les états SLA sont recalculés ;

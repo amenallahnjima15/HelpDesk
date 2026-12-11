@@ -5,8 +5,12 @@
  * signalée par un trait à gauche et le mot « Nouveau », jamais par une couleur.
  * Refonte R5 : panneau aux marges du contenu (tête, note, liste) ; une ligne
  * par événement : référence et action, puis le titre, puis l'auteur et
- * l'ancienneté ; deux colonnes à partir de 1 024 px ; « Nouveau » discret
- * (point plein et mot) au lieu d'une pastille cerclée.
+ * l'ancienneté ; « Nouveau » discret (point plein et mot) au lieu d'une
+ * pastille cerclée.
+ * Refonte R6 : une seule colonne à toutes les largeurs, pour que l'ordre
+ * chronologique se lise de haut en bas, à l'écran comme dans le DOM. À partir
+ * de 1 024 px, chaque événement tient sur une rangée, dans l'ordre du DOM :
+ * référence et action, titre, auteur et ancienneté.
  */
 
 .panneau-activite {
@@ -96,7 +100,7 @@
   gap: 2px;
   min-width: 0;
   padding: var(--espace-2) var(--espace-3);
-  border-left: 3px solid transparent;
+  border-left: var(--epaisseur-repere) solid transparent;
   border-bottom: 1px solid var(--trait);
 }
 
@@ -164,8 +168,14 @@
 }
 
 @media (min-width: 1024px) {
-  .activite-liste {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .activite-element {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) minmax(0, 2fr);
+    align-items: center;
+    gap: var(--espace-4);
+  }
+
+  .activite-pied {
+    text-align: right;
   }
 }
 
@@ -180,5 +190,13 @@
 
   .activite-liste {
     padding-inline: var(--espace-4);
+  }
+}
+
+/* Écran étroit : l'action a toujours sa ligne, sous la référence et
+   « Nouveau », pour un rythme égal d'un événement à l'autre (refonte R6). */
+@media (max-width: 479.98px) {
+  .activite-action {
+    flex-basis: 100%;
   }
 }

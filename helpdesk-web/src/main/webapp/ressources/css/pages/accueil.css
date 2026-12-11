@@ -64,10 +64,6 @@
   display: flex;
   flex-wrap: wrap;
   overflow: hidden;
-  background-color: var(--surface);
-  border: 1px solid var(--trait);
-  border-radius: var(--rayon-panneau);
-  box-shadow: var(--ombre-panneau);
 }
 
 /* Chaque groupe porte un trait haut et gauche, rogné au bord de la bande. */
@@ -94,6 +90,13 @@
 .compteurs-groupe:has(> .compteurs-liste > li:nth-child(4)) {
   flex-basis: calc(var(--espace-7) * 12);
   flex-grow: 2;
+}
+
+/* « File de l'équipe <nom> » : libellé long (nom de l'équipe), base de deux
+   cases pour tenir en deux lignes au plus (refonte R6 : « proximité » passait
+   seul sur une troisième ligne). */
+.compteurs-groupe:has([data-compteur="fileEquipe"]) {
+  flex-basis: calc(var(--espace-7) * 5);
 }
 
 .compteurs-titre {

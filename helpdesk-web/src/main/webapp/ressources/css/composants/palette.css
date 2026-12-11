@@ -99,7 +99,7 @@
   gap: 0;
   min-height: calc(var(--espace-7) - var(--espace-1));
   padding: var(--espace-1) var(--espace-3);
-  border-left: 3px solid transparent;
+  border-left: var(--epaisseur-repere) solid transparent;
   border-radius: var(--rayon-controle);
   cursor: pointer;
 }
@@ -151,7 +151,7 @@
   color: var(--encre);
   background-color: var(--surface);
   border: 1px solid var(--trait-fort);
-  border-bottom-width: 2px;
+  border-bottom-width: var(--epaisseur-contour);
   border-radius: var(--rayon-marque);
 }
 
