@@ -72,6 +72,12 @@
   border-bottom: 1px solid var(--trait);
 }
 
+/* Refonte 9 écrans : un en-tête sur deux lignes les équilibre (« Délai de /
+   prise en charge » et non « Délai de prise en / charge »). */
+.tableau thead th {
+  text-wrap: balance;
+}
+
 .tableau th:first-child,
 .tableau td:first-child {
   padding-left: var(--espace-4);

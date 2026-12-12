@@ -47,6 +47,10 @@
 .graphique-ton-risque { --ton: var(--temps-risque); }
 .graphique-ton-depasse { --ton: var(--temps-depasse); }
 .graphique-ton-neutre { --ton: var(--brume); }
+.graphique-ton-priorite-critique { --ton: var(--priorite-critique); }
+.graphique-ton-priorite-haute { --ton: var(--priorite-haute); }
+.graphique-ton-priorite-moyenne { --ton: var(--priorite-moyenne); }
+.graphique-ton-priorite-basse { --ton: var(--priorite-basse); }
 .graphique-ton-nuance-1 { --ton: var(--principal); }
 .graphique-ton-nuance-2 { --ton: color-mix(in srgb, var(--principal) 70%, var(--surface)); }
 .graphique-ton-nuance-3 { --ton: color-mix(in srgb, var(--principal) 45%, var(--surface)); }

@@ -92,6 +92,53 @@
         </ul>
       </section>
 
+      <!--
+        Graphiques (refonte 9 écrans, référence « Supervision ») : sur le périmètre
+        du filtre d'équipe, calculés par le service (graphiquesSupervision) :
+        - « Performance SLA » : taux de respect de la résolution par jour des 7
+          derniers jours (tauxRespectParJour, D-05 : un jour sans ticket résolu
+          est un trou, jamais 0 %) ; aucune tendance (D-03) ;
+        - « Tickets par équipe » : tickets actifs par équipe (actifsParEquipe),
+          nuances de bleu et légende écrite (C-04) ;
+        - « Alertes » : nombres des files Dépassés, À risque et En retard de prise
+          en charge, chacun lien vers sa file sur cette page (nul : pas de lien).
+        Futurs <c:forEach> et <c:if> sur l'objet de vue.
+      -->
+      <div class="supervision-graphiques">
+        <section class="carte-graphique supervision-performance" aria-labelledby="performance-titre">
+          <div class="carte-graphique-tete">
+            <h2 class="carte-graphique-titre" id="performance-titre">Performance SLA</h2>
+            <p class="carte-graphique-note">Résolutions dans le délai, du <span class="chiffres" data-performance-du></span> au <span class="chiffres" data-performance-au></span></p>
+          </div>
+          <div class="supervision-graphique" data-graphique-performance></div>
+          <div class="etat-vide" data-vide-performance hidden>
+            <span class="etat-vide-visuel" aria-hidden="true"></span>
+            <p class="etat-vide-texte">Aucun ticket résolu sur ces sept jours.</p>
+          </div>
+        </section>
+        <section class="carte-graphique supervision-equipes" aria-labelledby="equipes-titre">
+          <div class="carte-graphique-tete">
+            <h2 class="carte-graphique-titre" id="equipes-titre">Tickets par équipe</h2>
+            <p class="carte-graphique-note">Tickets actifs</p>
+          </div>
+          <div class="supervision-graphique" data-graphique-equipes></div>
+          <div class="etat-vide" data-vide-equipes hidden>
+            <span class="etat-vide-visuel" aria-hidden="true"></span>
+            <p class="etat-vide-texte">Aucun ticket actif.</p>
+          </div>
+        </section>
+        <section class="carte-graphique supervision-alertes" aria-labelledby="alertes-titre">
+          <div class="carte-graphique-tete">
+            <h2 class="carte-graphique-titre" id="alertes-titre">Alertes</h2>
+          </div>
+          <ul class="alertes" role="list">
+            <li><a class="alerte" data-alerte="depasses" data-ton="depasse"><span class="alerte-icone" aria-hidden="true"><svg class="icone" focusable="false"><use href="/ressources/icones/sprite.svg#alerte"></use></svg></span><span class="alerte-texte" data-alerte-texte></span></a></li>
+            <li><a class="alerte" data-alerte="a-risque" data-ton="risque"><span class="alerte-icone" aria-hidden="true"><svg class="icone" focusable="false"><use href="/ressources/icones/sprite.svg#horloge"></use></svg></span><span class="alerte-texte" data-alerte-texte></span></a></li>
+            <li><a class="alerte" data-alerte="retard-prise-en-charge" data-ton="depasse"><span class="alerte-icone" aria-hidden="true"><svg class="icone" focusable="false"><use href="/ressources/icones/sprite.svg#pause"></use></svg></span><span class="alerte-texte" data-alerte-texte></span></a></li>
+          </ul>
+        </section>
+      </div>
+
       <!-- ===== Escaladés, en tête (RG-ESC-07) ; fonction C (EF-ESC-03) ===== -->
       <section class="file" id="escalades" data-file="escalades" aria-labelledby="file-escalades-titre" data-complementaire>
         <div class="file-tete">

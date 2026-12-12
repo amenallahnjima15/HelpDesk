@@ -14,6 +14,7 @@ import { creerGraphiqueBarres, axeGradue } from '../composants/graphique-barres.
 import { creerGraphiqueAnneau } from '../composants/graphique-anneau.js';
 import { creerPastilleSla, creerPastilleStatut, creerPriorite, creerMarqueEscalade } from '../composants/pastille.js';
 import { adresseFiche } from './tickets-liste.js';
+import { initialiserOnglets } from '../composants/onglets.js';
 
 export const MESSAGE_SERVEUR_INDISPONIBLE = 'Le service est momentanément indisponible. Réessayez dans un instant.';
 
@@ -31,6 +32,23 @@ export function textePeriode({ du, au }) {
 
 /** Retour de la fiche ouverte depuis les rapports (DF-32 B9). */
 export const retourDepuisRapports = (recherche) => `/app/rapports${recherche ?? ''}`;
+
+/** Onglets des rapports (D-09), dans l'ordre de la page. */
+export const ONGLETS_RAPPORTS = Object.freeze(['vue-ensemble', 'sla', 'tickets', 'equipes']);
+
+/** Onglet demandé par le fragment de l'adresse (#sla…) ; inconnu ou absent : la vue d'ensemble. */
+export function ongletRapports(fragment) {
+  const nom = String(fragment ?? '').replace(/^#/, '');
+  return ONGLETS_RAPPORTS.includes(nom) ? nom : ONGLETS_RAPPORTS[0];
+}
+
+function preparerOnglets() {
+  const liste = document.querySelector('[data-onglets]');
+  if (!liste) return;
+  const choisi = ongletRapports(location.hash);
+  for (const o of liste.querySelectorAll('[role="tab"]')) o.setAttribute('aria-selected', String(o.dataset.onglet === choisi));
+  initialiserOnglets(liste);
+}
 
 /**
  * Barres d'un groupe de taux (B5, B7) : largeur sur l'échelle 0-100 %, valeur
@@ -145,6 +163,23 @@ function rendreRespect(respect) {
     ],
     centre: { valeur: respect.texte, libelle: 'Dans le délai' },
     etiquette: 'Tickets résolus sur la période',
+  }));
+}
+
+/**
+ * Parts de l'anneau « Répartition par priorité » (pur) : tickets résolus sur la
+ * période par priorité (slaParPriorite), couleur de la priorité.
+ */
+export function partsRepartition(priorites) {
+  return priorites.map((p) => ({ cle: p.priorite, libelle: p.libelle, nombre: p.ticketsResolus, ton: `priorite-${p.priorite.toLowerCase()}` }));
+}
+
+function rendreRepartition(priorites) {
+  const total = priorites.reduce((s, p) => s + p.ticketsResolus, 0);
+  placerGraphique('repartition', creerGraphiqueAnneau({
+    parts: partsRepartition(priorites),
+    centre: { valeur: String(total), libelle: total === 1 ? 'résolu' : 'résolus' },
+    etiquette: 'Tickets résolus sur la période, par priorité',
   }));
 }
 
@@ -284,6 +319,7 @@ export async function demarrer() {
   const courante = session.lire();
   if (!courante) return; // la garde a déjà redirigé
   const utilisateur = { id: courante.compte.id };
+  preparerOnglets();
   const filtres = lireFiltres(location.search);
   // Période écrite dès l'affichage (défaut : trente derniers jours), même si B ne répond pas.
   const demandee = periodeDemandee(filtres);
@@ -305,6 +341,7 @@ export async function demarrer() {
         rendrePeriodesRapides(vue.periode);
         rendreSynthese(vue);
         rendreRespect(vue.respect);
+        rendreRepartition(vue.priorites);
         rendrePriorites(vue.priorites);
         rendreCharge(vue.charge);
         rendreARisque(vue.aRisque);

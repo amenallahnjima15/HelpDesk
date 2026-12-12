@@ -22,7 +22,7 @@ Fichier de reprise (section 0, contrôle 6) : à lire en premier après une inte
 | 1 | Refonte 9 écrans — Phase 1 : système de design et coque | fait |
 | 2 | Refonte 9 écrans — Phase 2 : connexion et technicien | fait |
 | 3 | Refonte 9 écrans — Phase 3 : demandeur | fait |
-| 4 | Refonte 9 écrans — Phase 4 : responsable | à faire |
+| 4 | Refonte 9 écrans — Phase 4 : responsable | fait |
 | 5 | Refonte 9 écrans — Phase 5 : administrateur | à faire |
 | 6 | Refonte 9 écrans — Phase 6 : transversal et contrôle final | à faire |
 
@@ -80,6 +80,17 @@ Fichier de reprise (section 0, contrôle 6) : à lire en premier après une inte
 - [x] Liste : titres sans mot seul sur la dernière ligne (text-wrap: pretty)
 - [x] Passe visuelle (target/refonte/9e/phase-3/controle, 160 captures), planches, protocole, commit
 
+## Phase 4 — tâches
+
+- [x] Supervision : synthèse en deux rangées de trois ; « Performance SLA » (tauxRespectParJour,
+      trous), « Tickets par équipe » (actifsParEquipe, nuances de bleu), « Alertes » (nombres réels,
+      liens vers les files) ; service graphiquesSupervision
+- [x] Rapports (D-09) : quatre onglets, rien retiré ; anneau « Répartition par priorité » ; onglets à la
+      ligne à 360 px ; « Tickets par mois » exclu (C-09)
+- [x] Accueil du responsable, Tous les tickets, affectation : revus ; en-têtes de tableau équilibrés
+- [x] Passe visuelle (target/refonte/9e/phase-4/controle, 154 captures), planches, protocole, commit
+- [ ] Phase 6 : audit de chaque onglet des rapports ouvert par son adresse (#sla, #tickets, #equipes)
+
 ## Décisions appliquées
 
 Voir 03-decisions.md.
@@ -98,4 +109,4 @@ Aucun.
 
 ## Prochaine étape
 
-Phase 4 : responsable (supervision : graphiques commencés, fichiers dans le bloc-notes de la session, restaurés après le commit de la phase 3).
+Phase 5 : administrateur.

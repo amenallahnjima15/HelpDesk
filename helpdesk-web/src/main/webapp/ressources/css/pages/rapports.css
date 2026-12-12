@@ -119,6 +119,34 @@
   min-width: 0;
 }
 
+/* Onglets (refonte 9 écrans, D-09) : chaque panneau garde l'empilement des
+   blocs ; l'onglet sert d'ancre de la section (flèches, Origine, Fin). */
+.rapports-panneau {
+  display: grid;
+  gap: var(--espace-6);
+  min-width: 0;
+}
+
+.rapports-panneau[hidden] {
+  display: none;
+}
+
+.rapports-onglets {
+  margin-bottom: calc(var(--espace-2) * -1);
+}
+
+/* Petit écran : les quatre onglets restent lisibles en entier (retour à la
+   ligne plutôt qu'un dernier onglet coupé au bord). */
+@media (max-width: 479.98px) {
+  .rapports-onglets {
+    flex-wrap: wrap;
+  }
+
+  .rapports-onglets .onglet {
+    padding-inline: var(--espace-2);
+  }
+}
+
 .rapports-bloc {
   display: grid;
   gap: var(--espace-3);
@@ -153,11 +181,27 @@
   }
 }
 
+/* Refonte 9 écrans : les deux anneaux (respect, répartition par priorité) côte
+   à côte, les quatre mesures sur une rangée dessous. */
 .synthese-rangee {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
   gap: var(--espace-4);
+}
+
+.synthese-rangee > .synthese-mesures {
+  grid-column: 1 / -1;
+}
+
+@container corps-rapports (min-width: 64rem) {
+  .synthese-rangee > .synthese-mesures {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.synthese-repartition .graphique-anneau {
+  align-self: center;
 }
 
 .synthese-respect .graphique-anneau {

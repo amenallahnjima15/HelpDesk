@@ -81,6 +81,113 @@
   min-width: 0;
 }
 
+/* Synthèse (refonte 9 écrans, D-01) : cartes de même largeur en rangées
+   complètes, deux rangées de trois ; quatre colonnes quand les deux files
+   complémentaires sont masquées (quatre cartes). */
+@container corps-supervision (width >= 36rem) {
+  .supervision-synthese .cartes-indicateurs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .supervision-synthese .cartes-indicateurs:has(> li[hidden]) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Graphiques (refonte 9 écrans, référence « Supervision ») ----------
+   Une colonne ; à partir de 48 rem de contenu, la courbe sur toute la largeur
+   puis équipes et alertes côte à côte ; à partir de 68,5 rem, les trois cartes
+   sur une rangée (courbe 2 parts, équipes 1,5, alertes 1,25), de même hauteur. */
+
+.supervision-graphiques {
+  display: grid;
+  gap: var(--espace-5);
+  min-width: 0;
+}
+
+.supervision-graphiques > * {
+  align-self: stretch;
+}
+
+.supervision-graphiques .etat-vide[hidden] {
+  display: none;
+}
+
+@container corps-supervision (width >= 48rem) {
+  .supervision-graphiques {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .supervision-performance {
+    grid-column: 1 / -1;
+  }
+}
+
+@container corps-supervision (width >= 68.5rem) {
+  .supervision-graphiques {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 1.25fr);
+  }
+
+  .supervision-performance {
+    grid-column: auto;
+  }
+}
+
+.supervision-performance .graphique-courbe-dessin {
+  grid-template-rows: minmax(11rem, 1fr) auto;
+}
+
+/* Alertes : une ligne par file, icône teintée seulement au-dessus de zéro. */
+.alertes {
+  display: grid;
+  gap: var(--espace-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.alerte {
+  --ton: var(--gris);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--espace-3);
+  min-height: var(--cible-tactile);
+  padding: var(--espace-2) var(--espace-3);
+  color: var(--encre);
+  text-decoration: none;
+  background-color: var(--surface-relevee);
+  border-radius: var(--rayon-controle);
+}
+
+.alerte[data-positif][data-ton="risque"] { --ton: var(--temps-risque); }
+.alerte[data-positif][data-ton="depasse"] { --ton: var(--temps-depasse); }
+
+.alerte[href]:hover .alerte-texte {
+  text-decoration: underline;
+}
+
+.alerte-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  color: var(--ton);
+  background-color: color-mix(in srgb, var(--ton) 14%, var(--surface));
+  border-radius: var(--rayon-pastille);
+}
+
+.alerte-texte {
+  font-weight: var(--graisse-forte);
+  overflow-wrap: anywhere;
+}
+
+.alerte:not([data-positif]) .alerte-texte {
+  color: var(--ardoise);
+  font-weight: var(--graisse-normale);
+}
+
 /* ---------- Blocs et files ---------- */
 
 /* Refonte R9 (référence « Supervision » : tableaux dans des cartes) : chaque

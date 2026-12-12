@@ -81,6 +81,22 @@
 
       <div class="rapports-corps" data-corps hidden>
 
+        <!--
+          Onglets (refonte 9 écrans, D-09, référence « Rapports & Statistiques ») :
+          Vue d'ensemble (synthèse), SLA (respect par priorité), Tickets (à risque et
+          dépassés, volumes par catégorie), Équipes (charge par technicien). Rien
+          n'est retiré ; la période s'applique à tous les onglets ; ouverture par
+          /app/rapports?…#sla, #tickets, #equipes (composants/onglets.js : flèches,
+          Origine, Fin). Futurs panneaux de la JSP, tous rendus côté serveur.
+        -->
+        <div class="onglets-liste rapports-onglets" role="tablist" aria-label="Rapports" data-onglets>
+          <button type="button" class="onglet" role="tab" id="onglet-rapports-vue" aria-controls="panneau-rapports-vue" aria-selected="true" data-onglet="vue-ensemble">Vue d’ensemble</button>
+          <button type="button" class="onglet" role="tab" id="onglet-rapports-sla" aria-controls="panneau-rapports-sla" aria-selected="false" data-onglet="sla">SLA</button>
+          <button type="button" class="onglet" role="tab" id="onglet-rapports-tickets" aria-controls="panneau-rapports-tickets" aria-selected="false" data-onglet="tickets">Tickets</button>
+          <button type="button" class="onglet" role="tab" id="onglet-rapports-equipes" aria-controls="panneau-rapports-equipes" aria-selected="false" data-onglet="equipes">Équipes</button>
+        </div>
+
+        <div class="rapports-panneau" role="tabpanel" id="panneau-rapports-vue" aria-labelledby="onglet-rapports-vue" tabindex="0">
         <!-- ===== Synthèse de la période (EF-RPT-01, 8.6) ===== -->
         <section class="rapports-bloc" aria-labelledby="synthese-titre">
           <h2 id="synthese-titre">Synthèse <span class="rapports-periode-texte" data-champ="periodeTexte"></span></h2>
@@ -94,10 +110,19 @@
               <figcaption class="rapports-legende">Respect de la résolution, en nombre de tickets résolus</figcaption>
               <div data-graphique="respect"></div>
             </figure>
+            <!-- Refonte 9 écrans (référence « Répartition par priorité ») : tickets
+                 résolus sur la période par priorité, d'après slaParPriorite ;
+                 couleurs des priorités, libellés et pourcentages écrits. -->
+            <figure class="rapports-graphique synthese-repartition" data-graphique-cadre="repartition">
+              <figcaption class="rapports-legende">Répartition par priorité des tickets résolus</figcaption>
+              <div data-graphique="repartition"></div>
+            </figure>
             <dl class="synthese-mesures" data-mesures></dl>
           </div>
         </section>
+        </div>
 
+        <div class="rapports-panneau" role="tabpanel" id="panneau-rapports-sla" aria-labelledby="onglet-rapports-sla" tabindex="0" hidden>
         <!-- ===== Respect par priorité (EF-RPT-02) ===== -->
         <section class="rapports-bloc" aria-labelledby="priorites-titre">
           <h2 id="priorites-titre">Respect de la résolution par priorité</h2>
@@ -126,39 +151,9 @@
             </figure>
           </div>
         </section>
+        </div>
 
-        <!-- ===== Charge par technicien (EF-RPT-03, RG-AFF-06) ===== -->
-        <section class="rapports-bloc" aria-labelledby="charge-titre">
-          <h2 id="charge-titre">Charge par technicien</h2>
-          <p class="rapports-aide">La charge compte les tickets Affecté, En cours, En attente et Rouvert, à l'instant du calcul.</p>
-          <div class="rapports-double rapports-empile">
-            <div class="tableau-cadre rapports-cadre" tabindex="0" role="region" aria-labelledby="charge-titre">
-              <table class="tableau rapports-tableau" data-charge>
-                <caption class="visuellement-masque">Charge courante par technicien</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Technicien</th>
-                    <th scope="col">Équipe</th>
-                    <th scope="col" class="tableau-nombre">Affectés</th>
-                    <th scope="col" class="tableau-nombre">En cours</th>
-                    <th scope="col" class="tableau-nombre">En attente</th>
-                    <th scope="col" class="tableau-nombre">Rouverts</th>
-                    <th scope="col" class="tableau-nombre">Charge totale</th>
-                    <th scope="col" class="tableau-nombre">À risque</th>
-                    <th scope="col" class="tableau-nombre">Dépassés</th>
-                  </tr>
-                </thead>
-                <tbody data-lignes></tbody>
-              </table>
-            </div>
-            <figure class="rapports-graphique" data-graphique-cadre="charge">
-              <figcaption class="rapports-legende">Charge totale, en nombre de tickets</figcaption>
-              <div data-graphique="charge" aria-label="Charge totale par technicien" role="group"></div>
-              <p class="rapports-axe rapports-axe-gradue" aria-hidden="true" data-axe="charge"></p>
-            </figure>
-          </div>
-        </section>
-
+        <div class="rapports-panneau" role="tabpanel" id="panneau-rapports-tickets" aria-labelledby="onglet-rapports-tickets" tabindex="0" hidden>
         <!-- ===== Tickets à risque et dépassés (EF-RPT-04) ===== -->
         <section class="rapports-bloc" aria-labelledby="a-risque-titre">
           <h2 id="a-risque-titre">Tickets à risque et dépassés <span class="rapports-nombre chiffres" data-champ="nombreARisque"></span></h2>
@@ -206,6 +201,41 @@
             </figure>
           </div>
         </section>
+        </div>
+
+        <div class="rapports-panneau" role="tabpanel" id="panneau-rapports-equipes" aria-labelledby="onglet-rapports-equipes" tabindex="0" hidden>
+        <!-- ===== Charge par technicien (EF-RPT-03, RG-AFF-06) ===== -->
+        <section class="rapports-bloc" aria-labelledby="charge-titre">
+          <h2 id="charge-titre">Charge par technicien</h2>
+          <p class="rapports-aide">La charge compte les tickets Affecté, En cours, En attente et Rouvert, à l'instant du calcul.</p>
+          <div class="rapports-double rapports-empile">
+            <div class="tableau-cadre rapports-cadre" tabindex="0" role="region" aria-labelledby="charge-titre">
+              <table class="tableau rapports-tableau" data-charge>
+                <caption class="visuellement-masque">Charge courante par technicien</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Technicien</th>
+                    <th scope="col">Équipe</th>
+                    <th scope="col" class="tableau-nombre">Affectés</th>
+                    <th scope="col" class="tableau-nombre">En cours</th>
+                    <th scope="col" class="tableau-nombre">En attente</th>
+                    <th scope="col" class="tableau-nombre">Rouverts</th>
+                    <th scope="col" class="tableau-nombre">Charge totale</th>
+                    <th scope="col" class="tableau-nombre">À risque</th>
+                    <th scope="col" class="tableau-nombre">Dépassés</th>
+                  </tr>
+                </thead>
+                <tbody data-lignes></tbody>
+              </table>
+            </div>
+            <figure class="rapports-graphique" data-graphique-cadre="charge">
+              <figcaption class="rapports-legende">Charge totale, en nombre de tickets</figcaption>
+              <div data-graphique="charge" aria-label="Charge totale par technicien" role="group"></div>
+              <p class="rapports-axe rapports-axe-gradue" aria-hidden="true" data-axe="charge"></p>
+            </figure>
+          </div>
+        </section>
+        </div>
 
         <p class="rapports-calcul" data-calcul></p>
       </div>

@@ -15,6 +15,69 @@ import { creerJauge } from '../composants/jauge.js';
 import { creerPastilleSla, creerPastilleStatut, creerPriorite, creerMarqueEscalade } from '../composants/pastille.js';
 import { adresseFiche } from './tickets-liste.js';
 import { adresseAction } from './tickets-detail.js';
+import { creerGraphiqueCourbe } from '../composants/graphique-courbe.js';
+import { creerGraphiqueAnneau } from '../composants/graphique-anneau.js';
+
+/* ---------- Graphiques (refonte 9 écrans, référence « Supervision ») ---------- */
+
+/** Files reprises dans les alertes, dans l'ordre de la carte. */
+export const FILES_ALERTES = Object.freeze(['depasses', 'a-risque', 'retard-prise-en-charge']);
+
+const ALERTES = Object.freeze({
+  depasses: { aucun: 'Aucun ticket dépassé', un: '1 ticket dépassé', plusieurs: (n) => `${n} tickets dépassés` },
+  'a-risque': { aucun: 'Aucun ticket à risque', un: '1 ticket à risque', plusieurs: (n) => `${n} tickets à risque` },
+  'retard-prise-en-charge': {
+    aucun: 'Aucun retard de prise en charge',
+    un: '1 ticket en retard de prise en charge',
+    plusieurs: (n) => `${n} tickets en retard de prise en charge`,
+  },
+});
+
+/** Texte d'une alerte (pur) : nombre réel de la file, accordé. */
+export function texteAlerte(cle, nombre) {
+  const a = ALERTES[cle];
+  if (nombre === 0) return a.aucun;
+  return nombre === 1 ? a.un : a.plusieurs(nombre);
+}
+
+/** Parts de l'anneau « Tickets par équipe » : nuances de bleu (C-04), légende écrite. */
+export function partsEquipes(parEquipe) {
+  return parEquipe.map((p, i) => ({ cle: String(p.equipeId), libelle: p.nom, nombre: p.nombre, ton: `nuance-${(i % 4) + 1}` }));
+}
+
+function rendreGraphiques(g, files) {
+  const performance = $('[data-graphique-performance]');
+  const focusCourbe = performance.contains(document.activeElement);
+  const vide = g.respect.resolus === 0;
+  $('[data-vide-performance]').hidden = !vide;
+  $('[data-performance-du]').textContent = g.respect.du;
+  $('[data-performance-au]').textContent = g.respect.au;
+  performance.replaceChildren(...(vide ? [] : [creerGraphiqueCourbe({
+    abscisses: g.respect.jours.map((j) => j.libelle),
+    series: [{ cle: 'respect', libelle: 'Taux de respect', valeurs: g.respect.jours.map((j) => j.taux) }],
+    titre: `Taux de respect de l’échéance de résolution par jour, du ${g.respect.du} au ${g.respect.au}`,
+    borne: 100,
+    unite: `${String.fromCodePoint(0x202f)}%`,
+  })]));
+  if (focusCourbe) performance.querySelector('.graphique-courbe-lecture')?.focus({ preventScroll: true });
+
+  const equipes = $('[data-graphique-equipes]');
+  $('[data-vide-equipes]').hidden = g.actifs > 0;
+  equipes.replaceChildren(...(g.actifs === 0 ? [] : [creerGraphiqueAnneau({
+    parts: partsEquipes(g.parEquipe),
+    centre: { valeur: String(g.actifs), libelle: g.actifs === 1 ? 'ticket actif' : 'tickets actifs' },
+    etiquette: 'Tickets actifs par équipe',
+  })]));
+
+  for (const cle of FILES_ALERTES) {
+    const lien = $(`[data-alerte="${cle}"]`);
+    const nombre = files.find((f) => f.cle === cle)?.nombre ?? 0;
+    $('[data-alerte-texte]', lien).textContent = texteAlerte(cle, nombre);
+    if (nombre > 0) lien.href = `#${cle}`;
+    else lien.removeAttribute('href');
+    lien.toggleAttribute('data-positif', nombre > 0);
+  }
+}
 
 /** Période d'actualisation (B9), comme l'accueil. */
 export const PERIODE_RAFRAICHISSEMENT_MS = 30000;
@@ -242,6 +305,7 @@ function afficher(vue) {
   rendreFiltre(vue);
   $('[data-calcul]').textContent = texteCalcul(vue.calculeLeTexte);
   rendreSynthese(vue);
+  rendreGraphiques(vue.graphiques, vue.files);
   rendreCompteurs(vue.compteurs);
   for (const file of vue.files) rendreFile(file);
   rendreCharge(vue.charge);

@@ -187,3 +187,68 @@ test('fiche : un constat (engagement fini) reste à la taille du texte dans la b
   const css = lire('ressources', 'css', 'pages', 'fiche-ticket.css');
   assert.match(css, /\.fiche-temps\[data-constat\] \.fiche-temps-texte \{\s*font-size: var\(--taille-fort\);/);
 });
+
+test('supervision : alertes accordées sur le nombre réel de chaque file, parts des équipes en nuances de bleu', async () => {
+  const { texteAlerte, partsEquipes, FILES_ALERTES } = await import('../../main/webapp/ressources/js/pages/supervision.js');
+  assert.deepEqual(FILES_ALERTES, ['depasses', 'a-risque', 'retard-prise-en-charge']);
+  assert.equal(texteAlerte('depasses', 0), 'Aucun ticket dépassé');
+  assert.equal(texteAlerte('depasses', 1), '1 ticket dépassé');
+  assert.equal(texteAlerte('a-risque', 3), '3 tickets à risque');
+  assert.equal(texteAlerte('retard-prise-en-charge', 2), '2 tickets en retard de prise en charge');
+  const parts = partsEquipes([{ equipeId: 2, nom: 'B', nombre: 5 }, { equipeId: 1, nom: 'A', nombre: 3 }]);
+  assert.deepEqual(parts.map((p) => p.ton), ['nuance-1', 'nuance-2']);
+  assert.deepEqual(parts.map((p) => p.libelle), ['B', 'A']);
+  const vue = lire('WEB-INF', 'vues', 'supervision.html');
+  const i = (s) => vue.indexOf(s);
+  assert.ok(i('class="supervision-synthese"') < i('class="supervision-graphiques"') && i('class="supervision-graphiques"') < i('id="escalades"'), 'synthèse, graphiques, puis les files dans l\'ordre du DF-34');
+  for (const cle of FILES_ALERTES) assert.match(vue, new RegExp(`data-alerte="${cle}"`));
+});
+
+test('supervision : graphiques sur le périmètre filtré (taux par jour avec trous, actifs par équipe)', async () => {
+  const { graphiquesSupervision } = await import('../../main/webapp/ressources/js/maquette/services/supervision.js');
+  const { tauxRespectParJour, actifsParEquipe } = await import('../../main/webapp/ressources/js/domaine/sla.js');
+  const maintenant = '2026-12-12T12:00:00.000Z';
+  const donnees = { equipes: [{ id: 1, nom: 'Une' }, { id: 2, nom: 'Deux' }] };
+  const tickets = [
+    { id: 1, equipeId: 1, statut: 'EN_COURS', priorite: 'HAUTE' },
+    { id: 2, equipeId: 2, statut: 'NOUVEAU', priorite: 'BASSE' },
+    { id: 3, equipeId: 2, statut: 'AFFECTE', priorite: 'BASSE' },
+  ];
+  const g = graphiquesSupervision(donnees, tickets, maintenant);
+  assert.deepEqual(g.respect.jours.map((j) => j.taux), tauxRespectParJour(tickets, maintenant).map((j) => j.taux));
+  assert.equal(g.respect.resolus, 0);
+  assert.deepEqual(g.parEquipe, actifsParEquipe(tickets).map((p) => ({ ...p, nom: p.equipeId === 1 ? 'Une' : 'Deux' })));
+  assert.equal(g.actifs, 3);
+});
+
+test('rapports : quatre onglets (D-09), rien de retiré, ordre du code = ordre des onglets', async () => {
+  const { ongletRapports, ONGLETS_RAPPORTS } = await import('../../main/webapp/ressources/js/pages/rapports.js');
+  assert.deepEqual(ONGLETS_RAPPORTS, ['vue-ensemble', 'sla', 'tickets', 'equipes']);
+  assert.equal(ongletRapports('#equipes'), 'equipes');
+  assert.equal(ongletRapports('#inconnu'), 'vue-ensemble');
+  assert.equal(ongletRapports(''), 'vue-ensemble');
+  const vue = lire('WEB-INF', 'vues', 'rapports.html');
+  const i = (s) => vue.indexOf(s);
+  const panneaux = ['panneau-rapports-vue', 'panneau-rapports-sla', 'panneau-rapports-tickets', 'panneau-rapports-equipes'].map((id) => i(`id="${id}"`));
+  assert.ok(panneaux.every((p, k) => p > 0 && (k === 0 || p > panneaux[k - 1])));
+  const sections = ['synthese-titre', 'priorites-titre', 'a-risque-titre', 'volumes-titre', 'charge-titre'].map((id) => i(`aria-labelledby="${id}"`));
+  assert.ok(sections.every((p) => p > 0), 'les cinq sections sont gardées');
+  assert.ok(sections[0] > panneaux[0] && sections[0] < panneaux[1]);
+  assert.ok(sections[1] > panneaux[1] && sections[1] < panneaux[2]);
+  assert.ok(sections[2] > panneaux[2] && sections[3] < panneaux[3]);
+  assert.ok(sections[4] > panneaux[3]);
+});
+
+test('rapports : répartition par priorité des tickets résolus (slaParPriorite), couleur de chaque priorité', async () => {
+  const { partsRepartition } = await import('../../main/webapp/ressources/js/pages/rapports.js');
+  const parts = partsRepartition([
+    { priorite: 'CRITIQUE', libelle: 'Critique', ticketsResolus: 3 },
+    { priorite: 'BASSE', libelle: 'Basse', ticketsResolus: 0 },
+  ]);
+  assert.deepEqual(parts, [
+    { cle: 'CRITIQUE', libelle: 'Critique', nombre: 3, ton: 'priorite-critique' },
+    { cle: 'BASSE', libelle: 'Basse', nombre: 0, ton: 'priorite-basse' },
+  ]);
+  const css = lire('ressources', 'css', 'composants', 'graphique.css');
+  for (const p of ['critique', 'haute', 'moyenne', 'basse']) assert.match(css, new RegExp(`\\.graphique-ton-priorite-${p} \\{ --ton: var\\(--priorite-${p}\\); \\}`));
+});
