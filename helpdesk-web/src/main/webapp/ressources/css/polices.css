@@ -1,46 +1,31 @@
 /*
  * polices.css — polices hébergées dans le projet (aucun CDN).
- * Atkinson Hyperlegible Next (variable, graisses 200 à 800, romain et
- * italique), licence SIL OFL 1.1.
+ * Plus Jakarta Sans (variable, graisses 200 à 800, romain et italique),
+ * licence SIL OFL 1.1. Refonte R7, décision DF-56 : remplace Atkinson
+ * Hyperlegible Next ; sans empattement géométrique, zéro sans barre,
+ * chiffres tabulaires (tnum) vérifiés dans Chrome.
+ * Sous-ensemble latin seul : il contient tous les caractères du français
+ * (lettres accentuées, œ, Œ, guillemets « », apostrophe ’, espaces fines
+ * insécables U+202F). Deux fichiers.
  * Provenance et version : ../polices/SOURCES.md
  */
 
-/* Atkinson Hyperlegible Next, romain, latin-ext. */
+/* Plus Jakarta Sans, romain, latin. */
 @font-face {
-  font-family: 'Atkinson Hyperlegible Next';
+  font-family: 'Plus Jakarta Sans';
   font-style: normal;
   font-weight: 200 800;
   font-display: swap;
-  src: url('../polices/atkinson-hyperlegible-next/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2') format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-/* Atkinson Hyperlegible Next, romain, latin. */
-@font-face {
-  font-family: 'Atkinson Hyperlegible Next';
-  font-style: normal;
-  font-weight: 200 800;
-  font-display: swap;
-  src: url('../polices/atkinson-hyperlegible-next/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2');
+  src: url('../polices/plus-jakarta-sans/plus-jakarta-sans-latin-wght-normal.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* Atkinson Hyperlegible Next, italique, latin-ext. */
+/* Plus Jakarta Sans, italique, latin. */
 @font-face {
-  font-family: 'Atkinson Hyperlegible Next';
+  font-family: 'Plus Jakarta Sans';
   font-style: italic;
   font-weight: 200 800;
   font-display: swap;
-  src: url('../polices/atkinson-hyperlegible-next/atkinson-hyperlegible-next-latin-ext-wght-italic.woff2') format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-/* Atkinson Hyperlegible Next, italique, latin. */
-@font-face {
-  font-family: 'Atkinson Hyperlegible Next';
-  font-style: italic;
-  font-weight: 200 800;
-  font-display: swap;
-  src: url('../polices/atkinson-hyperlegible-next/atkinson-hyperlegible-next-latin-wght-italic.woff2') format('woff2');
+  src: url('../polices/plus-jakarta-sans/plus-jakarta-sans-latin-wght-italic.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }

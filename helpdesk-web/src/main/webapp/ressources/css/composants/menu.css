@@ -9,7 +9,7 @@
 
 .menu-liste {
   position: absolute;
-  z-index: 20;
+  z-index: var(--plan-menu);
   top: calc(100% + var(--espace-1));
   left: 0;
   min-width: calc(var(--espace-7) * 4);
@@ -18,12 +18,63 @@
   list-style: none;
   background-color: var(--surface);
   border: 1px solid var(--trait);
-  border-radius: var(--rayon-panneau);
+  border-radius: var(--rayon-flottant);
   box-shadow: var(--ombre-flottant);
 }
 
 .menu-liste[hidden] {
   display: none;
+}
+
+/* Refonte R7 : ouverture discrète (fondu et léger glissement) ; aucune avec
+   prefers-reduced-motion (durées à zéro dans jetons.css). */
+.menu-liste:not([hidden]) {
+  animation: menu-ouverture var(--duree-moyenne) var(--courbe-sortie);
+}
+
+@keyframes menu-ouverture {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--espace-1)));
+  }
+}
+
+/* Menu ouvert depuis la droite (actions de ligne, menu « Actions » d'une fiche). */
+.menu-liste-droite {
+  right: 0;
+  left: auto;
+}
+
+/* Déclencheur « … » d'une ligne : petit carré bordé (référence, liste des tickets). */
+.menu-points {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.25rem;
+  min-height: 2rem;
+  padding: 0;
+  color: var(--encre);
+  background-color: var(--surface-relevee);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-controle);
+  cursor: pointer;
+}
+
+.menu-points:hover,
+.menu-points[aria-expanded="true"] {
+  background-color: var(--surface-survol);
+  border-color: var(--trait-fort);
+}
+
+/* Entrée de menu dangereuse (DF-51) : texte d'erreur et icône, jamais la couleur seule. */
+.menu-element-danger {
+  color: var(--erreur);
+}
+
+.menu-separateur {
+  height: 1px;
+  margin: var(--espace-1) 0;
+  background-color: var(--trait);
 }
 
 .menu-element {
@@ -44,7 +95,7 @@
 
 .menu-element:hover,
 .menu-element:focus-visible {
-  background-color: var(--givre);
+  background-color: var(--surface-survol);
 }
 
 /* Bouton déclencheur : le chevron pivote quand le menu est ouvert. */
@@ -53,7 +104,12 @@
 }
 
 @media (pointer: coarse) {
-  .menu-element {
-    min-height: 44px;
+  .menu-element,
+  .menu-points {
+    min-height: var(--cible-tactile);
+  }
+
+  .menu-points {
+    min-width: var(--cible-tactile);
   }
 }

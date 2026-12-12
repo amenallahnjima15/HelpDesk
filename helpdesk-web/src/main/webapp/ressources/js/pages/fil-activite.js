@@ -84,16 +84,20 @@ export function demarrerFil({ preferences = preferencesParDefaut } = {}) {
     const action = document.createElement('span');
     action.className = 'activite-action';
     action.textContent = evenement.action;
-    tete.append(lien, ' ', action);
+    // « Nouveau » suit la référence (courte) plutôt que l'action (longueur
+    // variable) : à 360 px, il ne passe plus seul à la ligne (refonte R6).
+    tete.append(lien, ' ');
     if (nouveau) {
       const marque = document.createElement('span');
       marque.className = 'activite-nouveau';
       marque.textContent = 'Nouveau';
-      tete.append(' ', marque);
+      tete.append(marque, ' ');
     }
+    tete.append(action);
     const titre = document.createElement('p');
     titre.className = 'activite-titre';
     titre.textContent = evenement.titre;
+    titre.title = evenement.titre; // titre tronqué sur une ligne : texte complet au survol
     const pied = document.createElement('p');
     pied.className = 'activite-pied';
     const auteur = document.createElement('span');

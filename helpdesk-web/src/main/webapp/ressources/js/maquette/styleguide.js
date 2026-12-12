@@ -5,7 +5,7 @@
 import { lireCouleur, versHex, rapportContraste, atteintAA } from '../noyau/contraste.js';
 import { creerIcone } from '../composants/icone.js';
 import { initialiserBascules, definirEnCours, estInactif } from '../composants/bouton.js';
-import { initialiserCompteurs } from '../composants/champ.js';
+import { initialiserCompteurs, initialiserAffichageMotDePasse } from '../composants/champ.js';
 import { creerJauge, initialiserJauges } from '../composants/jauge.js';
 import {
   creerPastilleSla,
@@ -14,8 +14,11 @@ import {
   creerEtiquette,
   creerMarqueEscalade,
   creerAvatar,
+  creerTempsSla,
   niveauPriorite,
 } from '../composants/pastille.js';
+import { creerGraphiqueCourbe } from '../composants/graphique-courbe.js';
+import { creerGraphiqueAnneau } from '../composants/graphique-anneau.js';
 import { EtatSla, StatutTicket, Priorite, TypeTicket } from '../domaine/enumerations.js';
 import { initialiserTri, afficherTri, creerLigneVide, creerLignesSquelette, CROISSANT } from '../composants/tableau.js';
 import { creerPagination } from '../composants/pagination.js';
@@ -33,14 +36,29 @@ const PAIRES = [
   ['--ardoise', '--surface'],
   ['--ardoise', '--givre'],
   ['--encre-inverse', '--encre'],
+  // Refonte R1 : surfaces relevées et barre latérale (nuit).
+  ['--encre', '--surface-relevee'],
+  ['--ardoise', '--surface-relevee'],
+  ['--ardoise', '--surface-survol'],
+  ['--nuit-texte', '--nuit'],
+  ['--nuit-actif', '--nuit-survol'],
   ...TEMPS.flatMap((t) => [
     [`--temps-${t}`, '--surface'],
     [`--temps-${t}`, '--givre'],
     [`--temps-${t}`, `--temps-${t}-fond`],
   ]),
+  // Refonte R7 (DF-55) : bleu de l'interaction, entrée active, couleurs de sens.
+  ['--principal', '--surface'],
+  ['--principal', '--principal-fond'],
+  ['--sur-principal', '--principal'],
+  ['--nuit-actif', '--nuit-selection'],
+  ['--violet', '--surface'],
+  ['--bleu', '--surface'],
+  ['--gris', '--surface'],
 ];
 
-const POLICE_TEXTE = 'Atkinson Hyperlegible Next';
+/** Police du texte (DF-56, refonte R7). */
+const POLICE_TEXTE = 'Plus Jakarta Sans';
 
 const racine = document.documentElement;
 const mediaSombre = window.matchMedia('(prefers-color-scheme: dark)');
@@ -137,9 +155,9 @@ function themeEffectif() {
   return mediaSombre.matches ? 'sombre' : 'clair';
 }
 
-/** Bouton bascule WAI-ARIA : libellé fixe « Thème sombre », état dans aria-pressed. */
+/** Interrupteur WAI-ARIA (role="switch") : libellé fixe « Thème sombre », état dans aria-checked. */
 function majBascule(bouton) {
-  bouton.setAttribute('aria-pressed', String(themeEffectif() === 'sombre'));
+  bouton.setAttribute('aria-checked', String(themeEffectif() === 'sombre'));
 }
 
 function majTout(bouton) {
@@ -249,6 +267,10 @@ export const ICONES = [
   'cercle-plein', 'pause', 'coche', 'croix', 'barre-oblique', 'horloge', 'alerte', 'exclamation',
   'tiret', 'recherche', 'plus', 'chevron-bas', 'chevron-droite', 'chevron-gauche', 'tri', 'tri-haut',
   'tri-bas', 'fermer', 'menu', 'utilisateur', 'filtre', 'information', 'fleche-montante', 'plus-d-actions',
+  'lune', 'soleil', 'sortie', 'barre-laterale',
+  // Refonte R7 : maquette de référence.
+  'cloche', 'enveloppe', 'cadenas', 'oeil', 'oeil-barre', 'envoyer', 'calendrier', 'equipe',
+  'casque', 'bouclier', 'fleche-droite',
 ];
 
 /* ---------- Pastilles ---------- */
@@ -258,8 +280,16 @@ function construireGaleriePastilles() {
   const rangees = {
     sla: () => Object.keys(EtatSla).map(creerPastilleSla),
     statut: () => Object.keys(StatutTicket).map(creerPastilleStatut),
-    priorite: () => Object.keys(Priorite).reverse().map(creerPriorite),
+    priorite: () => Object.keys(Priorite).map(creerPriorite),
     type: () => [...Object.keys(TypeTicket).map(creerEtiquette), creerMarqueEscalade()],
+    // Refonte R7 : temps SLA (horloge, durée, état écrit) ; durées fictives de démonstration.
+    temps: () => [
+      creerTempsSla('DANS_LES_DELAIS', '3 h 10'),
+      creerTempsSla('A_RISQUE', '1 h 23'),
+      creerTempsSla('DEPASSE', 'retard de 12 min'),
+      creerTempsSla('SUSPENDU', ''),
+      creerTempsSla('SANS_OBJET', ''),
+    ],
   };
   for (const liste of document.querySelectorAll('[data-galerie-pastilles]')) {
     const construire = rangees[liste.dataset.galeriePastilles];
@@ -563,7 +593,59 @@ function construireGraphiques() {
   );
 }
 
+/**
+ * Graphiques de la maquette de référence (refonte R7) : courbe à deux séries
+ * et anneaux. Valeurs fictives de démonstration, propres à cette page ; les
+ * pages de l'application ne montrent que des valeurs calculées (R8, R9).
+ */
+function construireGraphiquesReference() {
+  const courbe = document.querySelector('[data-sg-courbe]');
+  courbe?.append(
+    creerGraphiqueCourbe({
+      titre: 'Tickets créés et résolus par jour (démonstration)',
+      abscisses: ['04/12', '05/12', '06/12', '07/12', '08/12', '09/12', '10/12'],
+      series: [
+        { cle: 'crees', libelle: 'Créés', valeurs: [7, 10, 8, 6, 10, 10, 12] },
+        { cle: 'resolus', libelle: 'Résolus', valeurs: [5, 8, 9, 4, 7, 9, 11] },
+      ],
+    }),
+    // Refonte 9 écrans (D-05) : pourcentage borné à 100, un jour sans donnée = un trou.
+    creerGraphiqueCourbe({
+      titre: 'Taux de respect par jour, avec un jour sans ticket résolu (démonstration)',
+      abscisses: ['04/12', '05/12', '06/12', '07/12', '08/12', '09/12', '10/12'],
+      series: [{ cle: 'taux', libelle: 'Respect', valeurs: [100, 80, null, 75, 90, 100, 85] }],
+      borne: 100,
+      unite: ' %',
+    }),
+  );
+  const respect = document.querySelector('[data-sg-anneau-respect]');
+  respect?.append(
+    creerGraphiqueAnneau({
+      etiquette: 'Tickets résolus selon le respect de l’échéance (démonstration)',
+      centre: { valeur: `92${String.fromCodePoint(0x202f)}%`, libelle: 'échéances respectées' },
+      parts: [
+        { cle: 'RESPECTE', libelle: EtatSla.RESPECTE, nombre: 46, ton: 'delais' },
+        { cle: 'NON_RESPECTE', libelle: EtatSla.NON_RESPECTE, nombre: 4, ton: 'depasse' },
+      ],
+    }),
+  );
+  const nuances = document.querySelector('[data-sg-anneau-nuances]');
+  nuances?.append(
+    creerGraphiqueAnneau({
+      etiquette: 'Tickets par équipe (démonstration)',
+      centre: { valeur: '124', libelle: 'tickets' },
+      parts: [
+        { cle: 'a', libelle: 'Équipe A', nombre: 44, ton: 'nuance-1' },
+        { cle: 'b', libelle: 'Équipe B', nombre: 37, ton: 'nuance-2' },
+        { cle: 'c', libelle: 'Équipe C', nombre: 31, ton: 'nuance-3' },
+        { cle: 'd', libelle: 'Équipe D', nombre: 12, ton: 'nuance-4' },
+      ],
+    }),
+  );
+}
+
 export function demarrer() {
+  construireGraphiquesReference();
   brancherBascule();
   demarrerDecompte();
   mesurerChiffres().catch((erreur) => {
@@ -574,6 +656,7 @@ export function demarrer() {
   construireGaleriePastilles();
   brancherBoutons();
   initialiserCompteurs(document);
+  initialiserAffichageMotDePasse(document);
   brancherJauges();
   brancherTableau();
   brancherFlottants();

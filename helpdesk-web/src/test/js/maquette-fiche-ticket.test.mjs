@@ -21,7 +21,7 @@ import { creerServeur } from '../../main/webapp/ressources/js/maquette/serveur.j
 import { creerChangements } from '../../main/webapp/ressources/js/maquette/changements.js';
 import { evaluerActions, ACTIONS } from '../../main/webapp/ressources/js/domaine/cycle-de-vie.js';
 import { ajouterMinutes } from '../../main/webapp/ressources/js/domaine/sla.js';
-import { formaterHeure } from '../../main/webapp/ressources/js/noyau/format.js';
+import { formaterDateHeure } from '../../main/webapp/ressources/js/noyau/format.js';
 import { adresseFiche } from '../../main/webapp/ressources/js/pages/tickets-liste.js';
 import { geometrieJauge } from '../../main/webapp/ressources/js/composants/jauge.js';
 import {
@@ -133,7 +133,7 @@ test('B4 : qualification en mots courants de PG-04, demandeur et son service, «
 
 /* ---------- Engagements (B3) ---------- */
 
-test('TF-09 : prise en charge avant l\'échéance -> En cours, engagement respecté, constat « Respecté, hh:mm »', async () => {
+test('TF-09 : prise en charge avant l\'échéance -> En cours, engagement respecté, constat « Respecté, pris en charge le jj/mm/aaaa hh:mm »', async () => {
   const { tickets, magasin } = environnement();
   const ref = 'TK-2026-000030'; // Affecté à PROX2, échéance de prise en charge 14:00 UTC
   const avant = await tickets.detail(PROX2, ref);
@@ -149,7 +149,8 @@ test('TF-09 : prise en charge avant l\'échéance -> En cours, engagement respec
   const apres = await tickets.detail(PROX2, ref);
   assert.equal(apres.ticket.statut, 'EN_COURS');
   assert.equal(apres.ticket.priseEnCharge.etat, 'RESPECTE');
-  assert.equal(apres.ticket.priseEnCharge.constatTexte, `Respecté, ${formaterHeure(T0)}`);
+  // Refonte R10 : instant du constat en date-heure (ENF-ERG-07), jamais une heure seule.
+  assert.equal(apres.ticket.priseEnCharge.constatTexte, `Respecté, pris en charge le ${formaterDateHeure(T0)}`);
   assert.equal(texteEngagement(apres.ticket.priseEnCharge), apres.ticket.priseEnCharge.constatTexte);
   assert.equal(ticketDe(magasin, ref).datePriseEnCharge, T0);
 });
@@ -163,7 +164,8 @@ test('B3 : résolution en cours, résolue, suspendue ; suspensions cumulées et 
 
   const resolu = (await tickets.detail(RESP, 'TK-2026-000015')).ticket;
   assert.ok(['RESPECTE', 'NON_RESPECTE'].includes(resolu.resolution.etat));
-  assert.equal(resolu.resolution.constatTexte, texteConstat(resolu.resolution.etatLibelle, resolu.resolution.date));
+  assert.equal(resolu.resolution.constatTexte, texteConstat(resolu.resolution.etatLibelle, resolu.resolution.date, 'résolu'));
+  assert.match(resolu.resolution.constatTexte, /^(Respecté|Non respecté), résolu le \d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/);
   assert.equal(resolu.resolution.tempsRestantTexte, null);
   assert.ok(resolu.solution);
 
@@ -335,10 +337,11 @@ test('B8 : actions sans champ, complémentaires, répartition en boutons et menu
   assert.deepEqual(principales.slice(0, 2).map((a) => a.action), ['sAttribuer', 'prendreEnCharge']); // toujours des boutons
   assert.ok(principales.every((a) => !a.complementaire));
   assert.deepEqual([...principales, ...autres].map((a) => a.action).sort(), toutes.map((a) => a.action).sort());
-  // Technicien affecté, ticket En cours : deux boutons, le reste dans le menu.
+  // Technicien affecté, ticket En cours : deux boutons, le reste dans le menu ;
+  // refonte R10 : « Résoudre » (fait avancer le ticket) d'abord, donc principal.
   const enCours = toutes.filter((a) => ['mettreEnAttente', 'resoudre', 'requalifier', 'transferer', 'escalader'].includes(a.action));
   const r = repartirActions(enCours);
-  assert.deepEqual(r.principales.map((a) => a.action), ['mettreEnAttente', 'resoudre']);
+  assert.deepEqual(r.principales.map((a) => a.action), ['resoudre', 'mettreEnAttente']);
   assert.deepEqual(r.autres.map((a) => a.action), ['requalifier', 'transferer', 'escalader']);
   assert.equal(adresseAction('TK-2026-000020', 'resoudre'), '/app/tickets/action?ref=TK-2026-000020&action=resoudre');
 });

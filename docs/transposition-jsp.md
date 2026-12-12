@@ -135,6 +135,7 @@ Remarques
 - Le message unique d'échec est volontaire (ENF-SEC-07) ; le cahier ne fixe pas les textes « Saisissez… » (DF-25).
 - `deconnexion.html` disparaît : le bouton « Se déconnecter » envoie déjà un vrai `POST /deconnexion` (intercepté par `maquette/gabarit.js:brancherDeconnexion`).
 - Le paramètre `retour` n'est pas transporté dans le formulaire de la maquette (`action="/connexion"` fixe) : à ajouter en champ caché côté JSP.
+- Courbe décorative `svg.connexion-courbe` (phase 7) : SVG en ligne, statique, `aria-hidden`, montré à partir de 1 024 px seulement ; à reprendre tel quel dans la JSP.
 
 ### PG-02 — Accueil
 
@@ -143,7 +144,7 @@ Remarques
 | Adresse | `/app/accueil` ; aucun paramètre lu. |
 | Servlet et méthodes | AccueilServlet (7.3) ; GET : tableau de bord du rôle ; POST : sans objet. |
 | Vue cible | `/WEB-INF/vues/accueil.jsp` |
-| Maquette | contrôleur `pages/accueil.js` (`demarrer`, `afficher`, `remplirLigne`, `afficherCompteurs`, `afficherListes`, `afficherRepartition`) ; service `maquette/services/accueil.js:tableauDeBord(utilisateur)` (et `surveillerChangements`, propre à la maquette). Constantes : `ADRESSES_COMPTEURS`, `ADRESSES_LISTES`, `LIGNES_PAR_LISTE = 5`. |
+| Maquette | contrôleur `pages/accueil.js` (`demarrer`, `afficher`, `remplirLigne`, `afficherCompteurs`, `afficherListes`, `afficherRepartition`) ; service `maquette/services/accueil.js:tableauDeBord(utilisateur)` (et `surveillerChangements`, propre à la maquette). Constantes : `ADRESSES_COMPTEURS`, `ADRESSES_LISTES`, `LIGNES_PAR_LISTE = 5`. Refonte R8 : `afficherGraphiques` (bloc `[data-complementaire]` `.accueil-graphiques`, demandeur, technicien et responsable) dessine `tableauDeBord.graphiques` = `{ evolution, respect }`, calculé par `graphiquesAccueil` sur les seuls tickets visibles du compte avec les fonctions pures `evolutionTickets` et `tauxRespectResolution` de domaine/sla.js ; en JSP, attributs préparés par AccueilService et `<c:forEach>` sur les jours et les parts ; états vides `[data-vide-evolution]`, `[data-vide-respect]` par `<c:if>`. Refonte R10 : l'évolution est dessinée en colonnes groupées par jour (Créés, Résolus) par `composants/graphique-colonnes.js:creerGraphiqueColonnes` au lieu de la courbe ; mêmes séries, même tableau des valeurs pour les lecteurs d'écran ; en JSP, `<c:forEach>` sur les jours, hauteur de chaque colonne en style. Refonte R10, décision 2.2 (CSS seul, même balisage) : chez le technicien, « À traiter en premier » suit les compteurs et précède les graphiques, à l'écran comme dans la vue (ordre de lecture et de tabulation), en pleine largeur (la rangée de trois cartes de R8 est abandonnée), puis les deux graphiques de même hauteur ; à partir de 1 024 px, chaque ticket de cette liste tient sur deux lignes (référence et sujet ; priorité, statut, temps SLA et état), même modèle de ligne. Demandeur et responsable inchangés. Refonte 9 écrans (D-02, remplace 2.2) : chez le technicien, compteurs, puis une rangée de trois cartes (« Performance SLA » avec la période `graphiques.periode` et sa tendance, calculées par `tauxRespectPeriode` et `tendance` de domaine/sla.js ; évolution en courbe, `composants/graphique-courbe.js:creerGraphiqueCourbe` ; « Tickets prioritaires » `[data-prioritaire]`, valeurs `tableauDeBord.prioritaires`, liens écrits dans la vue et vérifiés contre `ADRESSES_PRIORITAIRES`), puis « À traiter en premier » en pleine largeur ; ordre du code = ordre visuel. D-01 : compteurs sur une grille de quatre colonnes. |
 
 Objets de vue (attributs de requête) — un seul objet `tableauDeBord` rendu par le service
 
@@ -156,6 +157,8 @@ Objets de vue (attributs de requête) — un seul objet `tableauDeBord` rendu pa
 | | `compteurs` | table clé -> entier ; clés selon le rôle (voir tableau ADRESSES_COMPTEURS) |
 | | `listes` | table clé -> { `lignes` : liste de lignes ticket (5 au plus), `total` : entier } ; clés : DEMANDEUR `aValider`, `dernieresDemandes` ; TECHNICIEN `aTraiter` ; RESPONSABLE `escalades` ; ADMINISTRATEUR aucune |
 | | `repartition` | responsable seulement (Q10, fonction C) : { `total` entier, `parStatut` liste de barres, `parPriorite` liste de barres } |
+| | `graphiques` | demandeur, technicien et responsable (fonction C, refonte R8) : { `evolution` : { `jours` [{ `jour`, `libelle` jj/mm, `crees`, `resolus` }], `du`, `au` (jj/mm/aaaa), `totalCrees`, `totalResolus` }, `respect` : { `taux` (entier ou null), `respectes`, `nonRespectes`, `resolus` }, `periode` (refonte 9 écrans, D-03) : { `actuel` et `precedent` : { `du`, `au` (AAAA-MM-JJ), `resolus`, `respectes`, `taux` (entier ou null) } sur 7 jours, `tendance` : entier signé (points) ou null si l'une des deux périodes n'a aucun résolu } } |
+| | `prioritaires` | technicien seulement (refonte 9 écrans, D-02) : table code de priorité -> entier, nombre de lignes de la liste ouverte par chaque lien (`ADRESSES_PRIORITAIRES`, DF-26) |
 | barre (`repartition.parStatut[]`, `.parPriorite[]`) | `code`, `libelle`, `nombre`, `cle`, `adresse` | code, libellé texte, entier, clé (= code), adresse de liste déjà construite (`adresseDeListe` vue « tous », statut ; ou statuts actifs + priorité) |
 | ligne ticket (`listes.*.lignes[]`, `maquette/services/tickets.js:vueTicket`) | `id`, `reference`, `titre`, `version` | entier, texte, texte, entier |
 | | `type`, `typeLibelle` | code, texte |
@@ -225,6 +228,7 @@ Remarques
 - Rafraîchissement toutes les 30 s, au retour sur l'onglet et au signal des services (`setInterval`, `surveillerChangements`) : comportement de la maquette ; en JSP l'accueil est calculé à chaque GET. Le rafraîchissement ne prolonge pas la session (`verifierSessionSansActivite`).
 - Le service ne rend que les valeurs : les liens des compteurs restent écrits dans la JSP et doivent rester égaux à `ADRESSES_COMPTEURS` (test existant).
 - Les adresses de fiche des lignes sont construites dans le contrôleur de page (avec `retour=/app/accueil`), pas dans le service : à ajouter à l'objet de vue Java.
+- Refonte R4 (présentation seulement, aucun champ nouveau) : les compteurs portent aussi les classes du composant `indicateur` (`ul.indicateurs`, `a.indicateur`, `.indicateur-valeur`, `.indicateur-libelle`, css/composants/panneau.css), la bande est un seul panneau découpé par des traits ; les listes sont des `section.panneau`. Les quatre listes vides sont des blocs `div.etat-vide[data-vide]` (visuel `span.etat-vide-visuel`, masque local icones/etat-vide.svg, et phrase `p.etat-vide-texte` inchangée) : même `c:if` qu'avant.
 
 ### PG-03 — Liste des tickets
 
@@ -233,7 +237,7 @@ Remarques
 | Adresse | /app/tickets. Paramètres GET lus par `filtresDeListe` (noyau/adresse.js) : `vue` (mes-demandes, mes-tickets, file-equipe, tous ; absente ou inconnue -> mes-demandes), `statut` (répétable, codes de StatutTicket), `priorite` (répétable, codes de Priorite), `etatSla` (code de EtatSla), `escalade` (seule valeur lue : `oui`), `texte` (sans blancs aux extrémités), `categorie`, `equipe`, `technicien` (entiers > 0), `page` (entier). Valeur inconnue ou illisible ignorée. Ordre canonique écrit par `adresseDeListe` : vue, statut, priorite, etatSla, escalade, texte, categorie, equipe, technicien, page |
 | Servlet et méthodes | TicketListeServlet (7.3) ; GET : liste filtrée et paginée ; POST : sans objet. Le bouton « M'attribuer » poste vers /app/tickets/action (TicketActionServlet, POST) |
 | Vue cible | /WEB-INF/vues/tickets/liste.jsp |
-| Maquette | contrôleur pages/tickets-liste.js (`demarrer`, `remplirFiltres`, `afficher`, `remplirLigne`, `ligneVide`, `brancherAttribution`) ; services/tickets.js : `rechercher` (qui appelle `selectionnerTickets`), `agir` (M'attribuer), `surveillerChangements` ; noyau/adresse.js : `filtresDeListe`, `adresseDeListe`, `LIBELLES_VUES`, `VUE_PAR_DEFAUT` |
+| Maquette | contrôleur pages/tickets-liste.js (`demarrer`, `remplirFiltres`, `afficher`, `remplirLigne`, `ligneVide`, `brancherAttribution`) ; services/tickets.js : `rechercher` (qui appelle `selectionnerTickets`), `agir` (M'attribuer), `surveillerChangements` ; noyau/adresse.js : `filtresDeListe`, `adresseDeListe`, `LIBELLES_VUES`, `VUE_PAR_DEFAUT`. Refonte R3 : résumé sous le titre ; filtres dans `details.filtres-repli` replié sous 768 px seulement, même avec un filtre appliqué, ouvert d'office si la recherche est refusée, actions « Filtrer » et « Effacer les filtres » hors de la bascule (DF-50), nombre de filtres par `nombreFiltresAppliques` (calcul de vue, futur attribut ou `fn:length`) ; Type en ligne secondaire de Catégorie (colonne `liste-colonne-type` masquée, cellule `typeSecondaire`) ; titre complet dans `title` (troncature de 768 à 1 279 px ; refonte R5 : à partir de 1 280 px, titre entier en trois lignes au plus) ; refonte R5 : cadre `[data-entete-collant]`, en-tête collant quand le tableau tient sans défiler (`composants/tableau.js:suivreEntetesCollants`, attribut `data-sans-defilement` ; JS conservé) ; état vide avec visuel SVG local. Refonte R8 : onglets de statut `[data-onglets-statut]` (modèle `onglet`, `remplirOngletsStatut`) depuis `rechercher(...).ongletsStatut` (nombre par `selectionnerTickets`, DF-26 ; lien `adresseDeListe(filtres)`) ; colonnes Ticket, Priorité, Statut, SLA (`creerTempsSla` sans état + `creerPastilleSla`), Échéance, Technicien, Catégorie (type dessous), Actions ; menu « … » `[data-menu-ligne]` (modèle `action-ligne`, `remplirMenuLigne`) avec `ligne.actionsLigne` = `presenterActions`, liens `adresseAction(ref, code, retour)` ; filtres repliés derrière « Filtres avancés » à toutes les largeurs (DF-50 étendu) ; en JSP, `<c:forEach>` sur les onglets et sur `ligne.actionsLigne`, `<c:if>` sur `action.complementaire`. Refonte 9 écrans (D-04) : Statut, Priorité et Catégorie en ligne (`div.filtres-ligne`), les autres filtres dans le panneau « Plus de filtres » (`details[data-filtres-repli]`), dont le nombre ne compte que les filtres du panneau ; mêmes noms de champs, même requête GET |
 
 Objets de vue (attributs de requête)
 
@@ -314,6 +318,7 @@ Blocs dynamiques (C2)
 | Éléments `[data-complementaire]` (recherche, catégorie, équipe, technicien, état SLA, filtre rapide Escaladés) | maquette/gabarit.js (réglage complementaires) | c:if (fonction complémentaire) |
 | `nav.filtres-rapides a[data-filtre-rapide]` (href, aria-current) | tickets-liste.js:remplirFiltresRapides | c:forEach sur filtresRapides, c:if actif |
 | `[data-options="statuts"]`, `[data-options="priorites"]` (template `case`) | tickets-liste.js:remplirFiltres | c:forEach sur choix.statuts / choix.priorites, c:if coché, c:out libelle |
+| `[data-options="statuts"] [data-champ="nombre"]` (« (3) » après le libellé, phase 7, D-04 : remplace la rangée d'onglets de statut) | tickets-liste.js:remplirNombresStatut, texteNombreStatut (d'après `ongletsStatut`) | c:out du nombre de `ongletsStatut` du même code, entre parenthèses ; rien sans nombre |
 | `select[data-options=categories/equipes/techniciens/etatsSla]` (template `option`) | tickets-liste.js:remplirFiltres | c:forEach, c:if selected, c:out |
 | `[data-nombre-coches]` (« (2) ») | tickets-liste.js:compterCoches | c:if + fn:length (ou entier préparé) |
 | `input[name=texte]`, `[data-erreur-champ="texte"]` | tickets-liste.js:remplirFiltres, afficherErreurTexte | c:out texteSaisi ; c:if erreurs.texte |
@@ -321,6 +326,7 @@ Blocs dynamiques (C2)
 | `[data-effacer]` href | tickets-liste.js:preparerVue (`adresseDeListe({ vue })`) | c:out d'une adresse préparée |
 | `[data-resume]` | tickets-liste.js:afficher | c:out resume |
 | `th[data-entete-personne]` | tickets-liste.js:afficher | c:out entetePersonne |
+| `[data-entete-personne-secondaire]`, `[data-champ="personneSecondaire"]`, `[data-emplacement="statutSecondaire"]` (refonte R4) | tickets-liste.js:afficher, remplirLigne | mêmes valeurs que la colonne personne et la pastille de statut : c:out entetePersonne, c:out ligne.personne.nom, pastille de statut ; visibles de 768 à 1 023 px seulement (CSS), où les colonnes Statut, personne et Catégorie sont masquées. Refonte R6 : statut et personne en ligne secondaire tant que le cadre du tableau (`.liste-cadre`, conteneur CSS `cadre-liste`) mesure moins de 66 rem, quelle que soit la largeur d'écran (barre latérale entière ou réduite) ; Catégorie masquée de 768 à 1 023 px seulement ; CSS seul, mêmes crochets |
 | `tbody[data-lignes]` (template `ligne`) | tickets-liste.js:remplirLigne | c:forEach sur lignes ; c:out ; c:if escalade, priseEnChargeAttendue, actions.sAttribuer |
 | Ligne vide (template `vide`, `[data-vide]`) | tickets-liste.js:ligneVide | c:if lignes vides + c:choose (avecFiltres / vue) |
 | `[data-pagination]` | tickets-liste.js:afficher + composants/pagination.js:creerPagination | c:if pages > 1, c:forEach sur les pages (liens préparés) |
@@ -338,7 +344,7 @@ Remarques
 | Adresse | /app/tickets/nouveau ; aucun paramètre d'adresse lu |
 | Servlet et méthodes | TicketCreationServlet (7.3 et routes.mjs) ; GET : formulaire de déclaration ; POST : crée le ticket (T1) |
 | Vue cible | /WEB-INF/vues/tickets/nouveau.jsp |
-| Maquette | contrôleur pages/tickets-nouveau.js (`demarrer`, `apercuPriorite`, `remplirCategories`, `remplirReponses`, `remplirCollaborateurs`, `afficherErreurs`) ; services/tickets.js : `formulaireDeclaration`, `declarer`, `controlerDeclaration` (aide dans la page) ; domaine/priorite.js : `calculerPriorite` (aperçu) |
+| Maquette | contrôleur pages/tickets-nouveau.js (`demarrer`, `apercuPriorite`, `remplirCategories`, `remplirReponses`, `remplirCollaborateurs`, `afficherErreurs`) ; services/tickets.js : `formulaireDeclaration`, `declarer`, `controlerDeclaration` (aide dans la page) ; domaine/priorite.js : `calculerPriorite` (aperçu). Refonte R6 : les trois cartes de réponse d'une question sont côte à côte quand la section (`div.nouveau-section`, conteneur CSS) mesure au moins 34 rem, sinon l'une sous l'autre (CSS seul) |
 
 Objets de vue (attributs de requête)
 
@@ -389,6 +395,8 @@ Blocs dynamiques (C2)
 | `[data-resume-erreurs]` (template `erreur`) et `[data-erreur-champ]` | tickets-nouveau.js:afficherErreurs, afficherErreurChamp | c:if erreurs non vides ; c:forEach ; c:out |
 | `input`, `textarea` (valeur) | — (non rechargé dans la maquette) | c:out de la saisie (attribut value / contenu) |
 | `[data-dialogue-abandon]` | tickets-nouveau.js (composants/dialogue.js) | statique |
+| `nav.fil-ariane a[data-fil-liste]` (phase 7) : liste du rôle (« Mes tickets », « Tous les tickets » ou « Mes demandes »), puis « Nouveau ticket » | tickets-nouveau.js:listeDuRole (adresse par `adresseDeListe`) | c:choose sur le rôle ; adresse préparée côté Java comme `adresseDeListe` |
+| `.nouveau-qualification` (phase 7) : colonne de droite à partir de 1 024 px (catégorie, questions, aperçu, collaborateur) | CSS seulement | statique ; l'ordre du code reste celui de la rubrique 3 D |
 
 Remarques
 - Aperçu de priorité indicatif : calculé dans la page par `calculerPriorite` (domaine/priorite.js) et `politiques` (tickets-nouveau.js:apercuPriorite) ; le service recalcule tout à l'enregistrement (RG-PRI-04, règle 11 de CLAUDE.md).
@@ -402,7 +410,7 @@ Remarques
 | Adresse | /app/tickets/detail?ref=<TK-AAAA-NNNNNN>&retour=<chemin local> ; `ref` relu sans blancs et en majuscules par le service ; `retour` lu par `lireRetourFiche` (pages/tickets-detail.js, nettoyé par `nettoyerRetour` : chemin sous /app/ seulement, jamais la fiche ; absent ou refusé -> /app/tickets?vue=mes-demandes). Ancre d'onglet #echanges, #interventions, #historique (côté navigateur) |
 | Servlet et méthodes | TicketDetailServlet (7.3) ; GET : fiche du ticket ; POST : sans objet. Commentaire : POST /app/tickets/commentaires et intervention : POST /app/tickets/interventions -> EchangeServlet. Actions sans champ (M'attribuer, Prendre en charge, Reprendre) : POST /app/tickets/action -> TicketActionServlet. Actions à champs : liens GET vers /app/tickets/action?ref=…&action=…&retour=… (PG-06) |
 | Vue cible | /WEB-INF/vues/tickets/detail.jsp |
-| Maquette | contrôleur pages/tickets-detail.js (`demarrer`, `rendre`, `rendreBandeau`, `rendreEngagements`, `rendreQualification`, `rendreContenu`, `rendreFil`, `rendreInterventions`, `rendreHistorique`, `rendreActions`, `preparerFormulaires`, `preparerOnglets`, `brancherCommentaire`, `brancherIntervention`, `brancherActionSansChamp`, `traiterRefus`) ; services/tickets.js : `detail`, `commenter`, `enregistrerIntervention`, `agir`, `surveillerChangements` |
+| Maquette | contrôleur pages/tickets-detail.js (`demarrer`, `rendre`, `rendreBandeau`, `rendreEngagements`, `rendreQualification`, `rendreContenu`, `rendreFil`, `rendreInterventions`, `rendreHistorique`, `rendreActions`, `preparerFormulaires`, `preparerOnglets`, `brancherCommentaire`, `brancherIntervention`, `brancherActionSansChamp`, `traiterRefus`, `rendreFrise` : frise du cycle de vie DF-52, refonte R3, calculée par `etapesDuCycle` de domaine/cycle-de-vie.js sur le statut et l'historique ; en JSP, liste d'étapes préparée côté Java et `<c:forEach>` ; la première action du bandeau est seule en `bouton-principal` ; refonte R6 : actions à droite du titre à partir de 1 280 px, dessous en deçà, CSS seul) ; services/tickets.js : `detail`, `commenter`, `enregistrerIntervention`, `agir`, `surveillerChangements`. Refonte R8 : fil d'Ariane `nav.fil-ariane` (lien `[data-retour]`, référence `[data-champ=referenceAriane]`) ; rangée `dl.fiche-infos` (demandeur et service, équipe, technicien assigné, échéance de résolution, remplie par `rendreQualification`) ; vignette de la résolution, CSS seul. Refonte 9 écrans : frise avant la rangée d'informations ; boîte `[data-temps-courant]` de l'engagement en cours (`engagementCourant` : prise en charge tant qu'elle court, puis résolution ; grand texte `texteEngagement`, pastille d'état, teinte `data-ton`), recalculée avec les engagements ; en JSP, `<c:choose>` sur l'objet de vue |
 
 Objets de vue (attributs de requête)
 
@@ -420,7 +428,7 @@ Objet rendu par `detail` (Q02, Q12, Q13, Q14 en un appel), par exemple sous l'at
 | fiche | formulaireCommentaire | {ouvert (booléen), interneAutorise (booléen), clos (booléen : CLOS ou ANNULE)} |
 | fiche | formulaireIntervention | null si non permis ; sinon {debutMin, debutMax, debutDefaut (valeurs « AAAA-MM-JJThh:mm » heure de Tunis pour datetime-local), types (liste {code, libelle})} |
 | ticket | tous les champs de la ligne de PG-03 issus de `vueTicket` | id, reference, titre, version, type, typeLibelle, categorie, impact, impactLibelle, urgence, urgenceLibelle, priorite, prioriteLibelle, statut, statutLibelle, demandeur, equipe, technicien, dateCreation, dateCreationTexte, escalade, dateEscalade, dateEscaladeTexte, motifEscalade, nbReouvertures (mêmes formats que PG-03) |
-| ticket | priseEnCharge, resolution | engagement de PG-03 (echeance, echeanceTexte, etat, etatLibelle, tempsRestantMin, tempsRestantTexte, date, dateTexte ; resolution + dateAlerte, dateAlerteTexte) plus `constatTexte` (« Respecté, hh:mm » / « Non respecté, hh:mm », ou null) et `jauge` {consomme, seuil (null pour la prise en charge), segmentsSuspendus} |
+| ticket | priseEnCharge, resolution | engagement de PG-03 (echeance, echeanceTexte, etat, etatLibelle, tempsRestantMin, tempsRestantTexte, date, dateTexte ; resolution + dateAlerte, dateAlerteTexte) plus `constatTexte` (refonte R10 : « Respecté, pris en charge le jj/mm/aaaa hh:mm » / « Non respecté, résolu le jj/mm/aaaa hh:mm » : instant du constat, ou null) et `jauge` {consomme, seuil (null pour la prise en charge), segmentsSuspendus} |
 | ticket | impactTexte, urgenceTexte | réponse de PG-04 en mots courants (« Moi seulement »…) |
 | ticket | description | texte |
 | ticket | suspensionCumuleeMin, suspensionCumuleeTexte | entier ; durée « h min » |
@@ -476,7 +484,7 @@ Blocs dynamiques (C2)
 |---|---|---|
 | `[data-retour]` href | tickets-detail.js:demarrer (`lireRetourFiche`) | c:out de l'adresse préparée |
 | Bandeau : `[data-champ=reference/titre]`, emplacements type, priorité, statut, escalade ; `<title>` | tickets-detail.js:rendreBandeau | c:out ; c:if ticket.escalade |
-| `[data-actions]` (templates `action-formulaire`, `action-lien`, `autres-actions`, `menu-lien`) | tickets-detail.js:rendreActions, repartirActions | c:forEach sur actionsFiche ; c:choose sansChamp (formulaire POST) / lien ; c:if complementaire ; au plus 3 boutons, reste dans « Autres actions » |
+| `[data-actions]` (templates `action-formulaire`, `action-lien`, `autres-actions`, `menu-lien`) | tickets-detail.js:rendreActions, repartirActions | c:forEach sur actionsFiche ; c:choose sansChamp (formulaire POST) / lien ; c:if complementaire ; au plus 3 boutons, reste dans « Autres actions » ; refonte R10 : en premier (seul bouton principal) l'action qui fait avancer le ticket (`ACTIONS_QUI_FONT_AVANCER`, `faitAvancer` : M'attribuer, Prendre en charge ou reprendre, Résoudre, Confirmer, Clôturer d'office, Affecter un ticket Nouveau), ordre préparé par l'objet de vue |
 | `[data-engagement="priseEnCharge"]`, `[data-engagement="resolution"]` (temps, jauge, échéance, état) | tickets-detail.js:rendreEngagement, texteEngagement | c:out ; c:choose tempsRestantTexte / constatTexte / etatLibelle |
 | `[data-champ="suspension"]`, `[data-bloc-attente]` | tickets-detail.js:rendreEngagements | c:out ; c:if motifAttenteLibelle (« <motif>, depuis <date> ») |
 | `.qualification` (catégorie, impact, urgence, demandeur, service, équipe, technicien) | tickets-detail.js:rendreQualification | c:out ; c:choose technicien / « Non affecté » ; c:if service |
@@ -504,7 +512,7 @@ Remarques
 | Adresse | `/app/tickets/action?ref=<référence>&action=<code>[&retour=<adresse d'origine de la fiche>]` ; paramètres lus : `ref`, `action`, `retour` (pages/tickets-action.js `demarrer`) |
 | Servlet et méthodes | TicketActionServlet (7.3, routes.mjs ligne 32) ; GET : formulaire de l'action demandée (`formulaireAction`) ; POST : exécute la transition (`agir`), puis redirect (succès) ou formulaire réaffiché (refus) |
 | Vue cible | /WEB-INF/vues/tickets/action.jsp |
-| Maquette | contrôleur pages/tickets-action.js ; services maquette/services/tickets.js `formulaireAction(utilisateur, reference, code)` (GET) et `agir(utilisateur, reference, action, saisie)` (POST) ; `texteTransfertAffectation(equipe)` (complément de conséquence) ; domaine/cycle-de-vie.js `ACTIONS`, `evaluerActions`, `appliquerAction` ; domaine/validation.js (messages des champs) ; aperçu de requalification par domaine/priorite.js `calculerPriorite` (DF-31) |
+| Maquette | contrôleur pages/tickets-action.js ; services maquette/services/tickets.js `formulaireAction(utilisateur, reference, code)` (GET) et `agir(utilisateur, reference, action, saisie)` (POST) ; `texteTransfertAffectation(equipe)` (complément de conséquence) ; domaine/cycle-de-vie.js `ACTIONS`, `evaluerActions`, `appliquerAction` ; `ACTIONS_DEFINITIVES` (annuler, cloturerOffice : bouton `bouton-danger`, DF-51, refonte R3 ; en JSP, classe posée par un `<c:if>` sur le code) ; domaine/validation.js (messages des champs) ; aperçu de requalification par domaine/priorite.js `calculerPriorite` (DF-31) |
 
 Objets de vue (attributs de requête)
 
@@ -516,7 +524,7 @@ Objets de vue (attributs de requête)
 | | sansChamp | vrai pour sAttribuer, prendreEnCharge, cloturerOffice |
 | | complementaire | vrai pour requalifier, transferer, escalader, leverEscalade, annuler (`ACTIONS_COMPLEMENTAIRES`) |
 | | masquee | vrai si action complémentaire et réglage « complementaires » décoché (DF-41) ; l'objet ne contient alors que action, libelle, transition, complementaire, masquee |
-| | rappel | fiche du ticket (`vueFiche` + `engagementsDeFiche`) : reference, titre, statut/statutLibelle, priorite/prioriteLibelle, escalade (booléen), technicien { nomComplet } ou null, nbReouvertures, resolution { echeanceTexte « jj/mm/aaaa hh:mm » heure de Tunis, etat, etatLibelle, tempsRestantTexte, constatTexte « Respecté, hh:mm », jauge { consomme, seuil, segmentsSuspendus } } |
+| | rappel | fiche du ticket (`vueFiche` + `engagementsDeFiche`) : reference, titre, statut/statutLibelle, priorite/prioriteLibelle, escalade (booléen), technicien { nomComplet } ou null, nbReouvertures, resolution { echeanceTexte « jj/mm/aaaa hh:mm » heure de Tunis, etat, etatLibelle, tempsRestantTexte, constatTexte « Respecté, résolu le jj/mm/aaaa hh:mm » (refonte R10), jauge { consomme, seuil, segmentsSuspendus } } |
 | | version | entier, version lue du ticket (RG-TIC-08) → champ caché `versionAttendue` |
 | | consequence | phrase de `texteConsequence(code, transition, rappel, { delaiValidationJours })` (tickets.js) |
 | | horsDelai | booléen, résoudre seulement : échéance de résolution dépassée (RG-VIO-03) → affiche le bloc motif de dépassement |
@@ -610,7 +618,7 @@ Remarques
 | Adresse | `/app/supervision[?equipe=<id>][&file=<clé>][#<ancre>]` ; paramètres lus : `equipe`, `file` (`lireFiltres`) ; l'ancre est rejointe côté client (`rejoindreAncre`) |
 | Servlet et méthodes | SupervisionServlet (7.3, routes.mjs ligne 33) ; GET : files et charge (`tableauSupervision`) ; POST : sans objet. Accès responsable seulement (AuthentificationFilter ; maquette : garde.js ligne 27) |
 | Vue cible | /WEB-INF/vues/supervision.jsp |
-| Maquette | contrôleur pages/supervision.js ; service maquette/services/supervision.js `tableauSupervision(utilisateur, { equipe, file })` (Q06 à Q11, Q17 en un appel) ; `surveillerChangements` (actualisation) ; sélection Q11 `chargesTechniciens` (maquette/services/selections.js) ; liens par `adresseFiche` (pages/tickets-liste.js) et `adresseAction` (pages/tickets-detail.js) |
+| Maquette | contrôleur pages/supervision.js ; service maquette/services/supervision.js `tableauSupervision(utilisateur, { equipe, file })` (Q06 à Q11, Q17 en un appel) ; `surveillerChangements` (actualisation) ; sélection Q11 `chargesTechniciens` (maquette/services/selections.js) ; liens par `adresseFiche` (pages/tickets-liste.js) et `adresseAction` (pages/tickets-detail.js). Refonte R9 (référence « Supervision ») : en-tête `div.entete-page` (titre, « Chiffres calculés le… » en sous-titre, filtre d'équipe) ; synthèse en cartes `a.indicateur.carte-indicateur[data-synthese]` à icône (décorative, écrite dans la JSP), mêmes nombres et mêmes liens (DF-53) ; chaque file et chaque bloc dans une carte (`section.file`, `section.supervision-bloc`), titre et lien « Voir les n tickets » dans sa tête. Aucune donnée nouvelle. Refonte R10 : gabarit commun des six files (disposition fixe, mêmes largeurs de colonnes, l'échéance prend la place de la colonne Action absente ; à partir de 68,5 rem de contenu, en cartes en deçà) ; équipe, technicien, pastilles et temps insécables ; CSS seul. Refonte 9 écrans (référence « Supervision ») : synthèse en deux rangées de trois cartes (quatre colonnes si les files complémentaires sont masquées) ; sous la synthèse, `div.supervision-graphiques` : « Performance SLA » (courbe de `vue.graphiques.respect`, `graphiquesSupervision`, trous pour les jours sans résolution, D-05), « Tickets par équipe » (anneau de `vue.graphiques.parEquipe`, `partsEquipes`, nuances de bleu) et « Alertes » (`[data-alerte]`, `texteAlerte` sur le nombre des files Dépassés, À risque, En retard de prise en charge ; lien vers l'ancre de la file, aucun lien à zéro) ; en JSP, `<c:forEach>` et `<c:if>` sur l'objet de vue. Aucune tendance (D-03). |
 
 Objets de vue (attributs de requête)
 
@@ -626,6 +634,7 @@ Objets de vue (attributs de requête)
 | vue.files[].lien | { texte, adresse } ou null | files avec liste : « Voir le ticket » / « Voir les N tickets » vers `/app/tickets?vue=tous&…` (escalade=…, etatSla=A_RISQUE / DEPASSE, statut=NOUVEAU, equipe) dès 1 ticket ; files entières : « Afficher les N tickets » vers `/app/supervision?equipe=…&file=<clé>#<clé>` si plus de 20 |
 | vue.charge (Q11) | [{ technicien { nomComplet… }, equipe { id, nom }, affectes, enCours, enAttente, rouverts, total, aRisque, depasses }] | techniciens actifs (de l'équipe filtrée), par équipe puis nom |
 | vue.politiques | [{ priorite, libelle, delaiPriseEnChargeMin, delaiResolutionMin, seuilAlertePct, priseEnChargeTexte, resolutionTexte, seuilTexte }] | textes « 30 min » ou « 4 h (240 min) », seuil « 80 % » |
+| vue.graphiques (refonte 9 écrans, fonction C) | respect { jours [{ jour, libelle jj/mm, resolus, respectes, taux }], du, au, resolus }, parEquipe [{ equipeId, nom, nombre }], actifs | `graphiquesSupervision` sur le périmètre filtré : taux de respect de la résolution par jour des 7 derniers jours (taux null pour un jour sans résolution : trou de la courbe, D-05), tickets actifs par équipe, total des actifs. Les « Alertes » reprennent `vue.files[].nombre` (Dépassés, À risque, En retard de prise en charge) |
 | vue.calculeLe, calculeLeTexte | instant ISO ; jj/mm/aaaa hh:mm | ligne « Chiffres calculés le … » |
 
 Paramètres de formulaire
@@ -663,6 +672,8 @@ Blocs dynamiques (C2)
 | `table[data-charge]`, template `ligne-charge` (`data-positif` si aRisque/depasses > 0) | `rendreCharge` | c:forEach vue.charge ; c:if pour data-positif |
 | `table[data-politiques]`, template `ligne-politique` | `rendrePolitiques` | c:forEach vue.politiques ; c:out |
 | `[data-complementaire]` sur les files escalades et validations-echues | gabarit.js (réglage « complementaires ») | c:if sur le réglage |
+| `section.supervision-synthese` (DF-53, refonte R4) : `a[data-synthese="<clé>"] [data-valeur]`, une par file dans l'ordre de la page, `data-complementaire` sur escalades et validations-echues ; `data-positif` si nombre > 0 (couleur du temps sur À risque et Dépassés) | supervision.js `rendreSynthese`, `adresseSynthese` | c:forEach vue.files ; c:out file.nombre ; c:choose : href = `/app/supervision[?equipe=<id>]#escalades` pour escalades (même destination que le compteur de l'accueil, réponse R4), sinon file.lien.adresse (liste filtrée), ou adresse de la file entière `/app/supervision?[equipe=<id>&]file=<clé>#<ancre>` pour retard-prise-en-charge et validations-echues (DF-34) ; nombre nul sans href |
+| template `ligne-vide` (`tr.etat-vide-ligne`, refonte R4) | `rendreFile` | même texte « Aucun ticket. » ; le visuel est posé par la CSS (etats.css) |
 
 Remarques
 - Actualisation toutes les 30 s, au retour sur l'onglet et sur signal de changement (`PERIODE_RAFRAICHISSEMENT_MS`, `surveillerChangements`) : rien d'équivalent prévu en JSP dans la maquette.
@@ -676,7 +687,7 @@ Remarques
 | Adresse | `/app/rapports?du=AAAA-MM-JJ&au=AAAA-MM-JJ` (formulaire GET `data-periode`). Paramètre absent : défaut 8.5 (trente jours avant aujourd'hui → aujourd'hui, fuseau Africa/Tunis, `reporting.js:periodeParDefaut`) ; présent mais vide ou mal formé : « Date invalide. » |
 | Servlet et méthodes | RapportServlet (7.3, complémentaire, responsable seulement) ; GET : contrôle de la période, puis lecture de l'application B en HTTP (délai 3 s, `DELAI_REPORTING_MS = 3000`) ; POST : sans objet |
 | Vue cible | /WEB-INF/vues/rapports.jsp |
-| Maquette | contrôleur `pages/rapports.js` (`demarrer`, `lireFiltres`, `textePeriode`, `barresTaux`) ; client `maquette/services/rapports.js` : `periodeDemandee`, `lireRapports`, `surveillerChangements` ; application B simulée `maquette/services/reporting.js` : `synthese(du, au)`, `slaParPriorite(du, au)`, `chargeTechniciens()`, `ticketsARisque()`, `volumesParCategorie(du, au)` (appelés en parallèle, un appel par bloc) ; `controlerPeriode` |
+| Maquette | contrôleur `pages/rapports.js` (`demarrer`, `lireFiltres`, `textePeriode`, `barresTaux` ; refonte R9 : `liensPeriodes`, `ICONES_COMPTEURS`) ; client `maquette/services/rapports.js` : `periodeDemandee`, `periodesRapides` (refonte R9), `lireRapports`, `surveillerChangements` ; application B simulée `maquette/services/reporting.js` : `synthese(du, au)`, `slaParPriorite(du, au)`, `chargeTechniciens()`, `ticketsARisque()`, `volumesParCategorie(du, au)` (appelés en parallèle, un appel par bloc) ; `controlerPeriode`. Refonte 9 écrans (D-09) : quatre onglets (`[data-onglets]`, composants/onglets.js ; `ongletRapports` lit `#sla`, `#tickets`, `#equipes`) : Vue d'ensemble (synthèse, anneau du respect, anneau « Répartition par priorité » des tickets résolus, `partsRepartition` sur `slaParPriorite`), SLA (respect par priorité), Tickets (à risque et dépassés, volumes par catégorie), Équipes (charge par technicien) ; rien retiré ; la période vaut pour tous ; en JSP, panneaux tous rendus côté serveur. « Tickets par mois » exclu (C-09 : aucune série dans le contrat 8.5). |
 
 Endpoints du 8.5 lus par la page (fichier `maquette/services/rapports.js:lireRapports`)
 
@@ -736,13 +747,16 @@ Blocs dynamiques (C2)
 | `[data-attente]` « Lecture des indicateurs… » | rapports.js:etat | sans objet en JSP (rendu serveur synchrone) |
 | `[data-corps]` | rapports.js:etat | c:if (rapports présents) |
 | `[data-champ="periodeTexte"]` | rapports.js:rendreSynthese | c:out |
-| `[data-compteurs]` + template `compteur` | rapports.js:rendreSynthese | c:forEach + c:out |
+| `[data-compteurs]` + template `compteur` (refonte R9 : carte d'indicateur, icône `use[data-champ="icone"]` choisie par `rapports.js:ICONES_COMPTEURS` selon la clé) | rapports.js:rendreSynthese | c:forEach + c:out ; icône par c:choose sur la clé |
+| `[data-periodes-rapides]` + template `periode-rapide` (refonte R9 : 7 j, 30 j, 90 j ; `aria-current` sur la période affichée) | rapports.js:rendrePeriodesRapides, liensPeriodes ; service `periodesRapides` (domaine/sla.js:periodeGlissante) | c:forEach + c:url (du, au) ; c:if pour aria-current |
+| `[data-graphique="respect"]` (refonte R9 : anneau dans le délai / hors délai, centre = `tauxRespectResolution` de la synthèse du reporting) | rapports.js:rendreRespect ; service `vueRespect` ; composants/graphique-anneau.js | SVG écrit dans la JSP (arcs calculés côté Java par la même formule que arcsAnneau) ; légende c:out |
 | `[data-mesures]` + template `mesure` | rapports.js:rendreSynthese | c:forEach + c:out |
 | `table[data-priorites] [data-lignes]` + template `ligne-priorite`, ligne vide « Aucune priorité. » | rapports.js:rendrePriorites, remplirCorps | c:forEach, c:if (vide), c:out |
 | `[data-graphique="priorites"]` | rapports.js:rendrePriorites (composants/graphique-barres.js) | c:forEach (largeur en style, texte c:out) |
+| `figure.rapports-graphique[data-graphique-cadre]` (refonte R4) : `figcaption.rapports-legende` (unité), axe `p.rapports-axe` (0 %, 50 %, 100 % pour les taux ; pour la charge et les volumes, `p[data-axe]` gradué, refonte R5 : borne au palier lisible supérieur 5, 10, 20, 50, 100…, graduations régulières `span.rapports-graduation`, barres dessinées sur cette borne) | rapports.js:placerGraphique, graphiqueGradue ; graphique-barres.js:axeGradue | légende et axe écrits dans la JSP ; borne et graduations calculées par la vue (fonction utilitaire ou objet de vue), c:forEach des graduations ; la figure des volumes est masquée si vide |
 | `table[data-charge]` + template `ligne-charge`, vide « Aucun technicien actif. » ; `[data-graphique="charge"]` | rapports.js:rendreCharge | c:forEach, c:if, c:out |
 | `[data-champ="nombreARisque"]`, `table[data-a-risque]` + template `ligne-risque`, vide « Aucun ticket. » | rapports.js:rendreARisque | c:forEach, c:if (escalade, vide), c:out ; pastilles priorité/statut/SLA |
-| `table[data-volumes]` + template `ligne-volume`, vide « Aucun ticket créé sur la période. » ; `[data-graphique="volumes"]` masqué si vide | rapports.js:rendreVolumes | c:forEach, c:if, c:out |
+| `table[data-volumes]` + template `ligne-volume`, vide « Aucun ticket créé sur la période. » (`tr.etat-vide-ligne`, visuel posé par la CSS) ; `[data-graphique-cadre="volumes"]` masqué si vide | rapports.js:rendreVolumes | c:forEach, c:if, c:out |
 | `[data-calcul]` | rapports.js:demarrer | c:out |
 
 Remarques
@@ -757,7 +771,7 @@ Remarques
 | Adresse | `/app/admin/utilisateurs` (liste, filtres GET `role`, `etat`=actif\|inactif, `page`) ; `?action=nouveau` ; `?id=<id>&action=modifier` ; `?id=<id>&action=desactiver` ; `?id=<id>&action=activer` ; `?id=<id>&action=mot-de-passe` (C). Action inconnue → liste ; id inconnu → /erreur/404 ; desactiver sur compte inactif ou activer sur compte actif → redirection vers la liste |
 | Servlet et méthodes | AdminUtilisateurServlet (7.3) ; GET : liste, formulaire, confirmation ou réinitialisation selon `action` ; POST : crée, modifie, désactive, active, réinitialise le mot de passe |
 | Vue cible | /WEB-INF/vues/admin/utilisateurs.jsp |
-| Maquette | contrôleur `pages/admin-utilisateurs.js` + commun `pages/administration.js` (`lireParametres`, `adresseAdmin`, `brancherEnvoi`, `afficherErreurs`, `afficherRefus`) ; service `maquette/services/referentiels.js` : `listerUtilisateurs`, `formulaireCompte`, `creerCompte`, `modifierCompte`, `desactiverCompte`, `activerCompte`, `reinitialiserMotDePasse` |
+| Maquette | contrôleur `pages/admin-utilisateurs.js` + commun `pages/administration.js` (`lireParametres`, `adresseAdmin`, `brancherEnvoi`, `afficherErreurs`, `afficherRefus`) ; service `maquette/services/referentiels.js` : `listerUtilisateurs`, `formulaireCompte`, `creerCompte`, `modifierCompte`, `desactiverCompte`, `activerCompte`, `reinitialiserMotDePasse` Refonte R5 (présentation seulement, mêmes champs, textes et crochets) : liste dans `div.admin-panneau` (filtres, tableau, pagination), résumé sous le titre ; cadre `div.tableau-cadre[data-entete-collant]` ; colonnes secondaires `admin-col-adresse`, `admin-col-equipe`, `admin-col-connexion` retirées selon la largeur (CSS seul) ; formulaires `form.admin-formulaire-panneau` (champs `admin-demi` côte à côte), confirmation `form.admin-formulaire-confirmation` ; « Désactiver » en `bouton-danger` (classe posée par le contrôleur selon l'action) ; pastille d'état `pastille-etat-inactif` pour un compte inactif ; ligne vide `tr.etat-vide-ligne` (visuel réduit). Même découpe pour PG-10 à PG-12. Refonte R6 : la colonne des actions n'est jamais retirée ; ce que les colonnes retirées montrent reste lisible dans le formulaire de modification (« Dernière connexion : … » `p[data-bloc-modification]`, futur `c:if` sur l'action, et « Modifiée le … » dans celui des politiques SLA) ; champs par paires (`admin-demi`) à partir de 768 px seulement ; adresse électronique écrite par `administration.js:texteAdresse` (segments de `noyau/format.js:segmentsAdresseElectronique` séparés par `<wbr>`, coupure seulement après « @ » ou un point ; dans la JSP, un `<c:out>` par segment). Refonte R9 (pages PG-09 à PG-12, alignées sur la liste des tickets) : « Modifier » en lien d'action `a.admin-modifier[data-modifier]` (lien direct gardé : trois clics, SD-2), bouton « … » `button.menu-points` comme la liste ; état en pastille neutre (`creerPastilleEtat`, fond gris, point plein ou creux, DF-05) ; bouton « Créer » aligné sur le bas du résumé ; hauteurs de boutons et de champs communes (44 px sur écran tactile seulement). Mêmes actions, mêmes libellés, mêmes adresses. |
 
 Objets de vue (attributs de requête)
 
@@ -837,7 +851,7 @@ Remarques
 | Adresse | `/app/admin/equipes` (filtre GET `etat`=actif\|inactif) ; `?action=nouveau` ; `?id=<id>&action=modifier` ; `?id=<id>&action=desactiver`. Pas d'action activer (« aucune réactivation n'est prévue ») ; autre action → liste ; id inconnu → /erreur/404 ; desactiver une équipe inactive → redirection liste |
 | Servlet et méthodes | AdminReferentielServlet (7.3) ; GET : liste, formulaire, confirmation ; POST : crée, modifie, désactive |
 | Vue cible | /WEB-INF/vues/admin/equipes.jsp |
-| Maquette | contrôleur `pages/admin-equipes.js` + `pages/administration.js` ; service `referentiels.js` : `pageEquipes`, `formulaireEquipe`, `creerEquipe`, `modifierEquipe`, `desactiverEquipe` |
+| Maquette | contrôleur `pages/admin-equipes.js` + `pages/administration.js` ; service `referentiels.js` : `pageEquipes`, `formulaireEquipe`, `creerEquipe`, `modifierEquipe`, `desactiverEquipe` Refonte R5 : découpe de PG-09 (panneau, formulaire, confirmation, « Désactiver » en `bouton-danger`). |
 
 Objets de vue (attributs de requête)
 
@@ -897,7 +911,7 @@ Remarques
 | Adresse | `/app/admin/categories` (filtre GET `etat`) ; `?action=nouveau` ; `?id=<id>&action=modifier` ; `?id=<id>&action=desactiver`. Réactivation par le formulaire (case `actif`) ; autre action → liste ; id inconnu → /erreur/404 ; desactiver une catégorie inactive → redirection liste |
 | Servlet et méthodes | AdminReferentielServlet (7.3) ; GET : liste, formulaire, confirmation ; POST : crée, modifie, désactive (même service que l'API 8.3) |
 | Vue cible | /WEB-INF/vues/admin/categories.jsp |
-| Maquette | contrôleur `pages/admin-categories.js` + `pages/administration.js` ; service `referentiels.js` : `pageCategories`, `formulaireCategorie`, `creerCategorie`, `modifierCategorie`, `desactiverCategorie` (Q15 via `nombreDeTickets`) |
+| Maquette | contrôleur `pages/admin-categories.js` + `pages/administration.js` ; service `referentiels.js` : `pageCategories`, `formulaireCategorie`, `creerCategorie`, `modifierCategorie`, `desactiverCategorie` (Q15 via `nombreDeTickets`) Refonte R5 : découpe de PG-09. |
 
 Objets de vue (attributs de requête)
 
@@ -959,7 +973,7 @@ Remarques
 | Adresse | `/app/admin/politiques-sla` (liste, quatre lignes) ; `?priorite=<CODE>&action=modifier` (CRITIQUE, HAUTE, MOYENNE, BASSE). Toute autre action → liste ; priorité inconnue → /erreur/404 |
 | Servlet et méthodes | AdminReferentielServlet (7.3) ; GET : liste ou formulaire ; POST : enregistre la politique. Ni création ni suppression (RG-REF-07) |
 | Vue cible | /WEB-INF/vues/admin/politiques-sla.jsp |
-| Maquette | contrôleur `pages/admin-politiques-sla.js` + `pages/administration.js` ; service `referentiels.js` : `listerPolitiques`, `formulairePolitique`, `modifierPolitique` ; contrôle `domaine/validation.js:validerPolitiqueSla` → `domaine/sla.js:validerPolitiques` |
+| Maquette | contrôleur `pages/admin-politiques-sla.js` + `pages/administration.js` ; service `referentiels.js` : `listerPolitiques`, `formulairePolitique`, `modifierPolitique` ; contrôle `domaine/validation.js:validerPolitiqueSla` → `domaine/sla.js:validerPolitiques` Refonte R5 : tableau dans le panneau (`admin-panneau`), formulaire `admin-formulaire-panneau`. |
 
 Objets de vue (attributs de requête)
 
@@ -1013,7 +1027,7 @@ Remarques
 | Adresse | `/app/profil` ; aucun paramètre d'adresse lu. |
 | Servlet et méthodes | ProfilServlet (7.3, complémentaire) ; GET : fiche du compte + formulaire ; POST : change le mot de passe. |
 | Vue cible | `/WEB-INF/vues/profil.jsp` |
-| Maquette | contrôleur `pages/profil.js` (`demarrer`, `texteEquipe`, `texteService`) ; aides partagées `pages/administration.js` (`brancherEnvoi`, `afficherErreurs`, `lireSaisie`, `utilisateurConnecte`, `traiterErreurChargement`) ; services `maquette/services/comptes.js:profil(utilisateur)` et `changerMotDePasse(utilisateur, motDePasseActuel, nouveauMotDePasse, confirmation)` (contrôles dans `controlerChangementMotDePasse`). |
+| Maquette | contrôleur `pages/profil.js` (`demarrer`, `texteEquipe`, `texteService`) ; aides partagées `pages/administration.js` (`brancherEnvoi`, `afficherErreurs`, `lireSaisie`, `utilisateurConnecte`, `traiterErreurChargement`) ; services `maquette/services/comptes.js:profil(utilisateur)` et `changerMotDePasse(utilisateur, motDePasseActuel, nouveauMotDePasse, confirmation)` (contrôles dans `controlerChangementMotDePasse`). Refonte R5 : en-tête d'identité `div.profil-identite` (avatar `span[data-avatar]` aux initiales, `nomComplet`, `roleLibelle`, futurs `<c:out>`) ; titres `h2.profil-titre` ; actions `div.profil-actions` ; deux colonnes à partir de 1 024 px quand le bloc du mot de passe est affiché. Refonte R6 : adresse électronique par `administration.js:texteAdresse` (coupure seulement après « @ » ou un point). Refonte R9 (référence « Profil utilisateur ») : carte d'identité `div.profil-carte` (initiales, nom, rôle, adresse, équipe, état du compte par `administration.js:creerPastilleEtat(compte.actif)`) ; onglets ARIA Informations, Sécurité (`data-complementaire` sur l'onglet et la section, futur `<c:if>`) et Préférences (`composants/onglets.js`, onglet choisi par le fragment `#informations`, `#securite`, `#preferences` : `profil.js:ongletDemande` ; côté JSP, l'onglet Sécurité est rendu ouvert après un refus) ; activité récente `section[data-activite-profil]` : cinq premiers événements de `maquette/services/activite.js:activite` (même service que le fil de l'en-tête, absent pour l'administrateur ; côté Java, le même objet de vue que le fil, limité à 5, `c:forEach`) ; préférences `button[data-preference]` (role="switch") qui actionnent les interrupteurs de l'en-tête (préférences du navigateur, DF-37, sans équivalent serveur). Refonte R10 : adresse écrite par `texteAdresse(…, segmentsApresArobase)` (coupure après « @ » seulement) ; sur une ligne à partir de 1 024 px (première colonne de 18,75 rem au plus, adresse sur toute la largeur de « Mon compte ») ; à partir de 1 280 px, carte d'identité, fiche et activité côte à côte et de même hauteur (sous-grille, CSS seul). Refonte 9 écrans (D-08) : l'activité récente devient l'onglet « Activité » (`#onglet-activite`, panneau `#panneau-activite-profil`, `data-roles` du fil d'activité : absent pour l'administrateur, futur `<c:if>`), ouvert aussi par `/app/profil#activite`. |
 
 Objets de vue (attributs de requête)
 
@@ -1024,7 +1038,8 @@ Objets de vue (attributs de requête)
 | | `role`, `roleLibelle` | code ; texte (« Demandeur »…) |
 | | `equipe` | { `id`, `nom` } ou null ; affiché par `texteEquipe` : nom ou « Aucune » |
 | | `service` | texte ou vide ; affiché par `texteService` : valeur ou « Non renseigné » |
-| | `telephone`, `actif`, `dateCreation`, `dateCreationTexte`, `derniereConnexion`, `derniereConnexionTexte` | rendus mais non affichés par PG-13 |
+| | `actif` | booléen ; affiché dans la carte d'identité (« Actif », refonte R9) |
+| | `telephone`, `dateCreation`, `dateCreationTexte`, `derniereConnexion`, `derniereConnexionTexte` | rendus mais non affichés par PG-13 |
 | `erreurs` (après refus) | `motDePasseActuel`, `nouveauMotDePasse`, `confirmation` | texte, un message par champ (refus `VALIDATION`, champ `champs`) |
 
 Paramètres de formulaire
@@ -1053,6 +1068,7 @@ Blocs dynamiques (C2)
 | Bloc de la vue | Code de la maquette qui le remplit | Balise JSP |
 |---|---|---|
 | `dd[data-champ="nom"]`, `prenom`, `email`, `roleLibelle`, `equipe`, `service` | `profil.js:demarrer` via `administration.js:texte` | `c:out` ; `c:choose` (ou texte préparé) pour « Aucune » / « Non renseigné » |
+| `dd[data-champ="derniereConnexion"]` (phase 7) | `profil.js:demarrer` (`derniereConnexionTexte` de `vueCompte`, comme PG-09) | `c:out` de la date « jj/mm/aaaa hh:mm » préparée ; « Jamais » si absente |
 | `[data-profil]` `hidden` + `aria-busy` jusqu'au chargement | `profil.js:demarrer` | propre à la maquette (contenu rendu directement en JSP) |
 | `section[data-complementaire][data-vue-mot-de-passe]` | `maquette/gabarit.js:appliquerComplementaires` | `c:if` sur le réglage des fonctions complémentaires |
 | `[data-resume-erreurs]` + `template[data-modele="erreur"]` | `administration.js:afficherErreurs` | `c:if test="${not empty erreurs}"` + `c:forEach` sur les erreurs |
@@ -1071,7 +1087,7 @@ Remarques
 | Adresse | `/erreur/403`, `/erreur/404`, `/erreur/500` (routes.mjs : `statut` 403/404/500, sans servlet) ; toute adresse inconnue est servie avec la même vue en 404 (`VUE_ERREUR`). |
 | Servlet et méthodes | Aucune servlet : déclarations `<error-page>` de web.xml (`<error-code>403</error-code>`, `404`, `500`, plus `<exception-type>java.lang.Throwable</exception-type>` -> 500) vers la JSP ; GET seulement. |
 | Vue cible | `/WEB-INF/vues/erreur.jsp` (une vue, trois variantes) |
-| Maquette | contrôleur `pages/erreur.js` (reprend le titre de la variante dans `document.title`) ; le code HTTP est posé par `outils-maquette/serveur.mjs` (`<body data-code-http="…">`), les variantes sont montrées par `ressources/css/gabarit.css` (lignes 356-359 ; sans code : 404). Redirections vers ces pages : `noyau/adresse.js:ADRESSES.erreur403/404/500`, `allerVersErreurInterne`. |
+| Maquette | contrôleur `pages/erreur.js` (reprend le titre de la variante dans `document.title`) ; le code HTTP est posé par `outils-maquette/serveur.mjs` (`<body data-code-http="…">`), les variantes sont montrées par `ressources/css/gabarit.css` (règles `[data-variante-erreur]` selon `body[data-code-http]` ; sans code : 404), dans le panneau `div.erreur-panneau` (refonte R2, statique). Redirections vers ces pages : `noyau/adresse.js:ADRESSES.erreur403/404/500`, `allerVersErreurInterne`. |
 
 Objets de vue (attributs de requête)
 
@@ -1121,22 +1137,25 @@ Inclusion maquette `<!--#include file="/WEB-INF/vues/commun/x.html" -->` -> `<%@
 | `commun/entete.html` | Lien d'évitement « Aller au contenu » (statique) ; nom « HelpDesk SLA » (statique) | — | statique |
 | | Bouton « Menu » `[data-ouvre-tiroir]` et tiroir `#entete-tiroir` `[data-session="connecte"]` | `maquette/gabarit.js:rendre` (retire selon la session) ; `pages/gabarit.js:brancherTiroir` (ouverture sous 768 px, piège du focus, Échap, `inert`) | `c:if test="${not empty sessionScope.utilisateur}"` ; JS du tiroir conservé |
 | | Identité : `span[data-session-champ="nomComplet"]`, `span[data-session-champ="roleLibelle"]` | `maquette/gabarit.js:rendre` (textContent) | `<c:out value="${sessionScope.utilisateur.nomComplet}"/>`, `<c:out value="${sessionScope.utilisateur.roleLibelle}"/>` |
+| | Disposition (refonte R2, DF-46) : avec une session, dès 768 px, barre latérale (nom, menu, « Réduire le menu ») et rangée d'outils `div.entete-rangee` (outils, identité, « Se déconnecter ») ; sous 768 px, barre du haut et tiroir. Icônes du menu (`ressources/icones/menu/*.svg`) et groupes posés par `gabarit.css` d'après l'adresse des liens ; signe du produit `ressources/icones/marque.svg` (masque CSS) | `gabarit.css` seulement (aucun script) | statique : balisage et feuille repris tels quels |
+| | « Réduire le menu » `button.entete-reduire[data-bascule-menu]` `aria-pressed` (DF-47, 1 024 px et plus), après le menu ; de 768 à 1 023 px, barre réduite par défaut, sans bouton (refonte R3) | `pages/gabarit.js:appliquerMenuReduit` (préférence ou largeur 768 à 1 023 px) et `brancherReductionMenu` (préférence `noyau/preferences.js` : clé `helpdesk-preferences:menu-reduit`, localStorage) ; `app.js` pose `html[data-menu-reduit]` avant l'affichage | `c:if` sur la session ; JS conservé (préférence du navigateur, DF-37) |
 | | Formulaire `POST /deconnexion` `[data-formulaire-deconnexion]` « Se déconnecter » | `maquette/gabarit.js:brancherDeconnexion` (interception maquette, à supprimer) | formulaire tel quel (+ jeton CSRF si réalisé) |
 | | Menu `nav.menu-principal` : 13 `li[data-roles="…"]`, ordre du 9.1 ; `aria-current="page"` sur l'entrée active | `maquette/gabarit.js:rendre` (retire les entrées d'autres rôles ; `noyau/adresse.js:estEntreeActive` : même chemin, et même `vue` pour `/app/tickets`) | un `c:if` par entrée sur `sessionScope.utilisateur.role` ; `aria-current` : `c:if` sur l'adresse courante (attribut de requête à fournir par la servlet, non présent dans la maquette) |
 | | Entrées du menu par rôle | Demandeur : Accueil, Mes demandes, Nouveau ticket, Mon profil. Technicien : + Mes tickets (`/app/tickets?vue=mes-tickets`), File de mon équipe (`?vue=file-equipe`). Responsable : + Supervision, Tous les tickets (`?vue=tous`), Rapports. Administrateur : + Utilisateurs, Équipes, Catégories, Politiques SLA. | — |
-| | Outils : « Rechercher » `[data-ouvre-palette]` (tous) ; « Activité, N nouvelle(s) » `[data-ouvre-activite]` `data-roles="DEMANDEUR TECHNICIEN RESPONSABLE"` (`[data-nombre-activite]`, `[data-mot-nouveautes]`) ; « Thème sombre » `[data-bascule-theme]` `aria-pressed` | `pages/palette-commandes.js:demarrerCommandes` ; `pages/fil-activite.js:demarrerFil` (`majNombre`, `texteNouveautes`) ; `composants/theme.js:initialiserBasculeTheme` (préférence `noyau/preferences.js`, localStorage) | `c:if` sur le rôle pour « Activité » ; nombre de nouveautés calculé en JS (état « lu » en localStorage, DF-37) ; thème : JS conservé |
-| | Panneau du fil `section#panneau-activite` (`data-session="connecte"`, `data-roles` sans administrateur, `hidden`) : `ol[data-activite-liste]`, `[data-activite-vide]` « Aucune activité récente. », `[data-activite-etat]` « L'activité est momentanément indisponible. », bouton « Tout marquer comme lu » | `pages/fil-activite.js` (`charger`, `rendre`, `ligne` : lien `adresseFiche(reference, page courante)`, `action`, marque « Nouveau », `titre`, `auteur`, `<time>` avec `formaterAnciennete` « à l'instant », « il y a 5 min », « il y a 3 h », « il y a 2 j ») ; service `maquette/services/activite.js:activite(utilisateur)` -> { `actif` booléen, `maintenant` ISO, `evenements` : [{ `cle`, `reference`, `titre`, `action`, `auteur`, `date` ISO, `dateTexte` jj/mm/aaaa hh:mm }] } (20 au plus, hors propres actions, calculé sur l'historique, H-04) | `c:if` sur le rôle ; contenu : soit `c:forEach` sur un attribut `activite` posé par chaque servlet (ou un filtre), soit appel JS à un point d'accès — choix non tranché dans la maquette |
+| | Outils : « Rechercher » `[data-ouvre-palette]` (tous) ; « Activité, N nouvelle(s) » `[data-ouvre-activite]` `data-roles="DEMANDEUR TECHNICIEN RESPONSABLE"` (`[data-nombre-activite]`, `[data-mot-nouveautes]`) ; « Thème sombre » `button[data-bascule-theme][role="switch"]` `aria-checked` (refonte R5 : libellé constant, état montré par l'interrupteur `span.interrupteur`, décoratif, `aria-hidden` ; refonte R6 : interrupteur WAI-ARIA, `aria-checked="true"` quand le thème sombre est affiché, Entrée et Espace comme la souris) | `pages/palette-commandes.js:demarrerCommandes` ; `pages/fil-activite.js:demarrerFil` (`majNombre`, `texteNouveautes`) ; `composants/theme.js:initialiserBasculeTheme` (préférence `noyau/preferences.js`, localStorage) | `c:if` sur le rôle pour « Activité » ; nombre de nouveautés calculé en JS (état « lu » en localStorage, DF-37) ; thème : JS conservé |
+| | Panneau du fil `section#panneau-activite` (`data-session="connecte"`, `data-roles` sans administrateur, `hidden`) : `ol[data-activite-liste]`, `[data-activite-vide]` « Aucune activité récente. », `[data-activite-etat]` « L'activité est momentanément indisponible. », bouton « Tout marquer comme lu » | `pages/fil-activite.js` (`charger`, `rendre`, `ligne` : lien `adresseFiche(reference, page courante)`, marque « Nouveau » juste après la référence, `action`, `titre` (texte complet aussi en `title`), `auteur`, `<time>` avec `formaterAnciennete` « à l'instant », « il y a 5 min », « il y a 3 h », « il y a 2 j ») ; service `maquette/services/activite.js:activite(utilisateur)` -> { `actif` booléen, `maintenant` ISO, `evenements` : [{ `cle`, `reference`, `titre`, `action`, `auteur`, `date` ISO, `dateTexte` jj/mm/aaaa hh:mm }] } (20 au plus, hors propres actions, calculé sur l'historique, H-04). Refonte R6 : une seule colonne à toutes les largeurs (ordre chronologique de haut en bas, à l'écran comme dans le DOM) ; à partir de 1 024 px, un événement par rangée (référence et action, titre, auteur et ancienneté) ; sous 480 px, l'action sur sa ligne | `c:if` sur le rôle ; contenu : soit `c:forEach` sur un attribut `activite` posé par chaque servlet (ou un filtre), soit appel JS à un point d'accès — choix non tranché dans la maquette |
 | `commun/dialogues.html` | Palette `dialog#palette` `[data-session="connecte"]` : champ combobox `[data-palette-champ]`, `[data-palette-etat]` (aria-live, « Aucun résultat. », « 3 tickets, 2 pages. »), `ul[data-palette-resultats]` (groupes Tickets, Pages, Commandes) | `pages/palette-commandes.js` (`chercher`, `texteResultats`, `pagesDuMenu` lu dans le menu rendu, hors entrées masquées) ; `composants/palette.js` ; service `activite.js:rechercherPalette(utilisateur, texte)` -> { `tickets` : [{ `reference`, `titre`, `statut`, `statutLibelle` }] (8 au plus, Q16), `total` } ; référence complète `TK-AAAA-NNNNNN` -> « Ouvrir la fiche » | `c:if` sur la session ; résultats remplis en JS -> nécessite un point d'accès de recherche dans l'application A (non présent dans la maquette) |
 | | Aide des raccourcis `dialog#aide-raccourcis` `[data-session="connecte"]` (statique) + case « Désactiver les raccourcis d'une touche » `[data-desactiver-raccourcis]` | `pages/palette-commandes.js` ; `composants/raccourcis.js:installerRaccourcis` ; `composants/dialogue.js` ; réglage dans `noyau/preferences.js` | `c:if` sur la session ; contenu statique ; JS conservé |
 | `commun/messages.html` | `div.zone-messages[data-zone-messages]` vide : message unique (confirmation / information role="status", erreur role="alert", `noyau/messages.js:roleMessage`), focus sur le message si erreur | `maquette/gabarit.js:rendre` (`session.retirerMessage()` puis `noyau/messages.js:afficherMessage`) ; les contrôleurs y écrivent aussi les erreurs de forward | `<c:if test="${not empty sessionScope.message}">` + `<div class="message message-${type}" role="${type == 'erreur' ? 'alert' : 'status'}"><c:out value="${sessionScope.message.texte}"/></div>` puis `<c:remove var="message" scope="session"/>` ; plus un message de requête (`requestScope`) pour les refus en forward |
-| `commun/pied.html` | Aucun : « HelpDesk SLA » et « ESEN Manouba, projet JEE, année universitaire 2026-2027 » (DF-25) | — | statique |
+| `commun/pied.html` | Aucun : « HelpDesk SLA » et « ESEN Manouba, projet JEE, année universitaire 2026-2027 » (DF-25) ; « année universitaire 2026-2027 » dans `span.pied-annee`, jamais coupé (refonte R6) | — | statique |
 
 Blocs `data-complementaire` des fragments (réglage DF-06, `maquette/gabarit.js:appliquerComplementaires` pose `hidden`) : entrées de menu « Rapports » (responsable), « Équipes » et « Catégories » (administrateur). Dans les pages de cette section : `section.repartition` de l'accueil (responsable) et section « Changer mon mot de passe » du profil. En JSP : `c:if` sur l'activation de la fonction complémentaire (ou suppression si non réalisée) ; le réglage du panneau de démonstration est propre à la maquette.
 
 Remarques
 - Pages publiques (connexion, erreur sans session) : `maquette/gabarit.js:rendre` retire tous les `[data-session="connecte"]` (bouton Menu, tiroir, panneau d'activité, palette, aide) : en JSP, un seul `c:if` englobant suffit pour chaque bloc. `deconnexion.html` n'inclut aucun fragment (DF-25).
-- Ordre du code de l'en-tête (DF-43) : outils puis bloc utilisateur avant le menu ; à conserver tel quel dans `entete.jspf`.
-- Le panneau de démonstration (`maquette/panneau-demonstration.js`, installé par `app.js` sauf sur `deconnexion`) et l'interception des formulaires disparaissent avec le dossier `maquette`.
+- Ordre du code de l'en-tête (DF-43) : outils puis bloc utilisateur (dans `div.entete-rangee`) avant le menu, puis « Réduire le menu » ; à conserver tel quel dans `entete.jspf`.
+- PG-01 (refonte R2) : panneau de marque `div.connexion-marque` (nom, phrase, illustration SVG en ligne, décorative) à côté du formulaire dès 1 024 px ; statique, à reprendre tel quel dans `connexion.jsp`. Le formulaire et ses messages ne changent pas.
+- Le panneau de démonstration (`maquette/panneau-demonstration.js`, installé par `app.js` sauf sur `deconnexion` ; depuis la refonte R3, bande fixe en bas avec place réservée `body.avec-panneau-demo`, styles `css/maquette/panneau.css`) et l'interception des formulaires disparaissent avec le dossier `maquette`.
 
 ## C3. Correspondance des services
 
@@ -1189,6 +1208,7 @@ Exceptions métier proposées (paquet `tn.esen.helpdesk.service`), toutes filles
 | demonstration.js | surveillerChangements | Supprimé : propre à la maquette (actualisation simulée entre onglets) | aucune | aucune | aucune |
 | demonstration.js | listerComptes | Supprimé : propre à la maquette | aucune | aucune | aucune |
 | rapports.js | periodeDemandee | RapportService.periodeDemandee (ou objet de formulaire de RapportServlet) | aucune | PG-08, 8.5 (période par défaut, 366 jours au plus) | aucune (les erreurs sont rendues près des champs) |
+| rapports.js | periodesRapides | RapportServlet (objet de vue) : liens 7 j, 30 j, 90 j calculés par periodeGlissante (refonte R9) | aucune | PG-08, 8.5 (30 j = période par défaut) | aucune |
 | rapports.js | lireRapports | RapportService.lireRapports : client HTTP de l'application B, 5 appels GET, délai de 3 s | aucune dans A (appelle synthese, slaParPriorite, chargeTechniciens, ticketsARisque et volumesParCategorie de B) | PG-08, CU-12, EF-RPT-07, matrice 2.4, E8, DF-06, DF-41, TF-31 | ACCES_REFUSE → AccesRefuseException ; PERIODE_INVALIDE → ValidationException ; REPORTING_INDISPONIBLE → ReportingIndisponibleException |
 | rapports.js | surveillerChangements | Aucun : actualisation simulée entre onglets, sans équivalent serveur | aucune | aucune | aucune |
 | referentiels.js | listerUtilisateurs | ReferentielService.listerUtilisateurs (AdminUtilisateurServlet) | aucune | PG-09, RG-REF-01 à 04, DF-26, matrice 2.4 | ACCES_REFUSE → AccesRefuseException |
@@ -1254,6 +1274,7 @@ Exceptions métier proposées (paquet `tn.esen.helpdesk.service`), toutes filles
 | rapports.js | texteDelai | Met un délai en minutes en forme (« 10 h 12 ») ou rend « — ». | web.vue |
 | rapports.js | vueSynthese | Transforme la réponse de /indicateurs/synthese en compteurs et mesures affichables. | web.vue : objet de vue de la synthèse |
 | rapports.js | vuePriorites | Ajoute libellés et textes aux lignes de /indicateurs/sla-par-priorite. | web.vue |
+| rapports.js | vueRespect | Somme des résolus dans le délai et hors délai de /indicateurs/sla-par-priorite ; centre = `tauxRespectResolution` de /indicateurs/synthese, repris tel quel (aucun taux recalculé), pour l'anneau de la synthèse (refonte R9). | web.vue |
 | rapports.js | vueARisque | Ajoute libellés, échéance et temps restant en texte aux lignes de /tickets/a-risque. | web.vue |
 | rapports.js | vueVolumes | Ajoute le libellé du type et la part en texte aux lignes des volumes par catégorie. | web.vue |
 | rapports.js | creerServiceRapports | Fabrique du client du reporting (délai et minuterie injectables). | Supprimée : remplacée par la classe RapportService (client HTTP) |
@@ -1292,6 +1313,7 @@ Exceptions métier proposées (paquet `tn.esen.helpdesk.service`), toutes filles
 | supervision.js | selectionnerValidationsEchues | Choisit les tickets résolus dont le délai de validation est échu. | dao Q17 (:limite calculée par le service) |
 | supervision.js | compterActifs | Compte les tickets actifs par statut et par priorité, zéros compris. | dao Q10 |
 | supervision.js | croiserActifs | Construit le tableau croisé statut × priorité, avec ses totaux et le lien de chaque case vers la liste. | dao Q10 pour les nombres ; web.vue pour le tableau et ses adresses |
+| supervision.js | graphiquesSupervision | Graphiques de la supervision (refonte 9 écrans) sur le périmètre filtré : taux de respect de la résolution par jour des 7 derniers jours (tauxRespectParJour, null pour un jour sans résolution) et tickets actifs par équipe (actifsParEquipe), avec les noms d'équipe. | metier.service.SupervisionService (fonctions pures du domaine) ; dao pour les tickets du périmètre |
 | supervision.js | adresseSupervision | Assemble l'adresse de la supervision avec l'équipe, la file entière et l'ancre. | web.vue (ou c:url dans la JSP) |
 | supervision.js | creerServiceSupervision | Fabrique de l'objet service. | Supprimée : remplacée par la classe SupervisionService |
 | tickets.js | refus | Construit un refus { code, regle, message, champs }. | service : constructeur de MetierException et de ses sous-classes |
@@ -1303,7 +1325,7 @@ Exceptions métier proposées (paquet `tn.esen.helpdesk.service`), toutes filles
 | tickets.js | texteConsequence | Rédige la conséquence d'une action en une phrase, selon la transition et le ticket. | web.vue (texte de la page d'action) |
 | tickets.js | texteTransfertAffectation | Rédige le complément affiché quand le technicien choisi est d'une autre équipe (RG-AFF-02). | web.vue (texte de la JSP) |
 | tickets.js | saisieAction | Convertit la saisie de PG-06 en types du domaine (identifiants, note, champs vides de la requalification). | web.vue : objet de formulaire de TicketActionServlet |
-| tickets.js | texteConstat | Rédige le constat d'un engagement (« Respecté, 09:12 »). | web.vue |
+| tickets.js | texteConstat | Rédige le constat d'un engagement (refonte R10 : « Respecté, pris en charge le 11/12/2026 09:12 », instant du constat en date-heure, ENF-ERG-07). | web.vue |
 | tickets.js | selectionnerTickets | Applique la sélection d'une vue de PG-03 (périmètre, filtres, recherche, tri), sans pagination. | dao Q03, Q04, Q05 ou Q16 selon la vue, avec les filtres facultatifs ; normalisation des filtres dans web.vue |
 | tickets.js | messagesDeclaration | Traduit les erreurs du domaine en messages de PG-04, un par champ. | web.vue (messages près des champs) ou service (champs de ValidationException) |
 | tickets.js | controlerDeclaration | Contrôle la saisie dans la page, avec les mêmes règles et les mêmes textes que le service. | Script de la page, côté navigateur, facultatif ; le contrôle qui fait foi est dans service.regle |
@@ -1321,27 +1343,31 @@ Dossiers entiers : `js/maquette/` et `css/maquette/` → Supprimer (chaque fichi
 | Fichier | Sort | Justification |
 |---|---|---|
 | css/principal.css | Garder | Feuille d'entrée unique incluse par l'en-tête commun ; importe les autres |
-| css/jetons.css | Garder | Jetons de design (couleurs, espacements, focus) ; aucune donnée |
+| css/jetons.css | Garder | Jetons de design (couleurs, espacements, focus ; épaisseurs de trait `--epaisseur-contour`, `--epaisseur-repere`, `--epaisseur-filet`, refonte R6) ; aucune donnée |
 | css/polices.css | Garder | Polices locales sous /ressources/polices ; aucune ressource externe |
-| css/base.css | Garder | Typographie et éléments de base |
+| css/base.css | Garder | Typographie et éléments de base ; coupure des lignes équilibrée (`text-wrap: balance` pour titres et libellés courts, `pretty` pour les textes, refonte R6 : jamais un mot seul en dernière ligne) |
 | css/gabarit.css | Garder | En-tête, menu, tiroir, zone de messages, pied : mêmes classes dans entete.jspf et pied.jspf |
 | css/composants/activite.css | Garder | Fil d'activité de l'en-tête |
 | css/composants/avatar.css | Garder | Initiales de l'utilisateur |
 | css/composants/bouton.css | Garder | Boutons |
 | css/composants/champ.css | Garder | Champs, libellés, erreurs près des champs |
 | css/composants/choix.css | Garder | Cases et boutons radio |
+| css/composants/chronologie.css | Garder | Ligne de temps (rail, point, date, texte) de l'historique de la fiche (refonte R7) |
 | css/composants/dialogue.css | Garder | Dialogues natifs |
 | css/composants/entete-outils.css | Garder | Outils de l'en-tête (recherche, activité, thème) |
 | css/composants/etats.css | Garder | États vides, chargement, indisponibilité |
+| css/composants/frise.css | Garder | Frise du cycle de vie de la fiche (DF-52), sortie de pages/fiche-ticket.css à la refonte R7 ; mêmes classes et attributs data-etat écrits par la JSP |
 | css/composants/graphique-barres.css | Garder | Barres de répartition |
+| css/composants/graphique.css | Garder | Cartes de graphique, courbe, colonnes groupées (refonte R10) et anneau (refonte R7) ; tons porteurs de sens seulement |
 | css/composants/icone.css | Garder | Icônes du sprite |
 | css/composants/jauge.css | Garder | Jauge d'échéance SLA |
-| css/composants/menu.css | Garder | Menu « Autres actions » |
+| css/composants/menu.css | Garder | Menu « Autres actions » ; menu « … » d’une ligne (refonte R7) |
 | css/composants/notification.css | Garder | Notifications passagères |
-| css/composants/onglets.css | Garder | Onglets de la fiche |
+| css/composants/onglets.css | Garder | Onglets de la fiche ; onglets en pastilles avec compteur (refonte R7) |
 | css/composants/pagination.css | Garder | Pagination en liens GET |
 | css/composants/palette.css | Garder | Palette Ctrl+K |
-| css/composants/pastille.css | Garder | Pastilles statut, priorité, état SLA ; classes `pastille-sla-<code>` écrites par la JSP |
+| css/composants/panneau.css | Garder | Panneaux et indicateurs (refonte R1) ; surface de panneau et encart à filet déclarés une seule fois pour les blocs des pages qui en ont le rôle (refonte R6) |
+| css/composants/pastille.css | Garder | Pastilles statut, priorité, état SLA, temps SLA (refonte R7 : points de couleur porteurs de sens) ; classes `pastille-sla-<code>` écrites par la JSP |
 | css/composants/tableau.css | Garder | Tableaux de listes |
 | css/pages/accueil.css | Garder | PG-02 |
 | css/pages/action-ticket.css | Garder | PG-06 |
@@ -1361,21 +1387,24 @@ Dossiers entiers : `js/maquette/` et `css/maquette/` → Supprimer (chaque fichi
 |---|---|---|
 | js/app.js | Adapter | Point d'entrée gardé ; retirer le chargement de maquette/gabarit.js et du panneau ; les contrôleurs de page ne gardent que les comportements (voir pages/) |
 | js/composants/bouton.js | Garder | Bascule aria-pressed, état « en cours » d'un bouton d'envoi |
-| js/composants/champ.js | Garder | Compteur de caractères des zones de texte |
+| js/composants/champ.js | Garder | Compteur de caractères des zones de texte ; bouton « Afficher le mot de passe » (aria-pressed, refonte R7) |
 | js/composants/dialogue.js | Garder | Dialogue modal : focus gardé, Échap, retour au déclencheur (DF-38) |
+| js/composants/graphique-anneau.js | Adapter | Anneau de parts (refonte R7) : la JSP écrit la légende (c:forEach, c:out) et la valeur du centre ; le script ne garde que le calcul des arcs et des pourcentages entiers (fonctions pures) |
 | js/composants/graphique-barres.js | Adapter | Les barres sont écrites par la JSP (c:forEach) ; le script ne garde que la mise à l'échelle |
+| js/composants/graphique-colonnes.js | Supprimer | Colonnes groupées de l'accueil (refonte R10) : la JSP écrit la légende, les colonnes (c:forEach, hauteur en style calculée par l'objet de vue, comme `hauteursColonnes`) et le tableau des valeurs |
+| js/composants/graphique-courbe.js | Adapter | Courbe d'une ou deux séries (refonte R7) : la JSP écrit la légende et le tableau des valeurs (c:forEach) ; le script ne garde que le tracé (interpolation monotone, fonctions pures). Refonte R10 : plus utilisée par l'accueil (colonnes groupées), seulement par le styleguide |
 | js/composants/icone.js | Garder | Icônes créées par les scripts gardés ; la JSP écrit les `<svg><use>` directement |
 | js/composants/jauge.js | Garder | Lit les attributs data-* posés par la JSP (valeurs déjà calculées par le service) ; aucune règle |
 | js/composants/menu.js | Garder | Menu déroulant ARIA « menu button » |
 | js/composants/notification.js | Garder | Notifications passagères ; seule lecture de l'heure réelle admise hors maquette (minuterie d'affichage) |
-| js/composants/onglets.js | Garder | Onglets ARIA de la fiche |
+| js/composants/onglets.js | Garder | Onglets ARIA de la fiche et du profil (refonte R9 : les flèches sautent un onglet masqué) |
 | js/composants/pagination.js | Adapter | Les liens de page sont écrits par la JSP à partir de l'objet de vue ; `pagesAffichees` peut être reprise côté Java (web.vue) |
 | js/composants/palette.js | Garder | Comportement de la palette (combobox, clavier) |
 | js/composants/pastille.js | Adapter | La JSP écrit les pastilles (libellé du service, classe `pastille-<famille>-<code>`) ; le script ne sert plus qu'aux blocs construits côté client (fil, palette) |
 | js/composants/raccourcis.js | Garder | Raccourcis clavier (DF-37, WCAG 2.1.4) ; aucune donnée |
 | js/composants/tableau.js | Adapter | Le tri est fait par le serveur (lien GET) ; le script garde aria-sort et la ligne vide |
 | js/composants/theme.js | Garder | Thème clair ou sombre, préférence du navigateur |
-| js/domaine/cycle-de-vie.js | Remplacer | Machine à états, `service.regle` (MachineEtats, transitions T1 à T15, RG-STA-*) |
+| js/domaine/cycle-de-vie.js | Remplacer | Machine à états, `service.regle` (MachineEtats, transitions T1 à T15, RG-STA-*) ; `etapesDuCycle` (frise DF-52) devient une méthode de l'objet de vue de la fiche |
 | js/domaine/enumerations.js | Adapter | Énumérations Java du paquet `domaine` (5.4) ; le fichier reste servi pour l'aperçu de priorité (libellés) et les pastilles construites côté client |
 | js/domaine/permissions.js | Remplacer | Contrôles d'accès au ticket dans les services (`service.regle`), table d'accès dans AuthentificationFilter |
 | js/domaine/priorite.js | Garder | Aperçu indicatif de la priorité pendant la saisie (PG-04, PG-06 requalifier, DF-31) ; la priorité affichée reste indicative : le service Java la recalcule (CalculateurPriorite, RG-PRI-03) et seule sa valeur est enregistrée |
@@ -1404,7 +1433,7 @@ Dossiers entiers : `js/maquette/` et `css/maquette/` → Supprimer (chaque fichi
 | js/maquette/styleguide.js | Supprimer | Contrôleur de /styleguide |
 | js/noyau/adresse.js | Adapter | `filtresDeListe`, `adresseDeListe`, `nettoyerRetour` deviennent du code Java (`web.vue`) qui construit les adresses des objets de vue ; le fichier n'est plus utile qu'aux scripts gardés qui naviguent (palette) |
 | js/noyau/contraste.js | Supprimer | Calcul du contraste pour le styleguide et les tests |
-| js/noyau/format.js | Remplacer | Formatage Java côté serveur (jj/mm/aaaa hh:mm, Africa/Tunis, durées en heures et minutes), règle 4 des JSP |
+| js/noyau/format.js | Remplacer | Formatage Java côté serveur (jj/mm/aaaa hh:mm, Africa/Tunis, durées en heures et minutes), règle 4 des JSP ; coupure des adresses électroniques (segmentsAdresseElectronique ; segmentsApresArobase pour le profil, refonte R10 : coupure après « @ » seulement) : segments préparés par l'objet de vue, un `<c:out>` par segment |
 | js/noyau/messages.js | Remplacer | Message en session affiché une fois par messages.jspf ; le script ne garde que la mise au point du focus |
 | js/noyau/preferences.js | Garder | Préférences du navigateur (thème, fil lu, raccourcis), clés « helpdesk-preferences: » ; elles survivent telles quelles dans l'application A (DF-37) |
 | js/pages/accueil.js | Remplacer | AccueilServlet et accueil.jsp ; plus de rendu côté client |

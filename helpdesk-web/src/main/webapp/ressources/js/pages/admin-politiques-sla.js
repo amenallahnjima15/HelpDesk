@@ -50,6 +50,8 @@ async function afficherFormulaire(utilisateur, priorite) {
   texte(vue, 'pecActuel', delai(p, 'delaiPriseEnCharge'));
   texte(vue, 'resolutionActuel', delai(p, 'delaiResolution'));
   texte(vue, 'seuilActuel', p.seuilAlerteTexte);
+  // Date de modification (colonne secondaire de la liste) : rappelée ici.
+  texte(vue, 'modification', p.dateModificationTexte);
   definirTitre(`Modifier la politique ${p.prioriteLibelle}`);
   brancherEnvoi(formulaire, {
     vue,

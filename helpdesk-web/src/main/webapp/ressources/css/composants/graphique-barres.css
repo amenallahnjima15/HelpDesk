@@ -1,8 +1,8 @@
 /*
  * graphique-barres.css — barres horizontales (graphique-barres.js).
- * Libellé à gauche, piste au milieu, valeur tabulaire à droite. Barres à
- * l'encre sur une piste --trait : aucune couleur (DF-05, la couleur reste
- * aux états SLA). Thèmes clair et sombre par les jetons. Aucun mouvement
+ * Libellé à gauche, piste au milieu, valeur tabulaire à droite. Barres
+ * bleues (refonte R7, DF-55 : le bleu des données et de l'interaction) sur
+ * une piste --trait ; le nombre reste écrit. Aucun mouvement
  * automatique : la largeur change seulement à un recalcul, sans transition
  * si l'utilisateur réduit les animations.
  */
@@ -52,7 +52,7 @@ a.graphique-barres-corps:focus-visible {
 .graphique-barres-remplissage {
   display: block;
   height: 100%;
-  background-color: var(--encre);
+  background-color: var(--principal);
   border-radius: var(--rayon-pastille);
   transition: width var(--duree-moyenne) ease-out;
 }

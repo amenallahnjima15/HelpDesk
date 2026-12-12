@@ -64,6 +64,7 @@ h4 {
 h1 {
   font-size: var(--taille-page);
   font-weight: var(--graisse-titre);
+  letter-spacing: var(--approche-titre);
 }
 
 h2 {
@@ -80,15 +81,38 @@ p {
   max-width: var(--largeur-lecture);
 }
 
+/* Refonte R6 : jamais un mot seul en dernière ligne. Libellés courts
+   (en-têtes de tableau, termes, libellés de champ et d'indicateur, choix)
+   équilibrés sur leurs lignes ; textes courants coupés « joliment ». Sans
+   effet sur le contenu ; un navigateur qui ne connaît pas ces valeurs garde
+   la coupure ordinaire. */
+th,
+dt,
+label,
+legend,
+summary,
+.indicateur-libelle {
+  text-wrap: balance;
+}
+
+p,
+li,
+td,
+dd {
+  text-wrap: pretty;
+}
+
 small {
   font-size: var(--taille-note);
 }
 
-/* Liens à l'encre, toujours soulignés : jamais signalés par la seule couleur. */
+/* Liens bleus (refonte R7, DF-55 : bleu de l'interaction), toujours soulignés :
+   jamais signalés par la seule couleur. */
 a {
-  color: var(--encre);
+  color: var(--principal);
   text-decoration: underline;
-  text-underline-offset: 0.15em;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
 }
 
 a:hover {
@@ -116,7 +140,7 @@ textarea {
 }
 
 ::selection {
-  background-color: color-mix(in srgb, var(--encre) 16%, var(--surface));
+  background-color: color-mix(in srgb, var(--principal) 20%, var(--surface));
   color: var(--encre);
 }
 

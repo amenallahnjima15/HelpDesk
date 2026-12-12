@@ -16,6 +16,7 @@
 
 import { Priorite, StatutTicket, TypeTicket, EtatSla } from '../../domaine/enumerations.js';
 import { peut } from '../../domaine/permissions.js';
+import { periodeGlissante, PERIODES_RAPIDES } from '../../domaine/sla.js';
 import { formaterDateHeure, formaterDuree, libelleTempsRestant } from '../../noyau/format.js';
 import { magasin as magasinParDefaut } from '../donnees/magasin.js';
 import { serveur as serveurParDefaut } from '../serveur.js';
@@ -86,6 +87,21 @@ export function vuePriorites(lignes) {
   }));
 }
 
+/**
+ * Anneau « Respect de la résolution » (refonte R9) : parts = somme, sur les
+ * priorités rendues par /indicateurs/sla-par-priorite, des tickets résolus dans
+ * le délai et hors délai ; centre = tauxRespectResolution rendu tel quel par
+ * /indicateurs/synthese (8.5, 8.6, même période). Aucun taux calculé ici.
+ * @param {{ resolusDansDelai: number, resolusHorsDelai: number }[]} lignes
+ * @param {{ tauxRespectResolution: number|null }} synthese
+ */
+export function vueRespect(lignes, synthese) {
+  const dansDelai = lignes.reduce((s, l) => s + l.resolusDansDelai, 0);
+  const horsDelai = lignes.reduce((s, l) => s + l.resolusHorsDelai, 0);
+  const valeur = synthese.tauxRespectResolution ?? null;
+  return { dansDelai, horsDelai, total: dansDelai + horsDelai, taux: valeur, texte: texteTaux(valeur) };
+}
+
 /** Lignes des tickets à risque et dépassés (B5). */
 export function vueARisque(lignes) {
   return lignes.map((l) => ({
@@ -131,6 +147,18 @@ export function creerServiceRapports({
    */
   function periodeDemandee(filtres = {}) {
     return controlerPeriode(filtres, horloge.maintenant());
+  }
+
+  /**
+   * Raccourcis de période (refonte R9, PG-08) : 7, 30 et 90 jours glissants
+   * jusqu'à aujourd'hui (domaine/sla.js:periodeGlissante), chacun lien GET
+   * vers la même page (du, au) ; « 30 j » est la période par défaut du 8.5.
+   * Le reporting gère déjà toute période valide : rien de nouveau n'est demandé à B.
+   * @returns {{ jours: number, du: string, au: string }[]}
+   */
+  function periodesRapides() {
+    const maintenant = horloge.maintenant();
+    return PERIODES_RAPIDES.map((jours) => ({ jours, ...periodeGlissante(maintenant, jours) }));
   }
 
   /** Attente bornée à `delaiMs` ; au-delà, REPORTING_INDISPONIBLE (PG-08). */
@@ -199,6 +227,7 @@ export function creerServiceRapports({
         brut: { synthese, slaParPriorite: priorites, chargeTechniciens: charge, ticketsARisque: aRisque, volumesParCategorie: volumes },
         synthese: vueSynthese(synthese),
         priorites: vuePriorites(priorites),
+        respect: vueRespect(priorites, synthese),
         charge,
         aRisque: vueARisque(aRisque),
         volumes: vueVolumes(volumes),
@@ -218,9 +247,9 @@ export function creerServiceRapports({
     return changements.ecouter(rappel);
   }
 
-  return Object.freeze({ periodeDemandee, lireRapports, surveillerChangements });
+  return Object.freeze({ periodeDemandee, periodesRapides, lireRapports, surveillerChangements });
 }
 
 const service = creerServiceRapports();
 
-export const { periodeDemandee, lireRapports, surveillerChangements } = service;
+export const { periodeDemandee, periodesRapides, lireRapports, surveillerChangements } = service;

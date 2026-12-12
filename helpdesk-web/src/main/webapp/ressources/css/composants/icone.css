@@ -10,3 +10,36 @@
   height: 1.25em;
   vertical-align: -0.25em;
 }
+
+/*
+ * Icône en masque (refonte R1, DF-48) : fichier SVG séparé, peint en
+ * currentColor par un masque CSS. Sert aux entrées du menu du 9.1, dont les
+ * liens restent nus (<a href>Libellé</a>, sans icône ni span) : l'icône est
+ * posée en ::before par la feuille du gabarit, d'après l'adresse du lien.
+ * Les fichiers sont dans ressources/icones/menu/ ; décoratifs (le libellé
+ * porte toujours le nom).
+ */
+.icone-masque {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  background-color: currentColor;
+  mask-position: center;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+}
+
+.icone-menu-accueil { mask-image: url('../../icones/menu/accueil.svg'); }
+.icone-menu-mes-tickets { mask-image: url('../../icones/menu/mes-tickets.svg'); }
+.icone-menu-file-equipe { mask-image: url('../../icones/menu/file-equipe.svg'); }
+.icone-menu-supervision { mask-image: url('../../icones/menu/supervision.svg'); }
+.icone-menu-tous-les-tickets { mask-image: url('../../icones/menu/tous-les-tickets.svg'); }
+.icone-menu-rapports { mask-image: url('../../icones/menu/rapports.svg'); }
+.icone-menu-utilisateurs { mask-image: url('../../icones/menu/utilisateurs.svg'); }
+.icone-menu-equipes { mask-image: url('../../icones/menu/equipes.svg'); }
+.icone-menu-categories { mask-image: url('../../icones/menu/categories.svg'); }
+.icone-menu-politiques-sla { mask-image: url('../../icones/menu/politiques-sla.svg'); }
+.icone-menu-mes-demandes { mask-image: url('../../icones/menu/mes-demandes.svg'); }
+.icone-menu-nouveau-ticket { mask-image: url('../../icones/menu/nouveau-ticket.svg'); }
+.icone-menu-mon-profil { mask-image: url('../../icones/menu/mon-profil.svg'); }

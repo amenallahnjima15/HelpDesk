@@ -4,6 +4,9 @@
  * (dialogue.css). Option active : fond de surface givré et trait à l'encre.
  * Mouvement : un fondu bref à l'ouverture, retiré si le système demande
  * moins d'animations. Sous 768 px, la palette occupe tout l'écran.
+ * Refonte R5 : saisie en tête sur toute la largeur, résultats dessous, consigne
+ * en pied sur surface relevée ; touches (kbd) dans la police du produit, en
+ * chiffres tabulaires, avec un relief d'un pixel (aucune chasse fixe).
  */
 
 .palette {
@@ -13,16 +16,21 @@
 
 .palette-corps {
   display: grid;
-  gap: var(--espace-2);
-  padding: var(--espace-3);
+  gap: 0;
+  padding: 0;
 }
 
 .palette-saisie {
   display: flex;
   align-items: center;
   gap: var(--espace-2);
-  padding-inline: var(--espace-2);
+  padding: var(--espace-2) var(--espace-2) var(--espace-2) var(--espace-4);
   border-bottom: 1px solid var(--trait);
+  border-radius: var(--rayon-flottant) var(--rayon-flottant) 0 0;
+}
+
+.palette-saisie > .icone {
+  color: var(--ardoise);
 }
 
 .palette-champ {
@@ -53,8 +61,13 @@
   min-height: calc(var(--espace-7) - var(--espace-1));
 }
 
+.palette-etat:empty {
+  display: none;
+}
+
 .palette-etat {
-  padding-inline: var(--espace-2);
+  max-width: none;
+  padding: var(--espace-2) var(--espace-4) 0;
   color: var(--ardoise);
   font-size: var(--taille-note);
 }
@@ -65,7 +78,7 @@
   max-height: min(55vh, calc(var(--espace-7) * 9));
   overflow-y: auto;
   margin: 0;
-  padding: 0;
+  padding: var(--espace-1) var(--espace-2) var(--espace-2);
   list-style: none;
 }
 
@@ -74,7 +87,7 @@
 }
 
 .palette-groupe {
-  padding: var(--espace-2) var(--espace-2) var(--espace-1);
+  padding: var(--espace-3) var(--espace-3) var(--espace-1);
   color: var(--ardoise);
   font-size: var(--taille-note);
   font-weight: var(--graisse-forte);
@@ -86,17 +99,17 @@
   gap: 0;
   min-height: calc(var(--espace-7) - var(--espace-1));
   padding: var(--espace-1) var(--espace-3);
-  border-left: 3px solid transparent;
+  border-left: var(--epaisseur-repere) solid transparent;
   border-radius: var(--rayon-controle);
   cursor: pointer;
 }
 
 .palette-option:hover {
-  background-color: var(--givre);
+  background-color: var(--surface-survol);
 }
 
 .palette-option-active {
-  background-color: var(--givre);
+  background-color: var(--surface-survol);
   border-left-color: var(--encre);
 }
 
@@ -113,24 +126,33 @@
 }
 
 .palette-consigne {
-  padding: var(--espace-2) var(--espace-2) 0;
+  max-width: none;
+  margin: 0;
+  padding: var(--espace-3) var(--espace-4);
   color: var(--ardoise);
   font-size: var(--taille-note);
+  background-color: var(--surface-relevee);
   border-top: 1px solid var(--trait);
+  border-radius: 0 0 var(--rayon-flottant) var(--rayon-flottant);
 }
 
+/* Touche : police du produit, relief d'un pixel en bas (rayon de marque). */
 .palette kbd,
 .aide-raccourcis kbd {
   display: inline-block;
-  min-width: 1.5em;
+  min-width: 1.6em;
   padding: 0 var(--espace-1);
-  font-family: var(--police-code);
+  font-family: var(--police-texte);
   font-size: var(--taille-note);
+  font-weight: var(--graisse-forte);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
   text-align: center;
   color: var(--encre);
-  background-color: var(--givre);
-  border: 1px solid var(--trait);
-  border-radius: var(--rayon-controle);
+  background-color: var(--surface);
+  border: 1px solid var(--trait-fort);
+  border-bottom-width: var(--epaisseur-contour);
+  border-radius: var(--rayon-marque);
 }
 
 /* ---------- Aide des raccourcis ---------- */
@@ -149,7 +171,8 @@
 }
 
 .aide-raccourcis-groupe h3 {
-  font-size: var(--taille-corps);
+  color: var(--ardoise);
+  font-size: var(--taille-note);
 }
 
 .aide-raccourcis-liste {
@@ -163,8 +186,12 @@
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   align-items: baseline;
   gap: var(--espace-3);
-  padding-block: var(--espace-1);
+  padding-block: var(--espace-2);
   border-bottom: 1px solid var(--trait);
+}
+
+.aide-raccourcis-liste > div:last-child {
+  border-bottom: 0;
 }
 
 .aide-raccourcis-liste dd {
@@ -179,6 +206,10 @@
 .aide-raccourcis-reglage {
   display: grid;
   gap: var(--espace-1);
+  padding: var(--espace-3) var(--espace-4);
+  background-color: var(--surface-relevee);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-controle);
 }
 
 .aide-raccourcis-reglage .choix-natif {
@@ -228,6 +259,11 @@
   .palette-corps {
     grid-template-rows: auto auto minmax(0, 1fr) auto;
     height: 100%;
+  }
+
+  .palette-saisie,
+  .palette-consigne {
+    border-radius: 0;
   }
 
   .palette-resultats {

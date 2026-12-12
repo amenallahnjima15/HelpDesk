@@ -94,7 +94,14 @@ async function tableAcces(ctx, u) {
   for (const [i, [nomProfil, compte]] of PROFILS.entries()) {
     for (const [j, [adresse, attendus, note]] of ACCES.entries()) {
       if (compte) await u.connecter(compte);
-      else await u.o.aller(u.url('/deconnexion'));
+      else {
+        // /deconnexion renvoie vers /connexion (location.replace) quand son contrôleur, importé
+        // dynamiquement, a démarré, parfois après la fin du chargement de la page : attendre
+        // /connexion, comme connecter(), avant de visiter l'adresse. Sinon ce renvoi peut remplacer
+        // la page visitée (R10 : « connexion (retour=null) » au lieu de la page 404).
+        await u.o.aller(u.url('/deconnexion'));
+        await u.o.attendre("location.pathname === '/connexion'", 10000);
+      }
       const obtenu = await constater(u, adresse);
       const ok = obtenu === attendus[i];
       ctx.noter(`ACC ${adresse} ${nomProfil}`, 'Table d\'accès (7.3, 2.4)', ok, `attendu ${attendus[i]}, obtenu ${obtenu}${note ? ` (${note})` : ''}`);

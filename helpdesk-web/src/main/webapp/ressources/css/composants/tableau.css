@@ -3,13 +3,54 @@
  * Cadre à défilement horizontal ; en-têtes triables ; colonnes numériques et
  * dates à droite en chiffres tabulaires ; colonnes secondaires masquées sous
  * 768 px (ENF-RSP-02).
+ * Refonte R1 : cadre en panneau (ombre de panneau), en-tête sur surface
+ * relevée en petites capitales de phrase (jamais de majuscules), survol
+ * relevé ; variante à défilement vertical avec en-tête collant pour les
+ * tableaux longs ; cellule tronquée dont le texte complet reste dans title.
  */
 
+/* Positionné : les textes masqués (.visuellement-masque, en position absolue)
+   des cellules restent dans le cadre qui défile, au lieu d'étendre la page
+   (défilement horizontal relevé par l'audit à 768 px, refonte R2). */
 .tableau-cadre {
+  position: relative;
   overflow-x: auto;
   background-color: var(--surface);
   border: 1px solid var(--trait);
   border-radius: var(--rayon-panneau);
+  box-shadow: var(--ombre-panneau);
+}
+
+/* Tableau long : défilement vertical dans le cadre, en-tête collant. */
+.tableau-cadre-defilant {
+  max-height: min(70vh, 40rem);
+  overflow: auto;
+}
+
+.tableau-cadre-defilant thead th {
+  position: sticky;
+  top: 0;
+  z-index: var(--plan-collant);
+}
+
+/* En-tête collant sous la rangée d'outils (refonte R5) : seulement quand le
+   tableau tient dans son cadre (data-sans-defilement, posé par
+   tableau.js:suivreEntetesCollants, 768 px et plus). Le cadre ne défile plus
+   alors ; dès que le tableau déborde, l'attribut tombe, le cadre redevient
+   défilant et l'en-tête n'est plus collant (limite assumée). */
+/* min-width et max-width : sans défilement, un élément de grille ou de flex
+   prendrait la largeur de son tableau ; borné, il laisse voir le débordement,
+   que l'observateur détecte pour rendre le défilement. */
+.tableau-cadre[data-sans-defilement] {
+  min-width: 0;
+  max-width: 100%;
+  overflow: visible;
+}
+
+.tableau-cadre[data-sans-defilement] thead th {
+  position: sticky;
+  top: var(--hauteur-entete);
+  z-index: var(--plan-collant);
 }
 
 .tableau {
@@ -25,10 +66,16 @@
 
 .tableau th,
 .tableau td {
-  padding: var(--espace-2) var(--espace-3);
+  padding: var(--espace-3);
   text-align: left;
   vertical-align: middle;
   border-bottom: 1px solid var(--trait);
+}
+
+/* Refonte 9 écrans : un en-tête sur deux lignes les équilibre (« Délai de /
+   prise en charge » et non « Délai de prise en / charge »). */
+.tableau thead th {
+  text-wrap: balance;
 }
 
 .tableau th:first-child,
@@ -46,15 +93,26 @@
 }
 
 .tableau thead th {
+  padding-block: var(--espace-2);
   color: var(--ardoise);
-  font-size: var(--taille-note);
+  font-size: var(--taille-micro);
   font-weight: var(--graisse-forte);
   white-space: nowrap;
+  background-color: var(--surface-relevee);
 }
 
 .tableau tbody tr:hover,
 .tableau tbody tr:has(a:focus-visible) {
-  background-color: var(--givre);
+  background-color: var(--surface-relevee);
+}
+
+/* Texte tronqué sur une ligne : le contrôleur pose le texte complet dans title. */
+.tableau-tronque {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Nombres et dates. */
@@ -88,7 +146,7 @@
 
 .tableau-tri:hover {
   color: var(--encre);
-  background-color: var(--givre);
+  background-color: var(--surface-survol);
 }
 
 .tableau-tri .icone {
@@ -114,7 +172,7 @@
 
 @media (pointer: coarse) {
   .tableau-tri {
-    min-height: 44px;
+    min-height: var(--cible-tactile);
   }
 }
 

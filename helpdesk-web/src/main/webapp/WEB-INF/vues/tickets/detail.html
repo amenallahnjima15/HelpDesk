@@ -31,13 +31,22 @@
   <main class="contenu fiche-ticket" id="contenu" tabindex="-1">
     <!--#include file="/WEB-INF/vues/commun/messages.html" -->
 
-    <!-- Retour à la liste d'origine (DF-32 B9) : href écrit par le contrôleur d'après « retour ». -->
-    <p class="fiche-retour">
-      <a class="lien-retour" href="/app/tickets?vue=mes-demandes" data-retour>
-        <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-gauche"></use></svg>
-        Retour à la liste
-      </a>
-    </p>
+    <!--
+      Fil d'Ariane (refonte R8, référence « Fiche ») : retour à la liste d'origine
+      (DF-32 B9, href écrit par le contrôleur d'après « retour »), puis la
+      référence du ticket, page courante.
+    -->
+    <nav class="fil-ariane fiche-retour" aria-label="Fil d'Ariane">
+      <ol class="fil-ariane-liste">
+        <li>
+          <a class="lien-retour" href="/app/tickets?vue=mes-demandes" data-retour>
+            <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-gauche"></use></svg>
+            Retour à la liste
+          </a>
+        </li>
+        <li><span class="chiffres" aria-current="page" data-champ="referenceAriane"></span></li>
+      </ol>
+    </nav>
 
     <!-- Chargement impossible (panne simulée) : message écrit par le contrôleur. -->
     <div class="fiche-indisponible" data-indisponible hidden>
@@ -47,18 +56,68 @@
 
     <!-- Masquée jusqu'au rendu : aucun libellé vide pendant le chargement. -->
     <div class="fiche" data-fiche aria-busy="true" hidden>
-      <!-- Bandeau (B2) : référence, titre, type, priorité, statut, escalade, actions. -->
+      <!-- Bandeau (B2) : référence, titre, type, priorité, statut, escalade, actions ; puis la frise du cycle de vie (DF-52). -->
       <header class="fiche-bandeau">
-        <p class="fiche-reference chiffres" data-champ="reference"></p>
-        <h1 class="fiche-titre" data-champ="titre">Fiche du ticket</h1>
-        <p class="fiche-marques">
-          <span data-emplacement="type"></span>
-          <span data-emplacement="priorite"></span>
-          <span data-emplacement="statut"></span>
-          <span data-emplacement="escalade"></span>
-        </p>
-        <!-- Actions permises seulement (RG-STA-06, ENF-ERG-06, B8). -->
+        <!-- Refonte R8 : pastille de priorité et référence, titre, puis statut (pastille, pas un sélecteur), type et escalade. -->
+        <div class="fiche-identite">
+          <p class="fiche-surtitre">
+            <span data-emplacement="priorite"></span>
+            <span class="fiche-reference chiffres" data-champ="reference"></span>
+          </p>
+          <h1 class="fiche-titre" data-champ="titre">Fiche du ticket</h1>
+          <p class="fiche-marques">
+            <span data-emplacement="statut"></span>
+            <span data-emplacement="type"></span>
+            <span data-emplacement="escalade"></span>
+          </p>
+        </div>
+        <!-- Actions permises seulement (RG-STA-06, ENF-ERG-06, B8) ; la première est l'action principale. -->
         <div class="fiche-actions" data-actions></div>
+
+        <!--
+          Frise du cycle de vie (DF-52, refonte R3), en lecture seule : étapes calculées
+          par etapesDuCycle (domaine/cycle-de-vie.js) à partir du statut et, pour le
+          support, de l'historique (2.4). Statuts écrits en toutes lettres ; l'étape
+          courante porte aria-current="step" ; l'état de chaque étape est écrit pour
+          les lecteurs d'écran. Future boucle <c:forEach> sur l'objet de vue.
+          Refonte 9 écrans (référence « Détail d'un ticket ») : avant la rangée
+          d'informations, dans le code comme à l'écran.
+        -->
+        <section class="fiche-cycle" aria-labelledby="cycle-titre">
+          <h2 class="visuellement-masque" id="cycle-titre">Cycle de vie</h2>
+          <ol class="frise" data-frise></ol>
+        </section>
+
+        <!--
+          Rangée d'informations à icônes (refonte R8, référence « Fiche ») :
+          demandeur (et service), équipe, technicien assigné, échéance de
+          résolution. Sorties du panneau Qualification, sans doublon.
+          Refonte 9 écrans : boîte du temps de l'engagement en cours (prise en
+          charge tant qu'elle court, puis résolution), teintée de son état SLA,
+          état écrit ; recalculée avec la carte Engagements (30 s, DF-32 B3).
+        -->
+        <dl class="fiche-infos">
+          <div class="fiche-info">
+            <dt><span class="fiche-info-icone" aria-hidden="true"><svg class="icone" focusable="false"><use href="/ressources/icones/sprite.svg#utilisateur"></use></svg></span>Demandeur</dt>
+            <dd><span data-champ="demandeur"></span> <span class="qualification-service" data-champ="service"></span></dd>
+          </div>
+          <div class="fiche-info">
+            <dt><span class="fiche-info-icone" aria-hidden="true"><svg class="icone" focusable="false"><use href="/ressources/icones/sprite.svg#equipe"></use></svg></span>Équipe</dt>
+            <dd data-champ="equipe"></dd>
+          </div>
+          <div class="fiche-info">
+            <dt><span class="fiche-info-icone" aria-hidden="true"><svg class="icone" focusable="false"><use href="/ressources/icones/sprite.svg#casque"></use></svg></span>Technicien assigné</dt>
+            <dd data-champ="technicien"></dd>
+          </div>
+          <div class="fiche-info">
+            <dt><span class="fiche-info-icone" aria-hidden="true"><svg class="icone" focusable="false"><use href="/ressources/icones/sprite.svg#calendrier"></use></svg></span>Échéance</dt>
+            <dd class="chiffres" data-champ="echeanceResolution"></dd>
+          </div>
+          <div class="fiche-info fiche-temps" data-temps-courant>
+            <dt><span data-champ="tempsLibelle"></span></dt>
+            <dd><span class="fiche-temps-texte chiffres" data-champ="tempsTexte"></span> <span data-emplacement="tempsEtat"></span></dd>
+          </div>
+        </dl>
       </header>
 
       <!-- Panneaux de côté : à droite à partir de 1 024 px, sous le bandeau en dessous (B2). -->
@@ -68,7 +127,7 @@
 
           <div class="engagement" data-engagement="priseEnCharge">
             <h3 class="engagement-titre">Prise en charge</h3>
-            <!-- En grand : temps restant ou retard ; une fois constaté, le constat (« Respecté, 09:12 », B3). -->
+            <!-- En grand : temps restant ou retard ; une fois constaté, le constat (« Respecté, pris en charge le 11/12/2026 09:12 », B3, refonte R10). -->
             <p class="engagement-temps chiffres" aria-hidden="true" data-champ="temps"></p>
             <div class="engagement-jauge" data-emplacement="jauge"></div>
             <dl class="engagement-details">
@@ -100,9 +159,6 @@
             <div><dt>Catégorie</dt><dd data-champ="categorie"></dd></div>
             <div><dt>Qui est touché ?</dt><dd data-champ="impact"></dd></div>
             <div><dt>Blocage du travail</dt><dd data-champ="urgence"></dd></div>
-            <div><dt>Demandeur</dt><dd><span data-champ="demandeur"></span> <span class="qualification-service" data-champ="service"></span></dd></div>
-            <div><dt>Équipe</dt><dd data-champ="equipe"></dd></div>
-            <div><dt>Technicien</dt><dd data-champ="technicien"></dd></div>
           </dl>
         </section>
       </div>
@@ -245,6 +301,15 @@
         <p class="historique-action" data-champ="action"></p>
         <p class="historique-statuts" data-bloc-statuts hidden><span data-champ="statutAvant"></span> → <span data-champ="statutApres"></span></p>
         <p class="historique-detail" data-champ="detail"></p>
+      </li>
+    </template>
+
+    <template data-modele="etape">
+      <li class="frise-etape">
+        <span class="frise-repere" aria-hidden="true"></span>
+        <span class="frise-libelle" data-champ="libelle"></span>
+        <span class="frise-passages chiffres" data-champ="passages"></span>
+        <span class="visuellement-masque" data-champ="etat"></span>
       </li>
     </template>
 

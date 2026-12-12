@@ -1,41 +1,47 @@
 /*
- * onglets.css — onglets (modèle ARIA). L'onglet actif est souligné d'un
- * trait de 3px et écrit en graisse forte : pas seulement une couleur.
+ * onglets.css — onglets (modèle ARIA) et onglets en pastilles.
+ * Onglet actif : texte bleu, trait de 3px et graisse forte (pas seulement une
+ * couleur). Filet de la liste en ombre intérieure (refonte R3).
+ * Refonte R7 (référence, écran « Liste des tickets ») : variante
+ * .onglets-pastilles, une rangée de liens ou de boutons en pastilles avec
+ * compteur ; l'élément choisi (aria-current ou aria-selected) prend le fond
+ * bleu teinté, le texte bleu et la graisse forte.
  */
 
 .onglets-liste {
   display: flex;
   gap: var(--espace-1);
   overflow-x: auto;
-  border-bottom: 1px solid var(--trait);
+  box-shadow: inset 0 -1px 0 var(--trait);
 }
 
 .onglet {
   display: inline-flex;
   align-items: center;
   gap: var(--espace-2);
-  min-height: 2.5rem;
-  margin-bottom: -1px;
+  min-height: var(--hauteur-controle);
   padding: 0 var(--espace-3);
   font: inherit;
+  font-weight: var(--graisse-moyenne);
   color: var(--ardoise);
   white-space: nowrap;
   background: none;
   border: 0;
-  border-bottom: 3px solid transparent;
+  border-bottom: var(--epaisseur-repere) solid transparent;
   border-radius: var(--rayon-controle) var(--rayon-controle) 0 0;
   cursor: pointer;
+  transition: color var(--duree-courte) var(--courbe-sortie), background-color var(--duree-courte) var(--courbe-sortie);
 }
 
 .onglet:hover {
   color: var(--encre);
-  background-color: var(--givre);
+  background-color: var(--surface-survol);
 }
 
 .onglet[aria-selected="true"] {
-  color: var(--encre);
+  color: var(--principal);
   font-weight: var(--graisse-forte);
-  border-bottom-color: var(--encre);
+  border-bottom-color: var(--principal);
 }
 
 .onglet-compteur {
@@ -46,16 +52,81 @@
   font-variant-numeric: tabular-nums;
   text-align: center;
   color: var(--encre);
-  background-color: var(--givre);
+  background-color: var(--surface-survol);
   border-radius: var(--rayon-pastille);
+}
+
+.onglet[aria-selected="true"] .onglet-compteur {
+  color: var(--principal);
+  background-color: var(--principal-fond);
 }
 
 .onglets-panneau {
   padding: var(--espace-4) 0;
 }
 
+/* ---------- Onglets en pastilles (refonte R7) ---------- */
+
+.onglets-pastilles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.onglet-pastille {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espace-2);
+  min-height: 2.25rem;
+  padding: 0 var(--espace-4);
+  font: inherit;
+  font-size: var(--taille-note);
+  font-weight: var(--graisse-forte);
+  color: var(--encre);
+  text-decoration: none;
+  white-space: nowrap;
+  background-color: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-pastille);
+  box-shadow: var(--ombre-panneau);
+  cursor: pointer;
+  transition: background-color var(--duree-courte) var(--courbe-sortie), border-color var(--duree-courte) var(--courbe-sortie);
+}
+
+.onglet-pastille:hover {
+  background-color: var(--surface-relevee);
+  border-color: var(--trait-fort);
+}
+
+.onglet-pastille:is([aria-current="page"], [aria-current="true"], [aria-selected="true"]) {
+  color: var(--principal);
+  background-color: var(--principal-fond);
+  border-color: var(--principal);
+  box-shadow: inset 0 0 0 1px var(--principal);
+}
+
+.onglet-pastille .onglet-compteur {
+  min-width: 1.375rem;
+  font-weight: var(--graisse-forte);
+}
+
+.onglet-pastille:is([aria-current="page"], [aria-current="true"], [aria-selected="true"]) .onglet-compteur {
+  color: var(--sur-principal);
+  background-color: var(--principal);
+}
+
 @media (pointer: coarse) {
-  .onglet {
-    min-height: 44px;
+  .onglet,
+  .onglet-pastille {
+    min-height: var(--cible-tactile);
+  }
+}
+
+@media (forced-colors: active) {
+  .onglet-pastille:is([aria-current="page"], [aria-current="true"], [aria-selected="true"]) {
+    border-width: var(--epaisseur-contour);
   }
 }

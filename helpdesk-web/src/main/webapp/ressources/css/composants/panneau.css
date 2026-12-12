@@ -1,0 +1,381 @@
+/*
+ * panneau.css — panneau et indicateur (refonte R1).
+ * Le panneau est la surface de travail : fond surface, trait, rayon de
+ * panneau, ombre de panneau (presque rien). Ce n'est pas une carte
+ * décorative : il regroupe une liste, un tableau ou un formulaire, avec une
+ * tête (titre, action secondaire) et éventuellement un pied (pagination).
+ * L'indicateur est un compteur : valeur dominante en chiffres tabulaires,
+ * libellé clair dessous, lien entier vers la liste filtrée (DF-26).
+ * Refonte R4 : les indicateurs d'une bande sont séparés par des traits qui
+ * suivent le retour à la ligne (trait haut et gauche de chaque case, rogné au
+ * bord de la bande) ; « À risque » et « Dépassés » prennent la couleur du temps
+ * au-dessus de zéro seulement ([data-etat-sla] et [data-positif], posé par la page).
+ */
+
+.panneau {
+  min-width: 0;
+}
+
+/* Surface de panneau, déclarée une seule fois (refonte R6) : le composant et
+   les blocs des pages qui en ont le rôle, sans changer leurs classes (les
+   tests et les futures JSP s'y accrochent). Chaque feuille de page, chargée
+   après, ne garde que sa disposition et ses écarts voulus (filet de l'aperçu
+   de priorité, rayon flottant de la vitrine de connexion). */
+.panneau,
+.connexion,
+.erreur-panneau,
+[data-masquee]:not([hidden]),
+.liste-panneau,
+.nouveau-section,
+.nouveau-qualification > [data-bloc="demandeurId"],
+.apercu-priorite,
+.fiche-bandeau,
+.fiche-panneau,
+.fiche-section,
+.fiche-onglets,
+.action-rappel,
+.formulaire-action,
+.rapports-indisponible,
+.rapports-graphique,
+.admin-panneau,
+.admin-formulaire-panneau,
+.admin-rappel,
+.admin-vue-confirmation,
+.supervision-bloc,
+.file,
+.profil-fiche,
+.profil-carte,
+.profil-activite,
+.profil-preferences,
+.profil-mot-de-passe {
+  background-color: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-panneau);
+  box-shadow: var(--ombre-panneau);
+}
+
+/* Encart à filet (refonte R6) : conséquence d'une action, refus, rappel de
+   règle. Filet gauche à l'encre, sans ombre ; le rayon suit la place de
+   l'encart (panneau seul sur la page, contrôle dans une carte), réglé par
+   la feuille de page. */
+.action-consequence,
+.action-impossible,
+.admin-consequence,
+.admin-refus,
+.admin-rappel-regle {
+  background-color: var(--surface);
+  border: 1px solid var(--trait);
+  border-left: var(--espace-1) solid var(--encre);
+}
+
+.panneau-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espace-2) var(--espace-4);
+  padding: var(--espace-4) var(--espace-5);
+  border-bottom: 1px solid var(--trait);
+}
+
+.panneau-titre {
+  font-size: var(--taille-fort);
+  font-weight: var(--graisse-titre);
+  letter-spacing: var(--approche-titre);
+}
+
+.panneau-note {
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+}
+
+.panneau-corps {
+  padding: var(--espace-4) var(--espace-5);
+}
+
+.panneau-pied {
+  padding: var(--espace-3) var(--espace-5);
+  border-top: 1px solid var(--trait);
+}
+
+/* Bande d'indicateurs : cases d'au moins 9 rem, séparées par des traits. */
+.indicateurs {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+}
+
+.indicateurs > * {
+  display: flex;
+  flex: 1 1 calc(var(--espace-7) * 3);
+  min-width: 0;
+  margin: -1px 0 0 -1px;
+  border-top: 1px solid var(--trait);
+  border-left: 1px solid var(--trait);
+}
+
+.indicateur {
+  flex: 1 1 auto;
+  display: grid;
+  align-content: start;
+  gap: var(--espace-1);
+  min-width: 0;
+  min-height: var(--cible-tactile);
+  padding: var(--espace-3) var(--espace-4) var(--espace-4);
+  color: var(--encre);
+  text-decoration: none;
+}
+
+a.indicateur[href]:hover {
+  background-color: var(--surface-survol);
+}
+
+a.indicateur[href]:hover .indicateur-libelle {
+  text-decoration: underline;
+}
+
+a.indicateur:focus-visible {
+  outline: var(--focus-contour);
+  outline-offset: calc(-1 * var(--focus-decalage));
+}
+
+.indicateur-valeur {
+  font-size: var(--taille-mesure);
+  font-weight: var(--graisse-titre);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.indicateur-libelle {
+  color: var(--encre);
+  font-size: var(--taille-corps);
+  overflow-wrap: anywhere;
+}
+
+/* Un indicateur d'échéance non nul prend la couleur du temps (texte et icône). */
+.indicateur-a-risque .indicateur-valeur,
+.indicateur-a-risque .indicateur-libelle {
+  color: var(--temps-risque);
+}
+
+.indicateur-depasse .indicateur-valeur,
+.indicateur-depasse .indicateur-libelle {
+  color: var(--temps-depasse);
+}
+
+/* Compteur d'échéance calculé : couleur du temps au-dessus de zéro, valeur seule. */
+.indicateur[data-etat-sla="A_RISQUE"][data-positif] .indicateur-valeur {
+  color: var(--temps-risque);
+}
+
+.indicateur[data-etat-sla="DEPASSE"][data-positif] .indicateur-valeur {
+  color: var(--temps-depasse);
+}
+
+@media (max-width: 767.98px) {
+  .panneau-tete,
+  .panneau-corps,
+  .panneau-pied {
+    padding-inline: var(--espace-4);
+  }
+}
+
+/* ---------- En-tête de page (refonte R7) ----------
+   Grand titre, sous-titre gris, actions à droite (référence : « Mes tickets »,
+   « Supervision », « Mon profil »). */
+.entete-page {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--espace-3) var(--espace-5);
+}
+
+.entete-page-textes {
+  display: grid;
+  gap: var(--espace-1);
+  min-width: 0;
+}
+
+.entete-page-sous-titre {
+  color: var(--ardoise);
+}
+
+.entete-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-2);
+}
+
+/* Refonte 9 écrans : l'action principale d'une tête de page est une pilule
+   (référence : « Nouveau ticket + », « Ajouter un utilisateur + »). */
+.entete-page-actions .bouton-principal {
+  padding-inline: var(--espace-5);
+  border-radius: var(--rayon-pastille);
+}
+
+/* ---------- Cartes d'indicateurs (refonte R7, référence « Accueil ») ----------
+   <ul class="cartes-indicateurs">
+     <li><a class="carte-indicateur" data-ton="principal" href="…">
+       <span class="carte-indicateur-icone"><svg class="icone">…</svg></span>
+       <span class="carte-indicateur-valeur chiffres">12</span>
+       <span class="carte-indicateur-libelle">Mes tickets</span>
+     </a></li>
+   </ul>
+   Ton : principal (bleu, par défaut), delais (vert), risque (orange), depasse
+   (rouge), neutre. Orange et rouge sont réservés à « À risque » et « Dépassés »
+   (règle 8) ; le libellé écrit porte toujours le sens. La carte entière est le
+   lien vers la liste que le compteur résume (DF-26). */
+.cartes-indicateurs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  gap: var(--espace-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cartes-indicateurs > li {
+  display: flex;
+  min-width: 0;
+}
+
+/* Refonte R10 : pastille et chiffre sur une rangée, libellé dessous ; la
+   carte n'a plus de hauteur que celle de son contenu (rangée d'icône seule,
+   marges basses de 24 px retirées). Si le chiffre n'a pas la place à côté de
+   la pastille (carte étroite, nombre long), il passe dessous. */
+.carte-indicateur {
+  --ton: var(--principal);
+  flex: 1 1 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: start;
+  gap: var(--espace-2) var(--espace-3);
+  min-width: 0;
+  padding: var(--espace-4) var(--espace-5);
+  color: var(--encre);
+  text-decoration: none;
+  /* Refonte 9 écrans : carte teintée du ton de ce qu'elle compte (référence) ;
+     une carte sans sens particulier prend le bleu. Phase 7 : fond à 10 %, bord
+     à 20 % (6 % paraissait blanc). Contraste mesuré (noyau/contraste.js), deux
+     thèmes, cinq tons : texte 11,3:1 au moins, libellé 5,6:1 au moins. */
+  background-color: color-mix(in srgb, var(--ton) 10%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--ton) 20%, var(--surface));
+  border-radius: var(--rayon-panneau);
+  box-shadow: var(--ombre-panneau);
+  transition: box-shadow var(--duree-moyenne) var(--courbe-sortie), transform var(--duree-moyenne) var(--courbe-sortie);
+}
+
+.carte-indicateur[data-ton="delais"] { --ton: var(--temps-delais); }
+.carte-indicateur[data-ton="risque"] { --ton: var(--temps-risque); }
+.carte-indicateur[data-ton="depasse"] { --ton: var(--temps-depasse); }
+.carte-indicateur[data-ton="neutre"] { --ton: var(--gris); }
+
+a.carte-indicateur[href]:hover {
+  box-shadow: var(--ombre-survol);
+  transform: translateY(-1px);
+}
+
+a.carte-indicateur[href]:hover .carte-indicateur-libelle {
+  text-decoration: underline;
+}
+
+.carte-indicateur-icone {
+  grid-area: icone;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--taille-pastille-icone);
+  height: var(--taille-pastille-icone);
+  /* Phase 7 (référence) : cercle plein de la couleur du sens, pictogramme
+     contrasté : blanc en thème clair, --sur-principal (bleu nuit) en thème
+     sombre, où les tons sont clairs et le blanc tomberait sous 3:1.
+     Mesuré : 5,4:1 au moins (clair, vert), 6,9:1 au moins (sombre, rouge). */
+  color: var(--sur-principal);
+  background-color: var(--ton);
+  border-radius: 50%;
+}
+
+.carte-indicateur-icone .icone {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.carte-indicateur-valeur {
+  grid-area: valeur;
+  font-size: var(--taille-indicateur);
+  font-weight: var(--graisse-titre);
+  line-height: 1.1;
+  letter-spacing: var(--approche-titre);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Libellé en petite taille (référence : « Mes tickets », « En attente ») : deux
+   mots tiennent sur une ligne dans une carte étroite (R8, « Catégories actives »
+   à 360 px). */
+.carte-indicateur-libelle {
+  grid-area: libelle;
+  flex: 1 0 100%;
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+  font-weight: var(--graisse-moyenne);
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+/* Une échéance non nulle (À risque, Dépassés) : la valeur prend la couleur du
+   temps ([data-positif], posé par la page) ; le libellé reste écrit. */
+.carte-indicateur[data-ton="risque"][data-positif] .carte-indicateur-valeur { color: var(--temps-risque); }
+.carte-indicateur[data-ton="depasse"][data-positif] .carte-indicateur-valeur { color: var(--temps-depasse); }
+
+/* Petit écran (refonte R8) : une carte par rangée, icône à gauche, valeur et
+   libellé à droite ; le libellé tient sur une ligne (aucun mot seul). */
+@media (max-width: 479.98px) {
+  .cartes-indicateurs {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--espace-2);
+  }
+
+  .carte-indicateur {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-areas: "icone valeur libelle";
+    align-items: center;
+    column-gap: var(--espace-3);
+    padding: var(--espace-3) var(--espace-4);
+  }
+
+  /* Présentation en ligne de R8 gardée telle quelle (refonte R10) : pastille
+     de 2,5 rem, pictogramme de 1,25 rem, chiffre de 1,25 rem. */
+  .carte-indicateur-icone {
+    width: calc(var(--espace-7) - var(--espace-2));
+    height: calc(var(--espace-7) - var(--espace-2));
+  }
+
+  .carte-indicateur-icone .icone {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .carte-indicateur-valeur {
+    font-size: var(--taille-section);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a.carte-indicateur[href]:hover {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .carte-indicateur-icone {
+    border: 1px solid CanvasText;
+  }
+}

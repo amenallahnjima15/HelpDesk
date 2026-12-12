@@ -16,6 +16,7 @@ import { lireRetour, allerVersErreurInterne } from '../noyau/adresse.js';
 import { zoneMessages, afficherMessage, viderMessages } from '../noyau/messages.js';
 import { definirEnCours, estInactif } from '../composants/bouton.js';
 import { creerIcone } from '../composants/icone.js';
+import { initialiserAffichageMotDePasse } from '../composants/champ.js';
 
 export const MESSAGE_INDISPONIBLE = 'Le service est momentanément indisponible. Réessayez dans un instant.';
 
@@ -50,6 +51,8 @@ export function demarrer() {
   if (!formulaire) return;
   const bouton = formulaire.querySelector('button[type="submit"]');
   const zone = zoneMessages();
+  // Refonte R7 : bouton « Afficher le mot de passe » (aria-pressed), sans autre effet.
+  initialiserAffichageMotDePasse(formulaire);
 
   formulaire.addEventListener('submit', async (evenement) => {
     evenement.preventDefault();

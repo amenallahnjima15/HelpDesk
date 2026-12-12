@@ -1,29 +1,54 @@
 /*
  * accueil.css — PG-02, tableau de bord du rôle (accueil.html).
- * Direction DF-05 :
- * - les compteurs forment une seule bande coupée de traits, pas des cartes ;
- *   groupes nommés ; grand chiffre tabulaire, libellé dessous, à gauche ;
- * - seuls « À risque » et « Dépassés » prennent leur couleur SLA, et
- *   seulement au-dessus de zéro ([data-positif], posé par pages/accueil.js) ;
- * - le lien d'un compteur occupe toute sa case (44 px au moins), focus visible ;
- * - listes séparées par des traits, sans ombre ;
- * - 360 px : bande sur 2 colonnes, listes sur 1 colonne ; largeur maximale
- *   du gabarit au-delà. Grille de 4 px, jetons seulement, deux thèmes.
+ * Refonte R8 (référence « Dashboard Technicien ») :
+ * - tête : « Accueil » en surtitre (h1), grande salutation, heure du calcul,
+ *   « Déclarer un ticket » ; illustration plate à droite à partir de 1 280 px ;
+ * - compteurs en cartes d'indicateurs à icône (composant de panneau.css),
+ *   rangés par groupe nommé ; orange et rouge pour « À risque » et
+ *   « Dépassés » seulement, et la valeur colorée au-dessus de zéro
+ *   ([data-positif], posé par pages/accueil.js) ;
+ * - grille de 12 colonnes (requête de conteneur) : « Performance SLA » et
+ *   « Évolution des tickets » côte à côte à partir de 44 rem ;
+ * - refonte 9 écrans (D-01, D-02) : compteurs en grille de quatre colonnes de
+ *   même largeur ; technicien : compteurs, rangée de trois cartes
+ *   (Performance SLA, Évolution des tickets, Tickets prioritaires), puis
+ *   « À traiter en premier » en pleine largeur ; demandeur et responsable :
+ *   compteurs, listes, graphiques. L'ordre affiché est toujours celui du code ;
+ * - listes en cartes : priorité, ticket, statut et temps SLA écrit.
+ * Jetons seulement, deux thèmes.
  */
 
 /* ---------- Tête ---------- */
 
 .accueil-tete {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
   gap: var(--espace-4);
+  margin-bottom: var(--espace-3);
 }
 
 .accueil-titres {
   display: grid;
   gap: var(--espace-1);
+  min-width: 0;
+}
+
+/* Titre de la page en surtitre ; la salutation porte la grande taille
+   (référence : « Bonjour Amine ! »). */
+.accueil .accueil-titres h1 {
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+  font-weight: var(--graisse-forte);
+  letter-spacing: 0;
+}
+
+.accueil .contenu-salutation {
+  color: var(--encre);
+  font-size: var(--taille-page);
+  font-weight: var(--graisse-titre);
+  line-height: var(--interligne-titre);
+  letter-spacing: var(--approche-titre);
 }
 
 .accueil-calcul {
@@ -38,6 +63,57 @@
   text-decoration: none;
 }
 
+.accueil-illustration {
+  display: none;
+}
+
+/* Grand écran : l'illustration à droite, le bouton sous les titres. */
+@media (min-width: 1280px) {
+  .accueil-tete {
+    grid-template-columns: minmax(0, 1fr) 15rem;
+    grid-template-rows: auto auto;
+    align-items: start;
+    column-gap: var(--espace-6);
+    row-gap: var(--espace-4);
+    margin-bottom: var(--espace-2);
+  }
+
+  .accueil-declarer {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+  }
+
+  .accueil-illustration {
+    display: block;
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    width: 15rem;
+    height: auto;
+  }
+}
+
+/* Illustration : bleu de l'identité, en aplats, sans autre couleur. */
+.illu-fond { fill: var(--principal-fond); }
+.illu-fond-carte { fill: var(--surface); stroke: var(--trait); stroke-width: 1.5; }
+.illu-ligne { fill: var(--principal); opacity: 0.35; }
+.illu-ligne-claire { fill: var(--trait); }
+.illu-point { fill: var(--principal); }
+.illu-buste { fill: var(--principal); }
+.illu-cou,
+.illu-tete { fill: color-mix(in srgb, var(--principal) 22%, var(--surface)); }
+.illu-cheveux { fill: var(--nuit); }
+.illu-casque,
+.illu-micro,
+.illu-bras { fill: none; stroke: var(--nuit); stroke-width: 5; stroke-linecap: round; }
+.illu-micro,
+.illu-bras { stroke-width: 3; }
+.illu-bras { stroke: color-mix(in srgb, var(--principal) 70%, var(--nuit)); stroke-width: 9; }
+.illu-ecouteur { fill: var(--nuit); }
+.illu-ecran { fill: var(--nuit); }
+.illu-ecran-point { fill: var(--principal-fond); }
+.illu-socle { fill: color-mix(in srgb, var(--principal) 35%, var(--surface)); }
+
 .accueil-indisponible {
   display: grid;
   justify-items: start;
@@ -49,104 +125,188 @@
   display: none;
 }
 
+/* ---------- Grille du tableau ---------- */
+
 .accueil-tableau {
+  container: accueil / inline-size;
   display: grid;
-  gap: var(--espace-6);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--espace-5);
+  align-items: start;
 }
 
-/* ---------- Bande des compteurs ---------- */
+.accueil-tableau > * {
+  grid-column: 1 / -1;
+}
+
+/* Les listes et les graphiques sont deux blocs réels (jamais display: contents,
+   qui ôterait leur boîte : l'audit et les lecteurs d'écran s'y fient) ; leurs
+   cases suivent les colonnes de la grille (subgrid). Refonte 9 écrans (D-02) :
+   aucun bloc n'est déplacé par la grille, l'ordre affiché est celui du code
+   (technicien : compteurs, graphiques, liste ; demandeur et responsable :
+   compteurs, listes, graphiques). Les cartes d'une rangée de graphiques ont
+   la même hauteur. */
+.accueil-listes,
+.accueil-graphiques {
+  display: grid;
+  grid-template-columns: subgrid;
+  row-gap: var(--espace-5);
+  align-items: start;
+  min-width: 0;
+}
+
+.accueil-graphiques > * {
+  align-self: stretch;
+}
+
+.accueil-graphiques[hidden] {
+  display: none;
+}
+
+.accueil-listes > *,
+.accueil-graphiques > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+/* Moyen (44 rem et plus) : deux colonnes pour les graphiques. Phase 7 : les
+   listes restent en pleine largeur à toutes les tailles (règle .accueil-listes > *),
+   pour une ligne par ticket dès 1 024 px. */
+@container accueil (min-width: 44rem) {
+  .accueil-evolution {
+    grid-column: span 7;
+  }
+
+  .accueil-graphiques > .accueil-respect {
+    grid-column: span 5;
+  }
+}
+
+/* Large (68 rem et plus) : évolution sur huit colonnes, taux sur quatre ;
+   chez le technicien (D-02), rangée de trois cartes comme la référence :
+   Performance SLA (3), Évolution des tickets (6), Tickets prioritaires (3) ;
+   la liste suit en pleine largeur. Phase 7 (référence « Tickets récents ») :
+   toutes les listes de l'accueil en pleine largeur, pour une ligne par
+   ticket (demandeur : À valider, puis Mes dernières demandes ; responsable :
+   Escaladés, puis la répartition, elle aussi en pleine largeur). */
+@container accueil (min-width: 68rem) {
+  .accueil-evolution {
+    grid-column: span 8;
+  }
+
+  .accueil-graphiques > .accueil-respect {
+    grid-column: span 4;
+  }
+
+  .accueil-graphiques:has(> .accueil-prioritaires) > .accueil-respect,
+  .accueil-graphiques > .accueil-prioritaires {
+    grid-column: span 3;
+  }
+
+  .accueil-graphiques:has(> .accueil-prioritaires) > .accueil-evolution {
+    grid-column: span 6;
+  }
+}
+
+/* ---------- Compteurs : cartes d'indicateurs par groupe ---------- */
 
 .bande-compteurs {
   display: flex;
   flex-wrap: wrap;
-  border-block: 1px solid var(--trait);
+  gap: var(--espace-4) var(--espace-5);
 }
 
+/* Un groupe prend la largeur de ses cartes (9 rem chacune) et passe à la
+   ligne entier plutôt que de couper ses cartes. */
 .compteurs-groupe {
-  flex: 1 1 auto;
+  flex: 1 1 8rem;
   display: grid;
-  grid-template-rows: auto 1fr;
+  align-content: start;
+  gap: var(--espace-2);
   min-width: 0;
 }
 
-.compteurs-groupe-large {
-  flex-grow: 2;
+.compteurs-groupe:has(> .compteurs-liste > li:nth-child(2)) {
+  flex: 2 1 16.5rem;
 }
 
-.compteurs-groupe + .compteurs-groupe {
-  border-inline-start: 1px solid var(--trait);
+.compteurs-groupe:has(> .compteurs-liste > li:nth-child(3)) {
+  flex: 3 1 25rem;
+}
+
+.compteurs-groupe:has(> .compteurs-liste > li:nth-child(4)) {
+  flex: 4 1 33.5rem;
+}
+
+/* « File de l'équipe <nom> » : libellé long, une carte plus large. */
+.compteurs-groupe:has([data-compteur="fileEquipe"]) {
+  flex: 1.6 1 11rem;
+}
+
+/* Les cartes d'une rangée ont la même hauteur. */
+.compteurs-groupe {
+  grid-template-rows: auto 1fr;
+}
+
+.compteurs-liste.cartes-indicateurs {
+  align-items: stretch;
 }
 
 .compteurs-titre {
   margin: 0;
-  padding: var(--espace-3) var(--espace-4) 0;
   color: var(--ardoise);
   font-size: var(--taille-note);
   font-weight: var(--graisse-forte);
-  line-height: 1.5;
+  line-height: var(--interligne-corps);
 }
 
-.compteurs-liste {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(calc(var(--espace-7) * 2.5), 1fr);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.compteurs-liste.cartes-indicateurs {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
 }
 
-.compteurs-liste > li {
-  display: flex;
-  min-width: 0;
+/* Refonte 9 écrans (D-01) : à partir de 36 rem de large, grille de quatre
+   colonnes de même largeur ; chaque groupe occupe autant de colonnes que de
+   cartes et passe entier à la rangée suivante (technicien : « Mes tickets »
+   sur la première rangée, « Échéances » et « Équipe » sur la seconde). Les
+   groupes et leurs listes reprennent les colonnes de la bande (subgrid) :
+   toutes les cartes ont la même largeur, aucune n'est étirée seule, et un
+   libellé tient sur deux lignes au plus. */
+/* Grille étroite (36 à 56 rem) : marges intérieures et écarts resserrés, pour
+   qu'un libellé de deux mots (« Équipes actives ») tienne sur une ligne. */
+@container accueil (min-width: 36rem) and (max-width: 56rem) {
+  .bande-compteurs .carte-indicateur {
+    padding-inline: var(--espace-3);
+  }
 }
 
-.compteurs-liste > li + li {
-  border-inline-start: 1px solid var(--trait);
+@container accueil (min-width: 36rem) {
+  .bande-compteurs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--espace-4) var(--espace-4);
+  }
+
+  .compteurs-groupe,
+  .compteurs-groupe .compteurs-liste.cartes-indicateurs {
+    display: grid;
+    grid-template-columns: subgrid;
+  }
+
+  .compteurs-groupe > * {
+    grid-column: 1 / -1;
+  }
+
+  .compteurs-groupe { grid-column: span 1; }
+  .compteurs-groupe:has(> .compteurs-liste > li:nth-child(2)) { grid-column: span 2; }
+  .compteurs-groupe:has(> .compteurs-liste > li:nth-child(3)) { grid-column: span 3; }
+  .compteurs-groupe:has(> .compteurs-liste > li:nth-child(4)) { grid-column: span 4; }
 }
 
-.compteur {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--espace-1);
-  min-height: 2.75rem;
-  padding: var(--espace-2) var(--espace-4) var(--espace-4);
-  color: var(--encre);
-  text-decoration: none;
-}
-
-.compteur:hover {
-  background-color: var(--givre);
-}
-
-.compteur:hover .compteur-libelle {
-  text-decoration: underline;
-}
-
-.compteur:focus-visible {
-  outline: var(--focus-contour);
-  outline-offset: calc(-1 * var(--focus-decalage));
-}
-
-.compteur-valeur {
-  font-size: var(--taille-page);
-  font-weight: var(--graisse-titre);
-  line-height: 1.2;
-}
-
-.compteur-libelle {
-  font-size: var(--taille-corps);
-  overflow-wrap: anywhere;
-}
-
-/* Couleur SLA réservée aux compteurs « À risque » et « Dépassés » non nuls. */
-.compteur[data-etat-sla="A_RISQUE"][data-positif] .compteur-valeur {
-  color: var(--temps-risque);
-}
-
-.compteur[data-etat-sla="DEPASSE"][data-positif] .compteur-valeur {
-  color: var(--temps-depasse);
+/* Petit écran : une carte par rangée (composant, panneau.css). */
+@media (max-width: 479.98px) {
+  .compteurs-liste.cartes-indicateurs {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* Chargement : la valeur vide devient un squelette de la hauteur du chiffre. */
@@ -162,82 +322,105 @@
 
 /* ---------- Listes ---------- */
 
-.accueil-listes {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--espace-7) * 8)), 1fr));
-  gap: var(--espace-6);
-  align-items: start;
-}
-
 .liste-accueil {
   display: grid;
+  align-content: start;
   gap: var(--espace-3);
-  min-width: 0;
-}
-
-.liste-accueil-large {
-  grid-column: 1 / -1;
+  padding: var(--espace-4) var(--espace-5) var(--espace-2);
 }
 
 .liste-accueil-tete {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: var(--espace-1) var(--espace-4);
 }
 
 .liste-accueil-tete h2 {
   margin: 0;
-  font-size: var(--taille-sous-titre);
+  font-size: var(--taille-fort);
+  font-weight: var(--graisse-titre);
 }
 
 .liste-accueil-tout {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espace-1);
   font-size: var(--taille-note);
+  font-weight: var(--graisse-forte);
+  text-decoration: none;
+}
+
+.liste-accueil-tout:hover {
+  text-decoration: underline;
+}
+
+.liste-accueil-tout .icone {
+  width: 1rem;
+  height: 1rem;
 }
 
 .liste-accueil-lignes {
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--trait);
 }
 
 .liste-accueil-lignes[hidden] {
   display: none;
 }
 
-.liste-accueil-vide {
-  margin: 0;
-  border-top: 1px solid var(--trait);
-}
-
 .ligne-accueil {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--espace-1) var(--espace-4);
+  gap: var(--espace-2) var(--espace-3);
   align-items: center;
   padding-block: var(--espace-3);
-  border-bottom: 1px solid var(--trait);
+}
+
+.ligne-accueil + .ligne-accueil {
+  border-top: 1px solid var(--trait);
 }
 
 .ligne-accueil-lien {
   min-width: 0;
   color: var(--encre);
   font-weight: var(--graisse-forte);
+  text-decoration: none;
   overflow-wrap: anywhere;
 }
 
+.ligne-accueil-lien:hover .ligne-accueil-titre {
+  text-decoration: underline;
+}
+
+/* Référence au-dessus du titre, comme dans la liste des tickets. */
 .ligne-accueil-reference {
+  display: block;
   color: var(--ardoise);
-  font-weight: var(--graisse-normale);
+  font-size: var(--taille-note);
+  font-weight: var(--graisse-moyenne);
+}
+
+.ligne-accueil-titre {
+  color: var(--principal);
+}
+
+/* Ligne d'un ticket : titre sur une ligne (texte complet dans title, posé
+   par accueil.js, et dans la fiche), comme la référence. */
+.ligne-accueil-ticket .ligne-accueil-titre {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .ligne-accueil-details {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--espace-1) var(--espace-4);
+  gap: var(--espace-1) var(--espace-3);
 }
 
 .ligne-accueil-note {
@@ -245,28 +428,291 @@
   font-size: var(--taille-note);
 }
 
-.ligne-accueil-jauge {
-  display: flex;
-  min-width: 0;
-}
-
 .ligne-accueil-squelette {
   gap: var(--espace-2);
 }
 
-/* Technicien en large : titre, détails et jauge sur une ligne. Colonnes de
-   détails fixes : les jauges commencent au même endroit sur chaque ligne,
-   et leur échéance aussi (repère constant, DF-14). */
-@media (min-width: 64rem) {
-  .liste-accueil-large .ligne-accueil {
-    grid-template-columns: minmax(0, 1fr) auto calc(var(--espace-7) * 6);
+/* Ligne d'un ticket (référence « Tickets prioritaires ») : référence et titre
+   à gauche, temps SLA à droite, priorité et statut dessous. */
+.ligne-accueil-ticket {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "lien temps"
+    "details details";
+  align-items: start;
+}
+
+.ligne-accueil-ticket .ligne-accueil-lien { grid-area: lien; }
+.ligne-accueil-ticket .ligne-accueil-details { grid-area: details; }
+
+.ligne-accueil-temps {
+  grid-area: temps;
+  display: flex;
+  justify-content: flex-end;
+  text-align: right;
+}
+
+/* Le temps et son état : l'un sous l'autre, alignés à droite. */
+.ligne-accueil-temps .temps-sla {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: end;
+  justify-items: end;
+}
+
+.ligne-accueil-temps .temps-sla-etat {
+  grid-column: 1 / -1;
+  font-size: var(--taille-micro);
+}
+
+/* Carte très étroite : le temps passe sous le titre. */
+@container accueil (max-width: 24.99rem) {
+  .ligne-accueil-ticket {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "lien"
+      "temps"
+      "details";
   }
 
-  .liste-accueil-large .ligne-accueil-details {
-    display: grid;
-    grid-template-columns: calc(var(--espace-7) * 2) calc(var(--espace-7) * 2.5);
-    justify-items: start;
+  .ligne-accueil-temps {
+    justify-content: flex-start;
   }
+
+  .ligne-accueil-temps .temps-sla {
+    display: inline-flex;
+  }
+}
+
+/* Lignes compactes (refonte R10 ; phase 7, référence « Tickets récents ») :
+   à partir de 1 024 px, chaque ticket de toutes les listes de l'accueil
+   (À traiter en premier, À valider, Dernières demandes, Escaladés) tient sur
+   une ligne quand la carte en a la place : la référence et le sujet (points de
+   suspension ; titre entier dans le DOM et dans title), la priorité et le
+   statut (ou les notes de la liste), puis à droite le temps SLA et son état.
+   Faute de place, la ligne passe à la ligne entre deux éléments, jamais au
+   milieu d'un élément (chaque élément est insécable). Le code de la ligne
+   garde l'ordre de R8 (lien, temps, détails), que la présentation sous
+   1 024 px suit encore ; seul le lien est focalisable. Sous 1 024 px,
+   présentation de R8. */
+@media (min-width: 1024px) {
+  .liste-accueil-lignes > .ligne-accueil {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espace-1) var(--espace-3);
+    padding-block: var(--espace-2);
+  }
+
+  .liste-accueil-lignes .ligne-accueil-lien {
+    flex: 1 1 16rem;
+    display: flex;
+    align-items: baseline;
+    gap: var(--espace-2);
+    min-width: 0;
+  }
+
+  .liste-accueil-lignes .ligne-accueil-reference {
+    flex: none;
+  }
+
+  .liste-accueil-lignes .ligne-accueil-titre {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Priorité et statut (ou notes) dans leur boîte (jamais display: contents :
+     l'audit et les lecteurs d'écran s'y fient), sur une ligne. */
+  .liste-accueil-lignes .ligne-accueil-details {
+    flex: none;
+    flex-wrap: nowrap;
+    column-gap: var(--espace-2);
+    white-space: nowrap;
+  }
+
+  /* Le temps et son état, ensemble, au bout de la ligne. */
+  .liste-accueil-lignes .ligne-accueil-temps {
+    flex: none;
+    order: 1;
+    margin-inline-start: auto;
+  }
+
+  .liste-accueil-lignes .ligne-accueil-temps .temps-sla {
+    display: inline-flex;
+    flex-wrap: nowrap;
+  }
+
+  .liste-accueil-lignes .ligne-accueil-temps .temps-sla-etat {
+    font-size: inherit;
+  }
+}
+
+/* ---------- Graphiques (fonction complémentaire, DF-06) ---------- */
+
+.accueil-graphique[hidden],
+.accueil-graphique-vide[hidden] {
+  display: none;
+}
+
+.accueil-graphique-vide {
+  padding-block: var(--espace-4);
+}
+
+/* La courbe (D-02) occupe la hauteur de sa carte (cartes d'une rangée à même
+   hauteur) : dessin de 11 rem au moins, qui ne grandit que si une autre carte
+   de la rangée est plus haute, pour ne pas laisser de vide sous le graphique. */
+.accueil-evolution {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.accueil-evolution .accueil-graphique,
+.accueil-evolution .graphique-courbe {
+  height: 100%;
+}
+
+.accueil-evolution .graphique-courbe {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.accueil-evolution .graphique-courbe-dessin {
+  grid-template-rows: minmax(11rem, 1fr) auto;
+}
+
+/* « Performance SLA » : taux des 7 derniers jours et écart aux 7 jours
+   précédents (D-03), sous l'anneau ; couleur neutre, le texte porte le sens. */
+.accueil-periode {
+  display: grid;
+  justify-items: center;
+  gap: var(--espace-1);
+  margin: 0;
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+  text-align: center;
+}
+
+.accueil-periode[hidden],
+.accueil-tendance[hidden] {
+  display: none;
+}
+
+/* Écart en pastille, période comparée écrite dessous. */
+.accueil-tendance {
+  display: grid;
+  justify-items: center;
+  gap: var(--espace-1);
+}
+
+.accueil-tendance-ecart {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espace-1);
+  padding: var(--espace-1) var(--espace-3);
+  color: var(--encre);
+  font-weight: var(--graisse-forte);
+  white-space: nowrap;
+  background-color: var(--surface-relevee);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-pastille);
+}
+
+.accueil-tendance-comparaison {
+  font-size: var(--taille-micro);
+}
+
+.accueil-tendance .icone {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Sens de l'écart (data-sens, posé par accueil.js) : la flèche montante,
+   tournée d'un quart de tour pour une baisse ; aucune flèche si stable. */
+.accueil-tendance[data-sens="baisse"] .icone {
+  transform: rotate(90deg);
+}
+
+.accueil-tendance[data-sens="stable"] .icone {
+  display: none;
+}
+
+/* « Tickets prioritaires » (D-02) : une ligne par priorité, point de couleur
+   et libellé de la priorité, nombre à droite ; chaque ligne ouvre la liste
+   qu'elle compte. */
+.accueil-prioritaires {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+/* Phase 7 : les quatre lignes se répartissent sur la hauteur de la carte
+   (même hauteur que ses deux voisines), au lieu d'un bloc centré entre deux
+   vides. */
+.prioritaires {
+  display: grid;
+  align-content: space-evenly;
+  gap: var(--espace-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Carte en pleine largeur (moyen écran) : les quatre priorités sur une rangée. */
+@container accueil (min-width: 44rem) and (max-width: 67.99rem) {
+  .prioritaires {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.prioritaire {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espace-3);
+  min-height: var(--cible-tactile);
+  padding: var(--espace-2) var(--espace-4);
+  color: var(--encre);
+  text-decoration: none;
+  background-color: var(--surface-relevee);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-controle);
+}
+
+.prioritaire:hover {
+  background-color: var(--surface-survol);
+}
+
+.prioritaire:hover .prioritaire-libelle {
+  text-decoration: underline;
+}
+
+.prioritaire-libelle .priorite {
+  font-weight: var(--graisse-forte);
+}
+
+.prioritaire-valeur {
+  font-size: var(--taille-fort);
+  font-weight: var(--graisse-titre);
+  font-variant-numeric: tabular-nums;
+}
+
+.accueil-respect .graphique-anneau {
+  flex-direction: column;
+  gap: var(--espace-4);
+}
+
+/* Anneau centré dans la hauteur de sa carte ; taux sur 7 jours dessous. */
+.accueil-respect {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.accueil-respect .accueil-graphique {
+  display: grid;
+  align-content: center;
+}
+
+.accueil-respect .graphique-anneau-legende {
+  min-width: min(100%, 12rem);
 }
 
 /* ---------- Répartition (fonction complémentaire, DF-06) ---------- */
@@ -280,10 +726,12 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--espace-7) * 6)), 1fr));
   gap: var(--espace-4) var(--espace-6);
+  padding-bottom: var(--espace-3);
 }
 
 .repartition-groupe {
   display: grid;
+  align-content: start;
   gap: var(--espace-2);
   min-width: 0;
 }
@@ -294,33 +742,21 @@
   font-weight: var(--graisse-forte);
 }
 
-/* ---------- Petits écrans : bande sur 2 colonnes ---------- */
-
-@media (max-width: 47.99rem) {
-  .compteurs-groupe {
-    flex-basis: 100%;
+@media (max-width: 767.98px) {
+  .accueil-tete {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .compteurs-groupe + .compteurs-groupe {
-    border-inline-start: 0;
-    border-top: 1px solid var(--trait);
+  .accueil-declarer {
+    justify-self: start;
   }
 
-  .compteurs-liste {
-    grid-auto-flow: row;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .liste-accueil {
+    padding-inline: var(--espace-4);
   }
 
-  .compteurs-liste > li + li {
-    border-inline-start: 0;
-  }
-
-  .compteurs-liste > li:nth-child(even) {
-    border-inline-start: 1px solid var(--trait);
-  }
-
-  .compteurs-liste > li:nth-child(n + 3) {
-    border-top: 1px solid var(--trait);
+  .accueil .contenu-salutation {
+    font-size: var(--taille-section);
   }
 }
 

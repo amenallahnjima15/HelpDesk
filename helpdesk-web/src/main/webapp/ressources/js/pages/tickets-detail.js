@@ -25,6 +25,7 @@ import { initialiserOnglets } from '../composants/onglets.js';
 import { initialiserMenu } from '../composants/menu.js';
 import { initialiserCompteurs } from '../composants/champ.js';
 import { definirEnCours, estInactif } from '../composants/bouton.js';
+import { etapesDuCycle } from '../domaine/cycle-de-vie.js';
 
 /* ---------- Textes (purs, testés) ---------- */
 
@@ -105,15 +106,30 @@ export function texteCommentaire({ interne, statutAvant, fiche }) {
 }
 
 /**
- * Répartit les actions permises (DF-32 B8) : actions sans champ d'abord,
- * puis les autres actions de base, puis les complémentaires ; au plus trois
- * boutons, choisis parmi les actions de base ; le reste dans le menu.
- * Une action sans champ est donc toujours un bouton.
- * @param {{ action: string, sansChamp: boolean, complementaire: boolean }[]} actions
+ * Actions qui font avancer le ticket vers sa résolution, puis sa clôture
+ * (refonte R10) : parcours nominal du 4.5 et reprises (T2 Affecter un ticket
+ * Nouveau, T3 M'attribuer, T4, T7, T12 Prendre en charge ou reprendre,
+ * T8 Résoudre, T9 Confirmer, T10 Clôturer d'office). Mettre en attente (T6),
+ * Contester (T11), réaffecter (T5) et les actions complémentaires ne font pas
+ * avancer le ticket.
+ */
+export const ACTIONS_QUI_FONT_AVANCER = Object.freeze(['sAttribuer', 'prendreEnCharge', 'resoudre', 'confirmer', 'cloturerOffice']);
+
+/** L'action fait-elle avancer le ticket (refonte R10) ? Affecter : seulement T2 (ticket Nouveau). */
+export const faitAvancer = (a) => ACTIONS_QUI_FONT_AVANCER.includes(a.action) || (a.action === 'affecter' && a.transition === 'T2');
+
+/**
+ * Répartit les actions permises (DF-32 B8) : l'action qui fait avancer le
+ * ticket d'abord (refonte R10 : elle seule est le bouton principal), puis les
+ * actions sans champ, puis les autres actions de base, puis les
+ * complémentaires ; au plus trois boutons, choisis parmi les actions de base ;
+ * le reste dans le menu. Les actions sans champ font toutes avancer le ticket :
+ * elles restent toujours des boutons.
+ * @param {{ action: string, transition?: string|null, sansChamp: boolean, complementaire: boolean }[]} actions
  * @returns {{ principales: object[], autres: object[] }}
  */
 export function repartirActions(actions) {
-  const rang = (a) => (a.sansChamp ? 0 : a.complementaire ? 2 : 1);
+  const rang = (a) => (a.complementaire ? 3 : faitAvancer(a) ? 0 : a.sansChamp ? 1 : 2);
   const triees = actions.map((a, i) => ({ a, i })).sort((x, y) => rang(x.a) - rang(y.a) || x.i - y.i).map(({ a }) => a);
   const principales = triees.filter((a) => !a.complementaire).slice(0, ACTIONS_PRINCIPALES_MAX);
   return { principales, autres: triees.filter((a) => !principales.includes(a)) };
@@ -138,6 +154,38 @@ export function ongletDepuisAdresse(ancre, disponibles) {
  */
 export function texteEngagement(e) {
   return e.tempsRestantTexte ?? e.constatTexte ?? e.etatLibelle;
+}
+
+/**
+ * Engagement montré dans la boîte « temps » du bandeau (refonte 9 écrans,
+ * référence « Détail d'un ticket ») : la prise en charge tant qu'elle court
+ * (temps restant ou retard calculé), sinon la résolution (RG-ECH-04).
+ * @param {{ priseEnCharge: { tempsRestantTexte: string|null }, resolution: object }} t
+ * @returns {{ cle: 'priseEnCharge'|'resolution', libelle: string }}
+ */
+export function engagementCourant(t) {
+  return t.priseEnCharge.tempsRestantTexte
+    ? { cle: 'priseEnCharge', libelle: 'Prise en charge' }
+    : { cle: 'resolution', libelle: 'Résolution' };
+}
+
+/** Modificateur de couleur de la boîte « temps » : celui de l'état SLA écrit. */
+const MODIFICATEURS_ETAT = Object.freeze({
+  DANS_LES_DELAIS: 'delais', A_RISQUE: 'risque', DEPASSE: 'depasse', RESPECTE: 'delais', NON_RESPECTE: 'depasse',
+});
+
+/** Boîte « temps » du bandeau : engagement courant, grand texte et état écrit. */
+function rendreTempsCourant(t) {
+  const boite = $('[data-temps-courant]');
+  if (!boite) return;
+  const { cle, libelle } = engagementCourant(t);
+  const e = t[cle];
+  boite.dataset.ton = MODIFICATEURS_ETAT[e.etat] ?? 'neutre';
+  // Grand texte pour un décompte qui court ; un constat (engagement fini) reste à la taille du texte.
+  boite.toggleAttribute('data-constat', !e.tempsRestantTexte);
+  texte(boite, 'tempsLibelle', libelle);
+  texte(boite, 'tempsTexte', texteEngagement(e));
+  remplacer(boite, 'tempsEtat', creerPastilleSla(e.etat));
 }
 
 /* ---------- Outils ---------- */
@@ -174,12 +222,42 @@ const ongletActif = () => $('[role="tab"][aria-selected="true"]')?.dataset.ongle
 function rendreBandeau(t) {
   const bandeau = $('.fiche-bandeau');
   texte(bandeau, 'reference', t.reference);
+  texte(document, 'referenceAriane', t.reference);
   texte(bandeau, 'titre', t.titre);
   remplacer(bandeau, 'type', creerEtiquette(t.type));
   remplacer(bandeau, 'priorite', creerPriorite(t.priorite));
   remplacer(bandeau, 'statut', creerPastilleStatut(t.statut));
   remplacer(bandeau, 'escalade', t.escalade ? creerMarqueEscalade() : null);
   document.title = `${t.reference} ${t.titre} — HelpDesk SLA`;
+}
+
+/** État d'une étape de la frise, écrit pour les lecteurs d'écran (DF-52). */
+export const ETATS_ETAPE = Object.freeze({
+  franchie: 'étape franchie',
+  courante: 'statut actuel',
+  'a-venir': 'à venir',
+  'non-atteinte': 'étape non atteinte',
+});
+
+/**
+ * Frise du cycle de vie (DF-52, refonte R3) : aperçu en lecture seule, calculé
+ * par une fonction pure du domaine (DF-31) sur le statut et, pour le support,
+ * l'historique ; null pour le demandeur et l'administrateur (2.4).
+ */
+function rendreFrise(t, historique) {
+  const etapes = etapesDuCycle(t.statut, historique).map((e) => {
+    const li = cloner('etape');
+    li.dataset.etat = e.etat;
+    if (e.detour) li.dataset.detour = '';
+    if (e.etat === 'courante') li.setAttribute('aria-current', 'step');
+    texte(li, 'libelle', e.libelle);
+    // Détour parcouru plusieurs fois (historique) : nombre de passages, sauf sur
+    // une étape à venir (refonte R10 : passages lus dans l'historique).
+    texte(li, 'passages', e.detour && e.passages > 1 && e.etat !== 'a-venir' ? `${e.passages} fois` : '');
+    texte(li, 'etat', `, ${ETATS_ETAPE[e.etat]}`);
+    return li;
+  });
+  $('[data-frise]').replaceChildren(...etapes);
 }
 
 function rendreEngagement(cle, libelle, e) {
@@ -206,6 +284,7 @@ function rendreEngagements(t, { rafraichi = false } = {}) {
   if (rafraichi) panneau.dataset.rafraichi = '';
   rendreEngagement('priseEnCharge', 'Prise en charge', t.priseEnCharge);
   rendreEngagement('resolution', 'Résolution', t.resolution);
+  rendreTempsCourant(t);
   texte(panneau, 'suspension', t.suspensionCumuleeTexte);
   const attente = $('[data-bloc-attente]', panneau);
   attente.hidden = !t.motifAttenteLibelle;
@@ -217,10 +296,13 @@ function rendreQualification(t) {
   texte(q, 'categorie', t.categorie.nom);
   texte(q, 'impact', t.impactTexte);
   texte(q, 'urgence', t.urgenceTexte);
-  texte(q, 'demandeur', t.demandeur.nomComplet);
-  texte(q, 'service', t.demandeur.service ? `(${t.demandeur.service})` : '');
-  texte(q, 'equipe', t.equipe.nom);
-  texte(q, 'technicien', t.technicien ? t.technicien.nomComplet : 'Non affecté');
+  // Rangée d'informations du bandeau (refonte R8).
+  const infos = $('.fiche-infos');
+  texte(infos, 'demandeur', t.demandeur.nomComplet);
+  texte(infos, 'service', t.demandeur.service ? `(${t.demandeur.service})` : '');
+  texte(infos, 'equipe', t.equipe.nom);
+  texte(infos, 'technicien', t.technicien ? t.technicien.nomComplet : 'Non affecté');
+  texte(infos, 'echeanceResolution', t.resolution.echeanceTexte);
 }
 
 function rendreContenu(t) {
@@ -320,6 +402,14 @@ function rendreActions(vue, utilisateur) {
     if (autres.every((a) => a.complementaire)) menu.dataset.complementaire = '';
     elements.push(menu);
   }
+  // Une seule action principale par écran (DF-51) : la première, qui fait
+  // avancer le ticket quand il y en a une (refonte R10) ; les autres en secondaire.
+  elements.forEach((element, rang) => {
+    const bouton = element.matches('a, button') ? element : $('button[type="submit"]', element);
+    if (!bouton) return;
+    bouton.classList.toggle('bouton-principal', rang === 0);
+    bouton.classList.toggle('bouton-secondaire', rang !== 0);
+  });
   const zone = $('[data-actions]');
   zone.replaceChildren(...elements);
   zone.hidden = elements.length === 0;
@@ -380,6 +470,7 @@ function preparerOnglets(vue) {
 function rendre(vue, utilisateur) {
   const t = vue.ticket;
   rendreBandeau(t);
+  rendreFrise(t, vue.historique);
   rendreEngagements(t);
   rendreQualification(t);
   rendreContenu(t);

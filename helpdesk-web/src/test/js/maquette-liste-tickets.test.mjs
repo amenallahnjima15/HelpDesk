@@ -572,3 +572,40 @@ test('volume : 1 000 tickets, chaque vue répond en moins de 300 ms avec 20 lign
   }
   assert.equal((await parAdresse(env, RESP, '/app/tickets?vue=tous')).total, 1000);
 });
+
+/* ---------- Onglets de statut et menu « … » des lignes (refonte R8) ---------- */
+
+test('R8 onglets de statut : Tous puis six statuts ; chaque nombre = total de la liste que l\'onglet ouvre (DF-26)', async () => {
+  const env = environnement();
+  for (const [u, filtres] of [[DEM1, { vue: 'mes-demandes' }], [PROX1, { vue: 'mes-tickets' }], [RESP, { vue: 'tous', priorites: ['HAUTE'] }], [RESP, { vue: 'tous', statuts: ['EN_COURS'] }]]) {
+    const r = await env.tickets.rechercher(u, filtres);
+    assert.deepEqual(r.ongletsStatut.map((o) => o.code), [null, 'NOUVEAU', 'AFFECTE', 'EN_COURS', 'EN_ATTENTE', 'RESOLU', 'CLOS']);
+    assert.deepEqual(r.ongletsStatut.slice(1).map((o) => o.libelle), r.ongletsStatut.slice(1).map((o) => StatutTicket[o.code]));
+    for (const o of r.ongletsStatut) {
+      assert.equal(o.nombre, (await env.tickets.rechercher(u, o.filtres)).total, `${filtres.vue} ${o.code}`);
+      assert.deepEqual(o.filtres.statuts, o.code ? [o.code] : []);
+      assert.equal(o.filtres.vue, r.vue);
+      assert.deepEqual(o.filtres.priorites, r.filtresAppliques.priorites); // autres filtres gardés
+      assert.equal(o.filtres.page, null);
+    }
+    const actifs = r.ongletsStatut.filter((o) => o.actif).map((o) => o.code);
+    assert.deepEqual(actifs, filtres.statuts ? filtres.statuts : [null]);
+  }
+  // Plusieurs statuts filtrés : aucun onglet actif.
+  const plusieurs = await env.tickets.rechercher(PROX1, { vue: 'mes-tickets', statuts: ['AFFECTE', 'EN_COURS'] });
+  assert.equal(plusieurs.ongletsStatut.filter((o) => o.actif).length, 0);
+  // File d'équipe : ni statut ni onglet (DF-28 B5).
+  assert.deepEqual((await env.tickets.rechercher(PROX1, { vue: 'file-equipe' })).ongletsStatut, []);
+});
+
+test('R8 menu « … » : actionsLigne = actions de la fiche (presenterActions), pour chaque ligne et chaque rôle', async () => {
+  const env = environnement();
+  for (const [u, vue] of [[DEM1, 'mes-demandes'], [PROX1, 'mes-tickets'], [PROX1, 'file-equipe'], [RESP, 'tous']]) {
+    const r = await env.tickets.rechercher(u, { vue });
+    assert.ok(r.lignes.length > 0, vue);
+    for (const l of r.lignes) {
+      const fiche = await env.tickets.detail(u, l.reference);
+      assert.deepEqual(l.actionsLigne, fiche.actionsFiche, `${vue} ${l.reference}`);
+    }
+  }
+});

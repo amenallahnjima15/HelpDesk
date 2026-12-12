@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Visuel des états vides (refonte R7, maquette de référence) : un bac de
+       tickets vide et une loupe, dessinés pour le projet. Employé en masque CSS
+       (etats.css) : le fond, le bac et la loupe donnent trois intensités d'une
+       seule couleur. -->
+  <ellipse cx="56" cy="58" rx="40" ry="4" fill="currentColor" fill-opacity="0.12" stroke="none"/>
+  <path d="M26 30l8-18h44l8 18v20a4 4 0 0 1-4 4H30a4 4 0 0 1-4-4z" fill="currentColor" fill-opacity="0.1" stroke-width="2.5" stroke-opacity="0.7"/>
+  <path d="M26 30h16l4 7h20l4-7h16" stroke-width="2.5" stroke-opacity="0.7"/>
+  <path d="M44 20h24M48 25h16" stroke-width="2.5" stroke-opacity="0.35"/>
+  <circle cx="92" cy="22" r="9" fill="currentColor" fill-opacity="0.12" stroke-width="3"/>
+  <path d="M99 29l7 7" stroke-width="3.5"/>
+</svg>

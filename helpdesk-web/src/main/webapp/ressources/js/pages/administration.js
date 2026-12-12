@@ -26,6 +26,7 @@ import { creerIcone } from '../composants/icone.js';
 import { initialiserMenu } from '../composants/menu.js';
 import { definirEnCours, estInactif } from '../composants/bouton.js';
 import { MESSAGE_INDISPONIBLE } from './tickets-liste.js';
+import { segmentsAdresseElectronique } from '../noyau/format.js';
 
 export { MESSAGE_INDISPONIBLE };
 
@@ -49,6 +50,25 @@ export function cloner(cle) {
 /** Écrit une valeur par textContent dans [data-champ="nom"] (ENF-SEC-05). */
 export function texte(racine, nom, valeur) {
   for (const element of $$(`[data-champ="${nom}"]`, racine)) element.textContent = valeur ?? '';
+}
+
+/**
+ * Comme texte(), pour une adresse électronique : segments écrits en nœuds de
+ * texte séparés par <wbr>, pour que la coupure ne tombe qu'après « @ » ou un
+ * point (refonte R6). Le texte lu (textContent) reste l'adresse entière.
+ * Dans la JSP : un <c:out> par segment, séparés par <wbr>.
+ * decouper : segmentsAdresseElectronique par défaut ; le profil passe
+ * segmentsApresArobase (refonte R10 : coupure après « @ » seulement).
+ */
+export function texteAdresse(racine, nom, adresse, decouper = segmentsAdresseElectronique) {
+  for (const element of $$(`[data-champ="${nom}"]`, racine)) {
+    const noeuds = [];
+    for (const segment of decouper(adresse)) {
+      if (noeuds.length > 0) noeuds.push(document.createElement('wbr'));
+      noeuds.push(document.createTextNode(segment));
+    }
+    element.replaceChildren(...noeuds);
+  }
 }
 
 /**
@@ -143,10 +163,14 @@ export function traiterErreurChargement(erreur, relancer) {
 
 /* ---------- Éléments de liste ---------- */
 
-/** État d'un référentiel : pastille à contour, sans couleur (DF-05). */
+/**
+ * État d'un référentiel, sans couleur (DF-05) : « Actif » discret (point plein
+ * et texte), « Inactif » avec un point creux ; la ligne inactive est atténuée
+ * par la feuille (refonte R5). Le texte porte toujours l'état.
+ */
 export function creerPastilleEtat(actif) {
   const span = document.createElement('span');
-  span.className = 'pastille pastille-etat';
+  span.className = actif ? 'pastille pastille-etat' : 'pastille pastille-etat pastille-etat-inactif';
   span.textContent = actif ? 'Actif' : 'Inactif';
   return span;
 }

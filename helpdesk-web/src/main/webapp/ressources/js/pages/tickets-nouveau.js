@@ -25,7 +25,7 @@ import {
 import { session } from '../maquette/session.js';
 import { calculerPriorite } from '../domaine/priorite.js';
 import { Impact, Urgence, Priorite, estCode } from '../domaine/enumerations.js';
-import { allerVersErreurInterne } from '../noyau/adresse.js';
+import { allerVersErreurInterne, adresseDeListe } from '../noyau/adresse.js';
 import { zoneMessages, afficherMessage, viderMessages } from '../noyau/messages.js';
 import { creerPriorite } from '../composants/pastille.js';
 import { initialiserCompteurs, texteCompteur } from '../composants/champ.js';
@@ -227,12 +227,32 @@ function majDescriptionCategorie(select, categories) {
   zone.hidden = !categorie?.description;
 }
 
+/**
+ * Premier élément du fil d'Ariane (phase 7, référence « Mes tickets › Nouveau
+ * ticket ») : la liste du rôle, sous le libellé de son menu (9.1). Le
+ * technicien ouvre « Mes tickets », le responsable « Tous les tickets » ; le
+ * demandeur et l'administrateur, « Mes demandes » (lien écrit dans la vue).
+ * @param {string} role code du rôle connecté
+ * @returns {{ adresse: string, libelle: string }}
+ */
+export function listeDuRole(role) {
+  if (role === 'TECHNICIEN') return { adresse: adresseDeListe({ vue: 'mes-tickets' }), libelle: 'Mes tickets' };
+  if (role === 'RESPONSABLE') return { adresse: adresseDeListe({ vue: 'tous' }), libelle: 'Tous les tickets' };
+  return { adresse: adresseDeListe({ vue: 'mes-demandes' }), libelle: 'Mes demandes' };
+}
+
 /* ---------- Cycle ---------- */
 
 export async function demarrer() {
   const courante = session.lire();
   if (!courante) return; // la garde a déjà redirigé
   const utilisateur = { id: courante.compte.id };
+  const filListe = $('[data-fil-liste]');
+  if (filListe) {
+    const { adresse, libelle } = listeDuRole(courante.compte.role);
+    filListe.href = adresse;
+    filListe.textContent = libelle;
+  }
   const formulaire = $('[data-formulaire-declaration]');
   const bouton = $('[data-enregistrer]', formulaire);
   const titre = formulaire.elements.namedItem('titre');

@@ -11,6 +11,11 @@
  *   menu « Autres actions » ; boutons d'action d'au moins 44 px ;
  * - note interne : mention, icône et fond --surface sur la page --givre,
  *   jamais la couleur.
+ * Refonte R3 : bandeau, panneaux de côté, description et suivi sur des
+ * surfaces ; actions à droite du titre à partir de 1 024 px, une seule
+ * principale (DF-51) ; frise du cycle de vie (DF-52) sous le titre, en étapes
+ * horizontales à partir de 768 px, verticales en dessous ; échanges en bulles
+ * sobres ; historique sur un rail.
  */
 
 .fiche-ticket {
@@ -39,10 +44,56 @@
   }
 }
 
+/* 1 024 à 1 279 px : colonne de côté et marges resserrées, pour que les trois
+   onglets tiennent sans défilement dans la colonne principale. */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .fiche {
+    grid-template-columns: minmax(0, 1fr) calc(var(--espace-7) * 5.5);
+    column-gap: var(--espace-4);
+  }
+
+  .fiche-panneau,
+  .fiche-section {
+    padding-inline: var(--espace-4);
+  }
+
+  .fiche-onglets {
+    padding-inline: var(--espace-3);
+  }
+
+  .fiche-onglets .onglet {
+    gap: var(--espace-1);
+    padding-inline: var(--espace-2);
+  }
+}
+
 /* ---------- Retour à la liste (B9) ---------- */
 
 .fiche-retour {
   margin: 0;
+}
+
+/* Fil d'Ariane (refonte R8) : « Retour à la liste », séparateur, référence. */
+.fil-ariane-liste {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--taille-note);
+}
+
+.fil-ariane-liste > li + li::before {
+  content: "/";
+  margin-right: var(--espace-2);
+  color: var(--ardoise);
+}
+
+.fil-ariane-liste [aria-current] {
+  color: var(--ardoise);
+  font-weight: var(--graisse-forte);
 }
 
 .lien-retour {
@@ -55,13 +106,172 @@
 
 /* ---------- Bandeau (B2) ---------- */
 
+/* Surfaces de la fiche : bandeau, panneaux de côté, description, solution, suivi. */
+.fiche-bandeau,
+.fiche-panneau,
+.fiche-section,
+.fiche-onglets {
+  padding: var(--espace-5);
+}
+
 .fiche-bandeau {
   grid-area: bandeau;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-4);
+  min-width: 0;
+}
+
+.fiche-identite {
+  display: grid;
   gap: var(--espace-2);
   min-width: 0;
-  padding-bottom: var(--espace-4);
-  border-bottom: 1px solid var(--trait);
+}
+
+/* Actions à droite du titre à partir de 1 280 px (refonte R6 ; avant : 1 024 px,
+   où trois boutons réduisaient le titre à deux mots par ligne). En dessous,
+   les actions passent sous le titre. */
+@media (min-width: 1280px) {
+  .fiche-bandeau {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--espace-6);
+  }
+
+  /* Phase 7 (référence « Actions ▾ ») : « Autres actions » sur la même ligne
+     que les deux actions principales ; 432 px ne tenaient pas les trois
+     boutons (environ 446 px), d'où 576 px. */
+  .fiche-bandeau .fiche-actions {
+    align-self: start;
+    justify-content: flex-end;
+    max-width: calc(var(--espace-7) * 12);
+    margin-top: 0;
+  }
+
+  .fiche-cycle,
+  .fiche-infos {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Priorité puis référence, au-dessus du titre (refonte R8). */
+.fiche-surtitre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-2) var(--espace-3);
+  margin: 0;
+}
+
+/* ---------- Rangée d'informations à icônes (refonte R8) ---------- */
+
+.fiche-infos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--espace-3) var(--espace-5);
+  margin: 0;
+  padding-top: var(--espace-4);
+  border-top: 1px solid var(--trait);
+}
+
+.fiche-info {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-content: start;
+  column-gap: var(--espace-3);
+  min-width: 0;
+}
+
+.fiche-info dt {
+  display: contents;
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+}
+
+.fiche-info-icone {
+  display: inline-flex;
+  grid-row: span 2;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--principal);
+  background-color: var(--principal-fond);
+  border-radius: var(--rayon-controle);
+}
+
+.fiche-info dd {
+  grid-column: 2;
+  margin: 0;
+  font-weight: var(--graisse-forte);
+  overflow-wrap: anywhere;
+}
+
+/* Boîte du temps de l'engagement en cours (refonte 9 écrans, référence
+   « 12 min restantes ») : teintée de l'état SLA (data-ton, posé par la page),
+   état toujours écrit dans sa pastille. */
+.fiche-temps {
+  --ton: var(--gris);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: var(--espace-1);
+  padding: var(--espace-2) var(--espace-4);
+  background-color: color-mix(in srgb, var(--ton) 8%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--ton) 22%, var(--surface));
+  border-radius: var(--rayon-controle);
+}
+
+/* Phase 7 : la boîte du temps a sa propre rangée à toutes les largeurs ; à
+   1 440 px, avec une cinquième colonne, chaque information n'avait que 134 px
+   (demandeur et service sur trois lignes, échéance sur deux). Les quatre
+   informations se partagent maintenant toute la rangée. */
+
+.fiche-temps[data-ton="delais"] { --ton: var(--temps-delais); }
+.fiche-temps[data-ton="risque"] { --ton: var(--temps-risque); }
+.fiche-temps[data-ton="depasse"] { --ton: var(--temps-depasse); }
+
+.fiche-temps dt {
+  display: block;
+}
+
+.fiche-temps dd {
+  grid-column: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-1) var(--espace-2);
+}
+
+.fiche-temps-texte {
+  color: var(--ton);
+  font-size: var(--taille-section);
+  font-weight: var(--graisse-titre);
+  line-height: var(--interligne-titre);
+}
+
+.fiche-temps[data-constat] .fiche-temps-texte {
+  font-size: var(--taille-fort);
+  font-weight: var(--graisse-forte);
+}
+
+/* La boîte occupe toute la rangée sous les informations (phase 7 : à toutes
+   les largeurs ; avant, seulement sous 1 440 px). */
+.fiche-temps {
+  grid-column: 1 / -1;
+}
+
+.fiche-temps[data-ton="neutre"] .fiche-temps-texte {
+  color: var(--encre);
+}
+
+/* ---------- Frise du cycle de vie (DF-52) ----------
+   Le dessin de la frise est un composant (composants/frise.css, refonte R7) ;
+   la fiche ne garde que sa place sous le titre. */
+
+.fiche-cycle {
+  padding-top: var(--espace-4);
+  border-top: 1px solid var(--trait);
 }
 
 .fiche-reference {
@@ -115,10 +325,6 @@
   min-width: 0;
 }
 
-.fiche-panneau + .fiche-panneau {
-  padding-top: var(--espace-5);
-  border-top: 1px solid var(--trait);
-}
 
 .fiche-panneau-titre,
 .fiche-section-titre {
@@ -142,6 +348,24 @@
   margin: 0;
   font-size: var(--taille-corps);
   font-weight: var(--graisse-forte);
+}
+
+/* Vignette de la résolution (refonte R8, référence « Fiche ») : le temps
+   restant en grand sur un fond teinté ; la couleur reste celle de l'état SLA,
+   écrit dessous. */
+.engagement[data-engagement="resolution"] {
+  padding: var(--espace-4);
+  background-color: var(--surface-relevee);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-panneau);
+}
+
+.engagement + .engagement[data-engagement="resolution"] {
+  margin-top: var(--espace-2);
+}
+
+.engagement[data-engagement="resolution"] .engagement-temps {
+  font-size: var(--taille-page);
 }
 
 /* Temps restant ou retard en grand ; déjà lu dans l'aria-label de la jauge. */
@@ -195,6 +419,20 @@
   overflow-wrap: anywhere;
 }
 
+/* Refonte R4 : dans une colonne de côté étroite (1 024 px et plus), chaque libellé
+   passe au-dessus de sa valeur, sur une seule ligne, au lieu d'être coupé en deux. */
+.fiche-panneau {
+  container-type: inline-size;
+}
+
+@container (max-width: 20rem) {
+  .engagement-details > div,
+  .qualification-liste > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
 .engagements-suspension {
   padding-top: var(--espace-3);
   border-top: 1px solid var(--trait);
@@ -228,12 +466,12 @@
 }
 
 .fiche-solution {
-  padding-top: var(--espace-4);
-  border-top: 1px solid var(--trait);
+  border-left: var(--espace-1) solid var(--encre);
 }
 
 .fiche-onglets {
   min-width: 0;
+  padding-top: var(--espace-3);
 }
 
 /* À 360 px, les trois onglets tiennent sur la ligne sans défiler : les
@@ -256,6 +494,7 @@
   display: grid;
   gap: var(--espace-4);
   padding-top: var(--espace-4);
+  padding-bottom: 0;
 }
 
 .fiche-vide {
@@ -274,14 +513,24 @@
   list-style: none;
 }
 
+/* Échanges : bulles sobres, sur la surface relevée. */
+.fil,
+.interventions {
+  gap: var(--espace-3);
+}
+
 .fil-element,
-.intervention,
-.historique-element {
+.intervention {
   display: grid;
   gap: var(--espace-1);
-  padding: var(--espace-3) 0;
-  border-bottom: 1px solid var(--trait);
+  padding: var(--espace-3) var(--espace-4);
+  background-color: var(--surface-relevee);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-panneau);
 }
+
+/* Historique : rail vertical, un repère par ligne (composants/chronologie.css,
+   refonte R7). */
 
 .fil-entete,
 .intervention-entete,
@@ -304,9 +553,8 @@
 /* Note interne : mention, icône et fond légèrement différent du fond de page
    (--givre) : la surface des panneaux, sans couleur. */
 .fil-element-interne {
-  padding-inline: var(--espace-3);
   background-color: var(--surface);
-  border-radius: var(--rayon-controle);
+  border: 1px dashed var(--trait-fort);
 }
 
 .fil-interne {
@@ -346,6 +594,12 @@
   gap: var(--espace-4);
   padding-top: var(--espace-4);
   border-top: 1px solid var(--trait);
+}
+
+.fiche-vide + .formulaire-fiche,
+.fil:empty + .fiche-vide[hidden] + .formulaire-fiche {
+  padding-top: 0;
+  border-top: 0;
 }
 
 .formulaire-fiche-titre {
@@ -410,7 +664,7 @@
 
 /* Erreur : bordure épaisse et texte près du champ, jamais la couleur seule. */
 .formulaire-fiche .bloc-en-erreur .champ-controle {
-  border-width: 2px;
+  border-width: var(--epaisseur-contour);
   border-color: var(--erreur);
 }
 
@@ -440,4 +694,9 @@
     align-items: center;
     min-height: 2.75rem;
   }
+}
+
+/* Date d'échéance des engagements : jamais coupée entre le jour et l'heure. */
+.fiche-panneau dd[data-champ="echeance"] {
+  white-space: nowrap;
 }

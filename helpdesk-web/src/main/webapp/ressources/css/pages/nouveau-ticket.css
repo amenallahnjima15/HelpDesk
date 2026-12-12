@@ -1,6 +1,9 @@
 /*
  * nouveau-ticket.css — PG-04, nouveau ticket (étape 9, décision DF-31).
- * Direction DF-05 : une colonne d'environ 640 px alignée à gauche ; cartes
+ * Refonte R3 : deux panneaux (le besoin, la qualification) et le collaborateur
+ * dans le sien ; phase 7 : à partir de 1 024 px, le besoin à gauche, la
+ * qualification, l'aperçu et le collaborateur à droite (ordre du code inchangé).
+ * Direction DF-05 : cartes
  * de réponse sur trois colonnes à partir de 768 px, une seule en dessous ;
  * la carte choisie a un trait épais à l'encre et une coche (choix.css),
  * sans couleur. L'aperçu de la priorité est un encart à l'encre : la
@@ -12,8 +15,40 @@
   justify-items: start;
 }
 
+/* Fil d'Ariane (phase 7) : liste du rôle › Nouveau ticket. Le séparateur est
+   posé sur le dernier élément seulement : les éléments réservés à d'autres
+   rôles sont masqués et ne doivent pas en recevoir. */
+.nouveau-ticket .fil-ariane-liste {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--taille-note);
+}
+
+.nouveau-ticket .fil-ariane-liste a {
+  display: inline-flex;
+  align-items: center;
+  min-height: calc(var(--espace-7) - var(--espace-1));
+  color: var(--encre);
+}
+
+.nouveau-ticket .fil-ariane-liste > li:last-child::before {
+  content: "›";
+  content: "›" / "";
+  margin-right: var(--espace-2);
+  color: var(--ardoise);
+}
+
+.nouveau-ticket .fil-ariane-liste [aria-current] {
+  color: var(--ardoise);
+  font-weight: var(--graisse-forte);
+}
+
 .nouveau-ticket > h1,
-.formulaire-ticket,
 .resume-erreurs,
 .nouveau-indisponible {
   width: 100%;
@@ -22,7 +57,52 @@
 
 .formulaire-ticket {
   display: grid;
+  gap: var(--espace-4);
+  width: 100%;
+  max-width: calc(var(--espace-4) * 40);
+}
+
+/* Panneaux du formulaire (et bloc du collaborateur, quand le rôle l'a). */
+.nouveau-section,
+.nouveau-qualification > [data-bloc="demandeurId"] {
+  display: grid;
   gap: var(--espace-5);
+  padding: var(--espace-5);
+}
+
+.nouveau-qualification > [data-bloc="demandeurId"][hidden] {
+  display: none;
+}
+
+/* Colonne de la qualification : catégorie et questions, aperçu, collaborateur. */
+.nouveau-qualification {
+  display: grid;
+  gap: var(--espace-4);
+  min-width: 0;
+}
+
+/* Grand écran (phase 7, référence « Nouveau ticket ») : le besoin (titre,
+   description) à gauche, la qualification à droite, deux colonnes égales sur
+   72 rem au plus ; boutons en bas à droite, sur toute la largeur. L'ordre du
+   code (rubrique 3 D) est l'ordre de lecture : gauche, puis droite, puis les
+   boutons. En deçà de 1 024 px, une seule colonne. */
+@media (min-width: 1024px) {
+  .resume-erreurs,
+  .nouveau-indisponible {
+    max-width: 72rem;
+  }
+
+  .formulaire-ticket {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    column-gap: var(--espace-5);
+    max-width: 72rem;
+  }
+
+  .formulaire-ticket > .formulaire-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
 }
 
 .formulaire-ticket .champ {
@@ -74,7 +154,21 @@
   grid-row: 1;
 }
 
-@media (min-width: 48rem) {
+/* Trois cartes côte à côte quand la section en a la place (refonte R6 : avant,
+   dès 768 px d'écran ; à 1 024 px, à côté de l'aperçu, chaque carte n'avait
+   que 7 rem, le rond mordait sur le bord et « à » restait seul). */
+.nouveau-section {
+  container: section-nouveau / inline-size;
+}
+
+/* Refonte 9 écrans : les cartes passent côte à côte seulement quand chacune a
+   la place de garder ses mots ensemble (40 rem de section ; en deçà, l'une sous
+   l'autre) ; les lignes de la réponse sont équilibrées (pas de mot seul). */
+.question .choix-titre {
+  text-wrap: balance;
+}
+
+@container section-nouveau (min-width: 40rem) {
   .question .choix-options {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -83,7 +177,7 @@
 /* Question sans réponse : bordure épaisse de chaque carte, en plus du message. */
 .question.bloc-en-erreur .choix-carte {
   padding: calc(var(--espace-4) - 1px);
-  border: 2px solid var(--erreur);
+  border: var(--epaisseur-contour) solid var(--erreur);
 }
 
 /* ---------- Aperçu de la priorité (B3) ---------- */
@@ -91,11 +185,8 @@
 .apercu-priorite {
   display: grid;
   gap: var(--espace-1);
-  padding: var(--espace-4);
-  background-color: var(--surface);
-  border: 1px solid var(--trait);
+  padding: var(--espace-4) var(--espace-5);
   border-left: var(--espace-1) solid var(--encre);
-  border-radius: var(--rayon-controle);
 }
 
 .apercu-attente {
@@ -166,6 +257,7 @@
 
 .formulaire-actions {
   display: flex;
+  padding-top: var(--espace-2);
   flex-wrap: wrap;
   align-items: center;
   gap: var(--espace-3);

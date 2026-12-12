@@ -1,0 +1,71 @@
+/*
+ * chronologie.css — ligne de temps verticale (refonte R7, référence
+ * « Historique » de la fiche et « Activité récente » du profil).
+ * Un rail, un point par événement ; le plus récent dessus ou dessous selon
+ * l'ordre du code (l'ordre affiché est celui du DOM). Sert à l'historique de
+ * la fiche (.historique-element, sorti de pages/fiche-ticket.css) et à toute
+ * liste d'événements (.chronologie-element) :
+ *   <ol class="chronologie">
+ *     <li class="chronologie-element">
+ *       <p class="chronologie-date"><time datetime="…">10/12/2026 19:10</time></p>
+ *       <p>Ticket créé par …</p>
+ *     </li>
+ *   </ol>
+ * Point bleu plein (DF-55 : identité) sur un rail neutre ; aucun sens porté
+ * par la couleur, la date et le texte sont écrits.
+ */
+
+.chronologie {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.historique-element,
+.chronologie-element {
+  position: relative;
+  display: grid;
+  gap: var(--espace-1);
+  margin-left: 0.3125rem;
+  padding: 0 0 var(--espace-4) var(--espace-5);
+  border-left: var(--epaisseur-contour) solid var(--principal-fond);
+}
+
+.historique-element:last-child,
+.chronologie-element:last-child {
+  padding-bottom: 0;
+  border-left-color: transparent;
+}
+
+.historique-element::before,
+.chronologie-element::before {
+  content: "";
+  position: absolute;
+  top: 0.3rem;
+  left: calc(-0.3125rem - var(--epaisseur-contour) / 2);
+  width: 0.625rem;
+  height: 0.625rem;
+  background-color: var(--principal);
+  border-radius: var(--rayon-pastille);
+  box-shadow: 0 0 0 var(--epaisseur-repere) var(--surface);
+}
+
+.chronologie-date {
+  margin: 0;
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+  font-variant-numeric: tabular-nums;
+}
+
+.chronologie-texte {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (forced-colors: active) {
+  .historique-element::before,
+  .chronologie-element::before {
+    background-color: CanvasText;
+  }
+}

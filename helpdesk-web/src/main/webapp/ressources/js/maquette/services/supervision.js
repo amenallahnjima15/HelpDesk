@@ -11,7 +11,9 @@
 // sert toutes en un seul appel au serveur (E8).
 
 import { StatutTicket, Priorite, EtatSla, estActif } from '../../domaine/enumerations.js';
-import { etatResolution, etatPriseEnCharge, comparerInstants, tempsRestant, dureeMinutes } from '../../domaine/sla.js';
+import {
+  etatResolution, etatPriseEnCharge, comparerInstants, tempsRestant, dureeMinutes, tauxRespectParJour, actifsParEquipe,
+} from '../../domaine/sla.js';
 import { delaiValidationEchu, limiteValidation, evaluerActions } from '../../domaine/cycle-de-vie.js';
 import { peut } from '../../domaine/permissions.js';
 import { formaterDateHeure, formaterDuree, libelleTempsRestant } from '../../noyau/format.js';
@@ -135,6 +137,36 @@ export function croiserActifs(tickets, equipe = null) {
     return { priorite, libelle: Priorite[priorite], nombre, adresse: adresse(STATUTS_ACTIFS, [priorite], nombre) };
   });
   return { lignes, totaux, total: actifs.length, adresseTotal: adresse(STATUTS_ACTIFS, [], actifs.length) };
+}
+
+/* ---------- Graphiques de PG-07 (refonte 9 écrans, référence « Supervision ») ---------- */
+
+const jourCourt = (jour) => `${jour.slice(8, 10)}/${jour.slice(5, 7)}`;
+const jourLong = (jour) => `${jourCourt(jour)}/${jour.slice(0, 4)}`;
+
+/**
+ * Graphiques de la supervision, sur les tickets du périmètre (filtre d'équipe
+ * compris) : taux de respect de la résolution par jour des 7 derniers jours
+ * (D-05 : null pour un jour sans ticket résolu, trou dans la courbe) et
+ * tickets actifs par équipe (RG-TIC-09). Aucune tendance (D-03).
+ * @param {object} donnees magasin (noms des équipes)
+ * @param {object[]} tickets tickets du périmètre
+ * @param {string} maintenant
+ */
+export function graphiquesSupervision(donnees, tickets, maintenant) {
+  const jours = tauxRespectParJour(tickets, maintenant);
+  const nomEquipe = (id) => donnees.equipes.find((e) => e.id === id)?.nom ?? `Équipe ${id}`;
+  const parEquipe = actifsParEquipe(tickets).map((p) => ({ ...p, nom: nomEquipe(p.equipeId) }));
+  return {
+    respect: {
+      jours: jours.map((j) => ({ ...j, libelle: jourCourt(j.jour) })),
+      du: jourLong(jours[0].jour),
+      au: jourLong(jours.at(-1).jour),
+      resolus: jours.reduce((s, j) => s + j.resolus, 0),
+    },
+    parEquipe,
+    actifs: parEquipe.reduce((s, p) => s + p.nombre, 0),
+  };
 }
 
 /* ---------- Files de PG-07 (DF-34 B1, B3, B4) ---------- */
@@ -434,6 +466,7 @@ export function creerServiceSupervision({
         equipes: [...donnees.equipes].sort((a, b) => a.nom.localeCompare(b.nom, 'fr')).map((e) => ({ id: e.id, nom: e.nom })),
         fileEntiere,
         compteurs: croiserActifs(tickets, equipeId),
+        graphiques: graphiquesSupervision(donnees, tickets, maintenant),
         files,
         charge: chargesTechniciens(donnees, maintenant, equipeId),
         politiques,

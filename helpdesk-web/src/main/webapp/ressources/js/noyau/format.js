@@ -68,3 +68,26 @@ export function libelleTempsRestant(minutesSignees) {
   const singulier = minutesSignees <= 1 || minutesSignees === 60;
   return `${formaterDuree(minutesSignees)} ${singulier ? 'restante' : 'restantes'}`;
 }
+
+/**
+ * Adresse électronique découpée en segments, chacun finissant par « @ » ou
+ * par un point (refonte R6) : l'affichage ne coupe l'adresse qu'à ces endroits
+ * (<wbr> entre les segments), jamais au milieu d'un mot.
+ * « tech.proximite1@helpdesk.example » -> ['tech.', 'proximite1@', 'helpdesk.', 'example']
+ * @param {string} adresse
+ * @returns {string[]} segments dont la concaténation redonne l'adresse
+ */
+export function segmentsAdresseElectronique(adresse) {
+  return String(adresse ?? '').split(/(?<=[@.])/).filter((segment) => segment !== '');
+}
+
+/**
+ * Adresse électronique en deux segments, coupée seulement après « @ »
+ * (refonte R10, profil) : « tech.proximite1@helpdesk.example » ->
+ * ['tech.proximite1@', 'helpdesk.example'].
+ * @param {string} adresse
+ * @returns {string[]} segments dont la concaténation redonne l'adresse
+ */
+export function segmentsApresArobase(adresse) {
+  return String(adresse ?? '').split(/(?<=@)/).filter((segment) => segment !== '');
+}

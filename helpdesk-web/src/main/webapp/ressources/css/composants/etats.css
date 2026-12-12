@@ -30,6 +30,49 @@
   font-weight: var(--graisse-forte);
 }
 
+/* Visuel d'un état vide (refonte R3, R4 ; redessiné en R7 : bac vide et
+   loupe) : icones/etat-vide.svg, local, en masque, décoratif, dans le bleu de
+   l'identité et jamais une couleur d'état. Version complète seulement pour une
+   page ou un bloc entier vide (.etat-vide-visuel). */
+.etat-vide-visuel {
+  display: block;
+  width: calc(var(--espace-7) * 2.75);
+  aspect-ratio: 120 / 64;
+  margin: 0 auto var(--espace-2);
+  background-color: var(--principal);
+  mask: url("/ressources/icones/etat-vide.svg") center / contain no-repeat;
+}
+
+/* Ligne vide d'un tableau (réponse R4, refonte R5) : version réduite, petite
+   icône devant le texte sur la même ligne, sans grande illustration. */
+.etat-vide-ligne > td::before {
+  display: inline-block;
+  width: calc(var(--espace-5) * 1.5);
+  aspect-ratio: 120 / 64;
+  margin-right: var(--espace-2);
+  vertical-align: -0.2em;
+  background-color: var(--brume);
+  mask: url("/ressources/icones/etat-vide.svg") center / contain no-repeat;
+  content: "";
+}
+
+.etat-vide-ligne > td {
+  padding-block: var(--espace-4);
+  color: var(--ardoise);
+  text-align: center;
+}
+
+/* Phrase d'un état vide, lue comme son titre ; l'action possible suit dessous. */
+.etat-vide-texte {
+  display: grid;
+  justify-items: center;
+  gap: var(--espace-3);
+  margin: 0;
+  max-width: var(--largeur-lecture);
+  color: var(--encre);
+  font-weight: var(--graisse-forte);
+}
+
 .etat-phrase {
   color: var(--ardoise);
 }

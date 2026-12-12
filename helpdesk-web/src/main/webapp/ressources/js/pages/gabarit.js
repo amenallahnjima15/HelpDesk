@@ -5,7 +5,14 @@
 // tournent à l'intérieur) ; Échap, le bouton de fermeture ou un clic hors du
 // tiroir le ferment et rendent le focus au bouton. Le reste de la page est
 // rendu inerte tant que le tiroir est ouvert. Au-delà de 768 px, le menu est
-// horizontal et le bouton n'est pas affiché.
+// remplacé par la barre latérale et le bouton n'est pas affiché.
+//
+// « Réduire le menu » (refonte R2, DF-47, 1 024 px et plus) : bascule à
+// libellé fixe, préférence dans aria-pressed, mémorisée par noyau/preferences.js ;
+// un choix fait dans un autre onglet s'applique aussitôt. html[data-menu-reduit]
+// (lu par gabarit.css) porte l'état affiché : la préférence, ou d'office la
+// largeur de 768 à 1 023 px (refonte R3), où la barre entière prendrait la
+// place du contenu. Sous 768 px, le tiroir ne lit pas cet état.
 //
 // Améliorations intégrées de l'étape 15 (DF-37), pour un compte connecté :
 // bouton « Thème sombre » (B4), fil d'activité (B2), palette Ctrl K et
@@ -14,6 +21,8 @@
 
 import { preferences } from '../noyau/preferences.js';
 import { initialiserBasculeTheme } from '../composants/theme.js';
+import { suivreEntetesCollants } from '../composants/tableau.js';
+import { initiales } from '../composants/pastille.js';
 
 /** Même seuil que gabarit.css. */
 const MEDIA_TIROIR = '(max-width: 767.98px)';
@@ -23,10 +32,53 @@ const FOCALISABLES = 'a[href], button:not([disabled]), input:not([disabled]), se
 export async function demarrer() {
   brancherTiroir();
   if (document.body.dataset.etatSession !== 'connecte') return;
+  ecrireInitiales(document);
+  brancherReductionMenu(document.querySelector('[data-bascule-menu]'));
+  suivreEntetesCollants(document);
   initialiserBasculeTheme(document.querySelector('[data-bascule-theme]'), { preferences });
   const [fil, commandes] = await Promise.all([import('./fil-activite.js'), import('./palette-commandes.js')]);
   fil.demarrerFil();
   commandes.demarrerCommandes();
+}
+
+/**
+ * Avatar de l'en-tête (refonte R7) : initiales du champ de session déjà écrit
+ * dans la page (data-initiales-de="nomComplet" lit [data-session-champ="nomComplet"]).
+ * Décoratif (aria-hidden) : le nom complet reste écrit à côté.
+ */
+export function ecrireInitiales(racine) {
+  for (const avatar of racine.querySelectorAll('[data-initiales-de]')) {
+    const source = racine.querySelector(`[data-session-champ="${avatar.dataset.initialesDe}"]`);
+    if (source?.textContent) avatar.textContent = initiales(source.textContent);
+  }
+}
+
+/** Largeur où la barre est réduite d'office (mêmes seuils que gabarit.css). */
+const MEDIA_BARRE_REDUITE = '(min-width: 768px) and (max-width: 1023.98px)';
+
+/** Pose ou retire l'état affiché « menu réduit » sur la racine (DF-47, refonte R3). */
+export function appliquerMenuReduit(racine = document.documentElement, fenetre = window) {
+  const reduit = preferences.menuReduit() || fenetre.matchMedia(MEDIA_BARRE_REDUITE).matches;
+  if (reduit) racine.dataset.menuReduit = '';
+  else delete racine.dataset.menuReduit;
+}
+
+function brancherReductionMenu(bouton) {
+  if (!bouton) return;
+  const racine = document.documentElement;
+  const maj = () => {
+    appliquerMenuReduit(racine);
+    bouton.setAttribute('aria-pressed', String(preferences.menuReduit()));
+  };
+  maj();
+  window.matchMedia(MEDIA_BARRE_REDUITE).addEventListener('change', maj);
+  bouton.addEventListener('click', () => {
+    preferences.definirMenuReduit(!preferences.menuReduit());
+    maj();
+  });
+  preferences.ecouter((cle) => {
+    if (cle.endsWith(':menu-reduit')) maj();
+  });
 }
 
 function brancherTiroir() {

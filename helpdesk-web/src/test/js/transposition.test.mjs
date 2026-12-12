@@ -71,7 +71,7 @@ test('C3 : chaque méthode des objets service et chaque fonction exportée de ma
   const ligne = (texte, rang) => cellules(texte, 0).map((fichier, i) => `${fichier} ${cellules(texte, rang)[i]}`);
   const lignesMethodes = ligne(c3.split('### 2)')[0], 1);
   const lignesFonctions = ligne(c3.split('### 2)')[1], 1);
-  assert.equal(methodes.length, 67);
+  assert.equal(methodes.length, 68); // refonte R9 : rapports.js periodesRapides
   assert.deepEqual([...methodes].sort(), [...lignesMethodes.filter((l) => !l.startsWith('Fichier'))].filter((l) => !/^Codes du code/.test(l) && /\.js /.test(l)).sort());
   assert.deepEqual([...fonctions].sort(), [...lignesFonctions.filter((l) => /\.js /.test(l))].sort());
   assert.ok(methodesGuide.length > 0 && fonctionsGuide.length > 0);

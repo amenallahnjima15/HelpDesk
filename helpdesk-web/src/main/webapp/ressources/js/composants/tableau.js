@@ -76,3 +76,40 @@ export function creerLignesSquelette(nbColonnes, nbLignes = 3) {
   }
   return lignes;
 }
+
+/**
+ * En-tête collant sans défilement horizontal (refonte R5, pur) : vrai si le
+ * tableau tient dans son cadre (au demi-pixel près) et si l'écran a la rangée
+ * d'outils fixe (768 px et plus). Un tableau qui défile horizontalement garde
+ * son cadre défilant et un en-tête non collant : position: sticky ne suit pas
+ * la page dans un ancêtre overflow-x: auto (limite assumée, ENF-RSP-02).
+ */
+export function enteteCollantPossible(largeurTableau, largeurCadre, grandEcran) {
+  return Boolean(grandEcran) && largeurTableau <= largeurCadre + 0.5;
+}
+
+/** Même seuil que gabarit.css (rangée d'outils fixe). */
+const MEDIA_RANGEE_FIXE = '(min-width: 768px)';
+
+/**
+ * Suit chaque cadre marqué data-entete-collant : pose data-sans-defilement
+ * quand son tableau y tient (tableau.css rend alors l'en-tête collant sous la
+ * rangée d'outils), le retire dès qu'il déborde (redimensionnement, contenu).
+ */
+export function suivreEntetesCollants(racine = document, fenetre = window) {
+  if (typeof fenetre.ResizeObserver !== 'function') return;
+  const media = fenetre.matchMedia(MEDIA_RANGEE_FIXE);
+  for (const cadre of racine.querySelectorAll('.tableau-cadre[data-entete-collant]')) {
+    const table = cadre.querySelector('table');
+    if (!table) continue;
+    const mesurer = () => {
+      const possible = enteteCollantPossible(table.getBoundingClientRect().width, cadre.clientWidth, media.matches);
+      cadre.toggleAttribute('data-sans-defilement', possible);
+    };
+    const observateur = new fenetre.ResizeObserver(mesurer);
+    observateur.observe(cadre);
+    observateur.observe(table);
+    media.addEventListener('change', mesurer);
+    mesurer();
+  }
+}

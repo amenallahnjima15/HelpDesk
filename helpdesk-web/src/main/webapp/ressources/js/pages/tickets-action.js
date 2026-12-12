@@ -30,6 +30,13 @@ import { lireRetourFiche, MESSAGE_CONFLIT_FICHE, MESSAGE_INDISPONIBLE, texteEnga
 export { MESSAGE_CONFLIT_FICHE, MESSAGE_INDISPONIBLE };
 
 /** Titre du résumé des erreurs (B5). */
+/**
+ * Actions sans retour (DF-51, refonte R3) : bouton en style danger sur leur page
+ * de confirmation (annulation ou retrait, clôture d'office) ; libellé inchangé,
+ * la phrase de conséquence dit toujours la gravité.
+ */
+export const ACTIONS_DEFINITIVES = Object.freeze(['annuler', 'cloturerOffice']);
+
 export const TITRE_RESUME = 'L’action n’a pas été enregistrée : corrigez les champs signalés.';
 
 /** Refus du domaine sans champ (condition devenue fausse entre l'affichage et l'envoi). */
@@ -251,7 +258,9 @@ function preparerRequalifier(formulaire, vue) {
 function preparerFormulaire(formulaire, vue, { adresseRetour }) {
   for (const champ of $$('[data-champ-ref]', formulaire)) champ.value = vue.rappel.reference;
   for (const champ of $$('[data-champ-version]', formulaire)) champ.value = String(vue.version);
-  $('[data-envoi]', formulaire).textContent = vue.libelle;
+  const envoi = $('[data-envoi]', formulaire);
+  envoi.textContent = vue.libelle;
+  if (ACTIONS_DEFINITIVES.includes(formulaire.dataset.formulaire)) envoi.classList.replace('bouton-principal', 'bouton-danger');
   for (const lien of $$('[data-renoncer]')) lien.href = adresseRetour;
   for (const conteneur of $$('[data-options-radio]', formulaire)) {
     remplirRadios(conteneur, vue.choix[conteneur.dataset.optionsRadio], conteneur.dataset.nom);

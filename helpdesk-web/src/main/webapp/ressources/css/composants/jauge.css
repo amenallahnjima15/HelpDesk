@@ -1,7 +1,7 @@
 /*
  * jauge.css — jauge d'échéance SLA (géométrie calculée par jauge.js).
  * Piste en --trait jusqu'à l'échéance ; remplissage dans la couleur de
- * l'état ; encoche de seuil en --ardoise ; suspensions hachurées (motif
+ * l'état ; repère du seuil d'alerte en --brume ; suspensions hachurées (motif
  * porteur d'information, pas un décor) ; zone de dépassement au-delà de
  * l'échéance. Seul mouvement orchestré de l'interface : le remplissage de
  * la jauge standard au premier affichage.
@@ -20,8 +20,11 @@
   display: block;
 }
 
+/* Largeur explicite (et non flex-basis) : la largeur intrinsèque de la jauge
+   compte la piste entière, et le texte ne passe à la ligne que faute de place. */
 .jauge-compacte .jauge-graphique {
-  flex-basis: calc(var(--espace-7) * 2);
+  flex: 0 1 auto;
+  width: calc(var(--espace-7) * 2);
   min-width: calc(var(--espace-7) * 1.5);
   height: 6px;
 }
@@ -105,15 +108,35 @@
   bottom: -3px;
   width: 2px;
   margin-left: -1px;
-  background-color: var(--ardoise);
+  background-color: var(--brume);
   border-radius: 1px;
 }
 
 .jauge-texte {
   flex: 0 0 auto;
   font-size: var(--taille-note);
+  font-weight: var(--graisse-titre);
   color: var(--encre);
   white-space: nowrap;
+}
+
+/* En taille compacte, le texte tient sur une ligne tant que la place le permet ;
+   dans une cellule étroite, une phrase longue (« Non respecté, résolu avec… »)
+   passe à la ligne au lieu de déborder sur la colonne voisine. */
+.jauge-compacte .jauge-texte {
+  flex: 0 1 auto;
+  min-width: 0;
+  white-space: normal;
+}
+
+/* Chronomètre : le temps restant prend la couleur de l'état quand il demande une action. */
+.jauge-etat-a-risque .jauge-texte {
+  color: var(--temps-risque);
+}
+
+.jauge-etat-depasse .jauge-texte,
+.jauge-etat-non-respecte .jauge-texte {
+  color: var(--temps-depasse);
 }
 
 /* En taille standard, une phrase longue (« Non respecté, résolu avec… ») passe à la ligne. */
@@ -125,8 +148,13 @@
   white-space: normal;
 }
 
-.jauge-etat-sans-objet .jauge-texte {
+.jauge-etat-sans-objet .jauge-texte,
+.jauge-etat-suspendu .jauge-texte {
   color: var(--ardoise);
+}
+
+.jauge-etat-sans-objet .jauge-texte {
+  font-weight: var(--graisse-normale);
 }
 
 /* Remplissage progressif de la jauge standard, au premier affichage. */

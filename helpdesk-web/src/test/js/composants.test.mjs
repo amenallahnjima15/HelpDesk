@@ -10,7 +10,7 @@ import { spawnSync } from 'node:child_process';
 
 import { RACINE_WEBAPP } from '../../../outils-maquette/serveur.mjs';
 import { texteCompteur } from '../../main/webapp/ressources/js/composants/champ.js';
-import { sensSuivant, CROISSANT, DECROISSANT } from '../../main/webapp/ressources/js/composants/tableau.js';
+import { sensSuivant, CROISSANT, DECROISSANT, enteteCollantPossible } from '../../main/webapp/ressources/js/composants/tableau.js';
 import { initiales, ICONES_SLA, ICONES_STATUT, modificateur, niveauPriorite } from '../../main/webapp/ressources/js/composants/pastille.js';
 import { ETATS_JAUGE, LIBELLES_ETATS } from '../../main/webapp/ressources/js/composants/jauge.js';
 import { EtatSla, StatutTicket, Priorite } from '../../main/webapp/ressources/js/domaine/enumerations.js';
@@ -18,11 +18,17 @@ import { EtatSla, StatutTicket, Priorite } from '../../main/webapp/ressources/js
 const DOSSIER_COMPOSANTS = path.join(RACINE_WEBAPP, 'ressources', 'js', 'composants');
 const SPRITE = path.join(RACINE_WEBAPP, 'ressources', 'icones', 'sprite.svg');
 
-/** Les 24 pictogrammes demandés à l'étape 3. */
+/** Les 24 pictogrammes demandés à l'étape 3, les 4 de la refonte R1 (DF-48), puis les 11 de la refonte R7. */
 const ICONES_ATTENDUES = [
   'cercle-plein', 'pause', 'coche', 'croix', 'barre-oblique', 'horloge', 'alerte', 'exclamation',
   'tiret', 'recherche', 'plus', 'chevron-bas', 'chevron-droite', 'chevron-gauche', 'tri', 'tri-haut',
   'tri-bas', 'fermer', 'menu', 'utilisateur', 'filtre', 'information', 'fleche-montante', 'plus-d-actions',
+  // Refonte R1 : thème (lune, soleil), déconnexion, barre latérale.
+  'lune', 'soleil', 'sortie', 'barre-laterale',
+  // Refonte R7 (maquette de référence) : activité, champs à icône, mot de passe
+  // affiché ou masqué, commentaire, rangée d'informations, marque, points forts.
+  'cloche', 'enveloppe', 'cadenas', 'oeil', 'oeil-barre', 'envoyer', 'calendrier', 'equipe',
+  'casque', 'bouclier', 'fleche-droite',
 ];
 
 test('chaque module de composants s\'importe sans DOM (aucun accès au DOM à l\'import)', async () => {
@@ -51,7 +57,7 @@ test('chaque script de webapp est syntaxiquement valide (node --check)', () => {
 const sprite = readFileSync(SPRITE, 'utf8');
 const symboles = [...sprite.matchAll(/<symbol\b[^>]*\bid="([\w-]+)"/g)].map((m) => m[1]);
 
-test('le sprite contient exactement les 24 icônes demandées', () => {
+test('le sprite contient exactement les 39 icônes demandées (24 de l’étape 3, 4 de la refonte R1, 11 de la refonte R7)', () => {
   assert.deepEqual([...symboles].sort(), [...ICONES_ATTENDUES].sort());
   assert.equal(new Set(symboles).size, symboles.length, 'identifiants en double');
 });
@@ -126,14 +132,21 @@ test('A1 : l\'ancien code du statut Rouvert a disparu de helpdesk-web (code REOU
   assert.deepEqual(fautifs, []);
 });
 
-test('A3 : bouton de thème à libellé fixe « Thème sombre », état dans aria-pressed', () => {
+// Refonte R6 (décision R5 validée) : la bascule de thème devient un
+// interrupteur WAI-ARIA, role="switch" et état dans aria-checked.
+test('A3 : interrupteur de thème à libellé fixe « Thème sombre », role="switch", état dans aria-checked', () => {
   const page = readFileSync(path.join(RACINE_WEBAPP, 'WEB-INF', 'vues', 'outils', 'styleguide.html'), 'utf8');
   const bouton = page.match(/<button[^>]*data-bascule-theme[^>]*>([\s\S]*?)<\/button>/);
   assert.ok(bouton, 'bouton de thème absent');
-  assert.match(bouton[0], /aria-pressed="false"/);
-  assert.equal(bouton[1].replace(/<svg[\s\S]*?<\/svg>/, '').trim(), 'Thème sombre');
+  assert.match(bouton[0], /role="switch" aria-checked="false"/);
+  assert.doesNotMatch(bouton[0], /aria-pressed/);
+  assert.equal(bouton[1].replace(/<svg[\s\S]*?<\/svg>/, '').replace(/<span class="interrupteur" aria-hidden="true"><\/span>/, '').trim(), 'Thème sombre');
   const controleur = readFileSync(path.join(RACINE_WEBAPP, 'ressources', 'js', 'maquette', 'styleguide.js'), 'utf8');
   assert.ok(!controleur.includes('Thème clair'), 'le contrôleur change encore le libellé');
+  assert.match(controleur, /function majBascule\(bouton\) \{\s*bouton\.setAttribute\('aria-checked'/, 'styleguide.js : état dans aria-checked');
+  const theme = readFileSync(path.join(RACINE_WEBAPP, 'ressources', 'js', 'composants', 'theme.js'), 'utf8');
+  assert.match(theme, /setAttribute\('aria-checked'/, 'theme.js : état dans aria-checked');
+  assert.doesNotMatch(theme, /setAttribute\('aria-pressed'/, "theme.js : plus d'aria-pressed");
 });
 
 test('compteur de caractères : « 120 / 4 000 caractères », dépassement signalé en texte', () => {
@@ -149,9 +162,38 @@ test('tri : croissant d\'abord, puis alternance', () => {
   assert.equal(sensSuivant('descending'), CROISSANT);
 });
 
+test('en-tête collant (refonte R5) : seulement si le tableau tient dans son cadre, sur grand écran', () => {
+  assert.equal(enteteCollantPossible(900, 900, true), true);
+  assert.equal(enteteCollantPossible(900.4, 900, true), true);
+  assert.equal(enteteCollantPossible(901, 900, true), false); // défile horizontalement : pas collant
+  assert.equal(enteteCollantPossible(600, 900, false), false); // sous 768 px : pas de rangée fixe
+});
+
 test('initiales d\'un nom', () => {
   assert.equal(initiales('Amen Allah Njima'), 'AN');
   assert.equal(initiales('sarra ben ali'), 'SA');
   assert.equal(initiales('Meriem'), 'M');
   assert.equal(initiales('  '), '?');
+});
+
+/* ---------- Refonte R1 : icônes du menu (DF-48), fichiers séparés pour le masque CSS ---------- */
+
+const DOSSIER_MENU = path.join(RACINE_WEBAPP, 'ressources', 'icones', 'menu');
+/** Une icône par entrée du menu du 9.1 (13 entrées distinctes). */
+const ICONES_MENU = [
+  'accueil', 'mes-tickets', 'file-equipe', 'supervision', 'tous-les-tickets', 'rapports', 'utilisateurs',
+  'equipes', 'categories', 'politiques-sla', 'mes-demandes', 'nouveau-ticket', 'mon-profil',
+];
+
+test('icônes du menu : une par entrée du 9.1, mêmes règles de dessin que le sprite', () => {
+  const fichiers = readdirSync(DOSSIER_MENU).filter((f) => f.endsWith('.svg')).map((f) => f.replace(/\.svg$/, ''));
+  assert.deepEqual(fichiers.sort(), [...ICONES_MENU].sort());
+  for (const nom of ICONES_MENU) {
+    const svg = readFileSync(path.join(DOSSIER_MENU, `${nom}.svg`), 'utf8');
+    const racine = /<svg\b([^>]*)>/.exec(svg)?.[1] ?? '';
+    for (const attendu of [/viewBox="0 0 24 24"/, /stroke="currentColor"/, /stroke-width="2"/, /stroke-linecap="round"/]) {
+      assert.match(racine, attendu, `${nom}.svg`);
+    }
+    assert.doesNotMatch(svg.replace(/currentColor/g, ''), /#[0-9a-f]{3,8}\b|rgb\(/i, `${nom}.svg : couleur codée`);
+  }
 });

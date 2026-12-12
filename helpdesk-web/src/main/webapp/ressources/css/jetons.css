@@ -1,62 +1,135 @@
 /*
  * jetons.css — jetons du système de design de HelpDesk SLA.
  * Seul fichier du projet qui contient des valeurs de couleur.
- * Direction artistique : « La couleur est réservée au temps » ; l'interface
- * est à l'encre sur un fond froid, seules les échéances SLA sont colorées.
+ *
+ * Refonte R7 (DF-55) : langage visuel de la maquette de référence en six
+ * écrans (target/refonte/reference). Barre latérale bleu marine, couleur
+ * principale bleue (boutons principaux, entrée active, onglet choisi, liens,
+ * focus), fond de page gris-bleu très clair, cartes blanches.
+ * Règle 8 de CLAUDE.md : chaque couleur porte un sens et accompagne toujours
+ * un texte : bleu pour l'interaction et l'identité ; vert, orange et rouge
+ * pour les états du temps SLA ; points de couleur pour les priorités et les
+ * statuts. Aucune couleur décorative.
+ * Teintes relevées sur l'image de référence (barre #122240, fond #F0F4FC,
+ * bleu des onglets #2959D2), puis foncées ou éclaircies jusqu'au contraste
+ * AA. Contrastes : contraste.test.mjs (paires texte/fond, deux thèmes).
+ * Refonte 9 écrans (phase 1) : valeurs remesurées sur la référence en neuf
+ * écrans (docs/refonte-9-ecrans/02-tokens.md) : nuit #031C47, bleu principal
+ * #0B45CF, fond de page bleu froid #EEF3FC, encre bleu marine #0B1838.
  */
 
 :root {
-  /* Encre et surfaces (thème clair) : texte, fonds, bordures. */
-  --encre: #172033;
-  --ardoise: #5A6478;
-  --givre: #EEF1F5;
+  /* Neutres (thème clair) : encre (texte), ardoise (texte secondaire), brume
+     (repères fins), givre (fond de page), surface (cartes), nuit (barre latérale). */
+  --encre: #0B1838;
+  --ardoise: #4B5A78;
+  --brume: #6F7D96;
+  --givre: #EEF3FC;
   --surface: #FFFFFF;
-  --trait: #D8DDE6;
+  --nuit: #031C47;
+  /* Bas de la barre latérale : profondeur verticale légère (référence). */
+  --nuit-bas: #021638;
+
+  /* Dérivés neutres : traits, surfaces relevées, barre latérale. */
+  --trait: #DFE6F2;
+  --trait-fort: #8592AA;
+  --surface-relevee: #F6F8FD;
+  --surface-survol: #EDF2FC;
   --encre-inverse: #FFFFFF;
+  --nuit-texte: #B4C3E2;
+  --nuit-actif: #FFFFFF;
+  --nuit-survol: #0C2A5E;
+  --nuit-trait: #18305C;
 
-  /* Couleurs du temps (thème clair) : états des échéances SLA. */
-  --temps-delais: #23785A;
-  --temps-risque: #9A5C00;
-  --temps-depasse: #C0362C;
-  --temps-suspendu: #5E6391;
+  /* Couleur principale : interaction et identité (DF-55). */
+  --principal: #0B45CF;
+  --principal-survol: #0937A8;
+  --sur-principal: #FFFFFF;
+  --principal-fond: color-mix(in srgb, var(--principal) 10%, var(--surface));
+  /* Entrée active de la barre latérale : pastille bleue pleine posée sur la nuit. */
+  --nuit-selection: color-mix(in srgb, var(--principal) 85%, var(--nuit));
+  /* Signe (casque) et illustrations sur la nuit : bleu clair, identité. */
+  --nuit-marque: #8DB2FF;
 
-  /* Fonds teintés du temps : 12 % de la couleur sur la surface, recalculés dans chaque thème. */
-  --temps-delais-fond: color-mix(in srgb, var(--temps-delais) 12%, var(--surface));
-  --temps-risque-fond: color-mix(in srgb, var(--temps-risque) 12%, var(--surface));
-  --temps-depasse-fond: color-mix(in srgb, var(--temps-depasse) 12%, var(--surface));
-  --temps-suspendu-fond: color-mix(in srgb, var(--temps-suspendu) 12%, var(--surface));
+  /* Couleurs de sens (texte AA sur surface, givre et leur fond teinté). */
+  --rouge: #B42318;
+  --orange: #A04A00;
+  --vert: #16794C;
+  --bleu: #1D4ED8;
+  --violet: #6D3FD0;
+  --gris: #546179;
+
+  /* Couleurs du temps : états des échéances SLA (vert, orange, rouge). */
+  --temps-delais: var(--vert);
+  --temps-risque: var(--orange);
+  --temps-depasse: var(--rouge);
+  --temps-suspendu: var(--gris);
+
+  /* Fonds teintés du temps : 10 % de la couleur sur la surface, recalculés dans chaque thème. */
+  --temps-delais-fond: color-mix(in srgb, var(--temps-delais) 10%, var(--surface));
+  --temps-risque-fond: color-mix(in srgb, var(--temps-risque) 10%, var(--surface));
+  --temps-depasse-fond: color-mix(in srgb, var(--temps-depasse) 10%, var(--surface));
+  --temps-suspendu-fond: color-mix(in srgb, var(--temps-suspendu) 10%, var(--surface));
+
+  /* Priorités (point de couleur et texte) : Critique rouge, Haute orange, Moyenne bleue, Basse verte. */
+  --priorite-critique: var(--rouge);
+  --priorite-haute: var(--orange);
+  --priorite-moyenne: var(--bleu);
+  --priorite-basse: var(--vert);
+
+  /* Statuts (point de couleur) : Nouveau gris, Affecté violet, En cours bleu,
+     En attente orange, Résolu vert, Clos et Annulé gris. */
+  --statut-nouveau: var(--gris);
+  --statut-affecte: var(--violet);
+  --statut-en-cours: var(--bleu);
+  --statut-en-attente: var(--orange);
+  --statut-resolu: var(--vert);
+  --statut-clos: var(--gris);
+  --statut-annule: var(--gris);
 
   /* Exception documentée : une erreur de saisie et un dépassement demandent tous deux une action. */
   --erreur: var(--temps-depasse);
-  /* Contour de focus, toujours visible. */
-  --focus: var(--encre);
+  /* Contour de focus, toujours visible : la couleur de l'interaction. */
+  --focus: var(--principal);
+  /* Focus dans la barre latérale (fond nuit) : même indicateur, couleur claire. */
+  --focus-nuit: var(--nuit-actif);
   /* Étape 16 (ENF-ACC-03) : l'indicateur de focus lui-même, seul pour toute la
-     maquette ; un jeton de forme, pas une couleur nouvelle. Évite les huit
-     copies de « 2px solid var(--focus) » qui pouvaient diverger. */
+     maquette ; un jeton de forme, pas une couleur nouvelle. */
   --focus-contour: 2px solid var(--focus);
   --focus-decalage: 2px;
 
-  /* Ombre réservée aux couches flottantes (menus, dialogues), thème clair. */
-  --ombre-flottant: 0 8px 24px rgb(23 32 51 / 0.14), 0 2px 6px rgb(23 32 51 / 0.08);
+  /* Ombres selon le rôle : carte posée (très légère), couche flottante (menus, dialogues). */
+  --ombre-panneau: 0 1px 2px rgb(16 42 96 / 0.05), 0 6px 18px rgb(16 42 96 / 0.06);
+  --ombre-survol: 0 2px 4px rgb(16 42 96 / 0.07), 0 10px 24px rgb(16 42 96 / 0.10);
+  --ombre-flottant: 0 12px 32px rgb(11 24 56 / 0.16), 0 2px 6px rgb(11 24 56 / 0.08);
+  /* Entrée active de la barre latérale : pastille légèrement soulevée (refonte 9 écrans). */
+  --ombre-selection: 0 4px 12px rgb(0 0 0 / 0.18);
 
-  /* Polices : texte, chiffres des décomptes, code (noms de jetons sur /styleguide, polices du système). */
-  --police-texte: 'Atkinson Hyperlegible Next', system-ui, 'Segoe UI', sans-serif;
+  /* Polices (DF-56) : Plus Jakarta Sans pour le texte et les chiffres
+     (chiffres tabulaires) ; code (noms de jetons sur /styleguide). */
+  --police-texte: 'Plus Jakarta Sans', system-ui, 'Segoe UI', sans-serif;
   --police-chiffres: var(--police-texte);
   --police-code: ui-monospace, 'Cascadia Mono', Consolas, monospace;
 
-  /* Tailles de texte, base 16 px. */
-  --taille-note: 0.78125rem;       /* 12,5 px */
+  /* Échelle typographique, base 16 px. */
+  --taille-micro: 0.75rem;         /* 12 px : en-têtes de tableau, mentions */
+  --taille-note: 0.8125rem;        /* 13 px : aides, libellés secondaires */
   --taille-corps: 0.9375rem;       /* 15 px */
+  --taille-fort: 1rem;             /* 16 px : titres de carte */
   --taille-sous-titre: 1.125rem;   /* 18 px */
-  --taille-section: 1.35rem;       /* 21,6 px */
-  --taille-page: 1.9375rem;        /* 31 px */
+  --taille-section: 1.25rem;       /* 20 px */
+  --taille-page: 1.75rem;          /* 28 px : titre de page */
+  --taille-mesure: 1.875rem;       /* 30 px : grand chiffre d'une mesure */
+  --taille-indicateur: 2rem;       /* 32 px : chiffre d'une carte d'indicateur (refonte R10) */
 
-  /* Interlignes. */
+  /* Interlignes et approche des titres. */
   --interligne-corps: 1.5;
   --interligne-titre: 1.25;
+  --approche-titre: -0.02em;
 
   /* Graisses (la police variable couvre 200 à 800). */
   --graisse-normale: 400;
+  --graisse-moyenne: 500;
   --graisse-forte: 600;
   --graisse-titre: 700;
 
@@ -69,10 +142,37 @@
   --espace-6: 2rem;
   --espace-7: 3rem;
 
-  /* Rayons : contrôles, panneaux, pastilles. */
-  --rayon-controle: 6px;
-  --rayon-panneau: 10px;
+  /* Rayons selon le rôle : marque (touche), contrôle (champ, bouton), carte
+     (environ 12 px, comme la référence), couche flottante, pastille. */
+  --rayon-marque: 6px;
+  --rayon-controle: 10px;
+  --rayon-panneau: 16px;
+  --rayon-flottant: 16px;
   --rayon-pastille: 999px;
+
+  /* Épaisseurs des traits porteurs d'état (refonte R6). */
+  --epaisseur-contour: 2px;
+  --epaisseur-repere: 3px;
+  --epaisseur-filet: 4px;
+
+  /* Plans (z-index), du plus bas au plus haut. */
+  --plan-collant: 10;
+  --plan-menu: 20;
+  --plan-voile: 30;
+  --plan-notification: 35;
+  --plan-tiroir: 40;
+  --plan-evitement: 50;
+
+  /* Gabarit : barre latérale, rangée d'outils, largeur du contenu, cible minimale. */
+  --largeur-barre: 16rem;
+  --largeur-barre-reduite: 4.5rem;
+  --hauteur-entete: 4.5rem;
+  --largeur-contenu: 80rem;
+  --hauteur-controle: 2.5rem;
+  --cible-tactile: 2.75rem;
+  /* Pastille d'icône des indicateurs (cercle teinté) ; refonte R10 : 2,75 rem
+     (au lieu de 2,5), pictogramme de 1,5 rem. */
+  --taille-pastille-icone: 2.75rem;
 
   /* Mouvement : durées et courbe d'accélération. */
   --duree-courte: 120ms;
@@ -82,37 +182,85 @@
 
   /* Largeur de lecture des paragraphes. */
   --largeur-lecture: 72ch;
+
+  /* Variables de composant (refonte R7) : valeur par défaut ici, redéfinie
+     par la classe ou l'attribut du composant (ton d'une carte ou d'un
+     graphique, couleur d'une priorité ou d'un statut, repère de la frise). */
+  --ton: var(--principal);
+  --couleur-priorite: var(--gris);
+  --couleur-statut: var(--gris);
+  --taille-repere: 1.375rem;
 }
 
-/* Thème sombre choisi explicitement. Garder identique au bloc prefers-color-scheme ci-dessous. */
+/* Thème sombre choisi explicitement. Garder identique au bloc prefers-color-scheme ci-dessous.
+   Même langage que le clair : nuit plus profonde que les cartes, bleu éclairci
+   (texte sombre sur le bouton principal), couleurs de sens éclaircies pour l'AA. */
 :root[data-theme="sombre"] {
-  --encre: #E7EBF3;
-  --ardoise: #9AA4B8;
-  --givre: #0F1522;
-  --surface: #172031;
-  --trait: #2A3448;
-  --encre-inverse: #0F1522;
-  --temps-delais: #4CC38A;
-  --temps-risque: #E8A33D;
-  --temps-depasse: #F06B5F;
-  --temps-suspendu: #A3A8D8;
-  --ombre-flottant: 0 8px 24px rgb(0 0 0 / 0.45), 0 0 0 1px rgb(231 235 243 / 0.06);
+  --encre: #E6EBF4;
+  --ardoise: #9DAAC2;
+  --brume: #7A879C;
+  --givre: #0A1222;
+  --surface: #111C31;
+  --nuit: #061229;
+  --trait: #243251;
+  --trait-fort: #6B7890;
+  --surface-relevee: #152138;
+  --surface-survol: #1A2944;
+  --encre-inverse: #111C31;
+  --nuit-texte: #AEBBD2;
+  --nuit-actif: #FFFFFF;
+  --nuit-survol: #12224A;
+  --nuit-trait: #1A2A4C;
+  --nuit-bas: #040C1D;
+  --principal: #7FA4FF;
+  --principal-survol: #A3BEFF;
+  --sur-principal: #0B1426;
+  --principal-fond: color-mix(in srgb, var(--principal) 12%, var(--surface));
+  --nuit-selection: color-mix(in srgb, var(--principal) 35%, var(--nuit));
+  --rouge: #F47A70;
+  --orange: #EFA44A;
+  --vert: #4FCB90;
+  --bleu: #8FB0FF;
+  --violet: #B9A2FF;
+  --gris: #9AA7BD;
+  --ombre-panneau: 0 0 0 1px rgb(230 235 244 / 0.03);
+  --ombre-survol: 0 0 0 1px rgb(230 235 244 / 0.06), 0 8px 20px rgb(0 0 0 / 0.3);
+  --ombre-flottant: 0 12px 32px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(230 235 244 / 0.06);
 }
 
 /* Thème sombre du système, sauf si la page impose le thème clair. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="clair"]) {
-    --encre: #E7EBF3;
-    --ardoise: #9AA4B8;
-    --givre: #0F1522;
-    --surface: #172031;
-    --trait: #2A3448;
-    --encre-inverse: #0F1522;
-    --temps-delais: #4CC38A;
-    --temps-risque: #E8A33D;
-    --temps-depasse: #F06B5F;
-    --temps-suspendu: #A3A8D8;
-    --ombre-flottant: 0 8px 24px rgb(0 0 0 / 0.45), 0 0 0 1px rgb(231 235 243 / 0.06);
+    --encre: #E6EBF4;
+    --ardoise: #9DAAC2;
+    --brume: #7A879C;
+    --givre: #0A1222;
+    --surface: #111C31;
+    --nuit: #061229;
+    --trait: #243251;
+    --trait-fort: #6B7890;
+    --surface-relevee: #152138;
+    --surface-survol: #1A2944;
+    --encre-inverse: #111C31;
+    --nuit-texte: #AEBBD2;
+    --nuit-actif: #FFFFFF;
+    --nuit-survol: #12224A;
+    --nuit-trait: #1A2A4C;
+  --nuit-bas: #040C1D;
+    --principal: #7FA4FF;
+    --principal-survol: #A3BEFF;
+    --sur-principal: #0B1426;
+    --principal-fond: color-mix(in srgb, var(--principal) 12%, var(--surface));
+    --nuit-selection: color-mix(in srgb, var(--principal) 35%, var(--nuit));
+    --rouge: #F47A70;
+    --orange: #EFA44A;
+    --vert: #4FCB90;
+    --bleu: #8FB0FF;
+    --violet: #B9A2FF;
+    --gris: #9AA7BD;
+    --ombre-panneau: 0 0 0 1px rgb(230 235 244 / 0.03);
+    --ombre-survol: 0 0 0 1px rgb(230 235 244 / 0.06), 0 8px 20px rgb(0 0 0 / 0.3);
+    --ombre-flottant: 0 12px 32px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(230 235 244 / 0.06);
   }
 }
 

@@ -1,11 +1,18 @@
 /*
  * entete-outils.css — outils de l'en-tête (étape 15, DF-37) : « Rechercher »,
- * « Activité » et « Thème sombre ». Boutons discrets à l'encre, icône et nom
- * accessible ; le nombre de nouveautés est écrit, sans pastille ni couleur.
- * - moins de 768 px : dans le tiroir, en colonne, libellés complets ;
- * - 768 à 1 279 px : icônes seules (libellés gardés pour les lecteurs
- *   d'écran), le nombre de nouveautés reste écrit ;
- * - 1 280 px et plus : libellés complets.
+ * « Activité » et « Thème sombre ».
+ * Refonte R5 : « Thème sombre » en interrupteur (.interrupteur).
+ * Refonte R6 : role="switch", état dans aria-checked.
+ * Refonte R7 (maquette de référence, DF-55) :
+ * - « Rechercher » est dessiné comme un champ (icône, texte gris, touches
+ *   Ctrl K) : c'est le bouton qui ouvre la palette existante, rien d'autre ;
+ * - « Activité » est une cloche ; le nombre de nouveautés est une pastille
+ *   bleue sur la cloche, cachée à zéro ([data-nouveautes="0"], posé par
+ *   fil-activite.js) ; le texte « Activité, N nouvelles » reste le nom
+ *   accessible ;
+ * - « Thème sombre » : icône de lune et interrupteur ; le libellé est gardé
+ *   pour les lecteurs d'écran (title à l'écran).
+ * - moins de 768 px : dans le tiroir, en colonne, libellés complets.
  */
 
 .entete-outils {
@@ -27,15 +34,116 @@
   flex: none;
 }
 
-/* Bouton du thème : icône du thème tant qu'il n'est pas pressé, coche du
-   composant bascule (étape 3) quand il l'est. */
-.entete-outil[aria-pressed="true"] .entete-outil-icone-theme {
-  display: none;
+/* ---------- « Rechercher » en champ ---------- */
+
+/* Champ de recherche plein, sans bordure, comme la référence : le texte
+   « Rechercher » et l'icône l'identifient ; la bordure paraît au survol. */
+.entete-recherche {
+  justify-content: flex-start;
+  gap: var(--espace-2);
+  color: var(--ardoise);
+  background-color: var(--givre);
+  border: 1px solid transparent;
+  border-radius: var(--rayon-controle);
 }
 
-.entete-outil[aria-pressed="true"] {
-  font-weight: var(--graisse-forte);
+/* « Rechercher » + « un ticket… » forment un seul texte (référence) : un seul
+   élément de la rangée, l'espace entre les deux mots est un espace ordinaire. */
+.entete-recherche-libelle {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
+
+.entete-recherche:hover {
+  color: var(--encre);
+  background-color: var(--surface);
+  border-color: var(--trait-fort);
+}
+
+.entete-recherche-touches {
+  margin-left: auto;
+  padding: 0 var(--espace-1);
+  font-family: inherit;
+  font-size: var(--taille-micro);
+  font-weight: var(--graisse-forte);
+  color: var(--ardoise);
+  background-color: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-marque);
+}
+
+/* ---------- Interrupteur du thème ---------- */
+
+/* Icône de lune fixe, libellé fixe. Coché (thème sombre actif) : curseur à
+   droite sur une piste pleine ; la position du curseur porte l'état, la
+   couleur seulement l'appuie. Le bouton garde sa forme : aucun cadre enfoncé. */
+.interrupteur {
+  position: relative;
+  flex: none;
+  display: inline-block;
+  width: calc(var(--espace-5) * 1.5);
+  height: calc(var(--espace-4) + var(--espace-1));
+  margin-left: var(--espace-1);
+  background-color: var(--surface);
+  border: 1px solid var(--trait-fort);
+  border-radius: var(--rayon-pastille);
+}
+
+.interrupteur::after {
+  position: absolute;
+  top: 50%;
+  left: 3px;
+  width: calc(var(--espace-3) + 1px);
+  height: calc(var(--espace-3) + 1px);
+  background-color: var(--ardoise);
+  border-radius: var(--rayon-pastille);
+  transform: translateY(-50%);
+  transition: left var(--duree-courte) ease-out;
+  content: "";
+}
+
+[aria-checked="true"] > .interrupteur {
+  background-color: var(--principal);
+  border-color: var(--principal);
+}
+
+[aria-checked="true"] > .interrupteur::after {
+  left: calc(100% - var(--espace-3) - 4px);
+  background-color: var(--sur-principal);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .interrupteur::after {
+    transition: none;
+  }
+}
+
+/* Couleurs forcées : piste et curseur aux couleurs du système, la position
+   du curseur porte l'état. */
+@media (forced-colors: active) {
+  .interrupteur {
+    forced-color-adjust: none;
+    background-color: Canvas;
+    border-color: ButtonText;
+  }
+
+  .interrupteur::after {
+    background-color: ButtonText;
+  }
+
+  [aria-checked="true"] > .interrupteur {
+    background-color: Highlight;
+    border-color: Highlight;
+  }
+
+  [aria-checked="true"] > .interrupteur::after {
+    background-color: HighlightText;
+  }
+}
+
+/* ---------- « Activité » : cloche et nombre ---------- */
 
 .entete-outil-nombre {
   font-weight: var(--graisse-forte);
@@ -54,23 +162,30 @@
   white-space: pre;
 }
 
+/* ---------- Rangée d'outils (768 px et plus) ---------- */
+
 @media (min-width: 768px) {
-  .entete {
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    grid-template-areas:
-      "nom outils utilisateur"
-      "menu menu menu";
-  }
-
   .entete-outils {
-    grid-area: outils;
+    flex: 1 1 auto;
     flex-wrap: nowrap;
-    justify-content: flex-end;
+    gap: var(--espace-2);
+    min-width: 0;
   }
-}
 
-@media (min-width: 768px) and (max-width: 1279.98px) {
-  .entete-outil .entete-outil-texte {
+  /* Le champ de recherche occupe la gauche de la rangée ; les autres outils
+     sont poussés à droite (ordre du code et ordre visuel identiques). */
+  /* Refonte 9 écrans : champ plus large et plus haut (≈ 520 px à 1 440 px dans la référence). */
+  .entete-recherche {
+    flex: 0 1 30rem;
+    min-width: 10rem;
+    min-height: var(--cible-tactile);
+    margin-right: auto;
+    padding-inline: var(--espace-4) var(--espace-2);
+  }
+
+  /* Cloche et thème : icônes seules à l'écran, libellés gardés pour les
+     lecteurs d'écran (nom accessible inchangé). */
+  .entete-outil:not(.entete-recherche) .entete-outil-texte {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -80,12 +195,57 @@
     white-space: nowrap;
   }
 
-  .entete-outil {
+  .entete-outil:not(.entete-recherche) {
     padding-inline: var(--espace-2);
   }
 
+  .entete-outil:not(.entete-recherche) .icone {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+
+  /* Pastille du nombre de nouveautés, posée sur la cloche. */
+  .entete-outil[data-ouvre-activite] {
+    position: relative;
+  }
+
   .entete-outil[data-ouvre-activite] .icone {
-    margin-right: var(--espace-1);
+    margin-right: 0;
+  }
+
+  .entete-outil-nombre {
+    position: absolute;
+    top: 0.3rem;
+    right: 0.2rem;
+    min-width: 1.125rem;
+    height: 1.125rem;
+    padding: 0 0.25rem;
+    font-size: var(--taille-micro);
+    line-height: 1.125rem;
+    text-align: center;
+    color: var(--sur-principal);
+    background-color: var(--principal);
+    border-radius: var(--rayon-pastille);
+    box-shadow: 0 0 0 var(--epaisseur-contour) var(--surface);
+  }
+
+  /* Aucune nouveauté : pas de pastille (le nom accessible dit « 0 »). */
+  .entete-outil[data-nouveautes="0"] .entete-outil-nombre {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-width: 0;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    box-shadow: none;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .entete-recherche-touches {
+    display: none;
   }
 }
 
@@ -93,12 +253,19 @@
   .entete-outils {
     flex-direction: column;
     align-items: stretch;
-    padding-top: var(--espace-4);
-    border-top: 1px solid var(--trait);
   }
 
   .entete-outil {
     justify-content: flex-start;
     width: 100%;
+  }
+
+  .entete-recherche-touches {
+    display: none;
+  }
+
+  /* Dans le tiroir : l'interrupteur au bout de la ligne. */
+  .interrupteur {
+    margin-left: auto;
   }
 }

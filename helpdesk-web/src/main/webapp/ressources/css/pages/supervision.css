@@ -8,8 +8,10 @@
  *   en-tête de file avec son nombre ;
  * - tableau statut × priorité compact, chiffres tabulaires alignés à droite,
  *   totaux en graisse ;
- * - panneaux séparés par des traits, sans ombre ;
- * - sous 768 px : colonnes secondaires des files masquées (tableau.css), le
+ * - refonte R9 (référence) : en-tête de page, synthèse en cartes d'indicateurs
+ *   à icône, chaque file et chaque bloc dans une carte (titre dans la tête) ;
+ * - sous 1 024 px : lignes des files en cartes (refonte R4) ; sous 768 px,
+ *   colonnes secondaires des files masquées (tableau.css), le
  *   tableau de charge défile dans son propre cadre (ENF-RSP-02).
  */
 
@@ -73,18 +75,132 @@
 }
 
 .supervision-corps {
+  container: corps-supervision / inline-size;
   display: grid;
   gap: var(--espace-6);
   min-width: 0;
 }
 
+/* Synthèse (refonte 9 écrans, D-01) : cartes de même largeur en rangées
+   complètes, deux rangées de trois ; quatre colonnes quand les deux files
+   complémentaires sont masquées (quatre cartes). */
+@container corps-supervision (width >= 36rem) {
+  .supervision-synthese .cartes-indicateurs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .supervision-synthese .cartes-indicateurs:has(> li[hidden]) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Graphiques (refonte 9 écrans, référence « Supervision ») ----------
+   Une colonne ; à partir de 48 rem de contenu, la courbe sur toute la largeur
+   puis équipes et alertes côte à côte ; à partir de 68,5 rem, les trois cartes
+   sur une rangée (courbe 2 parts, équipes 1,5, alertes 1,25), de même hauteur. */
+
+.supervision-graphiques {
+  display: grid;
+  gap: var(--espace-5);
+  min-width: 0;
+}
+
+.supervision-graphiques > * {
+  align-self: stretch;
+}
+
+.supervision-graphiques .etat-vide[hidden] {
+  display: none;
+}
+
+@container corps-supervision (width >= 48rem) {
+  .supervision-graphiques {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .supervision-performance {
+    grid-column: 1 / -1;
+  }
+}
+
+@container corps-supervision (width >= 68.5rem) {
+  .supervision-graphiques {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 1.25fr);
+  }
+
+  .supervision-performance {
+    grid-column: auto;
+  }
+}
+
+.supervision-performance .graphique-courbe-dessin {
+  grid-template-rows: minmax(11rem, 1fr) auto;
+}
+
+/* Alertes : une ligne par file, icône teintée seulement au-dessus de zéro. */
+.alertes {
+  display: grid;
+  gap: var(--espace-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.alerte {
+  --ton: var(--gris);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--espace-3);
+  min-height: var(--cible-tactile);
+  padding: var(--espace-2) var(--espace-3);
+  color: var(--encre);
+  text-decoration: none;
+  background-color: var(--surface-relevee);
+  border-radius: var(--rayon-controle);
+}
+
+.alerte[data-positif][data-ton="risque"] { --ton: var(--temps-risque); }
+.alerte[data-positif][data-ton="depasse"] { --ton: var(--temps-depasse); }
+
+.alerte[href]:hover .alerte-texte {
+  text-decoration: underline;
+}
+
+.alerte-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  color: var(--ton);
+  background-color: color-mix(in srgb, var(--ton) 14%, var(--surface));
+  border-radius: var(--rayon-pastille);
+}
+
+.alerte-texte {
+  font-weight: var(--graisse-forte);
+  overflow-wrap: anywhere;
+}
+
+.alerte:not([data-positif]) .alerte-texte {
+  color: var(--ardoise);
+  font-weight: var(--graisse-normale);
+}
+
 /* ---------- Blocs et files ---------- */
 
+/* Refonte R9 (référence « Supervision » : tableaux dans des cartes) : chaque
+   file et chaque bloc est une carte (surface déclarée dans panneau.css) ; le
+   titre et le lien vers la liste sont dans sa tête, le tableau n'a plus de
+   cadre propre. overflow: clip rogne les coins sans créer de conteneur de
+   défilement (l'en-tête collant du tableau reste possible). */
 .supervision-bloc,
 .file {
   display: grid;
-  gap: var(--espace-3);
+  align-content: start;
   min-width: 0;
+  overflow: clip;
 }
 
 .supervision-bloc[hidden],
@@ -95,21 +211,45 @@
 .supervision-bloc h2,
 .file h2 {
   margin: 0;
-  font-size: var(--taille-section);
+  font-size: var(--taille-fort);
+  font-weight: var(--graisse-titre);
+}
+
+.supervision-bloc > h2 {
+  padding: var(--espace-4) var(--espace-5) 0;
 }
 
 .supervision-aide {
   margin: 0;
+  padding: var(--espace-1) var(--espace-5) 0;
   color: var(--ardoise);
   font-size: var(--taille-note);
+}
+
+.supervision-bloc > .tableau-cadre {
+  margin-top: var(--espace-4);
+}
+
+.supervision-bloc > .tableau-cadre,
+.file > .tableau-cadre {
+  border: 0;
+  border-top: 1px solid var(--trait);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Dernière ligne : le bord de la carte suffit. */
+:is(.supervision-bloc, .file) .tableau > :last-child > tr:last-child > * {
+  border-bottom: 0;
 }
 
 .file-tete {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: var(--espace-2) var(--espace-4);
+  padding: var(--espace-3) var(--espace-5);
 }
 
 .file-nombre {
@@ -121,7 +261,7 @@
   display: inline-flex;
   align-items: center;
   min-height: calc(var(--espace-7) - var(--espace-1));
-  color: var(--encre);
+  color: var(--principal);
   font-weight: var(--graisse-forte);
   text-decoration: underline;
 }
@@ -152,8 +292,11 @@
   font-weight: var(--graisse-forte);
 }
 
+/* Refonte R10 : colonne Ticket du gabarit commun plus étroite ; pas de mot
+   seul en dernière ligne du sujet. */
 .file-titre {
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 .file-ticket {
@@ -175,6 +318,16 @@
   gap: var(--espace-1) var(--espace-2);
 }
 
+/* Refonte R10 : un temps (« retard de 27 h 01 ») ne se coupe jamais ; s'il
+   manque de place à côté de la barre, il passe entier dessous. */
+.file-tableau .jauge {
+  flex-wrap: wrap;
+}
+
+.file-tableau .jauge-texte {
+  white-space: nowrap;
+}
+
 .file-note {
   display: block;
   margin-top: var(--espace-1);
@@ -190,17 +343,88 @@
   min-height: calc(var(--espace-7) - var(--espace-1));
 }
 
+/* Refonte R10 : pastilles, équipe et technicien (ou « Non affecté ») ne se
+   coupent jamais, comme dans la liste. */
 .file-priorite,
-.file-statut {
+.file-statut,
+.file-tableau td:is([data-champ="equipe"], [data-champ="technicien"]) {
   white-space: nowrap;
 }
 
-/* ---------- Compteurs statut × priorité (B2) ---------- */
+/* ---------- Gabarit commun des files (refonte R10) ----------
+   Les six files ont les mêmes colonnes ; chacune avait ses largeurs, calculées
+   sur son contenu, et les colonnes ne s'alignaient pas d'une carte à l'autre.
+   Gabarit : largeurs fixées (mesurées sur les contenus insécables : pastille
+   la plus longue, « Assistance de proximité », nom complet, « Prise en charge :
+   jj/mm/aaaa hh:mm », bouton « Affecter ») et la colonne Ticket prend le reste.
+   Une file sans colonne Action donne sa place à l'échéance : les cinq premières
+   colonnes et le début de l'échéance tombent au même endroit dans toutes les
+   cartes. « Clôturer d'office » est plus long que « Affecter » : la file des
+   validations échues prend sur son échéance ce qu'il faut à son bouton.
+   Disposition fixe : en disposition automatique, la table redistribue la place
+   libre selon les contenus de chaque file et les colonnes se décalent. Une
+   équipe ou un nom plus long que la colonne (aucun dans le jeu) finit par des
+   points de suspension au lieu de déborder sur la colonne voisine. */
+@container corps-supervision (width >= 68.5rem) {
+  .file-tableau {
+    table-layout: fixed;
+  }
 
-.compteurs-cadre,
-.politiques-cadre {
-  max-width: calc(var(--espace-7) * 14);
+  .file-tableau td:is([data-champ="equipe"], [data-champ="technicien"]) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .file-tableau th,
+  .file-tableau td {
+    padding-inline: var(--espace-2);
+  }
+
+  .file-tableau th:first-child,
+  .file-tableau td:first-child {
+    padding-left: var(--espace-4);
+  }
+
+  .file-tableau th:last-child,
+  .file-tableau td:last-child {
+    padding-right: var(--espace-4);
+  }
+
+  .file-tableau thead th:nth-child(2),
+  .file-tableau thead th:nth-child(3) {
+    width: 7rem;
+  }
+
+  .file-tableau thead th:nth-child(4) {
+    width: 11.75rem;
+  }
+
+  .file-tableau thead th:nth-child(5) {
+    width: 8.5rem;
+  }
+
+  .file-tableau thead th:nth-child(6) {
+    width: 14.5rem;
+  }
+
+  .file-tableau thead th:nth-child(7) {
+    width: 7.5rem;
+  }
+
+  .file-tableau thead th:nth-child(6):last-child {
+    width: 22rem;
+  }
+
+  #validations-echues .file-tableau thead th:nth-child(6) {
+    width: 10.75rem;
+  }
+
+  #validations-echues .file-tableau thead th:nth-child(7) {
+    width: 11.25rem;
+  }
 }
+
+/* ---------- Compteurs statut × priorité (B2) ---------- */
 
 .compteurs-tableau th,
 .compteurs-tableau td {
@@ -233,7 +457,7 @@
 }
 
 .compteurs-pied > * {
-  border-top: 2px solid var(--encre);
+  border-top: var(--epaisseur-contour) solid var(--encre);
   border-bottom: 0;
 }
 
@@ -284,19 +508,16 @@
   text-align: left;
 }
 
-/* ---------- Écrans étroits ---------- */
+/* ---------- Files en cartes sous 64 rem de contenu (refonte R4) ----------
+   Le tableau des files défilait dès que le contenu faisait moins de 64 rem
+   (768 à 1 279 px selon la barre latérale) et l'échéance, l'information utile,
+   sortait du cadre : les lignes passent en cartes comme sous 768 px ; équipe
+   et technicien y restent visibles (masqués sous 768 px seulement). Requête de
+   conteneur sur le corps : elle suit la barre latérale réduite ou non.
+   Refonte R10 : seuil porté de 64 à 68,5 rem, largeur du gabarit commun
+   (56,25 rem de colonnes fixées et 12 rem au moins pour le ticket). */
 
-@media (max-width: 47.99rem) {
-  .supervision-filtre,
-  .supervision-filtre .champ {
-    width: 100%;
-    min-width: 0;
-  }
-
-  .supervision-filtre .champ {
-    flex: 1 1 auto;
-  }
-
+@container corps-supervision (width < 68.5rem) {
   /* Lignes de file en cartes, comme la liste (ENF-RSP-01) : jamais de
      défilement horizontal ; en-têtes gardés pour les lecteurs d'écran. */
   .file-tableau thead {
@@ -345,6 +566,26 @@
 
   .file-tableau .tableau-ligne-vide td {
     padding: var(--espace-4) 0;
+  }
+}
+
+/* ---------- Écrans étroits ---------- */
+
+@media (max-width: 47.99rem) {
+  .file-tete,
+  .supervision-bloc > h2,
+  .supervision-aide {
+    padding-inline: var(--espace-4);
+  }
+
+  .supervision-filtre,
+  .supervision-filtre .champ {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .supervision-filtre .champ {
+    flex: 1 1 auto;
   }
 
   /* Colonnes équipe et technicien masquées (ENF-RSP-02). */

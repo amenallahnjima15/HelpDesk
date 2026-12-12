@@ -325,8 +325,20 @@ export function saisieAction(code, saisie = {}) {
   return d;
 }
 
-/** Constat d'un engagement (EF-SLA-04, DF-32 B3) : « Respecté, 09:12 », heure de Tunis. */
-export const texteConstat = (etatLibelle, date) => `${etatLibelle}, ${formaterHeure(date)}`;
+/**
+ * Constat d'un engagement (EF-SLA-04, DF-32 B3). La valeur est l'instant du
+ * constat (datePriseEnCharge ou dateResolution), pas une durée. Refonte R10 :
+ * « Respecté, 09:12 » se lisait comme une heure ou comme une durée ; il devient
+ * « Respecté, pris en charge le 11/12/2026 09:12 » (date-heure de Tunis au
+ * format jj/mm/aaaa hh:mm, ENF-ERG-07).
+ * @param {string} etatLibelle « Respecté » ou « Non respecté »
+ * @param {string} date instant ISO 8601 UTC du constat
+ * @param {string} evenement « pris en charge » ou « résolu »
+ */
+export const texteConstat = (etatLibelle, date, evenement) => `${etatLibelle}, ${evenement} le ${formaterDateHeure(date)}`;
+
+/** Événement constaté par chaque engagement (refonte R10). */
+export const EVENEMENTS_CONSTAT = Object.freeze({ priseEnCharge: 'pris en charge', resolution: 'résolu' });
 
 /** Libellé en mots courants d'une réponse de PG-04 (DF-32 B4). */
 const reponseEnMots = (question, code) => REPONSES_QUALIFICATION[question].find((r) => r.code === code)?.texte ?? null;
@@ -352,12 +364,12 @@ function engagementsDeFiche(donnees, ticket, fiche, maintenant) {
     urgenceTexte: reponseEnMots('urgence', ticket.urgence),
     priseEnCharge: {
       ...fiche.priseEnCharge,
-      constatTexte: constate(fiche.priseEnCharge) ? texteConstat(fiche.priseEnCharge.etatLibelle, fiche.priseEnCharge.date) : null,
+      constatTexte: constate(fiche.priseEnCharge) ? texteConstat(fiche.priseEnCharge.etatLibelle, fiche.priseEnCharge.date, EVENEMENTS_CONSTAT.priseEnCharge) : null,
       jauge: { consomme: consommeP, seuil: null, segmentsSuspendus: [] },
     },
     resolution: {
       ...fiche.resolution,
-      constatTexte: constate(fiche.resolution) ? texteConstat(fiche.resolution.etatLibelle, fiche.resolution.date) : null,
+      constatTexte: constate(fiche.resolution) ? texteConstat(fiche.resolution.etatLibelle, fiche.resolution.date, EVENEMENTS_CONSTAT.resolution) : null,
       jauge: jaugeResolution(ticket, fiche, chrono, maintenant),
     },
   };
@@ -539,9 +551,10 @@ function ligneDeListe(donnees, ticket, maintenant, u, vue, historique) {
   const ligne = vueTicket(donnees, ticket, maintenant);
   const attendue = ['NOUVEAU', 'AFFECTE'].includes(ticket.statut) && !ticket.datePriseEnCharge;
   const technicien = VUES[vue].personne === 'technicien';
+  const evaluees = evaluerActions(ticket, u, contexteDomaine(donnees, maintenant));
   let actions = {};
   if (vue === 'file-equipe') {
-    const sAttribuer = evaluerActions(ticket, u, contexteDomaine(donnees, maintenant)).find((a) => a.action === 'sAttribuer');
+    const sAttribuer = evaluees.find((a) => a.action === 'sAttribuer');
     actions = { sAttribuer: sAttribuer.permise };
   }
   return {
@@ -554,7 +567,34 @@ function ligneDeListe(donnees, ticket, maintenant, u, vue, historique) {
       ? { role: 'technicien', nom: ligne.technicien ? ligne.technicien.nomComplet : 'Non affecté' }
       : { role: 'demandeur', nom: ligne.demandeur.nomComplet },
     actions,
+    // Menu « … » de la ligne (refonte R8) : exactement les actions de la fiche
+    // (presenterActions, RG-STA-06, ENF-ERG-06), dans le même ordre.
+    actionsLigne: presenterActions(evaluees),
   };
+}
+
+/**
+ * Onglets de statut de PG-03 (refonte R8, référence « Liste des tickets ») :
+ * « Tous », puis un onglet par statut. Chaque onglet est un lien vers la même
+ * liste avec ce seul statut (les autres filtres gardés, page 1) ; son nombre
+ * est celui des lignes de cette liste, par la même sélection (DF-26). Actif :
+ * aucun statut filtré (« Tous ») ou exactement ce statut. Rouvert et Annulé
+ * restent dans le filtre Statut. Absents de la file d'équipe (DF-28 B5).
+ */
+export const STATUTS_ONGLETS = Object.freeze(['NOUVEAU', 'AFFECTE', 'EN_COURS', 'EN_ATTENTE', 'RESOLU', 'CLOS']);
+
+function ongletsStatut(donnees, u, f, maintenant) {
+  if (VUES[f.vue].sansStatut) return [];
+  return [null, ...STATUTS_ONGLETS].map((code) => {
+    const filtres = { ...f, statuts: code ? [code] : [], page: null };
+    return {
+      code,
+      libelle: code ? StatutTicket[code] : null,
+      nombre: selectionnerTickets(donnees, u, filtres, maintenant).tickets.length,
+      actif: code ? f.statuts.length === 1 && f.statuts[0] === code : f.statuts.length === 0,
+      filtres,
+    };
+  });
 }
 
 const parNom = (a, b) => a.nom.localeCompare(b.nom, 'fr');
@@ -784,7 +824,8 @@ export function creerServiceTickets({
    *   legende: string, entetePersonne: string, choix: { statuts: object[], priorites: object[],
    *   etatsSla: object[], categories: object[], equipes: object[], techniciens: object[] },
    *   filtresRapides: { cle: string, actif: boolean, filtres: object }[],
-   *   calculeLe: string, calculeLeTexte: string }>}
+   *   ongletsStatut: { code: string|null, libelle: string|null, nombre: number, actif: boolean, filtres: object }[],
+   *   calculeLe: string, calculeLeTexte: string }>} chaque ligne porte actionsLigne (presenterActions)
    */
   function rechercher(utilisateur, filtres = {}, page = undefined) {
     return serveur.appeler(() => {
@@ -824,6 +865,7 @@ export function creerServiceTickets({
         entetePersonne: VUES[f.vue].personne === 'technicien' ? 'Technicien' : 'Demandeur',
         choix: choixDeVue(donnees, f.vue),
         filtresRapides: filtresRapides(f),
+        ongletsStatut: ongletsStatut(donnees, u, f, maintenant),
         calculeLe: maintenant,
         calculeLeTexte: formaterHeure(maintenant),
       };

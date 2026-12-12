@@ -1,16 +1,26 @@
 /*
  * administration.css — PG-09 à PG-12, administration (étape 14, décision DF-36).
- * Direction DF-05 :
- * - pages sobres : un tableau, « Créer » au-dessus, « Modifier » par ligne et
- *   un menu pour les autres actions ;
- * - état en pastille à contour (« Actif », « Inactif »), sans couleur ;
- * - confirmations et formulaires dans une colonne étroite : ce qui va se
- *   passer, puis l'action et « Renoncer » ;
- * - refus dans un encart à l'encre qui dit ce qui bloque et comment le lever ;
- * - politiques : délais en minutes et en heures, rappel de RG-SLA-02 visible ;
- * - cibles de 44 px au moins (--espace-7 moins --espace-1) ; grille de 4 px ;
- *   jetons seulement ; sous 768 px, colonnes secondaires masquées et tableau
- *   dans son propre cadre (ENF-RSP-02), jamais la page.
+ * Refonte R9 : alignée sur la liste des tickets : bouton « … » bordé
+ * (menu-points), « Modifier » en lien d'action bleu, état en pastille neutre,
+ * bouton « Créer » aligné sur le bas du résumé (comme entete-page), hauteurs
+ * des boutons et des champs communes (44 px sur écran tactile seulement).
+ * Refonte R5 : même niveau de finition que la liste des tickets.
+ * - Liste : titre, résumé dessous, « Créer » à droite du titre (768 px et
+ *   plus), puis un panneau qui réunit la barre de filtres, le tableau et la
+ *   pagination ; en-tête de tableau collant quand le tableau tient dans son
+ *   cadre (tableau.js) ; lignes compactes ; « Modifier » et le menu des autres
+ *   actions alignés à droite.
+ * - État d'un référentiel, sans couleur (DF-05) : « Actif » discret (point
+ *   plein), « Inactif » à point creux, ligne atténuée ; le texte porte l'état.
+ * - Formulaires : une colonne centrée de 40 rem à partir de 1 024 px (comme
+ *   la page d'action), champs dans un panneau, champs courts par paires quand
+ *   la colonne le permet (requête de conteneur), actions en pied de panneau.
+ * - Confirmations : une carte (rappel, refus ou conséquence, actions) ; la
+ *   désactivation en style danger (DF-51), libellés inchangés.
+ * - Politiques : délais en minutes et en heures, rappel de RG-SLA-02 visible.
+ * - Erreurs : texte près du champ et bordure épaisse (ENF-ERG-03), jamais la
+ *   couleur seule ; cibles de 44 px au moins ; jetons seulement ; sous 768 px,
+ *   lignes en cartes (ENF-RSP-01, ENF-RSP-02), jamais de défilement de page.
  */
 
 .administration {
@@ -25,6 +35,11 @@
   min-width: 0;
 }
 
+/* « Créer » se place à droite du titre (repère de positionnement). */
+.admin {
+  position: relative;
+}
+
 .admin[hidden],
 .admin-vue[hidden],
 .admin-contenu[hidden],
@@ -33,19 +48,14 @@
 .admin-refus[hidden],
 .admin-refus ul[hidden],
 .admin-consequence[hidden],
-.admin-formulaire .champ[hidden] {
+.admin-formulaire .champ[hidden],
+.admin-formulaire .champ-groupe[hidden] {
   display: none;
 }
 
 .admin h1 {
   margin: 0;
   overflow-wrap: anywhere;
-}
-
-/* Colonne étroite : formulaires, confirmations (9.1). */
-.admin-etroite {
-  width: 100%;
-  max-width: calc(var(--espace-4) * 40);
 }
 
 .admin-masquee p,
@@ -69,32 +79,121 @@
 
 /* ---------- Liste ---------- */
 
+.admin-liste {
+  gap: var(--espace-4);
+  /* Le résumé se rapproche du titre, à l'écart de l'en-tête de page de la
+     liste (entete-page-textes : espace-1). */
+  margin-top: calc((var(--espace-5) - var(--espace-1)) * -1);
+}
+
+.admin-resume {
+  max-width: none;
+  margin: 0;
+  color: var(--ardoise);
+}
+
 .admin-barre {
   display: flex;
   flex-wrap: wrap;
   gap: var(--espace-3);
 }
 
+/* Panneau de la liste : filtres, tableau, pagination. */
+.admin-panneau {
+  display: grid;
+  min-width: 0;
+}
+
 .admin-filtres {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: var(--espace-3);
+  gap: var(--espace-3) var(--espace-2);
+  padding: var(--espace-3) var(--espace-4);
+  border-bottom: 1px solid var(--trait);
 }
 
 .admin-filtres .champ {
-  min-width: calc(var(--espace-7) * 4);
+  gap: var(--espace-1);
+  width: calc(var(--espace-7) * 4);
 }
 
-.admin-resume {
-  margin: 0;
+.admin-filtres .champ label {
   color: var(--ardoise);
   font-size: var(--taille-note);
+  font-weight: var(--graisse-forte);
 }
 
+/* Refonte 9 écrans (référence « Gestion des utilisateurs ») : filtres sur une
+   ligne, chaque libellé visible à gauche de son champ (WCAG 3.3.2). Rôle en
+   pastille neutre : le rôle n'a pas de couleur (DF-55). */
+.admin-filtres {
+  align-items: center;
+}
+
+.admin-filtres .champ {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--espace-2);
+  width: auto;
+  min-width: calc(var(--espace-7) * 5);
+}
+
+.admin-role {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.625rem;
+  padding: 0 var(--espace-2);
+  color: var(--encre);
+  font-size: var(--taille-note);
+  font-weight: var(--graisse-moyenne);
+  white-space: nowrap;
+  background-color: var(--surface-relevee);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-pastille);
+}
+
+/* Le bouton « Effacer les filtres » garde son display : hidden doit l'emporter. */
+.admin-filtres [hidden] {
+  display: none;
+}
+
+/* Dans le panneau, le cadre du tableau n'a plus de bord propre. */
+.admin-panneau .admin-cadre {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.admin-panneau .admin-cadre:last-child {
+  border-radius: 0 0 var(--rayon-panneau) var(--rayon-panneau);
+}
+
+/* Politiques : le cadre du tableau est lui-même le panneau. */
+.admin-cadre.admin-panneau {
+  display: block;
+}
+
+.admin-pagination {
+  padding: var(--espace-3) var(--espace-4);
+  border-top: 1px solid var(--trait);
+}
+
+.admin-pagination:empty {
+  display: none;
+}
+
+/* Lignes : même retrait vertical que la liste des tickets (espace-2) ; les
+   cellules intérieures sont resserrées (les bords gardent leur retrait). */
 .admin-tableau td,
 .admin-tableau th[scope="row"] {
-  min-height: calc(var(--espace-7) - var(--espace-1));
+  padding-block: var(--espace-2);
+}
+
+@media (min-width: 768px) {
+  .admin-tableau :is(th, td):not(:first-child):not(:last-child) {
+    padding-inline: var(--espace-2);
+  }
 }
 
 .admin-tableau th[scope="row"] {
@@ -102,12 +201,47 @@
   text-align: left;
 }
 
+/* Valeurs courtes (rôle, équipe, niveau, type) : sur une ligne ; le cadre
+   défile plutôt (ENF-RSP-02). Seul le nom peut passer à la ligne. */
+.admin-tableau td:not(.admin-nom) {
+  white-space: nowrap;
+}
+
 .admin-nom {
   font-weight: var(--graisse-forte);
 }
 
+/* En tableau, l'adresse garde sa largeur : le cadre défile plutôt que de la couper
+   lettre par lettre (relevé à 768 px, refonte R2). En carte, elle peut se couper. */
 .admin-adresse {
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  color: var(--ardoise);
+}
+
+/* Phase 7 : Chrome coupe encore aux <wbr> de texteAdresse malgré nowrap
+   (relevé à 1 440 px : « tech.proximite1@ / helpdesk.example »). En tableau,
+   les points de coupure sont retirés ; en carte (sous 48 rem), ils restent. */
+@media (min-width: 48rem) {
+  .admin-adresse wbr {
+    display: none;
+  }
+
+  /* L'adresse sur une ligne élargit le tableau ; pour qu'il tienne sans
+     défiler (ENF-RSP-02), c'est le nom de l'équipe qui peut passer à la ligne,
+     entre deux mots. */
+  .admin-tableau td.admin-col-equipe {
+    min-width: 8rem;
+    white-space: normal;
+  }
+}
+
+/* Ligne d'un référentiel inactif : atténuée (texte ardoise), l'état reste écrit. */
+.admin-tableau tbody tr:has(.pastille-etat-inactif) > td {
+  color: var(--ardoise);
+}
+
+.admin-tableau tbody tr:has(.pastille-etat-inactif) .admin-nom {
+  font-weight: var(--graisse-normale);
 }
 
 .admin-actions {
@@ -119,26 +253,79 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: var(--espace-1);
+  gap: var(--espace-3);
 }
 
-/* Cibles de 44 px : boutons, liens d'action, filtres, menu. */
-.administration .bouton-principal,
-.administration .bouton-secondaire,
-.administration .bouton-discret,
-.administration .champ-controle,
-.administration .menu-element {
-  min-height: calc(var(--espace-7) - var(--espace-1));
+/* « Modifier » (refonte R9) : lien d'action bleu, comme la référence et le
+   titre d'un ticket dans la liste ; puis le bouton « … » bordé de la liste
+   (menu-points). Le lien reste direct : le passer dans le menu ajouterait un
+   clic (contrôle des trois clics, SD-2). */
+.admin-modifier {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  color: var(--principal);
+  font-weight: var(--graisse-forte);
+  text-decoration: none;
 }
 
-.administration .bouton-icone {
-  min-width: calc(var(--espace-7) - var(--espace-1));
+.admin-modifier:hover {
+  text-decoration: underline;
 }
 
-/* État d'un référentiel : contour, sans couleur. */
+@media (pointer: coarse) {
+  .admin-modifier {
+    min-height: var(--cible-tactile);
+  }
+}
+
+/* Cibles de 44 px : sur écran tactile seulement, par les règles communes
+   (bouton.css, champ.css, menu.css) ; à la souris, boutons et champs ont la
+   hauteur de ceux de la liste des tickets (refonte R9, mêmes espacements). */
+
+/* État d'un référentiel (refonte R9) : pastille comme les statuts de la
+   liste, mais neutre (DF-05 : l'état n'a pas de couleur) : fond gris à 10 %,
+   point et texte. Actif : point plein ; inactif : point creux et contour,
+   comme Clos et Annulé. La forme distingue les deux états en niveaux de gris
+   comme en couleurs forcées ; le texte porte l'état. */
 .pastille-etat {
+  gap: 0.375rem;
   color: var(--encre);
-  border-color: var(--ardoise);
+  background-color: color-mix(in srgb, var(--gris) 10%, var(--surface));
+  font-weight: var(--graisse-forte);
+  white-space: nowrap;
+}
+
+.pastille-etat::before {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  background-color: currentColor;
+  border: 1.5px solid currentColor;
+  border-radius: var(--rayon-pastille);
+  content: "";
+}
+
+.pastille-etat-inactif {
+  color: var(--ardoise);
+  border-color: var(--trait);
+}
+
+.pastille-etat-inactif::before {
+  background-color: transparent;
+}
+
+/* Ligne sans menu : place réservée de la taille du bouton « … », « Modifier »
+   reste aligné. */
+.admin-actions-vide {
+  display: inline-block;
+  width: 2.25rem;
+}
+
+@media (pointer: coarse) {
+  .admin-actions-vide {
+    width: var(--cible-tactile);
+  }
 }
 
 /* Menu d'une ligne : placé sous son bouton, hors du cadre qui défile. */
@@ -155,12 +342,34 @@
   display: block;
 }
 
+.admin-minutes {
+  font-weight: var(--graisse-forte);
+}
+
 .admin-heures {
   color: var(--ardoise);
   font-size: var(--taille-note);
 }
 
-/* ---------- Formulaires ---------- */
+/* ---------- Formulaires et confirmations : colonne centrée ---------- */
+
+.admin-etroite {
+  width: 100%;
+  max-width: calc(var(--espace-4) * 40);
+}
+
+@media (min-width: 1024px) {
+  .admin:has(.admin-etroite:not([hidden])) {
+    justify-items: center;
+  }
+
+  /* Le bloc complémentaire qui enveloppe les vues (équipes, catégories) prend
+     la largeur de la colonne : sans cela, centré, il se réduirait à son contenu. */
+  .admin:has(.admin-etroite:not([hidden])) > :is(h1, .admin-rappel-regle, .admin-masquee, .admin-contenu) {
+    width: 100%;
+    max-width: calc(var(--espace-4) * 40);
+  }
+}
 
 .admin-formulaire {
   display: grid;
@@ -185,7 +394,7 @@
 }
 
 .admin-formulaire .bloc-en-erreur .champ-controle {
-  border-width: 2px;
+  border-width: var(--epaisseur-contour);
   border-color: var(--erreur);
 }
 
@@ -195,15 +404,58 @@
   font-size: var(--taille-note);
 }
 
+/* Formulaire en panneau : champs, puis les actions en pied. */
+.admin-vue-formulaire {
+  container-type: inline-size;
+}
+
+.admin-formulaire-panneau {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-5) var(--espace-4);
+  padding: var(--espace-5);
+}
+
+/* Champs courts par paires quand la colonne a la place (nom et prénom…),
+   à partir de 768 px d'écran seulement (décision R5 validée en R6) ; une
+   seule colonne en dessous. L'ordre de tabulation reste celui du DOM :
+   Nom, Prénom, puis Service, Téléphone. */
+@media (min-width: 768px) {
+  @container (min-width: 34rem) {
+    .admin-formulaire-panneau {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-formulaire-panneau > :not(.admin-demi) {
+      grid-column: 1 / -1;
+    }
+
+    /* Début de paire : jamais à côté d'un champ d'un autre groupe (Service ne
+       remonte pas à côté de Rôle quand Équipe est cachée). */
+    .admin-formulaire-panneau > .admin-debut {
+      grid-column: 1;
+    }
+  }
+}
+
+/* Un champ garde sa hauteur quand son voisin affiche un message d'erreur. */
+.admin-formulaire-panneau > :is(.champ, .champ-groupe) {
+  align-content: start;
+}
+
+.admin-formulaire-panneau > .formulaire-actions {
+  margin: 0 calc(var(--espace-5) * -1) calc(var(--espace-5) * -1);
+  padding: var(--espace-4) var(--espace-5);
+  background-color: var(--surface-relevee);
+  border-top: 1px solid var(--trait);
+  border-radius: 0 0 var(--rayon-panneau) var(--rayon-panneau);
+}
+
 /* ---------- Rappels, conséquence, refus ---------- */
 
 .admin-rappel {
   display: grid;
   gap: var(--espace-1);
-  padding: var(--espace-4);
-  background-color: var(--surface);
-  border: 1px solid var(--trait);
-  border-radius: var(--rayon-panneau);
+  padding: var(--espace-4) var(--espace-5);
 }
 
 .admin-rappel-titre {
@@ -224,9 +476,6 @@
   display: grid;
   gap: var(--espace-2);
   padding: var(--espace-4);
-  background-color: var(--surface);
-  border: 1px solid var(--trait);
-  border-left: var(--espace-1) solid var(--encre);
   border-radius: var(--rayon-controle);
 }
 
@@ -245,15 +494,39 @@
 .admin-rappel-regle {
   grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
+  color: var(--encre);
   border-left-color: var(--ardoise);
 }
 
 .admin-rappel-regle .icone {
-  margin-top: var(--espace-1);
+  margin-top: 2px;
+  color: var(--ardoise);
 }
 
-.admin-etroite .formulaire-actions {
-  padding-top: var(--espace-2);
+/* Confirmation : une seule carte. Rappel en tête, conséquence ou refus,
+   actions en pied (désactiver en danger, Renoncer discret). */
+.admin-vue-confirmation {
+  gap: 0;
+}
+
+.admin-vue-confirmation > .admin-rappel {
+  background-color: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--trait);
+  border-radius: var(--rayon-panneau) var(--rayon-panneau) 0 0;
+  box-shadow: none;
+}
+
+.admin-vue-confirmation > :is(.admin-consequence, .admin-refus) {
+  margin: var(--espace-5) var(--espace-5) 0;
+}
+
+.admin-vue-confirmation > .admin-formulaire-confirmation {
+  margin-top: var(--espace-5);
+  padding: var(--espace-4) var(--espace-5);
+  background-color: var(--surface-relevee);
+  border-top: 1px solid var(--trait);
+  border-radius: 0 0 var(--rayon-panneau) var(--rayon-panneau);
 }
 
 .admin .formulaire-actions {
@@ -263,27 +536,114 @@
   gap: var(--espace-3);
 }
 
-/* Le bouton « Effacer les filtres » garde son display : hidden doit l'emporter. */
-.admin-filtres [hidden] {
-  display: none;
-}
-
 /* Résumé des erreurs : le lien suit sa puce. */
 .admin .resume-erreurs-liste a {
   display: inline;
 }
 
-/* Ligne sans menu : place réservée, « Modifier » reste aligné. */
-.admin-actions-vide {
-  display: inline-block;
-  width: calc(var(--espace-7) - var(--espace-1));
+/* ---------- 768 px et plus : « Créer » à droite du titre ---------- */
+
+@media (min-width: 768px) {
+  /* Comme l'en-tête de page de la liste (entete-page, align-items: flex-end) :
+     le bas du bouton s'aligne sur le bas du résumé, première ligne de la vue. */
+  .admin-liste {
+    position: relative;
+  }
+
+  .admin-liste .admin-barre {
+    position: absolute;
+    top: 0;
+    right: 0;
+    transform: translateY(calc(1lh - 100%));
+  }
+
+  .admin:has(.admin-liste:not([hidden])) > h1 {
+    padding-right: calc(var(--espace-7) * 5);
+  }
+}
+
+/* ---------- Colonnes secondaires selon la place (ENF-RSP-02) ----------
+   Le tableau tient dans son panneau sans défiler : « Modifier » reste visible
+   et l'en-tête peut coller. Les colonnes secondaires (data-secondaire) se
+   retirent dans l'ordre : dernière connexion, équipe, adresse, puis toute
+   colonne secondaire des autres tableaux. Seuils d'écran tirés de la largeur
+   minimale mesurée de chaque tableau ; la barre latérale entière (248 px)
+   ou réduite (html[data-menu-reduit], 72 px, toujours de 768 à 1 023 px)
+   change la place du contenu. Pas de requête de conteneur : elle ferait du
+   panneau le bloc conteneur des menus de ligne en position fixe. */
+
+@media (min-width: 768px) and (max-width: 1403.98px) {
+  html:not([data-menu-reduit]) .admin-col-connexion {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1227.98px) {
+  .admin-col-connexion {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1255.98px) {
+  html:not([data-menu-reduit]) .admin-col-equipe {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1079.98px) {
+  .admin-col-equipe,
+  html:not([data-menu-reduit]) .admin-col-adresse {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1015.98px) {
+  html:not([data-menu-reduit]) .admin-tableau [data-secondaire] {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 903.98px) {
+  .admin-col-adresse {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 839.98px) {
+  .admin-tableau [data-secondaire] {
+    display: none;
+  }
 }
 
 /* ---------- Écrans étroits : lignes en cartes (ENF-RSP-01) ---------- */
 
 @media (max-width: 47.99rem) {
+  /* Coupure aux <wbr> après « @ » et chaque point (texteAdresse, refonte R6). */
+  .admin-adresse {
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+
   .admin-filtres .champ {
     flex: 1 1 calc(var(--espace-7) * 4);
+  }
+
+  .admin-formulaire-panneau {
+    padding: var(--espace-4);
+  }
+
+  .admin-formulaire-panneau > .formulaire-actions {
+    margin: 0 calc(var(--espace-4) * -1) calc(var(--espace-4) * -1);
+    padding: var(--espace-3) var(--espace-4);
+  }
+
+  .admin-vue-confirmation > .admin-rappel,
+  .admin-vue-confirmation > .admin-formulaire-confirmation {
+    padding-inline: var(--espace-4);
+  }
+
+  .admin-vue-confirmation > :is(.admin-consequence, .admin-refus) {
+    margin-inline: var(--espace-4);
   }
 
   .admin-tableau thead {
@@ -299,13 +659,21 @@
     display: block;
   }
 
+  /* Carte : les valeurs à gauche, « Modifier » et le menu à droite, centrés
+     sur la hauteur de la carte (place réservée à droite). */
   .admin-tableau tbody tr {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--espace-2) var(--espace-3);
-    padding: var(--espace-3) var(--espace-4);
+    gap: var(--espace-1) var(--espace-3);
+    min-height: calc(var(--espace-7) + var(--espace-4));
+    padding: var(--espace-3) calc(var(--espace-7) * 2.75) var(--espace-3) var(--espace-4);
     border-bottom: 1px solid var(--trait);
+  }
+
+  .admin-tableau tbody tr.tableau-ligne-vide {
+    padding-right: var(--espace-4);
   }
 
   .admin-tableau tbody tr:last-child {
@@ -329,11 +697,40 @@
 
   .admin-tableau .tableau-ligne-vide td {
     flex: 1 1 100%;
+    text-align: center;
   }
 
-  .admin-tableau .admin-actions {
+  /* Comptes (refonte R6) : nom et prénom sur la première ligne, rôle et état
+     sur la seconde, sur toutes les cartes (avant, la coupure dépendait de la
+     longueur des noms). Le saut est un élément vide de pleine largeur placé
+     par order ; l'ordre du DOM et de lecture ne change pas. */
+  .admin-tableau tbody tr:has(> td[data-champ="prenom"])::before {
+    content: '';
+    order: 1;
+    flex-basis: 100%;
+    height: 0;
+    margin-top: calc(var(--espace-1) * -1); /* un seul écart entre les lignes */
+  }
+
+  .admin-tableau tbody tr:has(> td[data-champ="prenom"]) > :is(td[data-champ="role"], td[data-emplacement="etat"]) {
+    order: 2;
+  }
+
+  /* Équipes, catégories, politiques : le nom seul sur la première ligne. */
+  .admin-tableau tbody tr:not(.tableau-ligne-vide, :has(> td[data-champ="prenom"])) > :first-child {
+    flex-basis: 100%;
+  }
+
+  /* Centrée par flex, sans transform : une transformation ferait de la
+     cellule le bloc conteneur du menu en position fixe. */
+  .admin-tableau td.admin-actions {
+    position: absolute;
+    top: 0;
+    right: var(--espace-3);
+    bottom: 0;
+    display: flex;
+    align-items: center;
     width: auto;
-    margin-left: auto;
   }
 
   /* Nombres sans en-tête visible : leur libellé les précède. */

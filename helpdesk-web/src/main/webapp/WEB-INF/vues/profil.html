@@ -16,10 +16,42 @@
     - Changement du mot de passe : fonction C (data-complementaire), POST
       /app/profil ; aucun champ prérempli, aucun mot de passe réaffiché ;
       après succès, message unique et la session reste ouverte (PG-13).
+    Refonte R9 (référence « Profil utilisateur ») : carte d'identité à gauche
+    (initiales, nom, rôle, adresse, équipe, état du compte), puis trois onglets :
+    - Informations : la fiche en lecture et l'activité récente (les cinq
+      premiers événements du fil d'activité de l'en-tête, même service, DF-37 ;
+      absente pour l'administrateur, qui n'a pas de fil) ;
+    - Sécurité : le changement du mot de passe (fonction C : l'onglet et la
+      section portent data-complementaire ; pas le panneau, auquel
+      appliquerComplementaires retirerait hidden hors de son onglet) ;
+    - Préférences : « Thème sombre » et « Réduire le menu », les mêmes
+      préférences que l'en-tête (noyau/preferences.js), sans rien de nouveau.
+    Les onglets ne changent ni l'adresse ni les paramètres : l'onglet ouvert est
+    gardé dans le fragment (#informations, #securite, #preferences), comme la fiche.
+    Exclus de la référence : onglet Notifications (aucun courriel, H-04),
+    changement de photo, champs modifiables (la fiche reste en lecture, PG-13).
   -->
   <main class="contenu profil" id="contenu" tabindex="-1">
     <!--#include file="/WEB-INF/vues/commun/messages.html" -->
-    <h1>Mon profil</h1>
+    <div class="entete-page profil-entete">
+      <div class="entete-page-textes">
+        <h1>Mon profil</h1>
+      </div>
+      <!-- Illustration décorative (refonte R9) : carte d'identité et engrenage ;
+           dessinée pour le projet, couleurs des jetons ; masquée sous 1 280 px. -->
+      <svg class="profil-illustration" viewBox="0 0 240 110" aria-hidden="true" focusable="false">
+        <ellipse class="illu-fond" cx="130" cy="58" rx="104" ry="50"></ellipse>
+        <rect class="illu-fond-carte" x="40" y="26" width="104" height="66" rx="10"></rect>
+        <circle class="illu-tete" cx="70" cy="54" r="13"></circle>
+        <path class="illu-buste" d="M52 84c0-12 8-18 18-18s18 6 18 18z"></path>
+        <rect class="illu-ligne" x="98" y="44" width="34" height="6" rx="3"></rect>
+        <rect class="illu-ligne-claire" x="98" y="57" width="28" height="6" rx="3"></rect>
+        <rect class="illu-ligne-claire" x="98" y="70" width="22" height="6" rx="3"></rect>
+        <path class="profil-illu-roue" d="M186 30l6 1 2 8 6 3 7-4 5 5-4 7 3 6 8 2v8l-8 2-3 6 4 7-5 5-7-4-6 3-2 8h-8l-2-8-6-3-7 4-5-5 4-7-3-6-8-2v-8l8-2 3-6-4-7 5-5 7 4 6-3 2-8z"></path>
+        <circle class="illu-ecran-point" cx="182" cy="62" r="10"></circle>
+        <circle class="illu-point" cx="150" cy="22" r="4"></circle>
+      </svg>
+    </div>
 
     <div class="profil-indisponible" data-indisponible hidden>
       <div class="message message-erreur" role="alert" data-indisponible-message></div>
@@ -27,53 +59,121 @@
     </div>
 
     <div class="profil-corps" data-profil data-page-admin aria-busy="true" hidden>
-      <section class="profil-fiche" aria-labelledby="profil-fiche-titre">
-        <h2 id="profil-fiche-titre">Mon compte</h2>
-        <dl class="profil-champs">
-          <div><dt>Nom</dt><dd data-champ="nom"></dd></div>
-          <div><dt>Prénom</dt><dd data-champ="prenom"></dd></div>
-          <div><dt>Adresse électronique</dt><dd class="profil-adresse" data-champ="email"></dd></div>
-          <div><dt>Rôle</dt><dd data-champ="roleLibelle"></dd></div>
-          <div><dt>Équipe</dt><dd data-champ="equipe"></dd></div>
-          <div><dt>Service</dt><dd data-champ="service"></dd></div>
-        </dl>
-      </section>
-
-      <section class="profil-mot-de-passe" aria-labelledby="profil-mdp-titre" data-complementaire data-vue-mot-de-passe>
-        <h2 id="profil-mdp-titre">Changer mon mot de passe</h2>
-        <div class="resume-erreurs" role="alert" tabindex="-1" aria-labelledby="profil-resume-titre" data-resume-erreurs hidden>
-          <h3 class="resume-erreurs-titre" id="profil-resume-titre" data-resume-titre></h3>
-          <ul class="resume-erreurs-liste" data-resume-liste></ul>
+      <!-- Carte d'identité (refonte R5 puis R9) : initiales décoratives, prénom et
+           nom, rôle, adresse, équipe et état du compte, valeurs du service. -->
+      <div class="profil-carte">
+        <div class="profil-identite">
+          <span class="avatar avatar-grand profil-avatar" aria-hidden="true" data-avatar></span>
+          <p class="profil-identite-texte">
+            <span class="profil-identite-nom" data-champ="nomComplet"></span>
+            <span class="profil-identite-role" data-champ="roleLibelle"></span>
+          </p>
         </div>
-        <form class="profil-formulaire" method="post" action="/app/profil" novalidate data-formulaire-mot-de-passe>
-          <div class="champ" data-bloc="motDePasseActuel" data-libelle-erreur="Mot de passe actuel">
-            <label for="profil-actuel">Mot de passe actuel <span class="champ-obligatoire">obligatoire</span></label>
-            <input class="champ-controle" type="password" id="profil-actuel" name="motDePasseActuel" autocomplete="current-password" required aria-describedby="profil-actuel-erreur">
-            <p class="champ-erreur" id="profil-actuel-erreur" data-erreur-champ="motDePasseActuel" hidden></p>
-          </div>
-          <div class="champ" data-bloc="nouveauMotDePasse" data-libelle-erreur="Nouveau mot de passe">
-            <label for="profil-nouveau">Nouveau mot de passe <span class="champ-obligatoire">obligatoire</span></label>
-            <p class="champ-aide" id="profil-nouveau-aide">Au moins 8 caractères, dont une lettre et un chiffre ; différent de l’actuel.</p>
-            <input class="champ-controle" type="password" id="profil-nouveau" name="nouveauMotDePasse" autocomplete="new-password" required aria-describedby="profil-nouveau-aide profil-nouveau-erreur">
-            <p class="champ-erreur" id="profil-nouveau-erreur" data-erreur-champ="nouveauMotDePasse" hidden></p>
-          </div>
-          <div class="champ" data-bloc="confirmation" data-libelle-erreur="Confirmation">
-            <label for="profil-confirmation">Confirmation du nouveau mot de passe <span class="champ-obligatoire">obligatoire</span></label>
-            <input class="champ-controle" type="password" id="profil-confirmation" name="confirmation" autocomplete="new-password" required aria-describedby="profil-confirmation-erreur">
-            <p class="champ-erreur" id="profil-confirmation-erreur" data-erreur-champ="confirmation" hidden></p>
-          </div>
-          <div class="formulaire-actions">
-            <button type="submit" class="bouton-principal" data-envoi>Changer le mot de passe</button>
-          </div>
-        </form>
-      </section>
+        <dl class="profil-carte-details">
+          <div><dt><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#enveloppe"></use></svg><span class="visuellement-masque">Adresse électronique</span></dt><dd class="profil-adresse" data-champ="email"></dd></div>
+          <div><dt><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#equipe"></use></svg><span class="profil-carte-libelle">Équipe</span></dt><dd data-champ="equipe"></dd></div>
+          <div><dt><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#bouclier"></use></svg><span class="visuellement-masque">État</span></dt><dd><span class="profil-etat" data-champ="etat"></span></dd></div>
+        </dl>
+      </div>
+
+      <div class="profil-principal">
+        <div class="onglets-liste profil-onglets" role="tablist" aria-label="Mon profil" data-onglets>
+          <button type="button" class="onglet" role="tab" id="onglet-informations" aria-controls="panneau-informations" aria-selected="true" data-onglet="informations">Informations</button>
+          <button type="button" class="onglet" role="tab" id="onglet-securite" aria-controls="panneau-securite" aria-selected="false" data-onglet="securite" data-complementaire>Sécurité</button>
+          <button type="button" class="onglet" role="tab" id="onglet-preferences" aria-controls="panneau-preferences" aria-selected="false" data-onglet="preferences">Préférences</button>
+          <button type="button" class="onglet" role="tab" id="onglet-activite" aria-controls="panneau-activite-profil" aria-selected="false" data-onglet="activite" data-roles="DEMANDEUR TECHNICIEN RESPONSABLE">Activité</button>
+        </div>
+
+        <div class="profil-panneau profil-informations" role="tabpanel" id="panneau-informations" aria-labelledby="onglet-informations" tabindex="0">
+          <section class="profil-fiche" aria-labelledby="profil-fiche-titre">
+            <h2 class="profil-titre" id="profil-fiche-titre">Mon compte</h2>
+            <dl class="profil-champs">
+              <div><dt>Nom</dt><dd data-champ="nom"></dd></div>
+              <div><dt>Prénom</dt><dd data-champ="prenom"></dd></div>
+              <div><dt>Adresse électronique</dt><dd class="profil-adresse" data-champ="email"></dd></div>
+              <div><dt>Rôle</dt><dd data-champ="roleLibelle"></dd></div>
+              <div><dt>Équipe</dt><dd data-champ="equipe"></dd></div>
+              <div><dt>Service</dt><dd data-champ="service"></dd></div>
+              <!-- Phase 7 (référence) : dernière connexion du compte (vueCompte), jj/mm/aaaa hh:mm ou « Jamais ». -->
+              <div><dt>Dernière connexion</dt><dd class="chiffres" data-champ="derniereConnexion"></dd></div>
+            </dl>
+          </section>
+        </div>
+
+        <!-- Activité récente (refonte R9) : cinq premiers événements du fil
+             d'activité (service activite, H-04 : calculé sur l'historique),
+             liens vers la fiche ; dates au format jj/mm/aaaa hh:mm. Refonte
+             9 écrans (D-08) : onglet « Activité » (référence « Mon profil »),
+             absent pour l'administrateur comme le fil d'activité. -->
+        <div class="profil-panneau" role="tabpanel" id="panneau-activite-profil" aria-labelledby="onglet-activite" tabindex="0" data-roles="DEMANDEUR TECHNICIEN RESPONSABLE" hidden>
+          <section class="profil-activite" aria-labelledby="profil-activite-titre" data-activite-profil>
+            <h2 class="profil-titre" id="profil-activite-titre">Activité récente</h2>
+            <ol class="profil-activite-liste" data-activite-profil-liste></ol>
+            <p class="profil-activite-note" data-activite-profil-vide hidden>Aucune activité récente.</p>
+            <p class="profil-activite-note" data-activite-profil-etat hidden>L’activité est momentanément indisponible.</p>
+          </section>
+        </div>
+
+        <div class="profil-panneau" role="tabpanel" id="panneau-securite" aria-labelledby="onglet-securite" tabindex="0" hidden>
+          <section class="profil-mot-de-passe" aria-labelledby="profil-mdp-titre" data-complementaire data-vue-mot-de-passe>
+            <h2 class="profil-titre" id="profil-mdp-titre">Changer mon mot de passe</h2>
+            <div class="resume-erreurs" role="alert" tabindex="-1" aria-labelledby="profil-resume-titre" data-resume-erreurs hidden>
+              <h3 class="resume-erreurs-titre" id="profil-resume-titre" data-resume-titre></h3>
+              <ul class="resume-erreurs-liste" data-resume-liste></ul>
+            </div>
+            <form class="profil-formulaire" method="post" action="/app/profil" novalidate data-formulaire-mot-de-passe>
+              <div class="champ" data-bloc="motDePasseActuel" data-libelle-erreur="Mot de passe actuel">
+                <label for="profil-actuel">Mot de passe actuel <span class="champ-obligatoire">obligatoire</span></label>
+                <input class="champ-controle" type="password" id="profil-actuel" name="motDePasseActuel" autocomplete="current-password" required aria-describedby="profil-actuel-erreur">
+                <p class="champ-erreur" id="profil-actuel-erreur" data-erreur-champ="motDePasseActuel" hidden></p>
+              </div>
+              <div class="champ" data-bloc="nouveauMotDePasse" data-libelle-erreur="Nouveau mot de passe">
+                <label for="profil-nouveau">Nouveau mot de passe <span class="champ-obligatoire">obligatoire</span></label>
+                <p class="champ-aide" id="profil-nouveau-aide">Au moins 8 caractères, dont une lettre et un chiffre&nbsp;; différent de l’actuel.</p>
+                <input class="champ-controle" type="password" id="profil-nouveau" name="nouveauMotDePasse" autocomplete="new-password" required aria-describedby="profil-nouveau-aide profil-nouveau-erreur">
+                <p class="champ-erreur" id="profil-nouveau-erreur" data-erreur-champ="nouveauMotDePasse" hidden></p>
+              </div>
+              <div class="champ" data-bloc="confirmation" data-libelle-erreur="Confirmation">
+                <label for="profil-confirmation">Confirmation du nouveau mot de passe <span class="champ-obligatoire">obligatoire</span></label>
+                <input class="champ-controle" type="password" id="profil-confirmation" name="confirmation" autocomplete="new-password" required aria-describedby="profil-confirmation-erreur">
+                <p class="champ-erreur" id="profil-confirmation-erreur" data-erreur-champ="confirmation" hidden></p>
+              </div>
+              <div class="formulaire-actions profil-actions">
+                <button type="submit" class="bouton-principal" data-envoi>Changer le mot de passe</button>
+              </div>
+            </form>
+          </section>
+        </div>
+
+        <div class="profil-panneau" role="tabpanel" id="panneau-preferences" aria-labelledby="onglet-preferences" tabindex="0" hidden>
+          <!-- Préférences (DF-37, DF-47) : chaque interrupteur actionne celui de
+               l'en-tête (« Thème sombre », « Réduire le menu ») et en suit l'état ;
+               une seule préférence, gardée par noyau/preferences.js. -->
+          <section class="profil-preferences" aria-labelledby="profil-preferences-titre">
+            <h2 class="profil-titre" id="profil-preferences-titre">Préférences</h2>
+            <ul class="profil-reglages" role="list">
+              <li><button type="button" class="profil-reglage" role="switch" aria-checked="false" data-preference="theme"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#lune"></use></svg><span class="profil-reglage-libelle">Thème sombre</span><span class="interrupteur" aria-hidden="true"></span></button></li>
+              <li class="profil-reglage-menu"><button type="button" class="profil-reglage" role="switch" aria-checked="false" data-preference="menu"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#barre-laterale"></use></svg><span class="profil-reglage-libelle">Réduire le menu</span><span class="interrupteur" aria-hidden="true"></span></button></li>
+            </ul>
+          </section>
+        </div>
+      </div>
 
       <p class="profil-retour"><a href="/app/accueil">Retour à l’accueil</a></p>
     </div>
 
-    <!-- Modèle : lien du résumé des erreurs, rempli par textContent (ENF-SEC-05). -->
+    <!-- Modèles : remplis par textContent (ENF-SEC-05). -->
     <template data-modele="erreur">
       <li><a data-champ="lien"></a></li>
+    </template>
+
+    <template data-modele="activite">
+      <li class="profil-activite-element">
+        <span class="profil-activite-point" aria-hidden="true"></span>
+        <p class="profil-activite-texte"><a class="profil-activite-reference chiffres" data-champ="lien"></a> <span data-champ="action"></span></p>
+        <p class="profil-activite-titre" data-champ="titre"></p>
+        <p class="profil-activite-pied"><span data-champ="auteur"></span> · <time class="chiffres" data-champ="date"></time></p>
+      </li>
     </template>
   </main>
 

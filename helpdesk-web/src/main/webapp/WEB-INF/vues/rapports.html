@@ -30,7 +30,11 @@
   <main class="contenu rapports" id="contenu" tabindex="-1">
     <!--#include file="/WEB-INF/vues/commun/messages.html" -->
 
-    <h1>Rapports SLA</h1>
+    <div class="entete-page rapports-entete">
+      <div class="entete-page-textes">
+        <h1>Rapports SLA</h1>
+      </div>
+    </div>
 
     <!-- Fonction complémentaire masquée, page ouverte par son adresse (DF-41). -->
     <div class="rapports-masquee" data-masquee hidden>
@@ -54,11 +58,21 @@
           </div>
           <button type="submit" class="bouton-secondaire">Afficher</button>
         </form>
+        <!--
+          Raccourcis de période (refonte R9, référence « 7j 30j 90j ») : liens GET
+          vers la même page (du, au), calculés par le service (periodesRapides,
+          domaine/sla.js:periodeGlissante) ; « 30 j » est la période par défaut
+          du 8.5 ; la période affichée porte aria-current. Futur <c:forEach>.
+        -->
+        <nav class="rapports-rapides" aria-label="Période rapide">
+          <ul class="onglets-pastilles" data-periodes-rapides></ul>
+        </nav>
         <a class="rapports-lien" href="/app/supervision">Voir la supervision</a>
       </div>
 
       <!-- Application B sans réponse en 3 secondes, ou arrêtée (PG-08, TF-31). -->
       <div class="rapports-indisponible" data-indisponible hidden>
+        <svg class="icone rapports-indisponible-icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#alerte"></use></svg>
         <p class="rapports-indisponible-message" role="alert" data-indisponible-message></p>
         <button type="button" class="bouton-secondaire" data-reessayer>Réessayer</button>
       </div>
@@ -67,13 +81,48 @@
 
       <div class="rapports-corps" data-corps hidden>
 
+        <!--
+          Onglets (refonte 9 écrans, D-09, référence « Rapports & Statistiques ») :
+          Vue d'ensemble (synthèse), SLA (respect par priorité), Tickets (à risque et
+          dépassés, volumes par catégorie), Équipes (charge par technicien). Rien
+          n'est retiré ; la période s'applique à tous les onglets ; ouverture par
+          /app/rapports?…#sla, #tickets, #equipes (composants/onglets.js : flèches,
+          Origine, Fin). Futurs panneaux de la JSP, tous rendus côté serveur.
+        -->
+        <div class="onglets-liste rapports-onglets" role="tablist" aria-label="Rapports" data-onglets>
+          <button type="button" class="onglet" role="tab" id="onglet-rapports-vue" aria-controls="panneau-rapports-vue" aria-selected="true" data-onglet="vue-ensemble">Vue d’ensemble</button>
+          <button type="button" class="onglet" role="tab" id="onglet-rapports-sla" aria-controls="panneau-rapports-sla" aria-selected="false" data-onglet="sla">SLA</button>
+          <button type="button" class="onglet" role="tab" id="onglet-rapports-tickets" aria-controls="panneau-rapports-tickets" aria-selected="false" data-onglet="tickets">Tickets</button>
+          <button type="button" class="onglet" role="tab" id="onglet-rapports-equipes" aria-controls="panneau-rapports-equipes" aria-selected="false" data-onglet="equipes">Équipes</button>
+        </div>
+
+        <div class="rapports-panneau" role="tabpanel" id="panneau-rapports-vue" aria-labelledby="onglet-rapports-vue" tabindex="0">
         <!-- ===== Synthèse de la période (EF-RPT-01, 8.6) ===== -->
         <section class="rapports-bloc" aria-labelledby="synthese-titre">
           <h2 id="synthese-titre">Synthèse <span class="rapports-periode-texte" data-champ="periodeTexte"></span></h2>
-          <ul class="synthese-bande" role="list" data-compteurs></ul>
-          <dl class="synthese-mesures" data-mesures></dl>
+          <!-- Refonte R9 (référence « Supervision & Analytique ») : six cartes
+               d'indicateurs à icône, puis l'anneau du respect de la résolution
+               (résolus dans le délai et hors délai, rendus par le reporting) et
+               les quatre mesures en cartes. -->
+          <ul class="cartes-indicateurs synthese-cartes" role="list" data-compteurs></ul>
+          <div class="synthese-rangee">
+            <figure class="rapports-graphique synthese-respect" data-graphique-cadre="respect">
+              <figcaption class="rapports-legende">Respect de la résolution, en nombre de tickets résolus</figcaption>
+              <div data-graphique="respect"></div>
+            </figure>
+            <!-- Refonte 9 écrans (référence « Répartition par priorité ») : tickets
+                 résolus sur la période par priorité, d'après slaParPriorite ;
+                 couleurs des priorités, libellés et pourcentages écrits. -->
+            <figure class="rapports-graphique synthese-repartition" data-graphique-cadre="repartition">
+              <figcaption class="rapports-legende">Répartition par priorité des tickets résolus</figcaption>
+              <div data-graphique="repartition"></div>
+            </figure>
+            <dl class="synthese-mesures" data-mesures></dl>
+          </div>
         </section>
+        </div>
 
+        <div class="rapports-panneau" role="tabpanel" id="panneau-rapports-sla" aria-labelledby="onglet-rapports-sla" tabindex="0" hidden>
         <!-- ===== Respect par priorité (EF-RPT-02) ===== -->
         <section class="rapports-bloc" aria-labelledby="priorites-titre">
           <h2 id="priorites-titre">Respect de la résolution par priorité</h2>
@@ -95,38 +144,16 @@
                 <tbody data-lignes></tbody>
               </table>
             </div>
-            <div class="rapports-graphique" data-graphique="priorites" aria-label="Taux de respect de la résolution par priorité" role="group"></div>
+            <figure class="rapports-graphique" data-graphique-cadre="priorites">
+              <figcaption class="rapports-legende">Taux de respect, en pourcentage des tickets résolus</figcaption>
+              <div data-graphique="priorites" aria-label="Taux de respect de la résolution par priorité" role="group"></div>
+              <p class="rapports-axe" aria-hidden="true"><span class="chiffres">0 %</span><span class="chiffres">50 %</span><span class="chiffres">100 %</span></p>
+            </figure>
           </div>
         </section>
+        </div>
 
-        <!-- ===== Charge par technicien (EF-RPT-03, RG-AFF-06) ===== -->
-        <section class="rapports-bloc" aria-labelledby="charge-titre">
-          <h2 id="charge-titre">Charge par technicien</h2>
-          <p class="rapports-aide">La charge compte les tickets Affecté, En cours, En attente et Rouvert, à l'instant du calcul.</p>
-          <div class="rapports-double rapports-empile">
-            <div class="tableau-cadre rapports-cadre" tabindex="0" role="region" aria-labelledby="charge-titre">
-              <table class="tableau rapports-tableau" data-charge>
-                <caption class="visuellement-masque">Charge courante par technicien</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Technicien</th>
-                    <th scope="col">Équipe</th>
-                    <th scope="col" class="tableau-nombre">Affectés</th>
-                    <th scope="col" class="tableau-nombre">En cours</th>
-                    <th scope="col" class="tableau-nombre">En attente</th>
-                    <th scope="col" class="tableau-nombre">Rouverts</th>
-                    <th scope="col" class="tableau-nombre">Charge totale</th>
-                    <th scope="col" class="tableau-nombre">À risque</th>
-                    <th scope="col" class="tableau-nombre">Dépassés</th>
-                  </tr>
-                </thead>
-                <tbody data-lignes></tbody>
-              </table>
-            </div>
-            <div class="rapports-graphique" data-graphique="charge" aria-label="Charge totale par technicien" role="group"></div>
-          </div>
-        </section>
-
+        <div class="rapports-panneau" role="tabpanel" id="panneau-rapports-tickets" aria-labelledby="onglet-rapports-tickets" tabindex="0" hidden>
         <!-- ===== Tickets à risque et dépassés (EF-RPT-04) ===== -->
         <section class="rapports-bloc" aria-labelledby="a-risque-titre">
           <h2 id="a-risque-titre">Tickets à risque et dépassés <span class="rapports-nombre chiffres" data-champ="nombreARisque"></span></h2>
@@ -167,21 +194,65 @@
                 <tbody data-lignes></tbody>
               </table>
             </div>
-            <div class="rapports-graphique" data-graphique="volumes" aria-label="Tickets créés par catégorie" role="group"></div>
+            <figure class="rapports-graphique" data-graphique-cadre="volumes">
+              <figcaption class="rapports-legende">Tickets créés, par catégorie et par type</figcaption>
+              <div data-graphique="volumes" aria-label="Tickets créés par catégorie" role="group"></div>
+              <p class="rapports-axe rapports-axe-gradue" aria-hidden="true" data-axe="volumes"></p>
+            </figure>
           </div>
         </section>
+        </div>
+
+        <div class="rapports-panneau" role="tabpanel" id="panneau-rapports-equipes" aria-labelledby="onglet-rapports-equipes" tabindex="0" hidden>
+        <!-- ===== Charge par technicien (EF-RPT-03, RG-AFF-06) ===== -->
+        <section class="rapports-bloc" aria-labelledby="charge-titre">
+          <h2 id="charge-titre">Charge par technicien</h2>
+          <p class="rapports-aide">La charge compte les tickets Affecté, En cours, En attente et Rouvert, à l'instant du calcul.</p>
+          <div class="rapports-double rapports-empile">
+            <div class="tableau-cadre rapports-cadre" tabindex="0" role="region" aria-labelledby="charge-titre">
+              <table class="tableau rapports-tableau" data-charge>
+                <caption class="visuellement-masque">Charge courante par technicien</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Technicien</th>
+                    <th scope="col">Équipe</th>
+                    <th scope="col" class="tableau-nombre">Affectés</th>
+                    <th scope="col" class="tableau-nombre">En cours</th>
+                    <th scope="col" class="tableau-nombre">En attente</th>
+                    <th scope="col" class="tableau-nombre">Rouverts</th>
+                    <th scope="col" class="tableau-nombre">Charge totale</th>
+                    <th scope="col" class="tableau-nombre">À risque</th>
+                    <th scope="col" class="tableau-nombre">Dépassés</th>
+                  </tr>
+                </thead>
+                <tbody data-lignes></tbody>
+              </table>
+            </div>
+            <figure class="rapports-graphique" data-graphique-cadre="charge">
+              <figcaption class="rapports-legende">Charge totale, en nombre de tickets</figcaption>
+              <div data-graphique="charge" aria-label="Charge totale par technicien" role="group"></div>
+              <p class="rapports-axe rapports-axe-gradue" aria-hidden="true" data-axe="charge"></p>
+            </figure>
+          </div>
+        </section>
+        </div>
 
         <p class="rapports-calcul" data-calcul></p>
       </div>
     </div>
 
     <!-- Modèles : clonés et remplis par textContent ou par attribut (ENF-SEC-05). -->
+    <!-- Icône choisie par le contrôleur selon la clé du compteur (décorative). -->
     <template data-modele="compteur">
-      <li class="synthese-element"><span class="synthese-valeur chiffres" data-champ="valeur"></span><span class="synthese-libelle" data-champ="libelle"></span></li>
+      <li class="synthese-element"><span class="carte-indicateur"><span class="carte-indicateur-icone" aria-hidden="true"><svg class="icone" focusable="false"><use data-champ="icone"></use></svg></span><span class="synthese-valeur carte-indicateur-valeur chiffres" data-champ="valeur"></span><span class="synthese-libelle carte-indicateur-libelle" data-champ="libelle"></span></span></li>
     </template>
 
     <template data-modele="mesure">
       <div class="synthese-mesure"><dt data-champ="libelle"></dt><dd class="chiffres" data-champ="valeur"></dd></div>
+    </template>
+
+    <template data-modele="periode-rapide">
+      <li><a class="onglet-pastille" data-champ="lien"><span data-champ="jours"></span><span class="visuellement-masque" data-champ="detail"></span></a></li>
     </template>
 
     <template data-modele="ligne-priorite">
@@ -237,7 +308,7 @@
     </template>
 
     <template data-modele="ligne-vide">
-      <tr class="tableau-ligne-vide"><td data-champ="cellule"></td></tr>
+      <tr class="tableau-ligne-vide etat-vide-ligne"><td data-champ="cellule"></td></tr>
     </template>
   </main>
 

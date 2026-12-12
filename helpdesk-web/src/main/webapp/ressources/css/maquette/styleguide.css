@@ -190,6 +190,7 @@
 }
 
 .sg-graisse-normale { font-weight: var(--graisse-normale); }
+.sg-graisse-moyenne { font-weight: var(--graisse-moyenne); }
 .sg-graisse-forte { font-weight: var(--graisse-forte); }
 .sg-graisse-titre { font-weight: var(--graisse-titre); }
 .sg-italique { font-style: italic; }
@@ -260,8 +261,8 @@
   display: inline-block;
   width: var(--espace-7);
   height: var(--espace-7);
-  background-color: var(--givre);
-  border: 1px solid var(--ardoise);
+  background-color: var(--surface-survol);
+  border: 1px solid var(--trait-fort);
 }
 
 .sg-forme-pastille {
@@ -269,7 +270,9 @@
   height: var(--espace-5);
 }
 
+.sg-rayon-marque { border-radius: var(--rayon-marque); }
 .sg-rayon-controle { border-radius: var(--rayon-controle); }
+.sg-rayon-flottant { border-radius: var(--rayon-flottant); }
 .sg-rayon-panneau { border-radius: var(--rayon-panneau); }
 .sg-rayon-pastille { border-radius: var(--rayon-pastille); }
 
@@ -283,6 +286,71 @@
   border: 1px solid var(--trait);
   border-radius: var(--rayon-panneau);
   box-shadow: var(--ombre-flottant);
+}
+
+.sg-ombre-panneau {
+  box-shadow: var(--ombre-panneau);
+}
+
+.sg-ombre-survol {
+  box-shadow: var(--ombre-survol);
+}
+
+/* Refonte R7 : cadre de démonstration sur la surface (en-tête de page, frise,
+   ligne de temps), et grille des cartes de graphique. */
+.sg-cadre-clair {
+  padding: var(--espace-5);
+  background-color: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-panneau);
+  box-shadow: var(--ombre-panneau);
+}
+
+.sg-graphiques {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--espace-4);
+}
+
+.sg-graphiques > :first-child {
+  grid-column: 1 / -1;
+}
+
+/* Légende de la jauge (refonte R1, correction 6). */
+.sg-legende-jauge {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--espace-3) var(--espace-5);
+  margin: var(--espace-4) 0 var(--espace-2);
+}
+
+.sg-legende-jauge dt {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-2);
+  font-weight: var(--graisse-forte);
+}
+
+.sg-legende-jauge dd {
+  margin: var(--espace-1) 0 0;
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+}
+
+.sg-legende-marque {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 0.5rem;
+  border-radius: var(--rayon-pastille);
+}
+
+.sg-legende-consomme { background-color: var(--temps-delais); }
+.sg-legende-seuil { width: 3px; height: 1rem; border-radius: 1px; background-color: var(--brume); }
+.sg-legende-echeance { background-color: var(--trait); box-shadow: inset -3px 0 0 var(--trait-fort); }
+.sg-legende-suspension {
+  background: repeating-linear-gradient(135deg, var(--temps-suspendu) 0 2px, transparent 2px 5px);
+  border: 1px solid var(--temps-suspendu);
 }
 
 /* ---------- Sections des composants (étape 3) ---------- */
@@ -418,4 +486,9 @@
 
 .sg-raccourcis dd {
   margin: 0;
+}
+
+.sg-icones .icone-masque {
+  width: 1.5rem;
+  height: 1.5rem;
 }

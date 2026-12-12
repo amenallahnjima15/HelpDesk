@@ -8,13 +8,82 @@
 // comme l'accueil (B9). Liens vers la fiche par adresseFiche, avec retour
 // vers la supervision (DF-32 B9) ; actions par adresseAction (PG-06).
 
-import { tableauSupervision, surveillerChangements } from '../maquette/services/supervision.js';
+import { tableauSupervision, surveillerChangements, adresseSupervision } from '../maquette/services/supervision.js';
 import { session } from '../maquette/session.js';
 import { verifierSessionSansActivite } from '../maquette/gabarit.js';
 import { creerJauge } from '../composants/jauge.js';
 import { creerPastilleSla, creerPastilleStatut, creerPriorite, creerMarqueEscalade } from '../composants/pastille.js';
 import { adresseFiche } from './tickets-liste.js';
 import { adresseAction } from './tickets-detail.js';
+import { poserGraphiqueCourbe } from '../composants/graphique-courbe.js';
+import { creerGraphiqueAnneau } from '../composants/graphique-anneau.js';
+
+/* ---------- Graphiques (refonte 9 écrans, référence « Supervision ») ---------- */
+
+/** Files reprises dans les alertes, dans l'ordre de la carte. */
+export const FILES_ALERTES = Object.freeze(['depasses', 'a-risque', 'retard-prise-en-charge']);
+
+const ALERTES = Object.freeze({
+  depasses: { aucun: 'Aucun ticket dépassé', un: '1 ticket dépassé', plusieurs: (n) => `${n} tickets dépassés` },
+  'a-risque': { aucun: 'Aucun ticket à risque', un: '1 ticket à risque', plusieurs: (n) => `${n} tickets à risque` },
+  'retard-prise-en-charge': {
+    aucun: 'Aucun retard de prise en charge',
+    un: '1 ticket en retard de prise en charge',
+    plusieurs: (n) => `${n} tickets en retard de prise en charge`,
+  },
+});
+
+/** Texte d'une alerte (pur) : nombre réel de la file, accordé. */
+export function texteAlerte(cle, nombre) {
+  const a = ALERTES[cle];
+  if (nombre === 0) return a.aucun;
+  return nombre === 1 ? a.un : a.plusieurs(nombre);
+}
+
+/** Parts de l'anneau « Tickets par équipe » : nuances de bleu (C-04), légende écrite. */
+export function partsEquipes(parEquipe) {
+  return parEquipe.map((p, i) => ({ cle: String(p.equipeId), libelle: p.nom, nombre: p.nombre, ton: `nuance-${(i % 4) + 1}` }));
+}
+
+function rendreGraphiques(g, files) {
+  const performance = $('[data-graphique-performance]');
+  const vide = g.respect.resolus === 0;
+  $('[data-vide-performance]').hidden = !vide;
+  $('[data-performance-du]').textContent = g.respect.du;
+  $('[data-performance-au]').textContent = g.respect.au;
+  // Actualisation (B10) : redessinée seulement si les données changent.
+  poserGraphiqueCourbe(performance, vide ? null : {
+    abscisses: g.respect.jours.map((j) => j.libelle),
+    series: [{ cle: 'respect', libelle: 'Taux de respect', valeurs: g.respect.jours.map((j) => j.taux) }],
+    titre: `Taux de respect de l’échéance de résolution par jour, du ${g.respect.du} au ${g.respect.au}`,
+    borne: 100,
+    unite: `${String.fromCodePoint(0x202f)}%`,
+  });
+
+  const equipes = $('[data-graphique-equipes]');
+  $('[data-vide-equipes]').hidden = g.actifs > 0;
+  equipes.replaceChildren(...(g.actifs === 0 ? [] : [creerGraphiqueAnneau({
+    parts: partsEquipes(g.parEquipe),
+    centre: { valeur: String(g.actifs), libelle: g.actifs === 1 ? 'ticket actif' : 'tickets actifs' },
+    etiquette: 'Tickets actifs par équipe',
+  })]));
+
+  for (const cle of FILES_ALERTES) {
+    const lien = $(`[data-alerte="${cle}"]`);
+    const nombre = files.find((f) => f.cle === cle)?.nombre ?? 0;
+    $('[data-alerte-texte]', lien).textContent = texteAlerte(cle, nombre);
+    // Nombre tombé à 0 pendant que le lien a le focus : il reste focalisable
+    // (tabindex -1) pour que le focus ne retombe pas sur la page (B10).
+    if (nombre > 0) {
+      lien.href = `#${cle}`;
+      lien.removeAttribute('tabindex');
+    } else {
+      if (lien === document.activeElement) lien.tabIndex = -1;
+      lien.removeAttribute('href');
+    }
+    lien.toggleAttribute('data-positif', nombre > 0);
+  }
+}
 
 /** Période d'actualisation (B9), comme l'accueil. */
 export const PERIODE_RAFRAICHISSEMENT_MS = 30000;
@@ -160,6 +229,43 @@ function rendreFile(file) {
   }
 }
 
+/**
+ * Adresse d'un nombre de la synthèse (DF-53) : la liste filtrée rendue par le
+ * service pour la file, sinon l'adresse de la file entière (DF-34) ; null pour
+ * une file vide (le nombre n'est alors pas un lien). « Escaladés » mène à sa
+ * file sur cette même page (#escalades), comme le compteur de l'accueil
+ * (réponse R4 : un même chiffre mène au même endroit partout), filtre d'équipe
+ * gardé.
+ * @param {{ cle: string, nombre: number, lien: { adresse: string }|null }} file
+ * @param {number|null} equipe identifiant de l'équipe filtrée
+ * @param {boolean} avecListe vrai si la file a une liste filtrée (lien.adresse vers /app/tickets)
+ */
+export function adresseSynthese(file, equipe, avecListe) {
+  if (file.nombre === 0) return null;
+  if (FILES_DE_LA_PAGE.includes(file.cle)) return `${adresseSupervision({ equipe })}#${file.cle}`;
+  if (avecListe && file.lien) return file.lien.adresse;
+  return adresseSupervision({ equipe, file: file.cle }); // ancre de la file comprise
+}
+
+/** Files sans liste filtrée (DF-34) : leur nombre mène à la file entière. */
+export const FILES_SANS_LISTE = Object.freeze(['retard-prise-en-charge', 'validations-echues']);
+
+/** Files dont le nombre mène à leur ancre sur cette page, comme à l'accueil (ADRESSE_ESCALADES). */
+export const FILES_DE_LA_PAGE = Object.freeze(['escalades']);
+
+function rendreSynthese(vue) {
+  for (const file of vue.files) {
+    const lien = $(`[data-synthese="${file.cle}"]`);
+    if (!lien) continue;
+    $('[data-valeur]', lien).textContent = String(file.nombre);
+    const adresse = adresseSynthese(file, vue.filtre.equipe, !FILES_SANS_LISTE.includes(file.cle));
+    if (adresse) lien.href = adresse;
+    else lien.removeAttribute('href');
+    // Couleur du temps au-dessus de zéro seulement (« À risque », « Dépassés »).
+    lien.toggleAttribute('data-positif', file.nombre > 0);
+  }
+}
+
 function rendreCompteurs(c) {
   const table = $('[data-compteurs]');
   $('[data-lignes]', table).replaceChildren(...c.lignes.map((ligne) => {
@@ -204,6 +310,8 @@ function rendrePolitiques(politiques) {
 function afficher(vue) {
   rendreFiltre(vue);
   $('[data-calcul]').textContent = texteCalcul(vue.calculeLeTexte);
+  rendreSynthese(vue);
+  rendreGraphiques(vue.graphiques, vue.files);
   rendreCompteurs(vue.compteurs);
   for (const file of vue.files) rendreFile(file);
   rendreCharge(vue.charge);

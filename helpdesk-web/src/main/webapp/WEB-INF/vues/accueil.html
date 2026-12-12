@@ -15,6 +15,10 @@
   le nombre de lignes de la liste qu'il ouvre ; le service ne rend que les
   valeurs (maquette/services/accueil.js, ADRESSES_COMPTEURS, vérifié par test).
   Un compteur à zéro reste un lien.
+  Refonte R8 (référence « Dashboard Technicien ») : compteurs en cartes à icône
+  (orange et rouge pour « À risque » et « Dépassés » seulement) ; graphiques
+  calculés sur les tickets visibles du rôle (fonction complémentaire DF-06) ;
+  illustration plate dessinée ici, décorative, à partir de 1 280 px.
 -->
 <body data-page="accueil" data-acces="protege">
   <!--#include file="/WEB-INF/vues/commun/entete.html" -->
@@ -25,10 +29,32 @@
     <div class="accueil-tete">
       <div class="accueil-titres">
         <h1>Accueil</h1>
-        <p class="contenu-salutation">Bonjour, <span data-session-champ="prenom"></span>.</p>
+        <!-- Main qui salue (référence, phase 7) : décorative, cachée aux lecteurs d'écran. -->
+        <p class="contenu-salutation">Bonjour, <span data-session-champ="prenom"></span>.<span class="salutation-main" aria-hidden="true"> 👋</span></p>
         <p class="accueil-calcul" data-calcul></p>
       </div>
-      <a class="bouton-principal accueil-declarer" href="/app/tickets/nouveau">Déclarer un ticket</a>
+      <a class="bouton-principal accueil-declarer" href="/app/tickets/nouveau"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#plus"></use></svg>Déclarer un ticket</a>
+      <!-- Illustration décorative (refonte R8) : poste de support, casque et écran ; dessinée pour le projet, couleurs des jetons. -->
+      <svg class="accueil-illustration" viewBox="0 0 300 180" aria-hidden="true" focusable="false">
+        <ellipse class="illu-fond" cx="168" cy="92" rx="128" ry="84"></ellipse>
+        <rect class="illu-fond-carte" x="196" y="22" width="76" height="46" rx="8"></rect>
+        <rect class="illu-ligne" x="206" y="34" width="40" height="5" rx="2.5"></rect>
+        <rect class="illu-ligne-claire" x="206" y="45" width="54" height="5" rx="2.5"></rect>
+        <circle class="illu-point" cx="258" cy="36.5" r="4"></circle>
+        <path class="illu-buste" d="M98 176c0-38 18-62 50-62s50 24 50 62z"></path>
+        <rect class="illu-cou" x="139" y="98" width="18" height="20" rx="6"></rect>
+        <circle class="illu-tete" cx="148" cy="80" r="24"></circle>
+        <path class="illu-cheveux" d="M124 78c0-17 11-28 25-28s24 9 24 24c-6-6-15-8-26-8-9 0-17 4-23 12z"></path>
+        <path class="illu-casque" d="M120 82c0-19 12-34 28-34s28 15 28 34"></path>
+        <rect class="illu-ecouteur" x="114" y="74" width="12" height="20" rx="6"></rect>
+        <rect class="illu-ecouteur" x="170" y="74" width="12" height="20" rx="6"></rect>
+        <path class="illu-micro" d="M120 92c2 10 10 14 20 14"></path>
+        <circle class="illu-point" cx="141" cy="106" r="3"></circle>
+        <path class="illu-ecran" d="M60 112h82l-10 50H50z"></path>
+        <circle class="illu-ecran-point" cx="96" cy="137" r="5"></circle>
+        <rect class="illu-socle" x="30" y="160" width="150" height="8" rx="4"></rect>
+        <path class="illu-bras" d="M170 150c-10-6-22-6-34-2"></path>
+      </svg>
     </div>
 
     <!-- Échec du premier chargement : le message est écrit par accueil.js dans la zone role="alert". -->
@@ -43,67 +69,36 @@
       <div class="bande-compteurs" data-roles="DEMANDEUR">
         <section class="compteurs-groupe" aria-labelledby="accueil-groupe-demandes">
           <h2 class="compteurs-titre" id="accueil-groupe-demandes">Mes demandes</h2>
-          <ul class="compteurs-liste" role="list">
-            <li><a class="compteur" data-compteur="enCours" href="/app/tickets?vue=mes-demandes&amp;statut=NOUVEAU&amp;statut=AFFECTE&amp;statut=EN_COURS&amp;statut=EN_ATTENTE&amp;statut=REOUVERT"><span class="compteur-valeur chiffres" data-valeur></span><span class="compteur-libelle">Demandes en cours</span></a></li>
-            <li><a class="compteur" data-compteur="aValider" href="/app/tickets?vue=mes-demandes&amp;statut=RESOLU"><span class="compteur-valeur chiffres" data-valeur></span><span class="compteur-libelle">À valider</span></a></li>
+          <ul class="compteurs-liste cartes-indicateurs" role="list">
+            <li><a class="compteur carte-indicateur" data-compteur="enCours" href="/app/tickets?vue=mes-demandes&amp;statut=NOUVEAU&amp;statut=AFFECTE&amp;statut=EN_COURS&amp;statut=EN_ATTENTE&amp;statut=REOUVERT"><span class="carte-indicateur-icone" aria-hidden="true"><svg class="icone" focusable="false"><use href="/ressources/icones/sprite.svg#menu"></use></svg></span><span class="compteur-valeur carte-indicateur-valeur chiffres" data-valeur></span><span class="compteur-libelle carte-indicateur-libelle">Demandes en cours</span></a></li>
+            <li><a class="compteur carte-indicateur" data-compteur="aValider" href="/app/tickets?vue=mes-demandes&amp;statut=RESOLU"><span class="carte-indicateur-icone" aria-hidden="true"><svg class="icone" focusable="false"><use href="/ressources/icones/sprite.svg#coche"></use></svg></span><span class="compteur-valeur carte-indicateur-valeur chiffres" data-valeur></span><span class="compteur-libelle carte-indicateur-libelle">À valider</span></a></li>
           </ul>
         </section>
       </div>
 
       <div class="accueil-listes" data-roles="DEMANDEUR">
-        <section class="liste-accueil" aria-labelledby="accueil-liste-a-valider">
+        <section class="liste-accueil panneau" aria-labelledby="accueil-liste-a-valider">
           <div class="liste-accueil-tete">
             <h2 id="accueil-liste-a-valider">À valider</h2>
-            <a class="liste-accueil-tout" href="/app/tickets?vue=mes-demandes&amp;statut=RESOLU">Voir tout<span class="visuellement-masque"> : à valider</span></a>
+            <a class="liste-accueil-tout" href="/app/tickets?vue=mes-demandes&amp;statut=RESOLU">Voir tout<span class="visuellement-masque"> : à valider</span><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#fleche-droite"></use></svg></a>
           </div>
           <ul class="liste-accueil-lignes" role="list" data-liste="aValider"></ul>
-          <p class="etat-vide liste-accueil-vide" data-vide="aValider" hidden>Aucune demande à valider.</p>
+          <div class="etat-vide liste-accueil-vide" data-vide="aValider" hidden>
+            <span class="etat-vide-visuel" aria-hidden="true"></span>
+            <p class="etat-vide-texte">Aucune demande à valider.</p>
+          </div>
         </section>
 
-        <section class="liste-accueil" aria-labelledby="accueil-liste-dernieres">
+        <section class="liste-accueil panneau" aria-labelledby="accueil-liste-dernieres">
           <div class="liste-accueil-tete">
             <h2 id="accueil-liste-dernieres">Mes dernières demandes</h2>
-            <a class="liste-accueil-tout" href="/app/tickets?vue=mes-demandes">Voir tout<span class="visuellement-masque"> : mes demandes</span></a>
+            <a class="liste-accueil-tout" href="/app/tickets?vue=mes-demandes">Voir tout<span class="visuellement-masque"> : mes demandes</span><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#fleche-droite"></use></svg></a>
           </div>
           <ul class="liste-accueil-lignes" role="list" data-liste="dernieresDemandes"></ul>
-          <p class="etat-vide liste-accueil-vide" data-vide="dernieresDemandes" hidden>Vous n'avez encore déclaré aucun ticket. <a href="/app/tickets/nouveau">Déclarer un ticket</a></p>
-        </section>
-      </div>
-
-      <!-- ===================== Technicien ===================== -->
-      <div class="bande-compteurs" data-roles="TECHNICIEN">
-        <section class="compteurs-groupe compteurs-groupe-large" aria-labelledby="accueil-groupe-mes-tickets">
-          <h2 class="compteurs-titre" id="accueil-groupe-mes-tickets">Mes tickets</h2>
-          <ul class="compteurs-liste" role="list">
-            <li><a class="compteur" data-compteur="affectes" href="/app/tickets?vue=mes-tickets&amp;statut=AFFECTE"><span class="compteur-valeur chiffres" data-valeur></span><span class="compteur-libelle">Affectés</span></a></li>
-            <li><a class="compteur" data-compteur="enCours" href="/app/tickets?vue=mes-tickets&amp;statut=EN_COURS"><span class="compteur-valeur chiffres" data-valeur></span><span class="compteur-libelle">En cours</span></a></li>
-            <li><a class="compteur" data-compteur="enAttente" href="/app/tickets?vue=mes-tickets&amp;statut=EN_ATTENTE"><span class="compteur-valeur chiffres" data-valeur></span><span class="compteur-libelle">En attente</span></a></li>
-            <li><a class="compteur" data-compteur="rouverts" href="/app/tickets?vue=mes-tickets&amp;statut=REOUVERT"><span class="compteur-valeur chiffres" data-valeur></span><span class="compteur-libelle">Rouverts</span></a></li>
-          </ul>
-        </section>
-        <section class="compteurs-groupe" aria-labelledby="accueil-groupe-echeances-technicien">
-          <h2 class="compteurs-titre" id="accueil-groupe-echeances-technicien">Échéances</h2>
-          <ul class="compteurs-liste" role="list">
-            <li><a class="compteur" data-compteur="aRisque" data-etat-sla="A_RISQUE" href="/app/tickets?vue=mes-tickets&amp;etatSla=A_RISQUE"><span class="compteur-valeur chiffres" data-valeur></span><span class="compteur-libelle">À risque</span></a></li>
-            <li><a class="compteur" data-compteur="depasses" data-etat-sla="DEPASSE" href="/app/tickets?vue=mes-tickets&amp;etatSla=DEPASSE"><span class="compteur-valeur chiffres" data-valeur></span><span class="compteur-libelle">Dépassés</span></a></li>
-          </ul>
-        </section>
-        <section class="compteurs-groupe" aria-labelledby="accueil-groupe-equipe">
-          <h2 class="compteurs-titre" id="accueil-groupe-equipe">Équipe</h2>
-          <ul class="compteurs-liste" role="list">
-            <li><a class="compteur" data-compteur="fileEquipe" href="/app/tickets?vue=file-equipe"><span class="compteur-valeur chiffres" data-valeur></span><span class="compteur-libelle">File de l'équipe <span data-equipe-nom></span></span></a></li>
-          </ul>
-        </section>
-      </div>
-
-      <div class="accueil-listes" data-roles="TECHNICIEN">
-        <section class="liste-accueil liste-accueil-large" aria-labelledby="accueil-liste-a-traiter">
-          <div class="liste-accueil-tete">
-            <h2 id="accueil-liste-a-traiter">À traiter en premier</h2>
-            <a class="liste-accueil-tout" href="/app/tickets?vue=mes-tickets&amp;statut=AFFECTE&amp;statut=EN_COURS&amp;statut=EN_ATTENTE&amp;statut=REOUVERT">Voir tout<span class="visuellement-masque"> : mes tickets à traiter</span></a>
+          <div class="etat-vide liste-accueil-vide" data-vide="dernieresDemandes" hidden>
+            <span class="etat-vide-visuel" aria-hidden="true"></span>
+            <p class="etat-vide-texte">Vous n'avez encore déclaré aucun ticket. <a class="bouton-secondaire" href="/app/tickets/nouveau">Déclarer un ticket</a></p>
           </div>
-          <ul class="liste-accueil-lignes" role="list" data-liste="aTraiter"></ul>
-          <p class="etat-vide liste-accueil-vide" data-vide="aTraiter" hidden>Aucun ticket à traiter. Les tickets qui vous sont affectés apparaîtront ici.</p>
         </section>
       </div>
 
@@ -111,37 +106,40 @@
       <div class="bande-compteurs" data-roles="RESPONSABLE">
         <section class="compteurs-groupe" aria-labelledby="accueil-groupe-affectation">
           <h2 class="compteurs-titre" id="accueil-groupe-affectation">Affectation</h2>
-          <ul class="compteurs-liste" role="list">
-            <li><a class="compteur" data-compteur="nonAffectes" href="/app/tickets?vue=tous&amp;statut=NOUVEAU"><span class="compteur-valeur chiffres" data-valeur></span><span class="compteur-libelle">Non affectés</span></a></li>
+          <ul class="compteurs-liste cartes-indicateurs" role="list">
+            <li><a class="compteur carte-indicateur" data-compteur="nonAffectes" href="/app/tickets?vue=tous&amp;statut=NOUVEAU"><span class="carte-indicateur-icone" aria-hidden="true"><svg class="icone" focusable="false"><use href="/ressources/icones/sprite.svg#utilisateur"></use></svg></span><span class="compteur-valeur carte-indicateur-valeur chiffres" data-valeur></span><span class="compteur-libelle carte-indicateur-libelle">Non affectés</span></a></li>
           </ul>
         </section>
         <section class="compteurs-groupe" aria-labelledby="accueil-groupe-echeances-responsable">
           <h2 class="compteurs-titre" id="accueil-groupe-echeances-responsable">Échéances</h2>
-          <ul class="compteurs-liste" role="list">
-            <li><a class="compteur" data-compteur="aRisque" data-etat-sla="A_RISQUE" href="/app/tickets?vue=tous&amp;etatSla=A_RISQUE"><span class="compteur-valeur chiffres" data-valeur></span><span class="compteur-libelle">À risque</span></a></li>
-            <li><a class="compteur" data-compteur="depasses" data-etat-sla="DEPASSE" href="/app/tickets?vue=tous&amp;etatSla=DEPASSE"><span class="compteur-valeur chiffres" data-valeur></span><span class="compteur-libelle">Dépassés</span></a></li>
+          <ul class="compteurs-liste cartes-indicateurs" role="list">
+            <li><a class="compteur carte-indicateur" data-ton="risque" data-compteur="aRisque" data-etat-sla="A_RISQUE" href="/app/tickets?vue=tous&amp;etatSla=A_RISQUE"><span class="carte-indicateur-icone" aria-hidden="true"><svg class="icone" focusable="false"><use href="/ressources/icones/sprite.svg#horloge"></use></svg></span><span class="compteur-valeur carte-indicateur-valeur chiffres" data-valeur></span><span class="compteur-libelle carte-indicateur-libelle">À risque</span></a></li>
+            <li><a class="compteur carte-indicateur" data-ton="depasse" data-compteur="depasses" data-etat-sla="DEPASSE" href="/app/tickets?vue=tous&amp;etatSla=DEPASSE"><span class="carte-indicateur-icone" aria-hidden="true"><svg class="icone" focusable="false"><use href="/ressources/icones/sprite.svg#alerte"></use></svg></span><span class="compteur-valeur carte-indicateur-valeur chiffres" data-valeur></span><span class="compteur-libelle carte-indicateur-libelle">Dépassés</span></a></li>
           </ul>
         </section>
         <section class="compteurs-groupe" aria-labelledby="accueil-groupe-escalades">
           <h2 class="compteurs-titre" id="accueil-groupe-escalades">Escalades</h2>
-          <ul class="compteurs-liste" role="list">
-            <li><a class="compteur" data-compteur="escalades" href="/app/supervision#escalades"><span class="compteur-valeur chiffres" data-valeur></span><span class="compteur-libelle">Escaladés</span></a></li>
+          <ul class="compteurs-liste cartes-indicateurs" role="list">
+            <li><a class="compteur carte-indicateur" data-compteur="escalades" href="/app/supervision#escalades"><span class="carte-indicateur-icone" aria-hidden="true"><svg class="icone" focusable="false"><use href="/ressources/icones/sprite.svg#fleche-montante"></use></svg></span><span class="compteur-valeur carte-indicateur-valeur chiffres" data-valeur></span><span class="compteur-libelle carte-indicateur-libelle">Escaladés</span></a></li>
           </ul>
         </section>
       </div>
 
       <div class="accueil-listes" data-roles="RESPONSABLE">
-        <section class="liste-accueil" aria-labelledby="accueil-liste-escalades">
+        <section class="liste-accueil panneau liste-accueil-prioritaire" aria-labelledby="accueil-liste-escalades">
           <div class="liste-accueil-tete">
             <h2 id="accueil-liste-escalades">Escaladés</h2>
-            <a class="liste-accueil-tout" href="/app/supervision#escalades">Voir tout<span class="visuellement-masque"> : tickets escaladés</span></a>
+            <a class="liste-accueil-tout" href="/app/supervision#escalades">Voir tout<span class="visuellement-masque"> : tickets escaladés</span><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#fleche-droite"></use></svg></a>
           </div>
           <ul class="liste-accueil-lignes" role="list" data-liste="escalades"></ul>
-          <p class="etat-vide liste-accueil-vide" data-vide="escalades" hidden>Aucun ticket escaladé.</p>
+          <div class="etat-vide liste-accueil-vide" data-vide="escalades" hidden>
+            <span class="etat-vide-visuel" aria-hidden="true"></span>
+            <p class="etat-vide-texte">Aucun ticket escaladé.</p>
+          </div>
         </section>
 
         <!-- Fonction complémentaire (DF-06) : répartition des tickets actifs (Q10, EF-SUP-04). -->
-        <section class="liste-accueil repartition" data-complementaire aria-labelledby="accueil-repartition">
+        <section class="liste-accueil panneau repartition" data-complementaire aria-labelledby="accueil-repartition">
           <div class="liste-accueil-tete">
             <h2 id="accueil-repartition">Répartition des tickets actifs</h2>
           </div>
@@ -159,42 +157,135 @@
         </section>
       </div>
 
+      <!-- ===================== Technicien ===================== -->
+      <div class="bande-compteurs" data-roles="TECHNICIEN">
+        <section class="compteurs-groupe" aria-labelledby="accueil-groupe-mes-tickets">
+          <h2 class="compteurs-titre" id="accueil-groupe-mes-tickets">Mes tickets</h2>
+          <ul class="compteurs-liste cartes-indicateurs" role="list">
+            <li><a class="compteur carte-indicateur" data-compteur="affectes" href="/app/tickets?vue=mes-tickets&amp;statut=AFFECTE"><span class="carte-indicateur-icone" aria-hidden="true"><svg class="icone" focusable="false"><use href="/ressources/icones/sprite.svg#utilisateur"></use></svg></span><span class="compteur-valeur carte-indicateur-valeur chiffres" data-valeur></span><span class="compteur-libelle carte-indicateur-libelle">Affectés</span></a></li>
+            <li><a class="compteur carte-indicateur" data-compteur="enCours" href="/app/tickets?vue=mes-tickets&amp;statut=EN_COURS"><span class="carte-indicateur-icone" aria-hidden="true"><svg class="icone" focusable="false"><use href="/ressources/icones/sprite.svg#fleche-droite"></use></svg></span><span class="compteur-valeur carte-indicateur-valeur chiffres" data-valeur></span><span class="compteur-libelle carte-indicateur-libelle">En cours</span></a></li>
+            <li><a class="compteur carte-indicateur" data-ton="neutre" data-compteur="enAttente" href="/app/tickets?vue=mes-tickets&amp;statut=EN_ATTENTE"><span class="carte-indicateur-icone" aria-hidden="true"><svg class="icone" focusable="false"><use href="/ressources/icones/sprite.svg#pause"></use></svg></span><span class="compteur-valeur carte-indicateur-valeur chiffres" data-valeur></span><span class="compteur-libelle carte-indicateur-libelle">En attente</span></a></li>
+            <li><a class="compteur carte-indicateur" data-compteur="rouverts" href="/app/tickets?vue=mes-tickets&amp;statut=REOUVERT"><span class="carte-indicateur-icone" aria-hidden="true"><svg class="icone" focusable="false"><use href="/ressources/icones/sprite.svg#fleche-montante"></use></svg></span><span class="compteur-valeur carte-indicateur-valeur chiffres" data-valeur></span><span class="compteur-libelle carte-indicateur-libelle">Rouverts</span></a></li>
+          </ul>
+        </section>
+        <section class="compteurs-groupe" aria-labelledby="accueil-groupe-echeances-technicien">
+          <h2 class="compteurs-titre" id="accueil-groupe-echeances-technicien">Échéances</h2>
+          <ul class="compteurs-liste cartes-indicateurs" role="list">
+            <li><a class="compteur carte-indicateur" data-ton="risque" data-compteur="aRisque" data-etat-sla="A_RISQUE" href="/app/tickets?vue=mes-tickets&amp;etatSla=A_RISQUE"><span class="carte-indicateur-icone" aria-hidden="true"><svg class="icone" focusable="false"><use href="/ressources/icones/sprite.svg#horloge"></use></svg></span><span class="compteur-valeur carte-indicateur-valeur chiffres" data-valeur></span><span class="compteur-libelle carte-indicateur-libelle">À risque</span></a></li>
+            <li><a class="compteur carte-indicateur" data-ton="depasse" data-compteur="depasses" data-etat-sla="DEPASSE" href="/app/tickets?vue=mes-tickets&amp;etatSla=DEPASSE"><span class="carte-indicateur-icone" aria-hidden="true"><svg class="icone" focusable="false"><use href="/ressources/icones/sprite.svg#alerte"></use></svg></span><span class="compteur-valeur carte-indicateur-valeur chiffres" data-valeur></span><span class="compteur-libelle carte-indicateur-libelle">Dépassés</span></a></li>
+          </ul>
+        </section>
+        <section class="compteurs-groupe" aria-labelledby="accueil-groupe-equipe">
+          <h2 class="compteurs-titre" id="accueil-groupe-equipe">Équipe</h2>
+          <ul class="compteurs-liste cartes-indicateurs" role="list">
+            <li><a class="compteur carte-indicateur" data-compteur="fileEquipe" href="/app/tickets?vue=file-equipe"><span class="carte-indicateur-icone" aria-hidden="true"><svg class="icone" focusable="false"><use href="/ressources/icones/sprite.svg#equipe"></use></svg></span><span class="compteur-valeur carte-indicateur-valeur chiffres" data-valeur></span><span class="compteur-libelle carte-indicateur-libelle">File de l'équipe <span data-equipe-nom></span></span></a></li>
+          </ul>
+        </section>
+      </div>
+
+      <!--
+        Graphiques (refonte R8, fonction complémentaire DF-06) : calculés par le
+        domaine (domaine/sla.js) sur les seuls tickets visibles du compte
+        (RG-TIC-07). Refonte 9 écrans (D-02, D-03) : rangée de trois cartes
+        comme la référence, « Performance SLA » (taux de respect, plus le taux
+        des 7 derniers jours et son écart aux 7 jours précédents, montré
+        seulement si les deux périodes ont des tickets résolus), « Évolution des
+        tickets » (courbe monotone) et, chez le technicien, « Tickets
+        prioritaires » (sa charge par priorité ; chaque ligne ouvre la liste
+        qu'elle compte, comme un compteur, DF-26). Ce bloc unique est placé
+        après les listes du demandeur et du responsable, et entre les compteurs
+        et la liste du technicien : chez chaque rôle, l'ordre affiché est celui
+        du code. Absents pour l'administrateur.
+      -->
+      <div class="accueil-graphiques" data-roles="DEMANDEUR TECHNICIEN RESPONSABLE" data-complementaire>
+        <section class="carte-graphique accueil-respect" aria-labelledby="accueil-respect-titre">
+          <div class="carte-graphique-tete">
+            <h2 class="carte-graphique-titre" id="accueil-respect-titre">Performance SLA</h2>
+            <p class="carte-graphique-note">Résolution dans le délai, tickets résolus ou clos</p>
+          </div>
+          <div class="accueil-graphique" data-graphique-respect></div>
+          <div class="etat-vide accueil-graphique-vide" data-vide-respect hidden>
+            <span class="etat-vide-visuel" aria-hidden="true"></span>
+            <p class="etat-vide-texte">Aucun ticket résolu ou clos : rien à mesurer.</p>
+          </div>
+          <p class="accueil-periode" data-periode hidden><span data-periode-texte></span><span class="accueil-tendance" data-tendance hidden><span class="accueil-tendance-ecart"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#fleche-montante"></use></svg><span data-tendance-ecart></span></span><span class="accueil-tendance-comparaison" data-tendance-comparaison></span></span></p>
+        </section>
+        <section class="carte-graphique accueil-evolution" aria-labelledby="accueil-evolution-titre">
+          <div class="carte-graphique-tete">
+            <h2 class="carte-graphique-titre" id="accueil-evolution-titre">Évolution des tickets</h2>
+            <p class="carte-graphique-note">Du <span class="chiffres" data-evolution-du></span> au <span class="chiffres" data-evolution-au></span></p>
+          </div>
+          <div class="accueil-graphique" data-graphique-evolution></div>
+          <div class="etat-vide accueil-graphique-vide" data-vide-evolution hidden>
+            <span class="etat-vide-visuel" aria-hidden="true"></span>
+            <p class="etat-vide-texte">Aucun ticket créé ni résolu sur ces sept jours.</p>
+          </div>
+        </section>
+        <section class="carte-graphique accueil-prioritaires" data-roles="TECHNICIEN" aria-labelledby="accueil-prioritaires-titre">
+          <div class="carte-graphique-tete">
+            <h2 class="carte-graphique-titre" id="accueil-prioritaires-titre">Tickets prioritaires</h2>
+            <p class="carte-graphique-note">Mes tickets à traiter, par priorité</p>
+          </div>
+          <ul class="prioritaires" role="list">
+            <li><a class="prioritaire" data-prioritaire="CRITIQUE" href="/app/tickets?vue=mes-tickets&amp;statut=AFFECTE&amp;statut=EN_COURS&amp;statut=EN_ATTENTE&amp;statut=REOUVERT&amp;priorite=CRITIQUE"><span class="prioritaire-libelle" data-emplacement="priorite"></span><span class="prioritaire-valeur chiffres" data-valeur></span></a></li>
+            <li><a class="prioritaire" data-prioritaire="HAUTE" href="/app/tickets?vue=mes-tickets&amp;statut=AFFECTE&amp;statut=EN_COURS&amp;statut=EN_ATTENTE&amp;statut=REOUVERT&amp;priorite=HAUTE"><span class="prioritaire-libelle" data-emplacement="priorite"></span><span class="prioritaire-valeur chiffres" data-valeur></span></a></li>
+            <li><a class="prioritaire" data-prioritaire="MOYENNE" href="/app/tickets?vue=mes-tickets&amp;statut=AFFECTE&amp;statut=EN_COURS&amp;statut=EN_ATTENTE&amp;statut=REOUVERT&amp;priorite=MOYENNE"><span class="prioritaire-libelle" data-emplacement="priorite"></span><span class="prioritaire-valeur chiffres" data-valeur></span></a></li>
+            <li><a class="prioritaire" data-prioritaire="BASSE" href="/app/tickets?vue=mes-tickets&amp;statut=AFFECTE&amp;statut=EN_COURS&amp;statut=EN_ATTENTE&amp;statut=REOUVERT&amp;priorite=BASSE"><span class="prioritaire-libelle" data-emplacement="priorite"></span><span class="prioritaire-valeur chiffres" data-valeur></span></a></li>
+          </ul>
+        </section>
+      </div>
+
+      <div class="accueil-listes" data-roles="TECHNICIEN" data-liste-seule>
+        <section class="liste-accueil panneau liste-accueil-prioritaire" aria-labelledby="accueil-liste-a-traiter">
+          <div class="liste-accueil-tete">
+            <h2 id="accueil-liste-a-traiter">À traiter en premier</h2>
+            <a class="liste-accueil-tout" href="/app/tickets?vue=mes-tickets&amp;statut=AFFECTE&amp;statut=EN_COURS&amp;statut=EN_ATTENTE&amp;statut=REOUVERT">Voir tout<span class="visuellement-masque"> : mes tickets à traiter</span><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#fleche-droite"></use></svg></a>
+          </div>
+          <ul class="liste-accueil-lignes" role="list" data-liste="aTraiter"></ul>
+          <div class="etat-vide liste-accueil-vide" data-vide="aTraiter" hidden>
+            <span class="etat-vide-visuel" aria-hidden="true"></span>
+            <p class="etat-vide-texte">Aucun ticket à traiter. Les tickets qui vous sont affectés apparaîtront ici.</p>
+          </div>
+        </section>
+      </div>
+
       <!-- ===================== Administrateur ===================== -->
       <div class="bande-compteurs" data-roles="ADMINISTRATEUR">
-        <section class="compteurs-groupe compteurs-groupe-large" aria-labelledby="accueil-groupe-comptes">
+        <section class="compteurs-groupe" aria-labelledby="accueil-groupe-comptes">
           <h2 class="compteurs-titre" id="accueil-groupe-comptes">Comptes actifs</h2>
-          <ul class="compteurs-liste" role="list">
-            <li><a class="compteur" data-compteur="administrateurs" href="/app/admin/utilisateurs?role=ADMINISTRATEUR&amp;etat=actif"><span class="compteur-valeur chiffres" data-valeur></span><span class="compteur-libelle">Administrateurs</span></a></li>
-            <li><a class="compteur" data-compteur="responsables" href="/app/admin/utilisateurs?role=RESPONSABLE&amp;etat=actif"><span class="compteur-valeur chiffres" data-valeur></span><span class="compteur-libelle">Responsables</span></a></li>
-            <li><a class="compteur" data-compteur="techniciens" href="/app/admin/utilisateurs?role=TECHNICIEN&amp;etat=actif"><span class="compteur-valeur chiffres" data-valeur></span><span class="compteur-libelle">Techniciens</span></a></li>
-            <li><a class="compteur" data-compteur="demandeurs" href="/app/admin/utilisateurs?role=DEMANDEUR&amp;etat=actif"><span class="compteur-valeur chiffres" data-valeur></span><span class="compteur-libelle">Demandeurs</span></a></li>
+          <ul class="compteurs-liste cartes-indicateurs" role="list">
+            <li><a class="compteur carte-indicateur" data-compteur="administrateurs" href="/app/admin/utilisateurs?role=ADMINISTRATEUR&amp;etat=actif"><span class="carte-indicateur-icone" aria-hidden="true"><svg class="icone" focusable="false"><use href="/ressources/icones/sprite.svg#bouclier"></use></svg></span><span class="compteur-valeur carte-indicateur-valeur chiffres" data-valeur></span><span class="compteur-libelle carte-indicateur-libelle">Administrateurs</span></a></li>
+            <li><a class="compteur carte-indicateur" data-compteur="responsables" href="/app/admin/utilisateurs?role=RESPONSABLE&amp;etat=actif"><span class="carte-indicateur-icone" aria-hidden="true"><svg class="icone" focusable="false"><use href="/ressources/icones/sprite.svg#utilisateur"></use></svg></span><span class="compteur-valeur carte-indicateur-valeur chiffres" data-valeur></span><span class="compteur-libelle carte-indicateur-libelle">Responsables</span></a></li>
+            <li><a class="compteur carte-indicateur" data-compteur="techniciens" href="/app/admin/utilisateurs?role=TECHNICIEN&amp;etat=actif"><span class="carte-indicateur-icone" aria-hidden="true"><svg class="icone" focusable="false"><use href="/ressources/icones/sprite.svg#casque"></use></svg></span><span class="compteur-valeur carte-indicateur-valeur chiffres" data-valeur></span><span class="compteur-libelle carte-indicateur-libelle">Techniciens</span></a></li>
+            <li><a class="compteur carte-indicateur" data-compteur="demandeurs" href="/app/admin/utilisateurs?role=DEMANDEUR&amp;etat=actif"><span class="carte-indicateur-icone" aria-hidden="true"><svg class="icone" focusable="false"><use href="/ressources/icones/sprite.svg#utilisateur"></use></svg></span><span class="compteur-valeur carte-indicateur-valeur chiffres" data-valeur></span><span class="compteur-libelle carte-indicateur-libelle">Demandeurs</span></a></li>
           </ul>
         </section>
         <section class="compteurs-groupe" aria-labelledby="accueil-groupe-referentiels">
           <h2 class="compteurs-titre" id="accueil-groupe-referentiels">Référentiels</h2>
-          <ul class="compteurs-liste" role="list">
-            <li><a class="compteur" data-compteur="equipes" href="/app/admin/equipes?etat=actif"><span class="compteur-valeur chiffres" data-valeur></span><span class="compteur-libelle">Équipes actives</span></a></li>
-            <li><a class="compteur" data-compteur="categories" href="/app/admin/categories?etat=actif"><span class="compteur-valeur chiffres" data-valeur></span><span class="compteur-libelle">Catégories actives</span></a></li>
+          <ul class="compteurs-liste cartes-indicateurs" role="list">
+            <li><a class="compteur carte-indicateur" data-compteur="equipes" href="/app/admin/equipes?etat=actif"><span class="carte-indicateur-icone" aria-hidden="true"><svg class="icone" focusable="false"><use href="/ressources/icones/sprite.svg#equipe"></use></svg></span><span class="compteur-valeur carte-indicateur-valeur chiffres" data-valeur></span><span class="compteur-libelle carte-indicateur-libelle">Équipes actives</span></a></li>
+            <li><a class="compteur carte-indicateur" data-compteur="categories" href="/app/admin/categories?etat=actif"><span class="carte-indicateur-icone" aria-hidden="true"><svg class="icone" focusable="false"><use href="/ressources/icones/sprite.svg#filtre"></use></svg></span><span class="compteur-valeur carte-indicateur-valeur chiffres" data-valeur></span><span class="compteur-libelle carte-indicateur-libelle">Catégories actives</span></a></li>
           </ul>
         </section>
       </div>
+
     </div>
 
     <!-- Modèles de ligne : clonés et remplis par textContent (ENF-SEC-05). -->
     <template data-modele="aTraiter">
-      <li class="ligne-accueil">
-        <a class="ligne-accueil-lien" data-champ="lien"><span class="ligne-accueil-reference chiffres" data-champ="reference"></span> <span data-champ="titre"></span></a>
+      <li class="ligne-accueil ligne-accueil-ticket">
+        <a class="ligne-accueil-lien" data-champ="lien"><span class="ligne-accueil-reference chiffres" data-champ="reference"></span> <span class="ligne-accueil-titre" data-champ="titre"></span></a>
+        <span class="ligne-accueil-temps" data-emplacement="temps"></span>
         <span class="ligne-accueil-details">
           <span data-emplacement="priorite"></span>
           <span data-emplacement="statut"></span>
         </span>
-        <span class="ligne-accueil-jauge" data-emplacement="jauge"></span>
       </li>
     </template>
 
     <template data-modele="aValider">
       <li class="ligne-accueil">
-        <a class="ligne-accueil-lien" data-champ="lien"><span class="ligne-accueil-reference chiffres" data-champ="reference"></span> <span data-champ="titre"></span></a>
+        <a class="ligne-accueil-lien" data-champ="lien"><span class="ligne-accueil-reference chiffres" data-champ="reference"></span> <span class="ligne-accueil-titre" data-champ="titre"></span></a>
         <span class="ligne-accueil-details">
           <span class="ligne-accueil-note">Résolu le <span class="chiffres" data-champ="dateResolution"></span></span>
           <span class="ligne-accueil-note" data-champ="contestation"></span>
@@ -204,7 +295,7 @@
 
     <template data-modele="dernieresDemandes">
       <li class="ligne-accueil">
-        <a class="ligne-accueil-lien" data-champ="lien"><span class="ligne-accueil-reference chiffres" data-champ="reference"></span> <span data-champ="titre"></span></a>
+        <a class="ligne-accueil-lien" data-champ="lien"><span class="ligne-accueil-reference chiffres" data-champ="reference"></span> <span class="ligne-accueil-titre" data-champ="titre"></span></a>
         <span class="ligne-accueil-details">
           <span data-emplacement="statut"></span>
           <span class="ligne-accueil-note">Déclaré le <span class="chiffres" data-champ="dateCreation"></span></span>
@@ -213,13 +304,13 @@
     </template>
 
     <template data-modele="escalades">
-      <li class="ligne-accueil">
-        <a class="ligne-accueil-lien" data-champ="lien"><span class="ligne-accueil-reference chiffres" data-champ="reference"></span> <span data-champ="titre"></span></a>
+      <li class="ligne-accueil ligne-accueil-ticket">
+        <a class="ligne-accueil-lien" data-champ="lien"><span class="ligne-accueil-reference chiffres" data-champ="reference"></span> <span class="ligne-accueil-titre" data-champ="titre"></span></a>
+        <span class="ligne-accueil-temps" data-emplacement="sla"></span>
         <span class="ligne-accueil-details">
           <span data-emplacement="priorite"></span>
           <span class="ligne-accueil-note" data-champ="technicien"></span>
           <span class="ligne-accueil-note">Escaladé le <span class="chiffres" data-champ="dateEscalade"></span></span>
-          <span data-emplacement="sla"></span>
         </span>
       </li>
     </template>

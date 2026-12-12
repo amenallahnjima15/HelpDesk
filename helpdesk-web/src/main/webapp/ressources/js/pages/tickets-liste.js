@@ -17,20 +17,35 @@
 // - B10 : actualisation toutes les 30 s, au retour sur l'onglet et sur signal
 //   de changement ; en pause quand l'onglet est caché ; ni focus déplacé ni
 //   annonce ; échec : lignes conservées et note ; session non prolongée.
+// Décision DF-50 (refonte R3, étendue en R8), refonte 9 écrans (D-04) :
+// Statut, Priorité et Catégorie en ligne ; les autres filtres se replient
+// derrière « Plus de filtres (n) », n = nombre de ces filtres appliqués ;
+// repliés même avec un filtre appliqué (réponse du 11/12/2026, R4), ouverts
+// d'office seulement si la recherche est refusée.
+// Refonte R8 (référence « Liste des tickets ») : onglets de statut avec leur
+// nombre (service, DF-26), colonne SLA (temps et état écrits), menu « … » par
+// ligne avec les seules actions permises (ENF-ERG-06), liens vers PG-06.
+// Correction 3 (refonte R3) : le titre complet est aussi dans title (titre coupé
+// par des points de suspension entre 768 et 1 279 px) ; le type est repris en
+// ligne secondaire de la colonne Catégorie.
+// Refonte R4 : de 768 à 1 023 px, le statut est repris sous la priorité et la
+// personne sous le titre (colonnes Statut et Technicien masquées) : l'échéance
+// garde la largeur de ses lignes, aucune information n'est retirée.
 // Décision DF-30 : filtres rapides « À risque », « Dépassés », « Escaladés »,
 // liens vers la même vue (adresseDeListe) ; actif : aria-current="true", et
 // son lien retire le filtre.
 
 import { rechercher, agir, surveillerChangements } from '../maquette/services/tickets.js';
 import { session } from '../maquette/session.js';
-import { verifierSessionSansActivite } from '../maquette/gabarit.js';
+import { appliquerComplementaires, verifierSessionSansActivite } from '../maquette/gabarit.js';
 import {
   ADRESSES, adresseDeListe, filtresDeListe, LIBELLES_VUES, VUE_PAR_DEFAUT, VALEUR_ESCALADE, allerVersErreurInterne,
 } from '../noyau/adresse.js';
 import { zoneMessages, afficherMessage } from '../noyau/messages.js';
-import { creerPastilleStatut, creerPastilleSla, creerPriorite, creerMarqueEscalade } from '../composants/pastille.js';
-import { creerJauge } from '../composants/jauge.js';
+import { creerPastilleStatut, creerPastilleSla, creerPriorite, creerMarqueEscalade, creerTempsSla } from '../composants/pastille.js';
+import { initialiserMenu } from '../composants/menu.js';
 import { creerPagination } from '../composants/pagination.js';
+import { adresseAction } from './tickets-detail.js';
 import { creerLignesSquelette } from '../composants/tableau.js';
 import { definirEnCours, estInactif } from '../composants/bouton.js';
 import { creerIcone } from '../composants/icone.js';
@@ -60,6 +75,21 @@ export const texteAttribution = (fiche) => `Ticket ${fiche.reference} attribué 
 export function adresseFiche(reference, retour = null) {
   const base = `/app/tickets/detail?ref=${encodeURIComponent(reference)}`;
   return retour ? `${base}&retour=${encodeURIComponent(retour)}` : base;
+}
+
+/**
+ * Nombre de filtres appliqués parmi ceux que la vue propose (DF-50), pour la
+ * bascule « Filtres » : chaque critère compte une fois (Statut, Priorité,
+ * recherche, Catégorie, Équipe, Technicien, État SLA).
+ * @param {object} f filtresAppliques du service (texte refusé : null)
+ * @param {(nom: string) => boolean} propose le champ existe dans la vue
+ */
+export function nombreFiltresAppliques(f, propose) {
+  const criteres = [
+    ['statut', f.statuts.length > 0], ['priorite', f.priorites.length > 0], ['texte', f.texte !== null],
+    ['categorie', f.categorie !== null], ['equipe', f.equipe !== null], ['technicien', f.technicien !== null], ['etatSla', f.etatSla !== null],
+  ];
+  return criteres.filter(([nom, applique]) => applique && propose(nom)).length;
 }
 
 const cheminCourant = () => `${location.pathname}${location.search}`;
@@ -137,6 +167,18 @@ function remplirFiltres(resultat) {
   remplirFiltresRapides(resultat.filtresRapides);
   afficherErreurTexte(resultat.erreurs.texte ?? null);
   for (const menu of formulaire.querySelectorAll('[data-filtre-menu]')) compterCoches(menu);
+  // « Plus de filtres (n) » (D-04) : n compte les filtres appliqués du panneau
+  // seulement ; Statut, Priorité et Catégorie sont visibles en ligne.
+  const panneau = $('[data-filtres-repli]', formulaire);
+  const n = nombreFiltresAppliques(f, (nom) => Boolean(panneau?.querySelector(`[name="${nom}"]`)));
+  $('[data-nombre-filtres]', formulaire).textContent = n > 0 ? ` (${n})` : '';
+  ouvrirFiltresDOffice(Boolean(resultat.erreurs.texte));
+}
+
+/** Bascule « Filtres avancés » (DF-50, refonte R8) : ouverte d'office si la recherche est refusée. */
+function ouvrirFiltresDOffice(ouvrir) {
+  const repli = $('[data-filtres-repli]');
+  if (repli && ouvrir) repli.open = true;
 }
 
 function afficherErreurTexte(message) {
@@ -218,7 +260,7 @@ function brancherFiltres(vue) {
 
 /* ---------- Tableau ---------- */
 
-function remplirLigne(ligne) {
+function remplirLigne(ligne, rang) {
   const tr = cloner('ligne');
   const champ = (nom) => $(`[data-champ="${nom}"]`, tr);
   const emplacement = (nom) => $(`[data-emplacement="${nom}"]`, tr);
@@ -226,23 +268,19 @@ function remplirLigne(ligne) {
   champ('lien').href = adresseFiche(ligne.reference, cheminCourant());
   champ('reference').textContent = ligne.reference;
   champ('titre').textContent = ligne.titre;
+  champ('titre').title = ligne.titre; // titre coupé entre 768 et 1 279 px : texte complet (correction 3)
   if (ligne.escalade) emplacement('escalade').replaceWith(creerMarqueEscalade());
   else emplacement('escalade').remove();
   emplacement('priorite').replaceWith(creerPriorite(ligne.priorite));
   emplacement('statut').replaceWith(creerPastilleStatut(ligne.statut));
+  emplacement('statutSecondaire').replaceWith(creerPastilleStatut(ligne.statut));
 
-  // Échéance (B3) : engagement de résolution, puis prise en charge attendue.
+  // SLA (refonte R8) : temps restant ou retard de la résolution, puis l'état écrit.
   const r = ligne.resolution;
-  emplacement('jauge').replaceWith(creerJauge({
-    consomme: ligne.jauge.consomme,
-    seuil: ligne.jauge.seuil,
-    segmentsSuspendus: ligne.jauge.segmentsSuspendus,
-    etat: r.etat,
-    texte: r.tempsRestantTexte ?? '',
-    taille: 'compacte',
-    libelle: 'Résolution',
-  }));
+  if (r.tempsRestantTexte) emplacement('temps').replaceWith(creerTempsSla(r.etat, r.tempsRestantTexte, { avecEtat: false }));
+  else emplacement('temps').remove();
   emplacement('etat').replaceWith(creerPastilleSla(r.etat));
+  // Échéance (B3) : résolution, puis prise en charge attendue.
   champ('echeance').textContent = r.echeanceTexte;
   if (ligne.priseEnChargeAttendue) {
     champ('priseTexte').textContent = ligne.priseEnChargeAttendue.texte;
@@ -252,7 +290,8 @@ function remplirLigne(ligne) {
   }
 
   champ('personne').textContent = ligne.personne.nom;
-  champ('type').textContent = ligne.typeLibelle;
+  champ('personneSecondaire').textContent = ligne.personne.nom;
+  champ('typeSecondaire').textContent = ligne.typeLibelle;
   champ('categorie').textContent = ligne.categorie.nom;
 
   // « M'attribuer » : seulement si le domaine le permet (ENF-ERG-06, RG-AFF-09).
@@ -266,7 +305,62 @@ function remplirLigne(ligne) {
       attribuer.closest('form').remove();
     }
   }
+  remplirMenuLigne(tr, ligne, rang);
   return tr;
+}
+
+/**
+ * Menu « … » d'une ligne (refonte R8) : « Ouvrir la fiche », puis les actions
+ * permises (actionsLigne du service, les mêmes que la fiche), chacune lien vers
+ * sa page d'action PG-06 (adresseAction, retour = cette liste, DF-33).
+ */
+function remplirMenuLigne(tr, ligne, rang) {
+  const menu = $('[data-menu-ligne]', tr);
+  if (!menu) return;
+  const champ = (nom) => $(`[data-champ="${nom}"]`, menu);
+  const id = `menu-ligne-${rang}`;
+  const nom = `Actions du ticket ${ligne.reference}`;
+  menu.dataset.ref = ligne.reference;
+  champ('menuBouton').setAttribute('aria-controls', id);
+  champ('refMenu').textContent = ligne.reference;
+  const liste = champ('menuListe');
+  liste.id = id;
+  liste.setAttribute('aria-label', nom);
+  champ('menuFiche').href = adresseFiche(ligne.reference, cheminCourant());
+  for (const a of ligne.actionsLigne) {
+    const li = cloner('action-ligne');
+    const lien = $('[data-champ="lien"]', li);
+    lien.href = adresseAction(ligne.reference, a.action, cheminCourant());
+    lien.textContent = a.libelle;
+    if (a.complementaire) li.dataset.complementaire = '';
+    liste.append(li);
+  }
+}
+
+/** Après insertion dans la page : menus branchés (aria-controls), complémentaires masquées (DF-06). */
+function brancherMenusLignes(corps) {
+  for (const menu of corps.querySelectorAll('[data-menu-ligne]')) initialiserMenu(menu);
+  appliquerComplementaires(corps);
+}
+
+/**
+ * Texte du nombre d'une option de statut : « (3) » ; rien sans nombre. Espace
+ * insécable devant : le nombre ne passe jamais seul à la ligne (relevé à 360 px).
+ */
+export const texteNombreStatut = (nombre) => (Number.isInteger(nombre) ? `\u00a0(${nombre})` : '');
+
+/**
+ * Nombres du menu « Statut » (refonte 9 écrans, phase 7, D-04 ; remplace les
+ * onglets de statut de R8) : chaque option porte le nombre de lignes de la
+ * liste ouverte par ce seul statut (ongletsStatut, DF-26), relu à chaque
+ * actualisation. Rouvert et Annulé n'ont pas de nombre (pas d'onglet en R8).
+ */
+function remplirNombresStatut(onglets) {
+  const nombres = new Map(onglets.filter((o) => o.code).map((o) => [o.code, o.nombre]));
+  for (const caseACocher of document.querySelectorAll('[data-options="statuts"] input[name="statut"]')) {
+    const zone = caseACocher.closest('label')?.querySelector('[data-champ="nombre"]');
+    if (zone) zone.textContent = texteNombreStatut(nombres.get(caseACocher.value));
+  }
 }
 
 function ligneVide(resultat) {
@@ -290,6 +384,9 @@ function remplacerLignes(corps, lignes) {
     cible = actif.matches('a[href]') ? `a[href="${CSS.escape(actif.getAttribute('href'))}"]` : null;
     const ref = actif.closest('form')?.elements.namedItem('ref')?.value;
     if (ref) cible = `[data-formulaire-attribuer]:has(input[name="ref"][value="${CSS.escape(ref)}"]) button`;
+    // Bouton « … » d'une ligne : celui du même ticket reprend le focus.
+    const menu = actif.closest('[data-menu-ligne]');
+    if (menu) cible = `[data-menu-ligne][data-ref="${CSS.escape(menu.dataset.ref)}"] > button`;
   }
   corps.replaceChildren(...lignes);
   if (cible) $(cible, corps)?.focus({ preventScroll: true });
@@ -302,8 +399,11 @@ function afficher(resultat) {
   $('[data-resume]').textContent = resultat.resume;
   $('[data-legende]').textContent = resultat.legende;
   $('[data-entete-personne]').textContent = resultat.entetePersonne;
+  $('[data-entete-personne-secondaire]').textContent = resultat.entetePersonne;
+  remplirNombresStatut(resultat.ongletsStatut);
   const lignes = resultat.lignes.length > 0 ? resultat.lignes.map(remplirLigne) : [ligneVide(resultat)];
   remplacerLignes($('[data-lignes]'), lignes);
+  brancherMenusLignes($('[data-lignes]'));
 
   const pagination = $('[data-pagination]');
   if (resultat.pages > 1) {

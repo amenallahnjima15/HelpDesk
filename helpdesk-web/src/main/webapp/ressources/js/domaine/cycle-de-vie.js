@@ -163,6 +163,56 @@ const detail = (texte) => {
 };
 const nomDe = (personne) => (personne?.prenom || personne?.nom ? `${personne.prenom ?? ''} ${personne.nom ?? ''}`.trim() : `n° ${personne?.id}`);
 
+/* ---------- Frise du cycle de vie (DF-52, refonte R3) ---------- */
+
+/** Parcours nominal du 4.5 : T1, T2, T4, T8, T9. */
+export const PARCOURS_NOMINAL = Object.freeze(['NOUVEAU', 'AFFECTE', 'EN_COURS', 'RESOLU', 'CLOS']);
+
+/** Détours du parcours (T6-T7, T11-T12), placés après l'étape d'où ils partent. */
+const DETOURS_DU_PARCOURS = Object.freeze({ EN_ATTENTE: 'EN_COURS', REOUVERT: 'RESOLU' });
+
+/**
+ * Étapes de la frise du cycle de vie d'un ticket (DF-52), en lecture seule :
+ * le parcours nominal, les détours En attente et Rouvert quand le ticket y est
+ * ou y est passé, et Annulé en dernier s'il est annulé. Aucun statut ni aucune
+ * transition nouvelle : seulement le statut et, pour les rôles qui le lisent
+ * (2.4), l'historique. Sans historique (demandeur, administrateur), les étapes
+ * avant le statut courant sont tenues pour franchies ; avec l'historique, une
+ * étape sautée (T3 : Nouveau -> En cours) est « non-atteinte ». Une étape
+ * située après l'étape courante est toujours « a-venir » (refonte R10), détour
+ * déjà parcouru compris.
+ * @param {string} statut code du statut courant
+ * @param {{ statutApres: string|null }[]|null} [historique] lignes d'historique, ou null
+ * @returns {{ code: string, libelle: string, etat: 'franchie'|'courante'|'a-venir'|'non-atteinte', detour: boolean, passages: number }[]}
+ */
+export function etapesDuCycle(statut, historique = null) {
+  const passages = (code) => (historique ?? []).filter((h) => h.statutApres === code).length;
+  const atteinte = (code) => code === 'NOUVEAU' || passages(code) > 0;
+  const annule = statut === 'ANNULE';
+  const rang = annule ? -1 : PARCOURS_NOMINAL.indexOf(DETOURS_DU_PARCOURS[statut] ?? statut);
+  const etape = (code, etat, detour) => ({ code, libelle: StatutTicket[code], etat, detour, passages: passages(code) });
+  const etapes = [];
+  PARCOURS_NOMINAL.forEach((code, i) => {
+    let etat;
+    if (code === statut) etat = 'courante';
+    else if (annule) etat = atteinte(code) ? 'franchie' : 'non-atteinte';
+    else if (i <= rang) etat = historique && !atteinte(code) ? 'non-atteinte' : 'franchie';
+    else etat = 'a-venir';
+    etapes.push(etape(code, etat, false));
+    for (const [detour, depart] of Object.entries(DETOURS_DU_PARCOURS)) {
+      if (depart !== code) continue;
+      if (statut === detour) etapes.push(etape(detour, 'courante', true));
+      // Refonte R10 : un détour placé après l'étape courante n'est jamais
+      // franchi, même si le ticket y est déjà passé (En cours après une
+      // attente) ; il est « à venir ». Ses passages restent dans l'onglet
+      // Historique et dans « Suspensions cumulées ».
+      else if (passages(detour) > 0) etapes.push(etape(detour, annule || i < rang ? 'franchie' : 'a-venir', true));
+    }
+  });
+  if (annule) etapes.push(etape('ANNULE', 'courante', false));
+  return etapes;
+}
+
 /** Limite du délai de validation : résolution + N jours calendaires (RG-CLO-02). */
 export function limiteValidation(ticket, contexte = {}) {
   const jours = contexte.parametres?.delaiValidationJours ?? 7;

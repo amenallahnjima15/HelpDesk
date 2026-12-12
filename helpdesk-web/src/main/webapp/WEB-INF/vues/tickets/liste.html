@@ -27,31 +27,58 @@
   <main class="contenu liste-tickets" id="contenu" tabindex="-1">
     <!--#include file="/WEB-INF/vues/commun/messages.html" -->
 
-    <div class="liste-tete">
-      <h1>Mes demandes</h1>
-      <a class="bouton-secondaire" href="/app/tickets/nouveau">Déclarer un ticket</a>
+    <div class="liste-tete entete-page">
+      <div class="liste-tete-texte entete-page-textes">
+        <h1>Mes demandes</h1>
+        <!-- Résumé (B7) : nombre de tickets et filtres appliqués, sous le titre (refonte R3). -->
+        <p class="filtres-resume entete-page-sous-titre chiffres" data-resume></p>
+      </div>
+      <div class="entete-page-actions">
+        <a class="bouton-principal" href="/app/tickets/nouveau"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#plus"></use></svg>Déclarer un ticket</a>
+      </div>
     </div>
 
     <!--
-      Filtres rapides (décision DF-30) : liens GET vers la même vue, qui
-      ajoutent un filtre sans toucher aux autres ; le filtre actif porte
-      aria-current="true" et son lien le retire. Adresses écrites par le
-      contrôleur (adresseDeListe). Absents de la file d'équipe (DF-28 B5).
-      « Escaladés » : fonction complémentaire (EF-ESC-01 à 03).
+      Refonte 9 écrans, phase 7 (D-04) : les onglets de statut de R8 sont
+      remplacés par le menu « Statut » de la barre de filtres, dont chaque
+      option porte le nombre de lignes de la liste ouverte par ce seul statut
+      (ongletsStatut du service, même sélection, DF-26) : « En cours (3) ».
     -->
-    <nav class="filtres-rapides" aria-label="Filtres rapides" data-vues="mes-demandes mes-tickets tous">
-      <ul class="filtres-rapides-liste">
-        <li><a class="filtre-rapide" data-filtre-rapide="a-risque">À risque</a></li>
-        <li><a class="filtre-rapide" data-filtre-rapide="depasses">Dépassés</a></li>
-        <li data-complementaire><a class="filtre-rapide" data-filtre-rapide="escalades">Escaladés</a></li>
-      </ul>
-    </nav>
+    <div class="liste-barre" data-vues="mes-demandes mes-tickets tous">
+      <!--
+        Filtres rapides (décision DF-30) : liens GET vers la même vue, qui
+        ajoutent un filtre sans toucher aux autres ; le filtre actif porte
+        aria-current="true" et son lien le retire. Adresses écrites par le
+        contrôleur (adresseDeListe). Absents de la file d'équipe (DF-28 B5).
+        « Escaladés » : fonction complémentaire (EF-ESC-01 à 03).
+      -->
+      <nav class="filtres-rapides" aria-label="Filtres rapides" data-vues="mes-demandes mes-tickets tous">
+        <ul class="filtres-rapides-liste">
+          <li><a class="filtre-rapide" data-filtre-rapide="a-risque">À risque</a></li>
+          <li><a class="filtre-rapide" data-filtre-rapide="depasses">Dépassés</a></li>
+          <li data-complementaire><a class="filtre-rapide" data-filtre-rapide="escalades">Escaladés</a></li>
+        </ul>
+      </nav>
+    </div>
 
+    <!-- Panneau de la liste (refonte R3) : barre de filtres, tableau et pagination. -->
+    <div class="liste-panneau">
     <!-- Filtres de PG-03, envoyés en GET (B7). Statut et Priorité : obligatoires ; les autres : complémentaires (EF-TIC-05). -->
     <form class="filtres" method="get" action="/app/tickets" data-filtres aria-label="Filtres de la liste">
       <input type="hidden" name="vue" value="mes-demandes" data-champ-vue>
       <!-- Filtre rapide « Escaladés » actif : conservé quand on filtre (DF-30). -->
       <input type="hidden" name="escalade" value="oui" data-champ-escalade disabled>
+
+      <!--
+        Refonte 9 écrans (D-04, référence « Liste des tickets ») : Statut,
+        Priorité et Catégorie en ligne ; les autres filtres (recherche, équipe,
+        technicien, état SLA) dans le panneau « Plus de filtres », avec le
+        nombre de ces filtres appliqués (DF-50 : replié même si un filtre est
+        appliqué, ouvert d'office seulement si la recherche est refusée).
+        Aucun filtre ne disparaît ; les champs, l'envoi en GET et les adresses
+        ne changent pas.
+      -->
+      <div class="filtres-ligne">
 
       <details class="filtre-menu" data-filtre-menu="statut" data-vues="mes-demandes mes-tickets tous">
         <summary class="filtre-bouton"><span>Statut<span class="filtre-nombre chiffres" data-nombre-coches></span></span><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg></summary>
@@ -69,20 +96,25 @@
         </fieldset>
       </details>
 
+      <!-- Catégorie en ligne (D-04) : libellé visible à gauche du champ (WCAG 3.3.2). -->
+      <div class="filtre-champ filtre-en-ligne" data-complementaire>
+        <label for="filtre-categorie">Catégorie</label>
+        <span class="champ-select">
+          <select class="champ-controle" id="filtre-categorie" name="categorie" data-options="categories">
+            <option value="">Toutes les catégories</option>
+          </select>
+          <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg>
+        </span>
+      </div>
+
+      <details class="filtres-repli" data-filtres-repli>
+        <summary class="filtres-repli-bouton"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#filtre"></use></svg><span>Plus de filtres<span class="filtre-nombre chiffres" data-nombre-filtres></span></span><svg class="icone filtres-repli-chevron" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg></summary>
+        <div class="filtres-grille">
+
       <div class="filtre-champ filtre-texte" data-complementaire>
         <label for="filtre-texte">Rechercher</label>
         <input class="champ-controle" type="search" id="filtre-texte" name="texte" placeholder="Référence ou mot du titre" aria-describedby="filtre-texte-erreur">
         <p class="champ-erreur filtre-erreur" id="filtre-texte-erreur" data-erreur-champ="texte" hidden></p>
-      </div>
-
-      <div class="filtre-champ" data-complementaire>
-        <label for="filtre-categorie">Catégorie</label>
-        <span class="champ-select">
-          <select class="champ-controle" id="filtre-categorie" name="categorie" data-options="categories">
-            <option value="">Toutes</option>
-          </select>
-          <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg>
-        </span>
       </div>
 
       <div class="filtre-champ" data-complementaire data-vues="tous">
@@ -115,12 +147,15 @@
         </span>
       </div>
 
+        </div>
+      </details>
+      </div>
+
+      <!-- Hors de la bascule (DF-50, refonte R4) : « Effacer les filtres » reste visible bascule repliée. -->
       <div class="filtres-actions">
         <button type="submit" class="bouton-principal">Filtrer</button>
         <a class="bouton-discret" href="/app/tickets?vue=mes-demandes" data-effacer>Effacer les filtres</a>
       </div>
-
-      <p class="filtres-resume chiffres" data-resume></p>
     </form>
 
     <!-- Échec du premier chargement : message écrit par le contrôleur dans la zone role="alert". -->
@@ -132,19 +167,26 @@
     <div class="liste-corps" data-corps>
       <p class="liste-note" data-note hidden></p>
 
-      <div class="tableau-cadre liste-cadre">
+      <div class="tableau-cadre liste-cadre" data-entete-collant>
         <table class="tableau liste-tableau" data-tableau aria-busy="true">
           <caption class="visuellement-masque" data-legende>Mes demandes</caption>
           <thead>
+            <!--
+              Refonte R8 (référence « Liste des tickets ») : Ticket (référence et
+              sujet), Priorité, Statut, SLA (temps restant ou retard, état écrit),
+              Échéance (jj/mm/aaaa hh:mm), Technicien ou Demandeur et Catégorie
+              (type dessous) là où la largeur le permet, Actions. Priorité, statut
+              et état SLA restent écrits sur chaque ligne (ENF-ERG-02).
+            -->
             <tr>
-              <th scope="col">Ticket</th>
-              <th scope="col">Priorité</th>
-              <th scope="col">Statut</th>
-              <th scope="col">Échéance</th>
-              <th scope="col" data-secondaire data-entete-personne>Technicien</th>
-              <th scope="col" data-secondaire>Type</th>
-              <th scope="col" data-secondaire>Catégorie</th>
-              <th scope="col" data-vues="file-equipe">Action</th>
+              <th scope="col">Ticket<span class="liste-ligne-secondaire liste-personne-secondaire" data-entete-personne-secondaire>Technicien</span></th>
+              <th scope="col">Priorité<span class="liste-ligne-secondaire liste-statut-secondaire">Statut</span></th>
+              <th scope="col" class="liste-colonne-statut">Statut</th>
+              <th scope="col">SLA</th>
+              <th scope="col" class="liste-colonne-echeance">Échéance</th>
+              <th scope="col" data-secondaire data-entete-personne class="liste-colonne-personne">Technicien</th>
+              <th scope="col" data-secondaire class="liste-colonne-categorie">Catégorie<span class="liste-ligne-secondaire liste-entete-type">Type</span></th>
+              <th scope="col" class="liste-colonne-actions"><span data-vues="file-equipe">Action</span><span data-vues="mes-demandes mes-tickets tous">Actions</span></th>
             </tr>
           </thead>
           <tbody data-lignes></tbody>
@@ -153,10 +195,11 @@
 
       <div class="liste-pagination" data-pagination></div>
     </div>
+    </div>
 
     <!-- Modèles : clonés et remplis par textContent ou par attribut (ENF-SEC-05). -->
     <template data-modele="case">
-      <label class="choix-natif filtre-case"><input type="checkbox" data-champ="case"><span data-champ="libelle"></span></label>
+      <label class="choix-natif filtre-case"><input type="checkbox" data-champ="case"><span><span data-champ="libelle"></span><span class="filtre-case-nombre chiffres" data-champ="nombre"></span></span></label>
     </template>
 
     <template data-modele="option">
@@ -167,43 +210,71 @@
       <tr>
         <td class="liste-ticket">
           <a class="liste-lien" data-champ="lien"><span class="liste-reference chiffres" data-champ="reference"></span><span class="liste-titre" data-champ="titre"></span></a>
+          <!-- Même principe pour la personne, sous le titre. -->
+          <span class="liste-ligne-secondaire liste-personne-secondaire" data-champ="personneSecondaire"></span>
           <span class="liste-escalade" data-emplacement="escalade"></span>
         </td>
-        <td class="liste-priorite"><span data-emplacement="priorite"></span></td>
+        <!-- Tableau de moins de 64 rem : le statut passe sous la priorité (colonne masquée, refonte R4 et R8). -->
+        <td class="liste-priorite"><span data-emplacement="priorite"></span><span class="liste-ligne-secondaire liste-statut-secondaire"><span data-emplacement="statutSecondaire"></span></span></td>
         <td class="liste-statut"><span data-emplacement="statut"></span></td>
+        <!-- SLA : horloge, temps restant ou retard (couleur de l'état), puis l'état écrit. -->
+        <td class="liste-sla"><span data-emplacement="temps"></span> <span data-emplacement="etat"></span></td>
+        <!-- Échéance de résolution, puis la prise en charge attendue tant qu'elle n'est pas constatée (DF-28 B3). -->
         <td class="liste-echeance">
-          <span class="liste-engagement">
-            <span data-emplacement="jauge"></span>
-            <span class="liste-engagement-detail"><span data-emplacement="etat"></span> <span class="liste-note-echeance">Résolution avant <span class="chiffres" data-champ="echeance"></span></span></span>
-          </span>
-          <span class="liste-engagement liste-prise-en-charge" data-champ="prise">
+          <span class="liste-echeance-date"><span class="liste-echeance-prefixe">Résolution avant </span><span class="chiffres" data-champ="echeance"></span></span>
+          <span class="liste-prise-en-charge" data-champ="prise">
             <span class="liste-note-echeance chiffres" data-champ="priseTexte"></span> <span data-emplacement="priseEtat"></span>
           </span>
         </td>
         <td class="liste-personne" data-secondaire data-champ="personne"></td>
-        <td class="liste-type" data-secondaire data-champ="type"></td>
-        <td class="liste-categorie" data-secondaire data-champ="categorie"></td>
-        <td class="liste-action" data-vues="file-equipe">
-          <form method="post" action="/app/tickets/action" data-formulaire-attribuer>
-            <input type="hidden" name="ref" data-champ="ref">
-            <input type="hidden" name="action" value="sAttribuer">
-            <input type="hidden" name="versionAttendue" data-champ="version">
-            <button type="submit" class="bouton-secondaire liste-attribuer" data-champ="attribuer">M'attribuer<span class="visuellement-masque"> le ticket <span data-champ="refBouton"></span></span></button>
-          </form>
+        <td class="liste-categorie" data-secondaire><span data-champ="categorie"></span><span class="liste-ligne-secondaire" data-champ="typeSecondaire"></span></td>
+        <td class="liste-action">
+          <div class="liste-attribution" data-vues="file-equipe">
+            <form method="post" action="/app/tickets/action" data-formulaire-attribuer>
+              <input type="hidden" name="ref" data-champ="ref">
+              <input type="hidden" name="action" value="sAttribuer">
+              <input type="hidden" name="versionAttendue" data-champ="version">
+              <button type="submit" class="bouton-secondaire liste-attribuer" data-champ="attribuer">M'attribuer<span class="visuellement-masque"> le ticket <span data-champ="refBouton"></span></span></button>
+            </form>
+          </div>
+          <!--
+            Menu « … » de la ligne (refonte R8) : « Ouvrir la fiche », puis
+            exactement les actions permises par le domaine au rôle et au statut
+            (actionsLigne = actions de la fiche, ENF-ERG-06), liens vers la page
+            d'action PG-06 (DF-33) ; complémentaires marquées (DF-06).
+          -->
+          <div class="menu liste-menu" data-menu-ligne data-vues="mes-demandes mes-tickets tous">
+            <button type="button" class="menu-points" aria-haspopup="menu" aria-expanded="false" data-champ="menuBouton"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#plus-d-actions"></use></svg><span class="visuellement-masque">Actions du ticket <span data-champ="refMenu"></span></span></button>
+            <ul class="menu-liste menu-liste-droite" role="menu" hidden data-champ="menuListe">
+              <li role="none"><a class="menu-element" role="menuitem" tabindex="-1" data-champ="menuFiche">Ouvrir la fiche</a></li>
+            </ul>
+          </div>
         </td>
       </tr>
     </template>
 
-    <!-- Liste vide (9.1) : une seule ligne commençant par « Aucun ticket. », puis la consigne de la vue. -->
+    <!--
+      Liste vide (9.1) : une seule ligne commençant par « Aucun ticket. », puis la
+      consigne de la vue et l'action possible. Visuel décoratif (refonte R3) : une
+      piste de jauge vide et son repère, tirés de la barre SLA, sans couleur d'état.
+    -->
+    <template data-modele="action-ligne">
+      <li role="none"><a class="menu-element" role="menuitem" tabindex="-1" data-champ="lien"></a></li>
+    </template>
+
     <template data-modele="vide">
       <tr class="tableau-ligne-vide liste-vide">
         <td data-champ="cellule">
-          <p><strong>Aucun ticket.</strong>
-            <span data-vide="filtres">Aucun ticket ne correspond à ces filtres. <a data-champ="effacer">Effacer les filtres</a></span>
-            <span data-vide="mes-demandes">Vous n'avez encore déclaré aucun ticket. <a href="/app/tickets/nouveau">Déclarer un ticket</a></span>
-            <span data-vide="mes-tickets">Les tickets qui vous sont affectés apparaîtront ici.</span>
-            <span data-vide="file-equipe">Les nouveaux tickets de l'équipe arriveront ici.</span>
-          </p>
+          <div class="liste-vide-contenu">
+            <span class="etat-vide-visuel" aria-hidden="true"></span>
+            <p class="liste-vide-titre"><strong>Aucun ticket.</strong></p>
+            <p class="liste-vide-phrase">
+              <span data-vide="filtres">Aucun ticket ne correspond à ces filtres. <a class="bouton-secondaire" data-champ="effacer">Effacer les filtres</a></span>
+              <span data-vide="mes-demandes">Vous n'avez encore déclaré aucun ticket. <a class="bouton-secondaire" href="/app/tickets/nouveau">Déclarer un ticket</a></span>
+              <span data-vide="mes-tickets">Les tickets qui vous sont affectés apparaîtront ici.</span>
+              <span data-vide="file-equipe">Les nouveaux tickets de l'équipe arriveront ici.</span>
+            </p>
+          </div>
         </td>
       </tr>
     </template>

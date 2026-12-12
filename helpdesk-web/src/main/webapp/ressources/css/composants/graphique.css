@@ -1,0 +1,434 @@
+/*
+ * graphique.css — cartes de graphique, courbe (graphique-courbe.js) et
+ * anneau (graphique-anneau.js). Refonte R7, référence « Accueil » et
+ * « Supervision & Analytique ».
+ * Couleurs (règle 8, DF-55) : première série en bleu (données), seconde en
+ * pointillé à l'encre ; parts d'anneau selon leur sens : couleurs du temps
+ * pour des états SLA, nuances du bleu pour des catégories. Chaque valeur est
+ * écrite (légende, tableau accessible) : la couleur n'est jamais seule.
+ */
+
+/* ---------- Carte de graphique ---------- */
+
+.carte-graphique {
+  display: grid;
+  align-content: start;
+  gap: var(--espace-4);
+  min-width: 0;
+  padding: var(--espace-4) var(--espace-5) var(--espace-5);
+  background-color: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-panneau);
+  box-shadow: var(--ombre-panneau);
+}
+
+.carte-graphique-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espace-2) var(--espace-4);
+}
+
+.carte-graphique-titre {
+  font-size: var(--taille-fort);
+  font-weight: var(--graisse-titre);
+}
+
+.carte-graphique-note {
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+}
+
+/* ---------- Tons partagés ---------- */
+
+.graphique-ton-principal { --ton: var(--principal); }
+.graphique-ton-delais { --ton: var(--temps-delais); }
+.graphique-ton-risque { --ton: var(--temps-risque); }
+.graphique-ton-depasse { --ton: var(--temps-depasse); }
+.graphique-ton-neutre { --ton: var(--brume); }
+.graphique-ton-priorite-critique { --ton: var(--priorite-critique); }
+.graphique-ton-priorite-haute { --ton: var(--priorite-haute); }
+.graphique-ton-priorite-moyenne { --ton: var(--priorite-moyenne); }
+.graphique-ton-priorite-basse { --ton: var(--priorite-basse); }
+.graphique-ton-nuance-1 { --ton: var(--principal); }
+.graphique-ton-nuance-2 { --ton: color-mix(in srgb, var(--principal) 70%, var(--surface)); }
+.graphique-ton-nuance-3 { --ton: color-mix(in srgb, var(--principal) 45%, var(--surface)); }
+.graphique-ton-nuance-4 { --ton: color-mix(in srgb, var(--principal) 25%, var(--surface)); }
+
+/* ---------- Légende ---------- */
+
+.graphique-legende {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--espace-1) var(--espace-4);
+  margin: 0;
+  padding: 0;
+  font-size: var(--taille-note);
+  color: var(--ardoise);
+  list-style: none;
+}
+
+.graphique-legende-element {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espace-2);
+}
+
+.graphique-legende-trait {
+  width: 1.25rem;
+  height: 0;
+  border-top: var(--epaisseur-repere) solid var(--principal);
+}
+
+.graphique-legende-element.graphique-serie-2 .graphique-legende-trait {
+  border-top-style: dashed;
+  border-top-color: var(--encre);
+}
+
+/* ---------- Courbe ---------- */
+
+.graphique-courbe {
+  display: grid;
+  gap: var(--espace-3);
+}
+
+.graphique-courbe-dessin {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: 12rem auto;
+  column-gap: var(--espace-3);
+  row-gap: var(--espace-2);
+}
+
+.graphique-courbe-graduations {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-block: -0.5em;
+  color: var(--ardoise);
+  font-size: var(--taille-micro);
+  text-align: right;
+}
+
+.graphique-courbe-plan {
+  position: relative;
+  min-width: 0;
+}
+
+.graphique-courbe-svg {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  overflow: visible;
+}
+
+.graphique-grille {
+  stroke: var(--trait);
+  stroke-width: 1;
+}
+
+.graphique-aire {
+  fill: color-mix(in srgb, var(--principal) 12%, transparent);
+}
+
+.graphique-trait {
+  fill: none;
+  stroke: var(--principal);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.graphique-trait.graphique-serie-2 {
+  stroke: var(--encre);
+  stroke-dasharray: 6 5;
+}
+
+.graphique-courbe-reperes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.graphique-point {
+  position: absolute;
+  width: 0.5rem;
+  height: 0.5rem;
+  background-color: var(--surface);
+  border: var(--epaisseur-contour) solid var(--principal);
+  border-radius: var(--rayon-pastille);
+  transform: translate(-50%, -50%);
+}
+
+.graphique-point.graphique-serie-2 {
+  border-color: var(--encre);
+}
+
+/* Curseur de lecture (refonte 9 écrans) : couvre le plan ; au survol et au
+   focus clavier, un repère vertical et la bulle bleu marine donnent les valeurs
+   de l'abscisse (flèches, Début, Fin). */
+.graphique-courbe-lecture {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--rayon-marque);
+  cursor: crosshair;
+}
+
+.graphique-courbe-lecture:focus-visible {
+  outline: var(--focus-contour);
+  outline-offset: var(--focus-decalage);
+}
+
+.graphique-courbe-repere {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1px dashed var(--trait-fort);
+}
+
+.graphique-courbe-bulle {
+  position: absolute;
+  z-index: 1;
+  max-width: 16rem;
+  padding: var(--espace-1) var(--espace-3);
+  font-size: var(--taille-micro);
+  font-weight: var(--graisse-forte);
+  line-height: var(--interligne-titre);
+  white-space: nowrap;
+  color: var(--encre-inverse);
+  background-color: var(--encre);
+  border-radius: var(--rayon-pastille);
+  box-shadow: var(--ombre-flottant);
+  transform: translate(-50%, calc(-100% - var(--espace-3)));
+}
+
+.graphique-courbe-bulle[data-cote="gauche"] {
+  transform: translate(calc(-100% + var(--espace-4)), calc(-100% - var(--espace-3)));
+}
+
+.graphique-courbe-bulle[data-cote="droite"] {
+  transform: translate(calc(-1 * var(--espace-4)), calc(-100% - var(--espace-3)));
+}
+
+.graphique-courbe-repere[hidden],
+.graphique-courbe-bulle[hidden] {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .graphique-courbe-bulle {
+    border: 1px solid CanvasText;
+  }
+}
+
+.graphique-courbe-abscisses {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+  color: var(--ardoise);
+  font-size: var(--taille-micro);
+}
+
+/* ---------- Colonnes groupées (refonte R10, graphique-colonnes.js) ----------
+   Série 1 : bleu principal ; série 2 : nuance claire du même bleu, bordée du
+   bleu principal (contraste des éléments graphiques, WCAG 1.4.11). */
+
+.graphique-legende-carre {
+  width: 0.75rem;
+  height: 0.75rem;
+  background-color: var(--principal);
+  border: 1px solid var(--principal);
+  border-radius: 2px;
+}
+
+.graphique-legende-element.graphique-serie-2 .graphique-legende-carre {
+  background-color: color-mix(in srgb, var(--principal) 35%, var(--surface));
+}
+
+.graphique-colonnes {
+  display: grid;
+  gap: var(--espace-3);
+}
+
+.graphique-colonnes-dessin {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: 10rem auto;
+  column-gap: var(--espace-3);
+  row-gap: var(--espace-2);
+}
+
+.graphique-colonnes-graduations {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-block: -0.5em;
+  color: var(--ardoise);
+  font-size: var(--taille-micro);
+  text-align: right;
+}
+
+.graphique-colonnes-plan {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+.graphique-colonnes-grille {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-top: 1px solid var(--trait);
+}
+
+.graphique-colonnes-groupe {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+}
+
+.graphique-colonne {
+  flex: 0 1 0.875rem;
+  min-width: 3px;
+  background-color: var(--principal);
+  border: 1px solid var(--principal);
+  border-bottom: 0;
+  border-radius: 3px 3px 0 0;
+}
+
+.graphique-colonne.graphique-serie-2 {
+  background-color: color-mix(in srgb, var(--principal) 35%, var(--surface));
+}
+
+/* Valeur nulle : rien à dessiner (la valeur reste dans le tableau). */
+.graphique-colonne[data-nulle] {
+  border: 0;
+}
+
+.graphique-colonnes-abscisses {
+  grid-column: 2;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  color: var(--ardoise);
+  font-size: var(--taille-micro);
+  text-align: center;
+}
+
+@media (forced-colors: active) {
+  .graphique-colonne,
+  .graphique-legende-carre {
+    background-color: CanvasText;
+    border-color: CanvasText;
+  }
+
+  .graphique-colonne.graphique-serie-2,
+  .graphique-legende-element.graphique-serie-2 .graphique-legende-carre {
+    background-color: Canvas;
+  }
+}
+
+/* ---------- Anneau ---------- */
+
+.graphique-anneau {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espace-4) var(--espace-6);
+}
+
+.graphique-anneau-dessin {
+  position: relative;
+  width: min(100%, 10.5rem);
+  aspect-ratio: 1;
+}
+
+.graphique-anneau-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.graphique-anneau-piste {
+  fill: none;
+  stroke: var(--surface-survol);
+  stroke-width: 12;
+}
+
+.graphique-anneau-part {
+  fill: none;
+  stroke: var(--ton);
+  stroke-width: 12;
+  transition: stroke-dasharray var(--duree-jauge) var(--courbe-sortie);
+}
+
+.graphique-anneau-centre {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+}
+
+.graphique-anneau-valeur {
+  font-size: var(--taille-page);
+  font-weight: var(--graisse-titre);
+  line-height: 1.1;
+  letter-spacing: var(--approche-titre);
+}
+
+.graphique-anneau-libelle {
+  max-width: 6rem;
+  color: var(--ardoise);
+  font-size: var(--taille-micro);
+}
+
+.graphique-anneau-legende {
+  display: grid;
+  gap: var(--espace-2);
+  margin: 0;
+  padding: 0;
+  font-size: var(--taille-note);
+  list-style: none;
+}
+
+.graphique-anneau-legende-element {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--espace-2);
+}
+
+.graphique-anneau-point {
+  width: 0.625rem;
+  height: 0.625rem;
+  background-color: var(--ton);
+  border-radius: var(--rayon-pastille);
+}
+
+.graphique-anneau-legende-nombre {
+  font-weight: var(--graisse-forte);
+  text-align: right;
+}
+
+.graphique-anneau-legende-part {
+  color: var(--ardoise);
+}
+
+@media (forced-colors: active) {
+  .graphique-anneau-point,
+  .graphique-point {
+    border: 1px solid CanvasText;
+  }
+}

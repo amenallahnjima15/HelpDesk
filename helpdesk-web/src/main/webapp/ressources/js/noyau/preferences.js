@@ -7,7 +7,9 @@
 // - thème choisi : « sombre » ou « clair » ; absent = préférence du système (B4) ;
 // - état « lu » du fil d'activité, par compte : instant du dernier événement
 //   marqué comme lu (B2) ;
-// - raccourcis d'une touche actifs ou non (B5, WCAG 2.1.4) ; actifs par défaut.
+// - raccourcis d'une touche actifs ou non (B5, WCAG 2.1.4) ; actifs par défaut ;
+// - menu réduit ou non (refonte R2, DF-47) : barre latérale en icônes, à partir
+//   de 1 024 px ; non réduit par défaut et si la valeur est illisible.
 // Clés préfixées « helpdesk-preferences: ». Tout accès est enveloppé de
 // try/catch : stockage refusé ou plein (navigation privée, quota) -> repli
 // en mémoire, pour la durée de la page. Aucun accès au DOM à l'import.
@@ -16,6 +18,7 @@ export const PREFIXE = 'helpdesk-preferences:';
 export const CLES = Object.freeze({
   theme: `${PREFIXE}theme`,
   raccourcis: `${PREFIXE}raccourcis`,
+  menuReduit: `${PREFIXE}menu-reduit`,
   lu: (compteId) => `${PREFIXE}lu:${compteId}`,
 });
 export const THEMES = Object.freeze(['clair', 'sombre']);
@@ -102,6 +105,15 @@ export function creerPreferences({ stockage, fenetre } = {}) {
     ecrire(CLES.raccourcis, actifs ? 'oui' : 'non');
   }
 
+  /** Menu réduit (DF-47) : faux par défaut et si la valeur est illisible. */
+  function menuReduit() {
+    return lire(CLES.menuReduit) === 'oui';
+  }
+
+  function definirMenuReduit(reduit) {
+    ecrire(CLES.menuReduit, reduit ? 'oui' : 'non');
+  }
+
   /**
    * Prévient `rappel(cle)` quand un autre onglet change une préférence
    * (événement « storage », émis seulement dans les autres onglets).
@@ -117,7 +129,9 @@ export function creerPreferences({ stockage, fenetre } = {}) {
     return () => cible.removeEventListener('storage', surStockage);
   }
 
-  return Object.freeze({ lireTheme, definirTheme, lireLu, marquerLu, raccourcisActifs, definirRaccourcis, ecouter });
+  return Object.freeze({
+    lireTheme, definirTheme, lireLu, marquerLu, raccourcisActifs, definirRaccourcis, menuReduit, definirMenuReduit, ecouter,
+  });
 }
 
 export const preferences = creerPreferences();

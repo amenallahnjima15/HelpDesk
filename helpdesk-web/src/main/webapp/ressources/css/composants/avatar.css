@@ -14,7 +14,7 @@
   font-weight: var(--graisse-forte);
   line-height: 1;
   color: var(--encre);
-  background-color: var(--givre);
+  background-color: var(--surface-survol);
   border: 1px solid var(--trait);
   border-radius: var(--rayon-pastille);
 }

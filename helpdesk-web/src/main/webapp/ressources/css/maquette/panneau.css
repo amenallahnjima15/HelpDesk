@@ -6,41 +6,73 @@
  * Jetons de jetons.css uniquement ; aucune couleur propre.
  */
 
-/* Le bouton fixe ne cache jamais la fin de la page : place réservée en bas. */
+/* Bande de démonstration (refonte R3) : fixée au bas de l'écran, à droite de la
+   barre latérale, comme la rangée d'outils l'est en haut. Sa hauteur est réservée
+   sous la page (le pied reste au-dessus, la fin de page n'est jamais cachée) et
+   écartée du défilement vers un élément focalisé ou une ancre : elle ne recouvre
+   aucun contenu, au repos comme au défilement. Filet en tirets et mention : elle
+   se distingue du produit. Hauteur : cible de 44 px, deux marges, le filet. */
 body.avec-panneau-demo {
-  padding-bottom: calc(var(--espace-7) + var(--espace-4));
+  /* Refonte R7 : la réserve est comprise dans la hauteur minimale (100vh) ;
+     une page courte (connexion) tient dans l'écran, pied au-dessus de la bande. */
+  box-sizing: border-box;
+  padding-bottom: calc(var(--cible-tactile) + var(--espace-1) * 2 + var(--epaisseur-contour));
+}
+
+html:has(body.avec-panneau-demo) {
+  scroll-padding-bottom: calc(var(--cible-tactile) + var(--espace-1) * 2 + var(--epaisseur-contour) + var(--espace-3));
 }
 
 .panneau-demo {
   position: fixed;
-  right: var(--espace-3);
-  bottom: var(--espace-3);
-  z-index: 20;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--plan-menu);
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: var(--espace-2);
-  max-width: calc(100% - var(--espace-3) * 2);
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--espace-3);
+  padding: var(--espace-1) var(--espace-3);
+  background-color: var(--surface);
+  border-top: var(--epaisseur-contour) dashed var(--ardoise);
 }
 
-.panneau-demo[data-ouvert] {
-  left: var(--espace-3);
+@media (min-width: 768px) {
+  body[data-etat-session="connecte"] .panneau-demo {
+    left: var(--largeur-barre);
+  }
+
+  html[data-menu-reduit] body[data-etat-session="connecte"] .panneau-demo {
+    left: var(--largeur-barre-reduite);
+  }
+}
+
+.panneau-demo-mention {
+  margin: 0;
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+}
+
+@media (max-width: 29.99rem) {
+  .panneau-demo-mention {
+    display: none;
+  }
 }
 
 .panneau-demo-bascule {
   display: inline-flex;
   align-items: center;
   gap: var(--espace-2);
-  min-height: 2.75rem;
+  min-height: var(--cible-tactile);
   padding: 0 var(--espace-4);
   font-family: inherit;
   font-size: var(--taille-note);
   font-weight: var(--graisse-forte);
   color: var(--encre);
   background-color: var(--surface);
-  border: 2px dashed var(--ardoise);
+  border: var(--epaisseur-contour) dashed var(--ardoise);
   border-radius: var(--rayon-pastille);
-  box-shadow: var(--ombre-flottant);
   cursor: pointer;
 }
 
@@ -48,19 +80,21 @@ body.avec-panneau-demo {
   background-color: var(--givre);
 }
 
+/* Panneau ouvert : au-dessus de la bande, aligné sur son bouton. */
 .panneau-demo-corps {
-  order: -1;
+  position: absolute;
+  right: var(--espace-3);
+  bottom: calc(100% + var(--espace-2));
   display: grid;
   gap: var(--espace-4);
-  width: 100%;
-  max-width: calc(var(--espace-7) * 9);
-  max-height: calc(100vh - var(--espace-7) * 2);
-  max-height: calc(100dvh - var(--espace-7) * 2);
+  width: min(calc(100% - var(--espace-3) * 2), calc(var(--espace-7) * 9));
+  max-height: calc(100vh - var(--espace-7) * 3);
+  max-height: calc(100dvh - var(--espace-7) * 3);
   padding: var(--espace-4);
   overflow-y: auto;
   color: var(--encre);
   background-color: var(--surface);
-  border: 2px dashed var(--ardoise);
+  border: var(--epaisseur-contour) dashed var(--ardoise);
   border-radius: var(--rayon-panneau);
   box-shadow: var(--ombre-flottant);
 }
@@ -136,7 +170,7 @@ body.avec-panneau-demo {
   color: var(--encre);
   background-color: var(--surface);
   border: 1px solid var(--trait);
-  border-left: 4px solid transparent;
+  border-left: var(--epaisseur-filet) solid transparent;
   border-radius: var(--rayon-controle);
   cursor: pointer;
 }

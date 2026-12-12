@@ -8,11 +8,13 @@
 // reporting indisponible » et « Réessayer » (PG-08, TF-31). Réglage
 // « complementaires » décoché : phrase de DF-41 seulement.
 
-import { lireRapports, periodeDemandee, surveillerChangements, MESSAGE_REPORTING_INDISPONIBLE, SANS_VALEUR } from '../maquette/services/rapports.js';
+import { lireRapports, periodeDemandee, periodesRapides, surveillerChangements, MESSAGE_REPORTING_INDISPONIBLE, SANS_VALEUR } from '../maquette/services/rapports.js';
 import { session } from '../maquette/session.js';
-import { creerGraphiqueBarres } from '../composants/graphique-barres.js';
+import { creerGraphiqueBarres, axeGradue } from '../composants/graphique-barres.js';
+import { creerGraphiqueAnneau } from '../composants/graphique-anneau.js';
 import { creerPastilleSla, creerPastilleStatut, creerPriorite, creerMarqueEscalade } from '../composants/pastille.js';
 import { adresseFiche } from './tickets-liste.js';
+import { initialiserOnglets } from '../composants/onglets.js';
 
 export const MESSAGE_SERVEUR_INDISPONIBLE = 'Le service est momentanément indisponible. Réessayez dans un instant.';
 
@@ -28,8 +30,51 @@ export function textePeriode({ du, au }) {
   return `du ${jour(du)} au ${jour(au)}`;
 }
 
-/** Retour de la fiche ouverte depuis les rapports (DF-32 B9). */
-export const retourDepuisRapports = (recherche) => `/app/rapports${recherche ?? ''}`;
+/**
+ * Retour de la fiche ouverte depuis les rapports (DF-32 B9) ; onglet : celui
+ * qui porte le lien (D-09), rouvert au retour.
+ */
+export const retourDepuisRapports = (recherche, onglet) => `/app/rapports${recherche ?? ''}${fragmentOnglet(onglet)}`;
+
+/** Fragment d'un onglet des rapports : rien pour la vue d'ensemble (onglet par défaut). */
+export function fragmentOnglet(onglet) {
+  return onglet && onglet !== 'vue-ensemble' ? `#${onglet}` : '';
+}
+
+/** Onglets des rapports (D-09), dans l'ordre de la page. */
+export const ONGLETS_RAPPORTS = Object.freeze(['vue-ensemble', 'sla', 'tickets', 'equipes']);
+
+/** Onglet demandé par le fragment de l'adresse (#sla…) ; inconnu ou absent : la vue d'ensemble. */
+export function ongletRapports(fragment) {
+  const nom = String(fragment ?? '').replace(/^#/, '');
+  return ONGLETS_RAPPORTS.includes(nom) ? nom : ONGLETS_RAPPORTS[0];
+}
+
+function preparerOnglets() {
+  const liste = document.querySelector('[data-onglets]');
+  if (!liste) return;
+  const choisi = ongletRapports(location.hash);
+  for (const o of liste.querySelectorAll('[role="tab"]')) o.setAttribute('aria-selected', String(o.dataset.onglet === choisi));
+  initialiserOnglets(liste);
+  // L'onglet choisi reste dans l'adresse (sans nouvelle entrée d'historique) :
+  // changer de période ou revenir d'une fiche le rouvre.
+  liste.addEventListener('click', garderOnglet);
+  liste.addEventListener('keyup', garderOnglet);
+  garderOnglet();
+}
+
+function garderOnglet() {
+  const actif = document.querySelector('[data-onglets] [role="tab"][aria-selected="true"]');
+  const fragment = fragmentOnglet(actif?.dataset.onglet);
+  if (location.hash !== fragment && !(fragment === '' && location.hash === '')) {
+    history.replaceState(history.state, '', `${location.pathname}${location.search}${fragment}`);
+  }
+  const formulaire = document.querySelector('form[data-periode]');
+  if (formulaire) formulaire.setAttribute('action', `/app/rapports${fragment}`);
+  for (const lien of document.querySelectorAll('[data-periodes-rapides] a[href]')) {
+    lien.href = `${lien.getAttribute('href').split('#')[0]}${fragment}`;
+  }
+}
 
 /**
  * Barres d'un groupe de taux (B5, B7) : largeur sur l'échelle 0-100 %, valeur
@@ -70,17 +115,107 @@ function remplirCorps(table, lignes, videTexte) {
   }
 }
 
-function placerGraphique(cle, graphique) {
+/**
+ * Place un graphique dans sa figure (refonte R4). axe, s'il est donné, vient
+ * de axeGradue (refonte R5) : borne arrondie au palier lisible et graduations
+ * régulières, chacune placée à sa part de la piste (style left, aucune donnée
+ * saisie). Les valeurs écrites des barres ne changent pas.
+ */
+function placerGraphique(cle, graphique, axe) {
   $(`[data-graphique="${cle}"]`).replaceChildren(graphique);
+  const ligne = $(`[data-axe="${cle}"]`);
+  if (!ligne || !axe) return;
+  ligne.replaceChildren(...axe.graduations.map((g) => {
+    const graduation = document.createElement('span');
+    graduation.className = 'rapports-graduation chiffres';
+    graduation.style.left = `${(g / axe.borne) * 100}%`;
+    graduation.textContent = String(g);
+    return graduation;
+  }));
+}
+
+/** Groupe de décomptes avec son axe gradué : barres sur la borne, axe dessous. */
+function graphiqueGradue(cle, barres, etiquette) {
+  const axe = axeGradue(Math.max(0, ...barres.map((b) => b.nombre)));
+  placerGraphique(cle, creerGraphiqueBarres(barres, { etiquette, borne: axe.borne }), axe);
 }
 
 /* ---------- Rendu ---------- */
+
+/** Icône décorative de chaque compteur de la synthèse (refonte R9), par clé du 8.5. */
+export const ICONES_COMPTEURS = Object.freeze({
+  ticketsCrees: 'plus',
+  ticketsResolus: 'coche',
+  ticketsClos: 'cadenas',
+  ticketsAnnules: 'barre-oblique',
+  ticketsRouverts: 'fleche-montante',
+  stockOuvert: 'menu',
+});
+
+/**
+ * Raccourcis de période (refonte R9) : adresse GET de chacun et période
+ * affichée (aria-current) ; données pures, sans DOM.
+ * @param {{ jours: number, du: string, au: string }[]} periodes du service
+ * @param {{ du: string, au: string }} courante période affichée
+ */
+export function liensPeriodes(periodes, courante) {
+  return periodes.map((p) => ({
+    ...p,
+    adresse: `/app/rapports?${new URLSearchParams({ du: p.du, au: p.au })}`,
+    libelle: `${p.jours} j`,
+    detail: ` : ${p.jours} derniers jours, ${textePeriode(p)}`,
+    actif: p.du === courante.du && p.au === courante.au,
+  }));
+}
+
+function rendrePeriodesRapides(courante) {
+  $('[data-periodes-rapides]').replaceChildren(...liensPeriodes(periodesRapides(), courante).map((p) => {
+    const li = cloner('periode-rapide');
+    const lien = $('[data-champ="lien"]', li);
+    lien.href = p.adresse;
+    if (p.actif) lien.setAttribute('aria-current', 'true');
+    texte(li, 'jours', p.libelle);
+    texte(li, 'detail', p.detail);
+    return li;
+  }));
+  garderOnglet();
+}
+
+/** Anneau du respect de la résolution (refonte R9) : parts du reporting, centre écrit. */
+function rendreRespect(respect) {
+  placerGraphique('respect', creerGraphiqueAnneau({
+    parts: [
+      { cle: 'dansDelai', libelle: 'Dans le délai', nombre: respect.dansDelai, ton: 'delais' },
+      { cle: 'horsDelai', libelle: 'Hors délai', nombre: respect.horsDelai, ton: 'depasse' },
+    ],
+    centre: { valeur: respect.texte, libelle: 'Dans le délai' },
+    etiquette: 'Tickets résolus sur la période',
+  }));
+}
+
+/**
+ * Parts de l'anneau « Répartition par priorité » (pur) : tickets résolus sur la
+ * période par priorité (slaParPriorite), couleur de la priorité.
+ */
+export function partsRepartition(priorites) {
+  return priorites.map((p) => ({ cle: p.priorite, libelle: p.libelle, nombre: p.ticketsResolus, ton: `priorite-${p.priorite.toLowerCase()}` }));
+}
+
+function rendreRepartition(priorites) {
+  const total = priorites.reduce((s, p) => s + p.ticketsResolus, 0);
+  placerGraphique('repartition', creerGraphiqueAnneau({
+    parts: partsRepartition(priorites),
+    centre: { valeur: String(total), libelle: total === 1 ? 'résolu' : 'résolus' },
+    etiquette: 'Tickets résolus sur la période, par priorité',
+  }));
+}
 
 function rendreSynthese(vue) {
   texte(document, 'periodeTexte', textePeriode(vue.periode));
   $('[data-compteurs]').replaceChildren(...vue.synthese.compteurs.map((c) => {
     const li = cloner('compteur');
     li.dataset.compteur = c.cle;
+    $('[data-champ="icone"]', li).setAttribute('href', `/ressources/icones/sprite.svg#${ICONES_COMPTEURS[c.cle] ?? 'menu'}`);
     texte(li, 'valeur', String(c.nombre));
     texte(li, 'libelle', c.libelle);
     return li;
@@ -125,12 +260,12 @@ function rendreCharge(charge) {
     for (const champ of ['affectes', 'enCours', 'enAttente', 'rouverts', 'chargeTotale', 'aRisque', 'depasses']) texte(tr, champ, String(c[champ]));
     return tr;
   }), 'Aucun technicien actif.');
-  placerGraphique('charge', creerGraphiqueBarres(charge.map((c) => ({ cle: String(c.technicienId), libelle: c.technicien, nombre: c.chargeTotale })), { etiquette: 'Charge totale par technicien' }));
+  graphiqueGradue('charge', charge.map((c) => ({ cle: String(c.technicienId), libelle: c.technicien, nombre: c.chargeTotale })), 'Charge totale par technicien');
 }
 
 function rendreARisque(lignes) {
   texte(document, 'nombreARisque', `(${lignes.length})`);
-  const retour = retourDepuisRapports(location.search);
+  const retour = retourDepuisRapports(location.search, 'tickets');
   remplirCorps($('[data-a-risque]'), lignes.map((l) => {
     const tr = cloner('ligne-risque');
     $('[data-champ="lien"]', tr).href = adresseFiche(l.reference, retour);
@@ -158,8 +293,8 @@ function rendreVolumes(volumes) {
     return tr;
   }), 'Aucun ticket créé sur la période.');
   // Aucun ticket créé : la ligne « Aucun ticket créé sur la période. » suffit, pas de cadre vide.
-  $('[data-graphique="volumes"]').hidden = volumes.length === 0;
-  placerGraphique('volumes', creerGraphiqueBarres(volumes.map((v) => ({ cle: `${v.categorie}-${v.type}`, libelle: `${v.categorie} (${v.typeLibelle})`, nombre: v.tickets })), { etiquette: 'Tickets créés par catégorie' }));
+  $('[data-graphique-cadre="volumes"]').hidden = volumes.length === 0;
+  graphiqueGradue('volumes', volumes.map((v) => ({ cle: `${v.categorie}-${v.type}`, libelle: `${v.categorie} (${v.typeLibelle})`, nombre: v.tickets })), 'Tickets créés par catégorie');
 }
 
 /* ---------- États de la page ---------- */
@@ -211,9 +346,13 @@ export async function demarrer() {
   const courante = session.lire();
   if (!courante) return; // la garde a déjà redirigé
   const utilisateur = { id: courante.compte.id };
+  preparerOnglets();
   const filtres = lireFiltres(location.search);
   // Période écrite dès l'affichage (défaut : trente derniers jours), même si B ne répond pas.
-  remplirPeriode(periodeDemandee(filtres));
+  const demandee = periodeDemandee(filtres);
+  remplirPeriode(demandee);
+  // Raccourcis écrits dès l'affichage, eux aussi (ils ne demandent rien à B).
+  rendrePeriodesRapides(demandee);
   let enCours = null;
 
   async function calculer() {
@@ -226,7 +365,10 @@ export async function demarrer() {
         if (vue.masquee) return;
         afficherErreursPeriode({});
         remplirPeriode(vue.periode);
+        rendrePeriodesRapides(vue.periode);
         rendreSynthese(vue);
+        rendreRespect(vue.respect);
+        rendreRepartition(vue.priorites);
         rendrePriorites(vue.priorites);
         rendreCharge(vue.charge);
         rendreARisque(vue.aRisque);

@@ -1,16 +1,58 @@
 /*
- * profil.css — PG-13, Mon profil (étape 15, DF-37 B1). Fiche en deux
- * colonnes à partir de 768 px ; formulaire du mot de passe en dessous, étroit.
+ * profil.css — PG-13, Mon profil (étape 15, DF-37 B1).
+ * Refonte R9 (référence « Profil utilisateur ») :
+ * - en-tête de page avec une illustration plate (carte d'identité et
+ *   engrenage), à partir de 1 280 px seulement ;
+ * - carte d'identité (surface déclarée dans panneau.css) : initiales dans un
+ *   grand cercle bleu, nom, rôle, puis adresse, équipe et état du compte,
+ *   chacun avec son icône (le libellé reste lu par les lecteurs d'écran) ;
+ * - à droite (à partir de 1 024 px ; dessous avant), les onglets
+ *   Informations, Sécurité, Préférences ; Informations montre la fiche et
+ *   l'activité récente côte à côte à partir de 1 280 px ;
+ * - activité récente en ligne de temps (point bleu, rail), dates écrites ;
+ * - préférences en interrupteurs (même dessin que l'en-tête, entete-outils.css).
+ * Couleur : le bleu de l'identité seulement ; l'état du compte est écrit.
  */
+
+/* ---------- En-tête ---------- */
+
+.profil-entete {
+  align-items: center;
+}
+
+.profil-illustration {
+  display: none;
+}
+
+@media (min-width: 1280px) {
+  .profil-illustration {
+    display: block;
+    width: 12rem;
+    height: auto;
+    margin-block: calc(-1 * var(--espace-3));
+  }
+}
+
+/* Engrenage de l'illustration : bleu de l'identité, en aplat. */
+.profil-illu-roue {
+  fill: var(--principal);
+}
+
+/* ---------- Corps ---------- */
 
 .profil-corps {
   display: grid;
+  align-items: start;
   gap: var(--espace-5);
   min-width: 0;
 }
 
 .profil-corps[hidden],
-.profil-indisponible[hidden] {
+.profil-indisponible[hidden],
+.profil-panneau[hidden],
+.profil-activite[hidden],
+.profil-activite-liste[hidden],
+.profil-activite-note[hidden] {
   display: none;
 }
 
@@ -20,25 +62,147 @@
   gap: var(--espace-3);
 }
 
-.profil-fiche,
-.profil-mot-de-passe {
+/* ---------- Carte d'identité ---------- */
+
+.profil-carte {
+  display: grid;
+  justify-items: center;
+  gap: var(--espace-4);
+  min-width: 0;
+  padding: var(--espace-6) var(--espace-5) var(--espace-5);
+  text-align: center;
+}
+
+.profil-identite {
+  display: grid;
+  justify-items: center;
+  gap: var(--espace-3);
+}
+
+/* Phase 7 (référence « Mon profil ») : avatar à initiales de 88 px, nom plus
+   grand et en gras, rôle en pastille dessous. */
+.profil-avatar.avatar-grand {
+  width: calc(var(--espace-7) * 2 - var(--espace-2));
+  height: calc(var(--espace-7) * 2 - var(--espace-2));
+  font-size: var(--taille-page);
+  color: var(--sur-principal);
+  background-color: var(--principal);
+}
+
+.profil-identite-texte {
+  display: grid;
+  justify-items: center;
+  gap: var(--espace-2);
+  min-width: 0;
+  margin: 0;
+}
+
+.profil-identite-nom {
+  font-size: var(--taille-section);
+  font-weight: var(--graisse-titre);
+  line-height: var(--interligne-titre);
+  letter-spacing: var(--approche-titre);
+  overflow-wrap: anywhere;
+}
+
+.profil-identite-role {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.625rem;
+  padding: 0 var(--espace-3);
+  color: var(--principal);
+  font-size: var(--taille-note);
+  font-weight: var(--graisse-forte);
+  background-color: var(--principal-fond);
+  border-radius: var(--rayon-pastille);
+}
+
+.profil-carte-details {
+  display: grid;
+  justify-items: center;
+  gap: var(--espace-2);
+  width: 100%;
+  margin: 0;
+  padding-top: var(--espace-4);
+  border-top: 1px solid var(--trait);
+}
+
+.profil-carte-details > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espace-2);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.profil-carte-details dt {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--espace-2);
+  color: var(--ardoise);
+}
+
+/* Libellé visible (décision R9 n° 6) : l'équipe ne se reconnaît pas à son
+   seul nom, une icône ne porte jamais seule un sens. */
+.profil-carte-libelle {
+  font-size: var(--taille-note);
+  font-weight: var(--graisse-forte);
+}
+
+.profil-carte-details dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+  overflow-wrap: break-word;
+}
+
+/* ---------- Onglets et panneaux ---------- */
+
+.profil-principal {
   display: grid;
   gap: var(--espace-4);
   min-width: 0;
-  padding: var(--espace-4);
-  background-color: var(--surface);
-  border: 1px solid var(--trait);
-  border-radius: var(--rayon-panneau);
 }
 
-.profil-fiche h2,
-.profil-mot-de-passe h2 {
-  font-size: var(--taille-sous-titre);
+.profil-panneau {
+  display: grid;
+  align-items: start;
+  gap: var(--espace-4);
+  min-width: 0;
+}
+
+.profil-panneau:focus-visible {
+  outline: var(--focus-contour);
+  outline-offset: var(--focus-decalage);
+}
+
+.profil-fiche,
+.profil-mot-de-passe,
+.profil-activite,
+.profil-preferences {
+  display: grid;
+  align-content: start;
+  gap: var(--espace-4);
+  min-width: 0;
+  padding: var(--espace-5);
+}
+
+.profil-mot-de-passe {
+  max-width: 40rem;
+}
+
+.profil-titre {
+  margin: 0;
+  font-size: var(--taille-fort);
+  letter-spacing: var(--approche-titre);
 }
 
 .profil-champs {
   display: grid;
-  gap: var(--espace-3) var(--espace-5);
+  gap: var(--espace-4) var(--espace-5);
   margin: 0;
 }
 
@@ -46,6 +210,8 @@
   display: grid;
   gap: var(--espace-1);
   min-width: 0;
+  padding-bottom: var(--espace-3);
+  border-bottom: 1px solid var(--trait);
 }
 
 .profil-champs dt {
@@ -59,19 +225,170 @@
   overflow-wrap: anywhere;
 }
 
-.profil-mot-de-passe {
-  max-width: calc(var(--espace-7) * 12);
+/* Adresse électronique (refonte R6) : coupée seulement aux <wbr> posés après
+   « @ » et chaque point (texteAdresse) ; au milieu d'un mot en dernier
+   recours, si un segment seul ne tient pas dans la colonne. */
+.profil-champs .profil-adresse,
+.profil-carte-details .profil-adresse {
+  overflow-wrap: break-word;
 }
+
+/* ---------- Activité récente : ligne de temps ---------- */
+
+.profil-activite-liste {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profil-activite-element {
+  position: relative;
+  display: grid;
+  gap: var(--espace-1);
+  padding: 0 0 var(--espace-4) var(--espace-5);
+}
+
+/* Rail entre deux points. */
+.profil-activite-element:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: var(--espace-3);
+  bottom: 0;
+  left: 5px;
+  width: var(--epaisseur-contour);
+  background-color: var(--trait);
+}
+
+.profil-activite-point {
+  position: absolute;
+  top: var(--espace-1);
+  left: 0;
+  width: 12px;
+  height: 12px;
+  background-color: var(--surface);
+  border: var(--epaisseur-repere) solid var(--principal);
+  border-radius: 50%;
+}
+
+.profil-activite-element p {
+  margin: 0;
+}
+
+/* Action et date passent à la ligne d'un seul tenant (« Prise en charge »).
+   Refonte R10 : l'action est un bloc en ligne et non plus insécable ; une
+   action plus longue que la carte (« Échéance de prise en charge dépassée »,
+   carte de 1 280 px) se coupe entre ses mots au lieu de déborder. */
+.profil-activite-texte [data-champ="action"] {
+  display: inline-block;
+  max-width: 100%;
+}
+
+.profil-activite-pied time {
+  white-space: nowrap;
+}
+
+.profil-activite-texte {
+  font-weight: var(--graisse-forte);
+}
+
+.profil-activite-reference {
+  color: var(--principal);
+}
+
+.profil-activite-titre {
+  overflow: hidden;
+  color: var(--encre);
+  font-size: var(--taille-note);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profil-activite-pied,
+.profil-activite-note {
+  color: var(--ardoise);
+  font-size: var(--taille-note);
+}
+
+.profil-activite-note {
+  margin: 0;
+}
+
+/* ---------- Préférences : interrupteurs ---------- */
+
+.profil-reglages {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profil-reglages > li[hidden] {
+  display: none;
+}
+
+.profil-reglage {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-3);
+  width: 100%;
+  min-height: var(--cible-tactile);
+  padding: var(--espace-3) 0;
+  font: inherit;
+  color: var(--encre);
+  text-align: left;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--trait);
+  cursor: pointer;
+}
+
+.profil-reglages > li:last-child .profil-reglage {
+  border-bottom: 0;
+}
+
+.profil-reglage .icone {
+  color: var(--ardoise);
+}
+
+.profil-reglage-libelle {
+  flex: 1 1 auto;
+  font-weight: var(--graisse-moyenne);
+}
+
+.profil-reglage:hover .profil-reglage-libelle {
+  text-decoration: underline;
+}
+
+/* « Réduire le menu » n'agit qu'à partir de 1 024 px (DF-47), comme son
+   bouton dans la barre latérale. */
+@media (max-width: 1023.98px) {
+  .profil-reglage-menu {
+    display: none;
+  }
+}
+
+/* ---------- Mot de passe ---------- */
 
 .profil-formulaire {
   display: grid;
   gap: var(--espace-4);
 }
 
-.profil-formulaire .formulaire-actions {
+.profil-formulaire .champ {
+  max-width: none;
+}
+
+/* Action en pied du panneau, sur surface relevée, comme les formulaires d'administration. */
+.profil-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--espace-3);
+  margin: var(--espace-2) calc(var(--espace-5) * -1) calc(var(--espace-5) * -1);
+  padding: var(--espace-4) var(--espace-5);
+  background-color: var(--surface-relevee);
+  border-top: 1px solid var(--trait);
+  border-radius: 0 0 var(--rayon-panneau) var(--rayon-panneau);
 }
 
 .profil-formulaire .formulaire-actions button {
@@ -82,19 +399,93 @@
   display: inline;
 }
 
+.profil-retour {
+  margin: 0;
+}
+
 .profil-retour a {
   display: inline-flex;
   align-items: center;
   min-height: calc(var(--espace-7) - var(--espace-1));
 }
 
+/* ---------- Dispositions ---------- */
+
 @media (min-width: 768px) {
   .profil-champs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  /* Refonte R10 : l'adresse électronique prend toute la largeur de la fiche
+     et tient sur une ligne (elle se coupait au milieu dans une demi-colonne). */
+  .profil-champs > div:has(> .profil-adresse) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Carte d'identité à gauche, onglets à droite ; le retour dessous.
+   Refonte R10 : première colonne de 18,75 rem au plus (au lieu de 18), place
+   de l'adresse sur une ligne à côté de son icône. */
+@media (min-width: 1024px) {
+  .profil-corps {
+    grid-template-columns: minmax(15rem, 18.75rem) minmax(0, 1fr);
+  }
+
+  .profil-retour {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Fiche et activité côte à côte, comme la référence. Refonte R10 : dès
+   1 280 px (au lieu de 1 440), avec des minimums mesurés au lieu du partage
+   3/2 : 20 rem pour la fiche (adresse de 262 px sur une ligne, plus 48 px de
+   retrait), 18 rem pour l'activité (ligne d'action ou de date de 210 px, plus
+   le rail et le retrait), le reste partagé. Les trois cartes ont la même
+   hauteur : la carte d'identité commence à la hauteur du panneau, sous la
+   rangée des onglets (sous-grille, même écart de rangée que les onglets), et
+   chaque carte s'étire sur la rangée. */
+@media (min-width: 1280px) {
+  .profil-corps {
+    row-gap: var(--espace-4);
+    align-items: stretch;
+  }
+
+  .profil-carte {
+    grid-row: 2;
+    grid-column: 1;
+    align-content: start;
+  }
+
+  .profil-principal {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    grid-template-rows: subgrid;
+  }
+
+  .profil-retour {
+    grid-row: 3;
+  }
+
+  .profil-informations {
+    align-items: stretch;
+  }
+
+  .profil-informations:has(.profil-activite:not([hidden])) {
+    grid-template-columns: minmax(20rem, 1fr) minmax(18rem, 1fr);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .profil-carte,
   .profil-fiche,
-  .profil-mot-de-passe {
-    padding: var(--espace-5);
+  .profil-mot-de-passe,
+  .profil-activite,
+  .profil-preferences {
+    padding: var(--espace-4);
+  }
+
+  .profil-actions {
+    margin: var(--espace-2) calc(var(--espace-4) * -1) calc(var(--espace-4) * -1);
+    padding: var(--espace-3) var(--espace-4);
   }
 }

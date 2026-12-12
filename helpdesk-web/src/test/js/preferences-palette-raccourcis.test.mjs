@@ -46,6 +46,24 @@ test('préférences : thème mémorisé (clair, sombre, effacé), valeur inconnu
   assert.equal(stockage.getItem(CLES.theme), null);
 });
 
+// Refonte R2 (DF-47) : « Réduire le menu », état gardé dans ce navigateur.
+test('préférences : menu réduit (faux par défaut, relu après rechargement, valeur illisible = non réduit, stockage refusé = mémoire)', () => {
+  const stockage = stockageFactice();
+  const p = creerPreferences({ stockage, fenetre: null });
+  assert.equal(CLES.menuReduit, `${PREFIXE}menu-reduit`);
+  assert.equal(p.menuReduit(), false);
+  p.definirMenuReduit(true);
+  assert.equal(stockage.getItem(CLES.menuReduit), 'oui');
+  assert.equal(creerPreferences({ stockage, fenetre: null }).menuReduit(), true);
+  p.definirMenuReduit(false);
+  assert.equal(p.menuReduit(), false);
+  stockage.setItem(CLES.menuReduit, 'peut-être');
+  assert.equal(p.menuReduit(), false);
+  const refuse = creerPreferences({ stockage: stockageRefuse(), fenetre: null });
+  refuse.definirMenuReduit(true);
+  assert.equal(refuse.menuReduit(), true);
+});
+
 test('préférences : état « lu » par compte, nouveautés comptées après le dernier lu', () => {
   const stockage = stockageFactice();
   const p = creerPreferences({ stockage, fenetre: null });
@@ -220,12 +238,14 @@ const ENTETE = sansCommentaires(lire('/WEB-INF/vues/commun/entete.html'));
 const DIALOGUES = sansCommentaires(lire('/WEB-INF/vues/commun/dialogues.html'));
 const PROFIL = sansCommentaires(lire('/WEB-INF/vues/profil.html'));
 
-test('en-tête : « Rechercher », « Activité » (sans administrateur) et « Thème sombre » (aria-pressed), hors du menu', () => {
+test('en-tête : « Rechercher », « Activité » (sans administrateur) et « Thème sombre » (role="switch", aria-checked), hors du menu', () => {
   assert.match(ENTETE, /<button [^>]*data-ouvre-palette[^>]*aria-keyshortcuts="Control\+K Meta\+K"/);
   assert.match(ENTETE, /<span class="entete-outil-texte">Rechercher<\/span>/);
   assert.match(ENTETE, /<button [^>]*data-roles="DEMANDEUR TECHNICIEN RESPONSABLE" data-ouvre-activite aria-expanded="false" aria-controls="panneau-activite" title="Activité">/);
   assert.match(ENTETE, /Activité, <\/span><span [^>]*data-nombre-activite>/);
-  assert.match(ENTETE, /<button [^>]*aria-pressed="false" data-bascule-theme title="Thème sombre">/);
+  // Refonte R6 (décision R5 validée) : interrupteur WAI-ARIA, plus de bouton à aria-pressed.
+  assert.match(ENTETE, /<button [^>]*role="switch" aria-checked="false" data-bascule-theme title="Thème sombre">/);
+  assert.doesNotMatch(ENTETE.match(/<button [^>]*data-bascule-theme[^>]*>/)[0], /aria-pressed/);
   assert.match(ENTETE, /<span class="entete-outil-texte">Thème sombre<\/span>/);
   const menu = ENTETE.slice(ENTETE.indexOf('<nav'), ENTETE.indexOf('</nav>'));
   assert.doesNotMatch(menu, /data-ouvre-palette|data-ouvre-activite|data-bascule-theme/, 'menu du 9.1 inchangé');

@@ -185,11 +185,21 @@ test('en-tête : ordre des entrées du menu inchangé (9.1)', () => {
   ]);
 });
 
-test('grand écran : chaque bloc de l’en-tête garde sa zone de grille (aspect inchangé)', () => {
+// Refonte R2 (DF-46) : la grille à deux rangées (« nom outils utilisateur » /
+// « menu menu menu ») est remplacée par la barre latérale et la rangée d'outils.
+// Le contrôle porte sur la nouvelle disposition ; l'ordre du code (DF-43) reste
+// vérifié par le test précédent et par l'audit (ordre du focus).
+test('grand écran : barre latérale à gauche, rangée d’outils (outils, identité, déconnexion) en haut', () => {
   const gabarit = sansCommentaires(lire(CSS, 'gabarit.css'));
-  const outils = sansCommentaires(lire(CSS, 'composants', 'entete-outils.css'));
-  assert.match(outils, /"nom outils utilisateur"\s*"menu menu menu"/);
-  for (const [texte, selecteur, zone] of [[outils, '.entete-outils', 'outils'], [gabarit, '.entete-utilisateur', 'utilisateur'], [gabarit, '.menu-principal', 'menu']]) {
-    assert.match(texte, new RegExp(`\\${selecteur} \\{[^}]*grid-area: ${zone};`), selecteur);
+  const large = gabarit.slice(gabarit.indexOf('@media (min-width: 768px)'));
+  assert.match(large, /body\[data-etat-session="connecte"\] \.entete \{[^}]*position: fixed;[^}]*width: var\(--largeur-barre\);/);
+  assert.match(large, /\.entete-rangee \{[^}]*position: fixed;[^}]*left: var\(--largeur-barre\);[^}]*height: var\(--hauteur-entete\);/);
+  const rangee = ENTETE.slice(ENTETE.indexOf('<div class="entete-rangee">'), ENTETE.indexOf('<nav class="menu-principal"'));
+  for (const motif of ['<div class="entete-outils">', '<div class="entete-utilisateur">', '>Se déconnecter</button>']) {
+    assert.ok(rangee.includes(motif), `${motif} dans la rangée d’outils, avant le menu`);
   }
+  // DF-47 : « Réduire le menu » suit le menu dans le code (bas de la barre), bascule à libellé fixe.
+  assert.ok(ENTETE.indexOf('data-bascule-menu') > ENTETE.indexOf('</nav>'), '« Réduire le menu » après le menu');
+  assert.match(ENTETE, /<button type="button" class="entete-reduire" aria-pressed="false" data-bascule-menu>/);
+  assert.match(ENTETE, /<span class="entete-reduire-texte">Réduire le menu<\/span>/);
 });

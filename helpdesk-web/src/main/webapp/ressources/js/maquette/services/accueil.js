@@ -15,10 +15,12 @@
 // Requêtes du catalogue 7.6 servies ici, par les sélections ci-dessus :
 // Q03, Q04, Q05, Q06, Q07, Q09, Q10 (voir la JSDoc de chaque clé).
 
-import { StatutTicket, estActif } from '../../domaine/enumerations.js';
-import { dureeMinutes } from '../../domaine/sla.js';
+import { StatutTicket, Priorite, estActif } from '../../domaine/enumerations.js';
+import {
+  dureeMinutes, evolutionTickets, tauxRespectResolution, tauxRespectPeriode, tendance,
+} from '../../domaine/sla.js';
 import { limiteValidation, delaiValidationEchu } from '../../domaine/cycle-de-vie.js';
-import { peut } from '../../domaine/permissions.js';
+import { peut, voitTicket } from '../../domaine/permissions.js';
 import { adresseDeListe, filtresDeListe, ADRESSE_LISTE } from '../../noyau/adresse.js';
 import { formaterDateHeure, formaterHeure } from '../../noyau/format.js';
 import { magasin as magasinParDefaut } from '../donnees/magasin.js';
@@ -119,6 +121,19 @@ export const ADRESSES_LISTES = geler({
 });
 
 /**
+ * « Tickets prioritaires » du technicien (refonte 9 écrans, D-02) : sa charge
+ * (Q05, statuts de RG-AFF-06) par priorité, dans l'ordre de l'énumération.
+ * Comme un compteur (DF-26) : la vue écrit ces liens, le service rend le
+ * nombre de lignes de la liste que chacun ouvre.
+ */
+export const ADRESSES_PRIORITAIRES = Object.freeze(Object.fromEntries(
+  Object.keys(Priorite).map((code) => [code, liste('mes-tickets', { statuts: STATUTS_CHARGE, priorites: [code] })]),
+));
+
+/** Longueur des périodes comparées par « Performance SLA » (D-03) : 7 jours. */
+export const JOURS_PERIODE = 7;
+
+/**
  * Sélection désignée par une adresse de compteur ou de liste : la même que
  * celle de la page qu'elle ouvre. Le contrôle de rôle est celui de la page.
  * @returns {object[]} lignes du magasin, dans l'ordre de la liste
@@ -167,6 +182,38 @@ function ligneAValider(donnees, ticket, maintenant) {
   };
 }
 
+/** « 2026-12-04 » -> « 04/12 » (abscisse) ; « 04/12/2026 » (période écrite). */
+const jourCourt = (jour) => `${jour.slice(8, 10)}/${jour.slice(5, 7)}`;
+const jourLong = (jour) => `${jourCourt(jour)}/${jour.slice(0, 4)}`;
+
+/**
+ * Graphiques de l'accueil (refonte R8, fonction complémentaire DF-06) :
+ * calculés par le domaine (evolutionTickets, tauxRespectResolution) sur les
+ * seuls tickets que le compte voit (RG-TIC-07, voitTicket). Rien n'est
+ * stocké. Refonte 9 écrans (D-03) : « Performance SLA » ajoute le taux des
+ * 7 derniers jours, celui des 7 jours précédents et leur écart (tendance,
+ * null si l'une des deux périodes n'a aucun ticket résolu).
+ */
+function graphiquesAccueil(donnees, u, maintenant) {
+  const visibles = donnees.tickets.filter((t) => voitTicket(u, t));
+  const evolution = evolutionTickets(visibles, maintenant);
+  const actuel = tauxRespectPeriode(visibles, maintenant, JOURS_PERIODE);
+  const precedent = tauxRespectPeriode(visibles, maintenant, JOURS_PERIODE, 1);
+  return {
+    periode: { actuel, precedent, tendance: tendance(actuel.taux, precedent.taux) },
+    evolution: {
+      ...evolution,
+      jours: evolution.jours.map((j) => ({ ...j, libelle: jourCourt(j.jour) })),
+      du: jourLong(evolution.jours[0].jour),
+      au: jourLong(evolution.jours.at(-1).jour),
+    },
+    respect: tauxRespectResolution(visibles, maintenant),
+  };
+}
+
+/** Rôles dont l'accueil montre les graphiques : ceux dont l'accueil porte sur des tickets. */
+export const ROLES_GRAPHIQUES = Object.freeze(['DEMANDEUR', 'TECHNICIEN', 'RESPONSABLE']);
+
 /**
  * Crée le service de l'accueil.
  * @param {{ magasin?: object, serveur?: object, horloge?: object, changements?: object }} [dependances]
@@ -185,7 +232,8 @@ export function creerServiceAccueil({
    * @param {{ id: number }} utilisateur compte connecté
    * @returns {Promise<{ role: string, calculeLe: string, calculeLeTexte: string,
    *   equipe?: { id: number, nom: string }, compteurs: Record<string, number>,
-   *   listes: Record<string, { lignes: object[], total: number }>, repartition?: object }>}
+   *   listes: Record<string, { lignes: object[], total: number }>, repartition?: object,
+   *   graphiques?: { evolution: object, respect: object } }>} graphiques : ROLES_GRAPHIQUES seulement
    */
   function tableauDeBord(utilisateur) {
     return serveur.appeler(() => {
@@ -212,7 +260,9 @@ export function creerServiceAccueil({
       if (role === 'TECHNICIEN') {
         const equipe = donnees.equipes.find((e) => e.id === u.equipeId);
         resultat.equipe = { id: equipe.id, nom: equipe.nom };
+        resultat.prioritaires = Object.fromEntries(Object.entries(ADRESSES_PRIORITAIRES).map(([code, adresse]) => [code, selection(adresse).length]));
       }
+      if (ROLES_GRAPHIQUES.includes(role)) resultat.graphiques = graphiquesAccueil(donnees, u, maintenant);
       if (role === 'RESPONSABLE') {
         // Q10 — Nombre de tickets actifs par statut et par priorité (EF-SUP-04) :
         // chaque barre ouvre la vue « tous » filtrée qu'elle compte.
