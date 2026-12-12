@@ -120,8 +120,9 @@ test('coque : « IT Service Management », « Rechercher un ticket… » et « D
 
 test('coque : cartes de chiffres teintées du ton qu\'elles comptent (référence, DF-55)', () => {
   const css = sansCommentaires(lire('ressources', 'css', 'composants', 'panneau.css'));
-  assert.match(css, /\.carte-indicateur \{[^}]*background-color: color-mix\(in srgb, var\(--ton\) 6%, var\(--surface\)\);/);
-  assert.match(css, /\.carte-indicateur \{[^}]*border: 1px solid color-mix\(in srgb, var\(--ton\) 14%, var\(--surface\)\);/);
+  // Phase 7 (2.1) : teinte portée de 6 à 10 % et bord de 14 à 20 % (6 % paraissait blanc) ; contraste mesuré AA.
+  assert.match(css, /\.carte-indicateur \{[^}]*background-color: color-mix\(in srgb, var\(--ton\) 10%, var\(--surface\)\);/);
+  assert.match(css, /\.carte-indicateur \{[^}]*border: 1px solid color-mix\(in srgb, var\(--ton\) 20%, var\(--surface\)\);/);
 });
 
 /* ---------- Phase 2 : accueil (D-02, D-03) ---------- */
@@ -293,4 +294,73 @@ test('revue phase 6 : l\'onglet des rapports reste dans l\'adresse (période, re
   assert.equal(retourDepuisRapports('?du=2026-12-01&au=2026-12-07', 'tickets'), '/app/rapports?du=2026-12-01&au=2026-12-07#tickets');
   const { nettoyerRetour } = await import('../../main/webapp/ressources/js/noyau/adresse.js');
   assert.equal(nettoyerRetour('/app/rapports?du=2026-12-01&au=2026-12-07#tickets'), '/app/rapports?du=2026-12-01&au=2026-12-07#tickets');
+});
+
+/* ---------- Phase 7 : retouches de fidélité ---------- */
+
+test('phase 7, 2.1 : cartes d\'indicateur teintées par leur sens, rond plein du ton, pictogramme sur le ton', () => {
+  const css = lire('ressources', 'css', 'composants', 'panneau.css');
+  const bloc = (selecteur) => css.slice(css.indexOf(`${selecteur} {`), css.indexOf('}', css.indexOf(`${selecteur} {`)));
+  assert.match(bloc('.carte-indicateur'), /background-color: color-mix\(in srgb, var\(--ton\) 10%, var\(--surface\)\)/);
+  const icone = bloc('.carte-indicateur-icone');
+  assert.match(icone, /color: var\(--sur-principal\)/);
+  assert.match(icone, /background-color: var\(--ton\)/);
+  assert.match(icone, /border-radius: 50%/);
+});
+
+test('phase 7, 2.2 : D-04, plus de rangée d\'onglets ; le nombre de chaque statut dans le menu Statut', async () => {
+  const vue = lire('WEB-INF', 'vues', 'tickets', 'liste.html').replace(/<!--[\s\S]*?-->/g, '');
+  assert.doesNotMatch(vue, /liste-onglets|data-onglets-statut|data-modele="onglet"/);
+  assert.match(vue, /<span data-champ="libelle"><\/span><span class="filtre-case-nombre chiffres" data-champ="nombre"><\/span>/);
+  // Les filtres rapides restent au-dessus de la barre (DF-30).
+  assert.match(vue, /nav class="filtres-rapides/);
+  const { texteNombreStatut } = await import('../../main/webapp/ressources/js/pages/tickets-liste.js');
+  assert.equal(texteNombreStatut(3), '\u00a0(3)');
+  assert.equal(texteNombreStatut(0), '\u00a0(0)');
+  assert.equal(texteNombreStatut(undefined), '');
+});
+
+test('phase 7, 2.3 : main qui salue cachée aux lecteurs d\'écran, salutation inchangée', () => {
+  const vue = lire('WEB-INF', 'vues', 'accueil.html');
+  assert.match(vue, /Bonjour, <span data-session-champ="prenom"><\/span>\.<span class="salutation-main" aria-hidden="true"> 👋<\/span>/);
+});
+
+test('phase 7, 2.5 : dernière connexion dans la fiche du profil, « Jamais » sans connexion', () => {
+  assert.match(lire('WEB-INF', 'vues', 'profil.html'), /<dt>Dernière connexion<\/dt><dd class="chiffres" data-champ="derniereConnexion"><\/dd>/);
+  assert.match(lire('ressources', 'js', 'pages', 'profil.js'), /texte\(corps, 'derniereConnexion', compte\.derniereConnexionTexte \?\? 'Jamais'\)/);
+});
+
+test('phase 7, 2.6 : fil d\'Ariane du nouveau ticket vers la liste du rôle (adresseDeListe) ; qualification à droite', async () => {
+  const { adresseDeListe } = await import('../../main/webapp/ressources/js/noyau/adresse.js');
+  const { listeDuRole } = await import('../../main/webapp/ressources/js/pages/tickets-nouveau.js');
+  assert.deepEqual(listeDuRole('TECHNICIEN'), { adresse: adresseDeListe({ vue: 'mes-tickets' }), libelle: 'Mes tickets' });
+  assert.deepEqual(listeDuRole('RESPONSABLE'), { adresse: adresseDeListe({ vue: 'tous' }), libelle: 'Tous les tickets' });
+  for (const role of ['DEMANDEUR', 'ADMINISTRATEUR']) {
+    assert.deepEqual(listeDuRole(role), { adresse: adresseDeListe({ vue: 'mes-demandes' }), libelle: 'Mes demandes' }, role);
+  }
+  const vue = lire('WEB-INF', 'vues', 'tickets', 'nouveau.html').replace(/<!--[\s\S]*?-->/g, '');
+  const fil = vue.slice(vue.indexOf('<nav class="fil-ariane"'), vue.indexOf('</nav>', vue.indexOf('<nav class="fil-ariane"')));
+  // Lien par défaut écrit dans la vue (liste du demandeur), remplacé selon le rôle.
+  const lien = fil.match(/<li><a href="([^"]+)" data-fil-liste>Mes demandes<\/a><\/li>/);
+  assert.ok(lien);
+  assert.equal(lien[1], adresseDeListe({ vue: 'mes-demandes' }));
+  assert.match(fil, /<li><span aria-current="page">Nouveau ticket<\/span><\/li>/);
+  // Le fil précède le titre ; la qualification suit le besoin dans le code.
+  assert.ok(vue.indexOf('<nav class="fil-ariane"') < vue.indexOf('<h1>Nouveau ticket</h1>'));
+  const qualification = vue.indexOf('<div class="nouveau-qualification">');
+  assert.ok(vue.indexOf('name="description"') < qualification && qualification < vue.indexOf('name="categorieId"'));
+});
+
+test('phase 7, 2.7 : courbe de la connexion décorative ; formulaire sans carte sur grand écran', () => {
+  const vue = lire('WEB-INF', 'vues', 'connexion.html');
+  assert.match(vue, /<svg class="connexion-courbe" viewBox="0 0 360 240" aria-hidden="true" focusable="false">/);
+  const css = lire('ressources', 'css', 'gabarit.css');
+  const vitrine = css.slice(css.indexOf('  .connexion-vitrine .connexion {'), css.indexOf('}', css.indexOf('  .connexion-vitrine .connexion {')));
+  assert.match(vitrine, /box-shadow: none/);
+  assert.match(vitrine, /border: 0/);
+});
+
+test('phase 7, 2.8 : en tableau, l\'adresse électronique ne se coupe plus aux <wbr>', () => {
+  const css = lire('ressources', 'css', 'pages', 'administration.css');
+  assert.match(css, /@media \(min-width: 48rem\) \{\s*\.admin-adresse wbr \{\s*display: none;/);
 });

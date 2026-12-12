@@ -25,6 +25,7 @@ Fichier de reprise (section 0, contrôle 6) : à lire en premier après une inte
 | 4 | Refonte 9 écrans — Phase 4 : responsable | fait |
 | 5 | Refonte 9 écrans — Phase 5 : administrateur | fait |
 | 6 | Refonte 9 écrans — Phase 6 : transversal et contrôle final | fait |
+| 7 | Refonte 9 écrans — Phase 7 : retouches de fidélité | fait |
 
 ## Phase 0 — tâches
 
@@ -107,6 +108,21 @@ Fichier de reprise (section 0, contrôle 6) : à lire en premier après une inte
 - [x] Revue indépendante : sept constats, six corrigés, un gardé (rapport-final.md, section 5)
 - [x] README (section Interface) et transposition-jsp.md mis à jour
 - [x] Deux recettes complètes à 0 KO ; rapport final ; commit
+
+## Phase 7 — tâches
+
+- [x] 2.1 Cartes de chiffres : fond teinté à 10 %, rond plein du ton, pictogramme contrasté (panneau.css)
+- [x] 2.2 Liste : D-04 (nombres dans le menu Statut, rangée d'onglets retirée) ; ticket sur deux lignes
+      au plus et temps SLA sur une ligne à 1 440 px ; barre des filtres rapides visible en clair
+- [x] 2.3 Accueil : une ligne par ticket dans toutes les listes, 👋 (aria-hidden), cartes du milieu remplies
+- [x] 2.4 Fiche : boîte du temps sur sa rangée, « Autres actions » sur la ligne des boutons
+- [x] 2.5 Profil : dernière connexion, avatar de 88 px, rôle en pastille
+- [x] 2.6 Nouveau ticket : fil d'Ariane vers la liste du rôle, deux colonnes à partir de 1 024 px
+- [x] 2.7 Connexion : sans carte, courbe décorative, formulaire de 400 px
+- [x] 2.8 Utilisateurs : adresse sur une ligne (l'équipe passe à la ligne)
+- [x] Écarts gardés et leur source : rapport-final.md, section 3 ; compte rendu
+      helpdesk-web/target/refonte/9e/phase-7-compte-rendu.md
+- [x] Passe visuelle, neuf planches refaites, test, vérificateur, audit, recette ; commit
 
 ## Décisions appliquées
 

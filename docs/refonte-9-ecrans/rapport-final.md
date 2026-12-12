@@ -1,6 +1,6 @@
 # Refonte 9 écrans — rapport final
 
-Branche `refonte-9-ecrans`, sept commits (phases 0 à 6), à partir de `5d227fd`. Aucun merge, aucun
+Branche `refonte-9-ecrans`, huit commits (phases 0 à 7), à partir de `5d227fd`. Aucun merge, aucun
 rebase, aucune poussée, aucune étiquette : `maquette-frontend-1.0` reste sur `38d8434` ; le stash
 « avant-refonte-9-ecrans » est conservé.
 
@@ -38,6 +38,29 @@ Voir `03-decisions.md` (D-01 à D-09, C-01 à C-10). En plus :
   même largeur, aucune carte seule ; quatre colonnes quand les deux files complémentaires sont masquées.
 - Valeurs : aucune valeur de la référence n'est reprise ; tendances seulement sur l'accueil (D-03), pas de
   « Tickets par mois » (C-09), pas de photo (initiales, C-03), pas de pièce jointe (C-07).
+
+Phase 7 (retouches de fidélité, compte rendu `helpdesk-web/target/refonte/9e/phase-7-compte-rendu.md`) a
+rapproché : les cartes de chiffres (fond teinté, rond plein), le menu Statut avec ses nombres (D-04, plus
+de rangée d'onglets), les lignes d'une ligne à 1 440 px (liste, accueil), le 👋, la fiche (métadonnées sur
+deux lignes au plus, « Autres actions » sur la ligne des boutons), le profil (dernière connexion, grand
+avatar, rôle en pastille), le nouveau ticket (fil d'Ariane, deux colonnes), la connexion (sans carte,
+courbe bleue) et l'adresse électronique d'une ligne dans les utilisateurs. Écarts gardés, avec leur source :
+
+- Liste : les filtres rapides À risque, Dépassés et Escaladés restent au-dessus de la barre de filtres
+  (DF-30 et le test « trois filtres rapides au-dessus de la barre ») au lieu de passer dans « Plus de
+  filtres » ; ils restent les seuls contrôles de ces filtres rapides.
+- Liste : une ligne de ticket pas encore pris en charge garde trois lignes dans la colonne Échéance
+  (« Prise en charge avant jj/mm/aaaa hh:mm », texte fixé par DF-28 B3 et son test) : sur une ligne,
+  le tableau défilerait à 1 440 et 1 920 px.
+- Nouveau ticket : « Enregistrer » reste avant « Abandonner » (à gauche) : l'ordre du code est celui
+  de la rubrique 3 D (test « champs dans l'ordre ») et l'ordre du focus doit suivre l'ordre visuel.
+- Connexion : le sous-titre reste « Gestion des incidents informatiques et suivi des engagements de
+  service. » (décision DF-25, texte retenu tel quel).
+- Utilisateurs : « Actif » reste en pastille neutre, sans vert : le vert est réservé aux états du temps
+  SLA (règle 8, DF-55) et l'état d'un référentiel n'a pas de couleur (DF-05) ; le texte et la forme du
+  point distinguent les deux états.
+- Cartes : le pictogramme est blanc en thème clair mais prend `--sur-principal` (marine) en thème
+  sombre, où le blanc sur les tons clairs du sombre tombe sous 3:1.
 
 ## 4. Vérifications finales
 

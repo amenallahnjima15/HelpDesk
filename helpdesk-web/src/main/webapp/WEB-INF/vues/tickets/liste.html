@@ -39,17 +39,12 @@
     </div>
 
     <!--
-      Onglets de statut (refonte R8, référence « Liste des tickets ») : « Tous »
-      puis un onglet par statut, chacun lien GET vers la même vue avec ce seul
-      statut, les autres filtres gardés ; nombre = lignes de la liste ouverte
-      (même sélection, DF-26). Écrits par le contrôleur depuis le service
-      (ongletsStatut, adresseDeListe) ; futur <c:forEach>. Absents de la file.
+      Refonte 9 écrans, phase 7 (D-04) : les onglets de statut de R8 sont
+      remplacés par le menu « Statut » de la barre de filtres, dont chaque
+      option porte le nombre de lignes de la liste ouverte par ce seul statut
+      (ongletsStatut du service, même sélection, DF-26) : « En cours (3) ».
     -->
     <div class="liste-barre" data-vues="mes-demandes mes-tickets tous">
-      <nav class="liste-onglets" aria-label="Statut">
-        <ul class="onglets-pastilles" data-onglets-statut data-libelle-tous="Tous"></ul>
-      </nav>
-
       <!--
         Filtres rapides (décision DF-30) : liens GET vers la même vue, qui
         ajoutent un filtre sans toucher aux autres ; le filtre actif porte
@@ -204,7 +199,7 @@
 
     <!-- Modèles : clonés et remplis par textContent ou par attribut (ENF-SEC-05). -->
     <template data-modele="case">
-      <label class="choix-natif filtre-case"><input type="checkbox" data-champ="case"><span data-champ="libelle"></span></label>
+      <label class="choix-natif filtre-case"><input type="checkbox" data-champ="case"><span><span data-champ="libelle"></span><span class="filtre-case-nombre chiffres" data-champ="nombre"></span></span></label>
     </template>
 
     <template data-modele="option">
@@ -263,10 +258,6 @@
       consigne de la vue et l'action possible. Visuel décoratif (refonte R3) : une
       piste de jauge vide et son repère, tirés de la barre SLA, sans couleur d'état.
     -->
-    <template data-modele="onglet">
-      <li><a class="onglet-pastille" data-champ="lien"><span data-champ="libelle"></span> <span class="onglet-compteur chiffres" data-champ="nombre"></span></a></li>
-    </template>
-
     <template data-modele="action-ligne">
       <li role="none"><a class="menu-element" role="menuitem" tabindex="-1" data-champ="lien"></a></li>
     </template>

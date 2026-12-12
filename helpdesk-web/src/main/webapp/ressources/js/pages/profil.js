@@ -110,6 +110,8 @@ export async function demarrer() {
   texte(corps, 'roleLibelle', compte.roleLibelle);
   texte(corps, 'equipe', texteEquipe(compte));
   texte(corps, 'service', texteService(compte));
+  // Phase 7 : dernière connexion, comme la liste des comptes (PG-09) ; « Jamais » sans connexion.
+  texte(corps, 'derniereConnexion', compte.derniereConnexionTexte ?? 'Jamais');
   // En-tête d'identité (refonte R5) : prénom et nom, initiales décoratives (aria-hidden).
   const nomComplet = `${compte.prenom} ${compte.nom}`;
   texte(corps, 'nomComplet', nomComplet);

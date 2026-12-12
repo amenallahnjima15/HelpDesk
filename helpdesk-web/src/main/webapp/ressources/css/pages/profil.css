@@ -79,23 +79,26 @@
   gap: var(--espace-3);
 }
 
+/* Phase 7 (référence « Mon profil ») : avatar à initiales de 88 px, nom plus
+   grand et en gras, rôle en pastille dessous. */
 .profil-avatar.avatar-grand {
-  width: calc(var(--espace-7) + var(--espace-5));
-  height: calc(var(--espace-7) + var(--espace-5));
-  font-size: var(--taille-section);
+  width: calc(var(--espace-7) * 2 - var(--espace-2));
+  height: calc(var(--espace-7) * 2 - var(--espace-2));
+  font-size: var(--taille-page);
   color: var(--sur-principal);
   background-color: var(--principal);
 }
 
 .profil-identite-texte {
   display: grid;
-  gap: var(--espace-1);
+  justify-items: center;
+  gap: var(--espace-2);
   min-width: 0;
   margin: 0;
 }
 
 .profil-identite-nom {
-  font-size: var(--taille-sous-titre);
+  font-size: var(--taille-section);
   font-weight: var(--graisse-titre);
   line-height: var(--interligne-titre);
   letter-spacing: var(--approche-titre);
@@ -103,7 +106,15 @@
 }
 
 .profil-identite-role {
-  color: var(--ardoise);
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.625rem;
+  padding: 0 var(--espace-3);
+  color: var(--principal);
+  font-size: var(--taille-note);
+  font-weight: var(--graisse-forte);
+  background-color: var(--principal-fond);
+  border-radius: var(--rayon-pastille);
 }
 
 .profil-carte-details {

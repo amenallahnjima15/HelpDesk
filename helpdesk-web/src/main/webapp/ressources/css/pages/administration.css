@@ -218,6 +218,23 @@
   color: var(--ardoise);
 }
 
+/* Phase 7 : Chrome coupe encore aux <wbr> de texteAdresse malgré nowrap
+   (relevé à 1 440 px : « tech.proximite1@ / helpdesk.example »). En tableau,
+   les points de coupure sont retirés ; en carte (sous 48 rem), ils restent. */
+@media (min-width: 48rem) {
+  .admin-adresse wbr {
+    display: none;
+  }
+
+  /* L'adresse sur une ligne élargit le tableau ; pour qu'il tienne sans
+     défiler (ENF-RSP-02), c'est le nom de l'équipe qui peut passer à la ligne,
+     entre deux mots. */
+  .admin-tableau td.admin-col-equipe {
+    min-width: 8rem;
+    white-space: normal;
+  }
+}
+
 /* Ligne d'un référentiel inactif : atténuée (texte ardoise), l'état reste écrit. */
 .admin-tableau tbody tr:has(.pastille-etat-inactif) > td {
   color: var(--ardoise);

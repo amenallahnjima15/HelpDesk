@@ -135,6 +135,7 @@ Remarques
 - Le message unique d'échec est volontaire (ENF-SEC-07) ; le cahier ne fixe pas les textes « Saisissez… » (DF-25).
 - `deconnexion.html` disparaît : le bouton « Se déconnecter » envoie déjà un vrai `POST /deconnexion` (intercepté par `maquette/gabarit.js:brancherDeconnexion`).
 - Le paramètre `retour` n'est pas transporté dans le formulaire de la maquette (`action="/connexion"` fixe) : à ajouter en champ caché côté JSP.
+- Courbe décorative `svg.connexion-courbe` (phase 7) : SVG en ligne, statique, `aria-hidden`, montré à partir de 1 024 px seulement ; à reprendre tel quel dans la JSP.
 
 ### PG-02 — Accueil
 
@@ -317,6 +318,7 @@ Blocs dynamiques (C2)
 | Éléments `[data-complementaire]` (recherche, catégorie, équipe, technicien, état SLA, filtre rapide Escaladés) | maquette/gabarit.js (réglage complementaires) | c:if (fonction complémentaire) |
 | `nav.filtres-rapides a[data-filtre-rapide]` (href, aria-current) | tickets-liste.js:remplirFiltresRapides | c:forEach sur filtresRapides, c:if actif |
 | `[data-options="statuts"]`, `[data-options="priorites"]` (template `case`) | tickets-liste.js:remplirFiltres | c:forEach sur choix.statuts / choix.priorites, c:if coché, c:out libelle |
+| `[data-options="statuts"] [data-champ="nombre"]` (« (3) » après le libellé, phase 7, D-04 : remplace la rangée d'onglets de statut) | tickets-liste.js:remplirNombresStatut, texteNombreStatut (d'après `ongletsStatut`) | c:out du nombre de `ongletsStatut` du même code, entre parenthèses ; rien sans nombre |
 | `select[data-options=categories/equipes/techniciens/etatsSla]` (template `option`) | tickets-liste.js:remplirFiltres | c:forEach, c:if selected, c:out |
 | `[data-nombre-coches]` (« (2) ») | tickets-liste.js:compterCoches | c:if + fn:length (ou entier préparé) |
 | `input[name=texte]`, `[data-erreur-champ="texte"]` | tickets-liste.js:remplirFiltres, afficherErreurTexte | c:out texteSaisi ; c:if erreurs.texte |
@@ -393,6 +395,8 @@ Blocs dynamiques (C2)
 | `[data-resume-erreurs]` (template `erreur`) et `[data-erreur-champ]` | tickets-nouveau.js:afficherErreurs, afficherErreurChamp | c:if erreurs non vides ; c:forEach ; c:out |
 | `input`, `textarea` (valeur) | — (non rechargé dans la maquette) | c:out de la saisie (attribut value / contenu) |
 | `[data-dialogue-abandon]` | tickets-nouveau.js (composants/dialogue.js) | statique |
+| `nav.fil-ariane a[data-fil-liste]` (phase 7) : liste du rôle (« Mes tickets », « Tous les tickets » ou « Mes demandes »), puis « Nouveau ticket » | tickets-nouveau.js:listeDuRole (adresse par `adresseDeListe`) | c:choose sur le rôle ; adresse préparée côté Java comme `adresseDeListe` |
+| `.nouveau-qualification` (phase 7) : colonne de droite à partir de 1 024 px (catégorie, questions, aperçu, collaborateur) | CSS seulement | statique ; l'ordre du code reste celui de la rubrique 3 D |
 
 Remarques
 - Aperçu de priorité indicatif : calculé dans la page par `calculerPriorite` (domaine/priorite.js) et `politiques` (tickets-nouveau.js:apercuPriorite) ; le service recalcule tout à l'enregistrement (RG-PRI-04, règle 11 de CLAUDE.md).
@@ -1064,6 +1068,7 @@ Blocs dynamiques (C2)
 | Bloc de la vue | Code de la maquette qui le remplit | Balise JSP |
 |---|---|---|
 | `dd[data-champ="nom"]`, `prenom`, `email`, `roleLibelle`, `equipe`, `service` | `profil.js:demarrer` via `administration.js:texte` | `c:out` ; `c:choose` (ou texte préparé) pour « Aucune » / « Non renseigné » |
+| `dd[data-champ="derniereConnexion"]` (phase 7) | `profil.js:demarrer` (`derniereConnexionTexte` de `vueCompte`, comme PG-09) | `c:out` de la date « jj/mm/aaaa hh:mm » préparée ; « Jamais » si absente |
 | `[data-profil]` `hidden` + `aria-busy` jusqu'au chargement | `profil.js:demarrer` | propre à la maquette (contenu rendu directement en JSP) |
 | `section[data-complementaire][data-vue-mot-de-passe]` | `maquette/gabarit.js:appliquerComplementaires` | `c:if` sur le réglage des fonctions complémentaires |
 | `[data-resume-erreurs]` + `template[data-modele="erreur"]` | `administration.js:afficherErreurs` | `c:if test="${not empty erreurs}"` + `c:forEach` sur les erreurs |

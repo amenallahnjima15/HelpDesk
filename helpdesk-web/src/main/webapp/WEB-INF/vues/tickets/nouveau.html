@@ -27,6 +27,18 @@
   <main class="contenu nouveau-ticket" id="contenu" tabindex="-1">
     <!--#include file="/WEB-INF/vues/commun/messages.html" -->
 
+    <!--
+      Fil d'Ariane (phase 7, référence « Mes tickets › Nouveau ticket ») : le
+      premier élément mène à la liste du rôle, avec le libellé de son menu ;
+      le contrôleur l'écrit (listeDuRole, futur c:choose sur le rôle).
+    -->
+    <nav class="fil-ariane" aria-label="Fil d'Ariane">
+      <ol class="fil-ariane-liste">
+        <li><a href="/app/tickets?vue=mes-demandes" data-fil-liste>Mes demandes</a></li>
+        <li><span aria-current="page">Nouveau ticket</span></li>
+      </ol>
+    </nav>
+
     <!-- En-tête de page (refonte R8) : titre et sous-titre, comme la liste et l'accueil. -->
     <div class="entete-page">
       <div class="entete-page-textes">
@@ -48,9 +60,11 @@
     </div>
 
     <!--
-      Refonte R3 : deux panneaux (le besoin, puis la qualification) ; sur grand écran,
-      l'aperçu de la priorité devient un encart latéral collant. L'ordre du code (et
-      du focus) reste celui de la rubrique 3 D.
+      Refonte R3 puis phase 7 : deux panneaux (le besoin : titre et description ;
+      la qualification : catégorie et les deux questions), puis l'aperçu de la
+      priorité et le collaborateur ; à partir de 1 024 px, le besoin à gauche et
+      le reste à droite. L'ordre du code (et du focus) reste celui de la rubrique
+      3 D, qui est aussi l'ordre de lecture (gauche, puis droite).
     -->
     <form class="formulaire-ticket" method="post" action="/app/tickets/nouveau" novalidate data-formulaire-declaration aria-busy="true">
       <div class="nouveau-section">
@@ -69,7 +83,12 @@
         <p class="champ-compteur" id="ticket-description-compteur"></p>
         <p class="champ-erreur" id="ticket-description-erreur" data-erreur-champ="description" hidden></p>
       </div>
+      </div>
 
+      <!-- Colonne de droite à partir de 1 024 px (phase 7) : catégorie, les deux
+           questions et la priorité calculée, puis le collaborateur concerné. -->
+      <div class="nouveau-qualification">
+      <div class="nouveau-section">
       <!-- Catégorie (B1) : groupée par type (RG-TYP-02), actives seulement (RG-REF-05). -->
       <div class="champ" data-bloc="categorieId" data-libelle-erreur="Catégorie">
         <label for="ticket-categorie">Catégorie <span class="champ-obligatoire">obligatoire</span></label>
@@ -84,9 +103,6 @@
         <p class="champ-aide categorie-aide" id="ticket-categorie-aide"><strong>Incident</strong> : un service informatique est interrompu ou fonctionne mal. <strong>Demande</strong> : vous sollicitez un service prévu, comme un compte, un accès, une installation ou du matériel.</p>
         <p class="champ-erreur" id="ticket-categorie-erreur" data-erreur-champ="categorieId" hidden></p>
       </div>
-      </div>
-
-      <div class="nouveau-section">
 
       <!-- Les deux questions (B2, EF-QUA-03) : textes du tableau de PG-04. -->
       <fieldset class="choix question" id="ticket-impact" data-bloc="impact" data-libelle-erreur="Qui est touché ?" aria-describedby="ticket-impact-explication ticket-impact-erreur">
@@ -124,6 +140,7 @@
           <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg>
         </span>
         <p class="champ-erreur" id="ticket-collaborateur-erreur" data-erreur-champ="demandeurId" hidden></p>
+      </div>
       </div>
 
       <div class="formulaire-actions">

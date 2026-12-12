@@ -756,6 +756,11 @@ body {
   min-width: 0;
 }
 
+/* Courbe décorative de la connexion : grand écran seulement (phase 7). */
+.connexion-courbe {
+  display: none;
+}
+
 .connexion {
   display: grid;
   gap: var(--espace-4);
@@ -1015,27 +1020,49 @@ body {
     stroke-linejoin: round;
   }
 
+  /* Phase 7 (référence « Page de connexion ») : le formulaire est posé
+     directement sur la zone claire, sans carte, sur 25 rem (400 px) ; une
+     courbe bleue plate, décorative (aria-hidden), occupe le coin en haut à
+     droite. */
   .connexion-colonne {
+    position: relative;
+    overflow: hidden;
     align-content: center;
     justify-items: center;
     padding: var(--espace-7) var(--espace-6) calc(var(--espace-7) * 1.5);
-    /* Fond givré, comme la référence ; le formulaire garde sa surface. */
-    background-color: var(--givre);
+    background-color: var(--surface);
   }
 
   .connexion-colonne > * {
-    width: min(100%, 26rem);
+    position: relative;
+    width: min(100%, 25rem);
   }
 
-  /* Dans la vitrine, le formulaire n'a plus son propre cadre. */
-  /* Refonte 9 écrans : le formulaire en carte claire sur le fond givré. */
+  .connexion-colonne > .connexion-courbe {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: block;
+    width: min(60%, 22rem);
+    height: auto;
+    pointer-events: none;
+  }
+
+  .connexion-courbe-fond {
+    fill: var(--principal-fond);
+  }
+
+  .connexion-courbe-trait {
+    fill: color-mix(in srgb, var(--principal) 22%, var(--surface));
+  }
+
   .connexion-vitrine .connexion {
     gap: var(--espace-5);
-    padding: var(--espace-6);
-    background-color: var(--surface);
-    border: 1px solid var(--trait);
-    border-radius: var(--rayon-panneau);
-    box-shadow: var(--ombre-panneau);
+    padding: 0;
+    background-color: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
   }
 
   .connexion h1 {

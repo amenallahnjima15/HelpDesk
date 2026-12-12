@@ -117,10 +117,11 @@ test('Refonte 9 écrans (D-02, remplace R10 2.2) : chez le technicien, compteurs
   assert.doesNotMatch(css, /\.accueil-graphiques \{[^}]*grid-row/);
   assert.doesNotMatch(css, /\.accueil-listes[^{]*\{[^}]*grid-row/);
   assert.doesNotMatch(css, /\border:\s*-/);
-  // Lignes compactes à partir de 1 024 px, pour cette liste seulement ; chaque élément de la deuxième ligne est insécable.
-  const debut = css.search(/@media \(min-width: 1024px\) \{\s*\[data-liste="aTraiter"\] > \.ligne-accueil-ticket \{/);
-  assert.ok(debut >= 0, 'lignes compactes à partir de 1 024 px, liste du technicien seulement');
-  assert.match(css.slice(debut), /\[data-liste="aTraiter"\] \.ligne-accueil-temps \.temps-sla \{\s*display: inline-flex;\s*flex-wrap: nowrap;\s*\}/);
+  // Lignes compactes à partir de 1 024 px. Phase 7 (2.3) : étendues à toutes
+  // les listes de l'accueil, une ligne par ticket ; le temps SLA reste insécable.
+  const debut = css.search(/@media \(min-width: 1024px\) \{\s*\.liste-accueil-lignes > \.ligne-accueil \{/);
+  assert.ok(debut >= 0, 'lignes compactes à partir de 1 024 px, toutes les listes de l\'accueil');
+  assert.match(css.slice(debut), /\.liste-accueil-lignes \.ligne-accueil-temps \.temps-sla \{\s*display: inline-flex;\s*flex-wrap: nowrap;\s*\}/);
   // Chaque bloc garde sa boîte : sans boîte, l'audit (ACC-02, contraste) croirait les pastilles masquées.
   assert.doesNotMatch(css, /display:\s*contents/);
 });

@@ -343,19 +343,24 @@ function brancherMenusLignes(corps) {
   appliquerComplementaires(corps);
 }
 
-/** Onglets de statut (refonte R8) : liens vers la même vue, nombre de la liste ouverte. */
-function remplirOngletsStatut(onglets) {
-  const liste = $('[data-onglets-statut]');
-  if (!liste) return;
-  liste.replaceChildren(...onglets.map((o) => {
-    const li = cloner('onglet');
-    const lien = $('[data-champ="lien"]', li);
-    lien.href = adresseDeListe(o.filtres);
-    $('[data-champ="libelle"]', li).textContent = o.libelle ?? liste.dataset.libelleTous;
-    $('[data-champ="nombre"]', li).textContent = String(o.nombre);
-    if (o.actif) lien.setAttribute('aria-current', 'true');
-    return li;
-  }));
+/**
+ * Texte du nombre d'une option de statut : « (3) » ; rien sans nombre. Espace
+ * insécable devant : le nombre ne passe jamais seul à la ligne (relevé à 360 px).
+ */
+export const texteNombreStatut = (nombre) => (Number.isInteger(nombre) ? `\u00a0(${nombre})` : '');
+
+/**
+ * Nombres du menu « Statut » (refonte 9 écrans, phase 7, D-04 ; remplace les
+ * onglets de statut de R8) : chaque option porte le nombre de lignes de la
+ * liste ouverte par ce seul statut (ongletsStatut, DF-26), relu à chaque
+ * actualisation. Rouvert et Annulé n'ont pas de nombre (pas d'onglet en R8).
+ */
+function remplirNombresStatut(onglets) {
+  const nombres = new Map(onglets.filter((o) => o.code).map((o) => [o.code, o.nombre]));
+  for (const caseACocher of document.querySelectorAll('[data-options="statuts"] input[name="statut"]')) {
+    const zone = caseACocher.closest('label')?.querySelector('[data-champ="nombre"]');
+    if (zone) zone.textContent = texteNombreStatut(nombres.get(caseACocher.value));
+  }
 }
 
 function ligneVide(resultat) {
@@ -395,7 +400,7 @@ function afficher(resultat) {
   $('[data-legende]').textContent = resultat.legende;
   $('[data-entete-personne]').textContent = resultat.entetePersonne;
   $('[data-entete-personne-secondaire]').textContent = resultat.entetePersonne;
-  remplirOngletsStatut(resultat.ongletsStatut);
+  remplirNombresStatut(resultat.ongletsStatut);
   const lignes = resultat.lignes.length > 0 ? resultat.lignes.map(remplirLigne) : [ligneVide(resultat)];
   remplacerLignes($('[data-lignes]'), lignes);
   brancherMenusLignes($('[data-lignes]'));

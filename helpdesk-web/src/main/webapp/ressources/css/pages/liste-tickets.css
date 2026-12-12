@@ -39,26 +39,23 @@
   display: none;
 }
 
-/* ---------- Onglets de statut et filtres rapides (refonte R8) ----------
-   Onglets en pastilles à gauche, filtres rapides à droite ; ils passent l'un
-   sous l'autre quand la place manque. */
+/* ---------- Filtres rapides (refonte R8) ----------
+   Phase 7 (D-04) : les onglets de statut sont passés dans le menu « Statut » ;
+   la barre ne porte plus que les filtres rapides (DF-30, au-dessus des filtres). */
 
 .liste-barre {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: var(--espace-3);
-}
-
-.liste-onglets {
-  min-width: 0;
 }
 
 /* ---------- Filtres rapides (DF-30) : onglets segmentés ---------- */
 
-/* Le filtre actif : fond de surface, trait épais sous le libellé et graisse
-   forte ; aria-current le dit aux lecteurs d'écran (jamais la couleur seule). */
+/* Le filtre actif : fond de survol, trait épais sous le libellé et graisse
+   forte ; aria-current le dit aux lecteurs d'écran (jamais la couleur seule).
+   Phase 7 : même dessin dans les deux thèmes ; le fond --surface-survol de la
+   barre se confondait en clair avec celui de la page (--givre). */
 .filtres-rapides-liste {
   display: inline-flex;
   flex-wrap: wrap;
@@ -66,7 +63,8 @@
   margin: 0;
   padding: var(--espace-1);
   list-style: none;
-  background-color: var(--surface-survol);
+  background-color: var(--surface);
+  border: 1px solid var(--trait);
   border-radius: var(--rayon-controle);
 }
 
@@ -88,8 +86,13 @@
 .filtre-rapide[aria-current="true"] {
   font-weight: var(--graisse-forte);
   color: var(--encre);
-  background-color: var(--surface);
-  box-shadow: var(--ombre-panneau), inset 0 -2px 0 var(--encre);
+  background-color: var(--surface-survol);
+  box-shadow: inset 0 -2px 0 var(--encre);
+}
+
+/* Nombre d'une option du menu « Statut » (D-04) : « En cours (3) ». */
+.filtre-case-nombre {
+  color: var(--ardoise);
 }
 
 /* ---------- Panneau de la liste ---------- */
@@ -618,8 +621,11 @@
     }
   }
 
-  /* Tableau étroit : le statut passe sous la priorité. */
-  @container cadre-liste (max-width: 64rem) {
+  /* Tableau étroit : le statut passe sous la priorité. Phase 7 : jusqu'à
+     80 rem (au lieu de 64), pour qu'à 1 440 px le SLA tienne sur une ligne et
+     le sujet garde sa place (deux lignes par ticket au plus, plus bas) ; la
+     colonne Statut revient à partir de 1 920 px. */
+  @container cadre-liste (max-width: 80rem) {
     .liste-tableau .liste-statut,
     .liste-tableau th.liste-colonne-statut {
       display: none;
@@ -654,6 +660,62 @@
   @container cadre-liste (min-width: 56rem) {
     .liste-note-echeance {
       white-space: nowrap;
+    }
+  }
+
+  /* Phase 7 (référence « Liste des tickets ») : à partir de 64 rem de tableau
+     (1 440 px et plus), deux lignes par ticket au plus.
+     - Ticket : référence puis sujet à la suite, deux lignes au plus (texte
+       complet dans title et sur la fiche) ; marqué « Escaladé », une ligne.
+       Mesuré à 1 440 px : une colonne « Réf. » séparée laisserait moins de
+       100 px au sujet ; elles restent donc dans la même cellule.
+     - SLA : horloge, temps et état sur une ligne.
+     - Échéance : inchangée. Pour un ticket pas encore pris en charge, la
+       ligne « Prise en charge avant jj/mm/aaaa hh:mm » (texte fixé par DF-28
+       B3 et son test) et son état demandent environ 345 px sur une ligne : la
+       table défilerait à 1 440 px et à 1 920 px (mesuré) ; l'état reste donc
+       dessous, troisième ligne de ces seuls tickets. */
+  @container cadre-liste (min-width: 64rem) {
+    .liste-lien {
+      display: -webkit-box;
+      overflow: hidden;
+      /* Le titre est en ligne dans ce bloc : pas de mot seul sur la dernière ligne. */
+      text-wrap: pretty;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+    }
+
+    .liste-ticket:has(.liste-escalade) .liste-lien {
+      -webkit-line-clamp: 1;
+      line-clamp: 1;
+    }
+
+    .liste-reference {
+      margin-right: var(--espace-2);
+    }
+
+    .liste-titre {
+      display: inline;
+      overflow-wrap: break-word;
+      -webkit-line-clamp: unset;
+      line-clamp: none;
+    }
+
+  }
+
+  /* SLA sur une ligne de 64 à 76 rem (1 440 px) ; au-delà, la colonne
+     Catégorie apparaît et la table défilerait (mesuré à 1 920 px : 41 px) :
+     temps et état y restent l'un sous l'autre. */
+  @container cadre-liste (min-width: 64rem) and (max-width: 76rem) {
+    .liste-sla {
+      white-space: nowrap;
+    }
+
+    .liste-sla .temps-sla {
+      display: inline-flex;
+      margin-bottom: 0;
+      margin-right: var(--espace-2);
     }
   }
 }

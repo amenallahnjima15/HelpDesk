@@ -27,7 +27,7 @@
 [data-masquee]:not([hidden]),
 .liste-panneau,
 .nouveau-section,
-.formulaire-ticket > [data-bloc="demandeurId"],
+.nouveau-qualification > [data-bloc="demandeurId"],
 .apercu-priorite,
 .fiche-bandeau,
 .fiche-panneau,
@@ -260,10 +260,12 @@ a.indicateur:focus-visible {
   padding: var(--espace-4) var(--espace-5);
   color: var(--encre);
   text-decoration: none;
-  /* Refonte 9 écrans : carte teintée du ton de ce qu'elle compte (référence) :
-     fond à 6 %, bord à 14 % ; une carte sans sens particulier prend le bleu. */
-  background-color: color-mix(in srgb, var(--ton) 6%, var(--surface));
-  border: 1px solid color-mix(in srgb, var(--ton) 14%, var(--surface));
+  /* Refonte 9 écrans : carte teintée du ton de ce qu'elle compte (référence) ;
+     une carte sans sens particulier prend le bleu. Phase 7 : fond à 10 %, bord
+     à 20 % (6 % paraissait blanc). Contraste mesuré (noyau/contraste.js), deux
+     thèmes, cinq tons : texte 11,3:1 au moins, libellé 5,6:1 au moins. */
+  background-color: color-mix(in srgb, var(--ton) 10%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--ton) 20%, var(--surface));
   border-radius: var(--rayon-panneau);
   box-shadow: var(--ombre-panneau);
   transition: box-shadow var(--duree-moyenne) var(--courbe-sortie), transform var(--duree-moyenne) var(--courbe-sortie);
@@ -291,9 +293,13 @@ a.carte-indicateur[href]:hover .carte-indicateur-libelle {
   flex: none;
   width: var(--taille-pastille-icone);
   height: var(--taille-pastille-icone);
-  color: var(--ton);
-  background-color: color-mix(in srgb, var(--ton) 14%, var(--surface));
-  border-radius: var(--rayon-pastille);
+  /* Phase 7 (référence) : cercle plein de la couleur du sens, pictogramme
+     contrasté : blanc en thème clair, --sur-principal (bleu nuit) en thème
+     sombre, où les tons sont clairs et le blanc tomberait sous 3:1.
+     Mesuré : 5,4:1 au moins (clair, vert), 6,9:1 au moins (sombre, rouge). */
+  color: var(--sur-principal);
+  background-color: var(--ton);
+  border-radius: 50%;
 }
 
 .carte-indicateur-icone .icone {

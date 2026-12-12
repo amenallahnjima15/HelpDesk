@@ -137,10 +137,13 @@
     column-gap: var(--espace-6);
   }
 
+  /* Phase 7 (référence « Actions ▾ ») : « Autres actions » sur la même ligne
+     que les deux actions principales ; 432 px ne tenaient pas les trois
+     boutons (environ 446 px), d'où 576 px. */
   .fiche-bandeau .fiche-actions {
     align-self: start;
     justify-content: flex-end;
-    max-width: calc(var(--espace-7) * 9);
+    max-width: calc(var(--espace-7) * 12);
     margin-top: 0;
   }
 
@@ -219,12 +222,10 @@
   border-radius: var(--rayon-controle);
 }
 
-/* Grand écran : les quatre informations et la boîte du temps sur une rangée. */
-@media (min-width: 1440px) {
-  .fiche-infos:has(> .fiche-temps) {
-    grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(12rem, 16rem);
-  }
-}
+/* Phase 7 : la boîte du temps a sa propre rangée à toutes les largeurs ; à
+   1 440 px, avec une cinquième colonne, chaque information n'avait que 134 px
+   (demandeur et service sur trois lignes, échéance sur deux). Les quatre
+   informations se partagent maintenant toute la rangée. */
 
 .fiche-temps[data-ton="delais"] { --ton: var(--temps-delais); }
 .fiche-temps[data-ton="risque"] { --ton: var(--temps-risque); }
@@ -254,11 +255,10 @@
   font-weight: var(--graisse-forte);
 }
 
-/* En deçà de 1 440 px, la boîte occupe toute la rangée sous les informations. */
-@media (max-width: 1439.98px) {
-  .fiche-temps {
-    grid-column: 1 / -1;
-  }
+/* La boîte occupe toute la rangée sous les informations (phase 7 : à toutes
+   les largeurs ; avant, seulement sous 1 440 px). */
+.fiche-temps {
+  grid-column: 1 / -1;
 }
 
 .fiche-temps[data-ton="neutre"] .fiche-temps-texte {

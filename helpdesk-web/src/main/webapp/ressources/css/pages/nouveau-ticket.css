@@ -1,8 +1,8 @@
 /*
  * nouveau-ticket.css — PG-04, nouveau ticket (étape 9, décision DF-31).
  * Refonte R3 : deux panneaux (le besoin, la qualification) et le collaborateur
- * dans le sien ; à partir de 1 024 px, l'aperçu de la priorité passe en encart
- * latéral collant, à droite du formulaire (ordre du code inchangé).
+ * dans le sien ; phase 7 : à partir de 1 024 px, le besoin à gauche, la
+ * qualification, l'aperçu et le collaborateur à droite (ordre du code inchangé).
  * Direction DF-05 : cartes
  * de réponse sur trois colonnes à partir de 768 px, une seule en dessous ;
  * la carte choisie a un trait épais à l'encre et une coche (choix.css),
@@ -13,6 +13,39 @@
 
 .nouveau-ticket {
   justify-items: start;
+}
+
+/* Fil d'Ariane (phase 7) : liste du rôle › Nouveau ticket. Le séparateur est
+   posé sur le dernier élément seulement : les éléments réservés à d'autres
+   rôles sont masqués et ne doivent pas en recevoir. */
+.nouveau-ticket .fil-ariane-liste {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--taille-note);
+}
+
+.nouveau-ticket .fil-ariane-liste a {
+  display: inline-flex;
+  align-items: center;
+  min-height: calc(var(--espace-7) - var(--espace-1));
+  color: var(--encre);
+}
+
+.nouveau-ticket .fil-ariane-liste > li:last-child::before {
+  content: "›";
+  content: "›" / "";
+  margin-right: var(--espace-2);
+  color: var(--ardoise);
+}
+
+.nouveau-ticket .fil-ariane-liste [aria-current] {
+  color: var(--ardoise);
+  font-weight: var(--graisse-forte);
 }
 
 .nouveau-ticket > h1,
@@ -31,43 +64,44 @@
 
 /* Panneaux du formulaire (et bloc du collaborateur, quand le rôle l'a). */
 .nouveau-section,
-.formulaire-ticket > [data-bloc="demandeurId"] {
+.nouveau-qualification > [data-bloc="demandeurId"] {
   display: grid;
   gap: var(--espace-5);
   padding: var(--espace-5);
 }
 
-.formulaire-ticket > [data-bloc="demandeurId"][hidden] {
+.nouveau-qualification > [data-bloc="demandeurId"][hidden] {
   display: none;
 }
 
-/* Grand écran : formulaire à gauche, aperçu de la priorité collant à droite. */
+/* Colonne de la qualification : catégorie et questions, aperçu, collaborateur. */
+.nouveau-qualification {
+  display: grid;
+  gap: var(--espace-4);
+  min-width: 0;
+}
+
+/* Grand écran (phase 7, référence « Nouveau ticket ») : le besoin (titre,
+   description) à gauche, la qualification à droite, deux colonnes égales sur
+   72 rem au plus ; boutons en bas à droite, sur toute la largeur. L'ordre du
+   code (rubrique 3 D) est l'ordre de lecture : gauche, puis droite, puis les
+   boutons. En deçà de 1 024 px, une seule colonne. */
 @media (min-width: 1024px) {
-  /* Refonte 9 écrans (référence « Nouveau ticket ») : deux colonnes sur toute
-     la largeur du contenu (72 rem au plus) ; la colonne de droite (aperçu de la
-     priorité) fait de 17 à 21 rem. Les cartes de réponse ont ainsi la place de
-     garder leurs mots ensemble. */
   .resume-erreurs,
   .nouveau-indisponible {
     max-width: 72rem;
   }
 
   .formulaire-ticket {
-    grid-template-columns: minmax(0, 1fr) minmax(17rem, 21rem);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
     column-gap: var(--espace-5);
     max-width: 72rem;
   }
 
-  .formulaire-ticket > * {
-    grid-column: 1;
-  }
-
-  .formulaire-ticket > .apercu-priorite {
-    position: sticky;
-    top: calc(var(--hauteur-entete) + var(--espace-4));
-    grid-column: 2;
-    grid-row: 1 / span 2;
+  .formulaire-ticket > .formulaire-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
   }
 }
 

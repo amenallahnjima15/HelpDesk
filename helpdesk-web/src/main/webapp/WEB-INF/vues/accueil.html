@@ -29,7 +29,8 @@
     <div class="accueil-tete">
       <div class="accueil-titres">
         <h1>Accueil</h1>
-        <p class="contenu-salutation">Bonjour, <span data-session-champ="prenom"></span>.</p>
+        <!-- Main qui salue (référence, phase 7) : décorative, cachée aux lecteurs d'écran. -->
+        <p class="contenu-salutation">Bonjour, <span data-session-champ="prenom"></span>.<span class="salutation-main" aria-hidden="true"> 👋</span></p>
         <p class="accueil-calcul" data-calcul></p>
       </div>
       <a class="bouton-principal accueil-declarer" href="/app/tickets/nouveau"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#plus"></use></svg>Déclarer un ticket</a>

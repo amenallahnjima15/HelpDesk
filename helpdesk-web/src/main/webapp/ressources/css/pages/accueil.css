@@ -169,12 +169,10 @@
   min-width: 0;
 }
 
-/* Moyen (44 rem et plus) : deux colonnes. */
+/* Moyen (44 rem et plus) : deux colonnes pour les graphiques. Phase 7 : les
+   listes restent en pleine largeur à toutes les tailles (règle .accueil-listes > *),
+   pour une ligne par ticket dès 1 024 px. */
 @container accueil (min-width: 44rem) {
-  .accueil-listes > .liste-accueil:not(.liste-accueil-prioritaire, .repartition) {
-    grid-column: span 6;
-  }
-
   .accueil-evolution {
     grid-column: span 7;
   }
@@ -182,17 +180,15 @@
   .accueil-graphiques > .accueil-respect {
     grid-column: span 5;
   }
-
-  .accueil-listes > .liste-accueil-prioritaire {
-    grid-column: 1 / -1;
-  }
 }
 
 /* Large (68 rem et plus) : évolution sur huit colonnes, taux sur quatre ;
    chez le technicien (D-02), rangée de trois cartes comme la référence :
    Performance SLA (3), Évolution des tickets (6), Tickets prioritaires (3) ;
-   la liste suit en pleine largeur. Chez le responsable, « Escaladés » et la
-   répartition côte à côte. */
+   la liste suit en pleine largeur. Phase 7 (référence « Tickets récents ») :
+   toutes les listes de l'accueil en pleine largeur, pour une ligne par
+   ticket (demandeur : À valider, puis Mes dernières demandes ; responsable :
+   Escaladés, puis la répartition, elle aussi en pleine largeur). */
 @container accueil (min-width: 68rem) {
   .accueil-evolution {
     grid-column: span 8;
@@ -208,11 +204,6 @@
   }
 
   .accueil-graphiques:has(> .accueil-prioritaires) > .accueil-evolution {
-    grid-column: span 6;
-  }
-
-  .accueil-listes > .liste-accueil-prioritaire:has(+ .repartition),
-  .accueil-listes > .repartition {
     grid-column: span 6;
   }
 }
@@ -493,59 +484,68 @@
   }
 }
 
-/* Refonte R10, décision 2.2 (lignes compactes) : à partir de 1 024 px, la
-   liste « À traiter en premier » est en pleine largeur et chaque ticket tient
-   sur deux lignes : 1) la référence et le sujet, entier (points de suspension
-   en dernier recours ; titre entier dans le DOM et dans title) ; 2) la
-   priorité, le statut, le temps SLA et son état. Faute de place, la deuxième
-   ligne passe à la ligne entre deux éléments, jamais au milieu d'un élément
-   (chaque élément est insécable). Le code de la ligne garde l'ordre de R8
-   (lien, temps, priorité et statut), que la présentation sous 1 024 px suit
-   encore ; seul le lien est focalisable. Sous 1 024 px, présentation de R8. */
+/* Lignes compactes (refonte R10 ; phase 7, référence « Tickets récents ») :
+   à partir de 1 024 px, chaque ticket de toutes les listes de l'accueil
+   (À traiter en premier, À valider, Dernières demandes, Escaladés) tient sur
+   une ligne quand la carte en a la place : la référence et le sujet (points de
+   suspension ; titre entier dans le DOM et dans title), la priorité et le
+   statut (ou les notes de la liste), puis à droite le temps SLA et son état.
+   Faute de place, la ligne passe à la ligne entre deux éléments, jamais au
+   milieu d'un élément (chaque élément est insécable). Le code de la ligne
+   garde l'ordre de R8 (lien, temps, détails), que la présentation sous
+   1 024 px suit encore ; seul le lien est focalisable. Sous 1 024 px,
+   présentation de R8. */
 @media (min-width: 1024px) {
-  [data-liste="aTraiter"] > .ligne-accueil-ticket {
+  .liste-accueil-lignes > .ligne-accueil {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--espace-1) var(--espace-2);
+    gap: var(--espace-1) var(--espace-3);
     padding-block: var(--espace-2);
   }
 
-  [data-liste="aTraiter"] .ligne-accueil-lien {
-    flex: 1 1 100%;
+  .liste-accueil-lignes .ligne-accueil-lien {
+    flex: 1 1 16rem;
     display: flex;
     align-items: baseline;
     gap: var(--espace-2);
-  }
-
-  [data-liste="aTraiter"] .ligne-accueil-reference {
-    flex: none;
-  }
-
-  [data-liste="aTraiter"] .ligne-accueil-titre {
-    flex: 1 1 auto;
     min-width: 0;
   }
 
-  /* Priorité et statut ouvrent la deuxième ligne, dans leur boîte (jamais
-     display: contents : l'audit et les lecteurs d'écran s'y fient) ; faute de
-     place, ils passent à la ligne l'un après l'autre. */
-  [data-liste="aTraiter"] .ligne-accueil-details {
-    column-gap: var(--espace-2);
+  .liste-accueil-lignes .ligne-accueil-reference {
+    flex: none;
   }
 
-  /* Le temps et son état, ensemble, à la fin de la deuxième ligne. */
-  [data-liste="aTraiter"] .ligne-accueil-temps {
+  .liste-accueil-lignes .ligne-accueil-titre {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Priorité et statut (ou notes) dans leur boîte (jamais display: contents :
+     l'audit et les lecteurs d'écran s'y fient), sur une ligne. */
+  .liste-accueil-lignes .ligne-accueil-details {
+    flex: none;
+    flex-wrap: nowrap;
+    column-gap: var(--espace-2);
+    white-space: nowrap;
+  }
+
+  /* Le temps et son état, ensemble, au bout de la ligne. */
+  .liste-accueil-lignes .ligne-accueil-temps {
+    flex: none;
     order: 1;
     margin-inline-start: auto;
   }
 
-  [data-liste="aTraiter"] .ligne-accueil-temps .temps-sla {
+  .liste-accueil-lignes .ligne-accueil-temps .temps-sla {
     display: inline-flex;
     flex-wrap: nowrap;
   }
 
-  [data-liste="aTraiter"] .ligne-accueil-temps .temps-sla-etat {
+  .liste-accueil-lignes .ligne-accueil-temps .temps-sla-etat {
     font-size: inherit;
   }
 }
@@ -645,9 +645,12 @@
   grid-template-rows: auto minmax(0, 1fr);
 }
 
+/* Phase 7 : les quatre lignes se répartissent sur la hauteur de la carte
+   (même hauteur que ses deux voisines), au lieu d'un bloc centré entre deux
+   vides. */
 .prioritaires {
   display: grid;
-  align-content: center;
+  align-content: space-evenly;
   gap: var(--espace-2);
   margin: 0;
   padding: 0;
