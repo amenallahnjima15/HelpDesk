@@ -609,6 +609,14 @@ function construireGraphiquesReference() {
         { cle: 'resolus', libelle: 'Résolus', valeurs: [5, 8, 9, 4, 7, 9, 11] },
       ],
     }),
+    // Refonte 9 écrans (D-05) : pourcentage borné à 100, un jour sans donnée = un trou.
+    creerGraphiqueCourbe({
+      titre: 'Taux de respect par jour, avec un jour sans ticket résolu (démonstration)',
+      abscisses: ['04/12', '05/12', '06/12', '07/12', '08/12', '09/12', '10/12'],
+      series: [{ cle: 'taux', libelle: 'Respect', valeurs: [100, 80, null, 75, 90, 100, 85] }],
+      borne: 100,
+      unite: ' %',
+    }),
   );
   const respect = document.querySelector('[data-sg-anneau-respect]');
   respect?.append(

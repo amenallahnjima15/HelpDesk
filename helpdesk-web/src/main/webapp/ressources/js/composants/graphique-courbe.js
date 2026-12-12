@@ -111,6 +111,36 @@ export function axeCourbe(series, borne) {
   return axeGradue(maximum);
 }
 
+/**
+ * Suites d'indices consécutifs dont la valeur est un nombre fini (pur,
+ * refonte 9 écrans, D-05) : une valeur absente (null) est un trou dans la
+ * courbe, jamais un zéro.
+ * @param {(number|null)[]} valeurs
+ * @returns {number[][]} ex. [1, null, 2, 3] → [[0], [2, 3]]
+ */
+export function suitesFinies(valeurs) {
+  const suites = [];
+  let courante = [];
+  valeurs.forEach((v, i) => {
+    if (Number.isFinite(v)) courante.push(i);
+    else if (courante.length) { suites.push(courante); courante = []; }
+  });
+  if (courante.length) suites.push(courante);
+  return suites;
+}
+
+/**
+ * Texte d'une abscisse pour l'info-bulle et le curseur clavier (pur) :
+ * « 08/12 : Créés 3, Résolus 1 » ; une valeur absente dit « aucune donnée ».
+ */
+export function texteAbscisse(abscisse, series, indice, unite = '') {
+  const valeurs = series.map((s) => {
+    const v = s.valeurs[indice];
+    return `${s.libelle} ${Number.isFinite(v) ? `${v}${unite}` : 'aucune donnée'}`;
+  });
+  return `${abscisse} : ${valeurs.join(', ')}`;
+}
+
 function svg(balise, attributs = {}) {
   const e = document.createElementNS(ESPACE_SVG, balise);
   for (const [nom, valeur] of Object.entries(attributs)) e.setAttribute(nom, String(valeur));
@@ -151,34 +181,94 @@ export function creerGraphiqueCourbe({ abscisses, series, titre, borne, unite = 
     legende.append(li);
   });
 
+  // Refonte 9 écrans : le dessin n'est plus masqué en bloc ; chacune de ses
+  // parties l'est, sauf le curseur de lecture (clavier et survol), seul élément
+  // focalisable, qui donne la valeur de chaque abscisse.
   const dessin = element('div', 'graphique-courbe-dessin');
-  dessin.setAttribute('aria-hidden', 'true');
   const graduations = element('div', 'graphique-courbe-graduations');
+  graduations.setAttribute('aria-hidden', 'true');
   for (const g of [...axe.graduations].reverse()) graduations.append(element('span', 'chiffres', String(g)));
-  const zone = svg('svg', { viewBox: `0 0 ${L} ${H}`, preserveAspectRatio: 'none', class: 'graphique-courbe-svg', focusable: 'false' });
+  const zone = svg('svg', { viewBox: `0 0 ${L} ${H}`, preserveAspectRatio: 'none', class: 'graphique-courbe-svg', focusable: 'false', 'aria-hidden': 'true' });
   for (const g of axe.graduations) {
     const y = r1(H - (g / axe.borne) * H);
     zone.append(svg('line', { x1: 0, x2: L, y1: y, y2: y, class: 'graphique-grille', 'vector-effect': 'non-scaling-stroke' }));
   }
   series.forEach((s, i) => {
     const points = pointsCourbe(s.valeurs, { largeur: L, hauteur: H, borne: axe.borne });
-    if (i === 0) zone.append(svg('path', { d: cheminAire(points, H), class: 'graphique-aire' }));
-    zone.append(svg('path', { d: cheminCourbe(points), class: `graphique-trait graphique-serie-${i + 1}`, 'vector-effect': 'non-scaling-stroke' }));
+    // Une valeur absente coupe la courbe : un chemin par suite de valeurs (D-05).
+    for (const suite of suitesFinies(s.valeurs)) {
+      const morceau = suite.map((j) => points[j]);
+      if (i === 0) zone.append(svg('path', { d: cheminAire(morceau, H), class: 'graphique-aire' }));
+      zone.append(svg('path', { d: cheminCourbe(morceau), class: `graphique-trait graphique-serie-${i + 1}`, 'vector-effect': 'non-scaling-stroke' }));
+    }
   });
   // Les points sont des repères HTML posés en pourcentage : ils restent ronds
   // quelle que soit la largeur (le SVG, lui, s'étire).
   const reperes = element('div', 'graphique-courbe-reperes');
+  reperes.setAttribute('aria-hidden', 'true');
+  const enPourcent = series.map((s) => pointsCourbe(s.valeurs, { largeur: 100, hauteur: 100, borne: axe.borne }));
   series.forEach((s, i) => {
-    for (const p of pointsCourbe(s.valeurs, { largeur: 100, hauteur: 100, borne: axe.borne })) {
+    enPourcent[i].forEach((p, j) => {
+      if (!Number.isFinite(s.valeurs[j])) return;
       const point = element('span', `graphique-point graphique-serie-${i + 1}`);
       point.style.left = `${p.x}%`;
       point.style.top = `${p.y}%`;
       reperes.append(point);
-    }
+    });
   });
+  // Repère vertical et info-bulle (bulle bleu marine de la référence), décoratifs :
+  // le curseur porte le même texte dans aria-valuetext.
+  const repere = element('span', 'graphique-courbe-repere');
+  const bulle = element('span', 'graphique-courbe-bulle chiffres');
+  repere.hidden = true;
+  bulle.hidden = true;
+  reperes.append(repere, bulle);
+
+  const lecture = element('div', 'graphique-courbe-lecture');
+  lecture.tabIndex = 0;
+  lecture.setAttribute('role', 'slider');
+  lecture.setAttribute('aria-label', `${titre}, valeur par abscisse`);
+  lecture.setAttribute('aria-valuemin', '1');
+  lecture.setAttribute('aria-valuemax', String(abscisses.length));
+  const montrer = (j) => {
+    const indice = Math.max(0, Math.min(abscisses.length - 1, j));
+    const texte = texteAbscisse(abscisses[indice], series, indice, unite);
+    lecture.dataset.indice = String(indice);
+    lecture.setAttribute('aria-valuenow', String(indice + 1));
+    lecture.setAttribute('aria-valuetext', texte);
+    const x = enPourcent[0]?.[indice]?.x ?? 50;
+    const ys = enPourcent.map((pts, i) => (Number.isFinite(series[i].valeurs[indice]) ? pts[indice].y : 100));
+    repere.style.left = `${x}%`;
+    bulle.style.left = `${x}%`;
+    bulle.style.top = `${Math.min(...ys)}%`;
+    bulle.textContent = texte;
+    bulle.dataset.cote = x > 60 ? 'gauche' : (x < 40 ? 'droite' : 'centre');
+    repere.hidden = false;
+    bulle.hidden = false;
+  };
+  const cacher = () => { repere.hidden = true; bulle.hidden = true; };
+  montrer(abscisses.length - 1);
+  cacher();
+  lecture.addEventListener('focus', () => montrer(Number(lecture.dataset.indice)));
+  lecture.addEventListener('blur', cacher);
+  lecture.addEventListener('pointerleave', () => { if (document.activeElement !== lecture) cacher(); });
+  lecture.addEventListener('pointermove', (evenement) => {
+    const r = lecture.getBoundingClientRect();
+    if (r.width <= 0) return;
+    montrer(Math.round(((evenement.clientX - r.left) / r.width) * (abscisses.length - 1)));
+  });
+  lecture.addEventListener('keydown', (evenement) => {
+    const actuel = Number(lecture.dataset.indice);
+    const cibles = { ArrowLeft: actuel - 1, ArrowDown: actuel - 1, ArrowRight: actuel + 1, ArrowUp: actuel + 1, Home: 0, End: abscisses.length - 1 };
+    if (!(evenement.key in cibles)) return;
+    evenement.preventDefault();
+    montrer(cibles[evenement.key]);
+  });
+
   const plan = element('div', 'graphique-courbe-plan');
-  plan.append(zone, reperes);
+  plan.append(zone, reperes, lecture);
   const etiquettes = element('div', 'graphique-courbe-abscisses');
+  etiquettes.setAttribute('aria-hidden', 'true');
   for (const a of abscisses) etiquettes.append(element('span', '', a));
   dessin.append(graduations, plan, etiquettes);
 
@@ -205,7 +295,7 @@ export function creerGraphiqueCourbe({ abscisses, series, titre, borne, unite = 
     const th = element('th', '', a);
     th.setAttribute('scope', 'row');
     tr.append(th);
-    for (const s of series) tr.append(element('td', '', `${s.valeurs[j]}${unite}`));
+    for (const s of series) tr.append(element('td', '', Number.isFinite(s.valeurs[j]) ? `${s.valeurs[j]}${unite}` : 'aucune donnée'));
     tbody.append(tr);
   });
   tableau.append(thead, tbody);

@@ -127,6 +127,44 @@ body {
   mask: url("/ressources/icones/marque.svg") center / contain no-repeat;
 }
 
+/* Refonte 9 écrans : nom du produit sur deux lignes (référence) : « HelpDesk SLA »,
+   puis « IT Service Management » en petit ; le signe occupe les deux lignes. */
+.entete-nom-produit,
+.entete-nom-sous-titre {
+  display: block;
+}
+
+.entete-nom-sous-titre {
+  display: none;
+  font-size: var(--taille-micro);
+  font-weight: var(--graisse-normale);
+  letter-spacing: 0;
+  color: var(--ardoise);
+}
+
+@media (min-width: 768px) {
+  .entete-nom {
+    display: inline-grid;
+    grid-template-columns: auto auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+    column-gap: var(--espace-3);
+    line-height: var(--interligne-titre);
+  }
+
+  .entete-nom::before {
+    grid-row: 1 / span 2;
+  }
+
+  .entete-nom-sous-titre {
+    display: block;
+  }
+
+  body[data-etat-session="connecte"] .entete-nom-sous-titre {
+    color: var(--nuit-texte);
+  }
+}
+
 .entete-utilisateur {
   display: flex;
   flex-wrap: wrap;
@@ -284,6 +322,8 @@ body {
     overflow-y: auto;
     color: var(--nuit-texte);
     background-color: var(--nuit);
+    /* Profondeur verticale légère, comme la référence (seul dégradé du gabarit). */
+    background-image: linear-gradient(180deg, var(--nuit), var(--nuit-bas));
     border: 0;
   }
 
@@ -359,10 +399,11 @@ body {
     background-color: var(--nuit-survol);
   }
 
-  /* Entrée active : bleu posé sur la nuit (référence). */
+  /* Entrée active : pastille bleue pleine posée sur la nuit, texte blanc (référence). */
   .menu-principal a[aria-current="page"] {
     color: var(--nuit-actif);
     background-color: var(--nuit-selection);
+    box-shadow: var(--ombre-selection);
   }
 
   .menu-principal a[aria-current="page"]::after {
@@ -450,6 +491,74 @@ body {
   }
 }
 
+/* ---------- « Déconnexion » en bas de la barre latérale (refonte 9 écrans, C-01) ----------
+   Même envoi que « Se déconnecter » (POST /deconnexion). Sous 768 px, le tiroir
+   porte déjà « Se déconnecter » en tête : ce second bouton n'y paraît pas. */
+.entete-deconnexion-barre {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  body[data-etat-session="connecte"] .entete-deconnexion-barre {
+    display: block;
+    flex: none;
+    margin-top: var(--espace-2);
+    padding-top: var(--espace-3);
+    border-top: 1px solid var(--nuit-trait);
+  }
+
+  .entete-deconnexion-barre-bouton {
+    display: flex;
+    align-items: center;
+    gap: var(--espace-3);
+    width: 100%;
+    min-height: var(--hauteur-controle);
+    padding: 0 var(--espace-3);
+    font: inherit;
+    font-size: var(--taille-corps);
+    font-weight: var(--graisse-moyenne);
+    color: var(--nuit-texte);
+    text-align: left;
+    background: none;
+    border: 0;
+    border-radius: var(--rayon-controle);
+    cursor: pointer;
+    transition: background-color var(--duree-courte) var(--courbe-sortie), color var(--duree-courte) var(--courbe-sortie);
+  }
+
+  .entete-deconnexion-barre-bouton .icone {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .entete-deconnexion-barre-bouton:hover {
+    color: var(--nuit-actif);
+    background-color: var(--nuit-survol);
+  }
+
+  /* Barre réduite : l'icône seule ; le libellé reparaît au survol et au focus. */
+  html[data-menu-reduit] .entete-deconnexion-barre-bouton {
+    gap: 0;
+    padding-left: calc((var(--largeur-barre-reduite) - var(--espace-2) * 2 - 1.25rem) / 2);
+    padding-right: 0;
+    font-size: 0;
+    white-space: nowrap;
+  }
+
+  html[data-menu-reduit] .entete-deconnexion-barre-bouton:hover,
+  html[data-menu-reduit] .entete-deconnexion-barre-bouton:focus-visible {
+    position: relative;
+    z-index: 1;
+    gap: var(--espace-3);
+    width: max-content;
+    padding-right: var(--espace-4);
+    font-size: var(--taille-corps);
+    color: var(--nuit-actif);
+    background-color: var(--nuit-survol);
+    box-shadow: var(--ombre-flottant);
+  }
+}
+
 /* ---------- Barre réduite (768 px et plus) ----------
    html[data-menu-reduit] porte l'état affiché, posé par pages/gabarit.js : d'office
    entre 768 et 1 023 px (refonte R3, la largeur va au contenu), selon la préférence
@@ -478,8 +587,20 @@ body {
   }
 
   html[data-menu-reduit] body[data-etat-session="connecte"] .entete-nom {
+    grid-template-columns: auto;
     gap: 0;
     font-size: 0;
+  }
+
+  /* Menu réduit : le signe seul ; le nom et le sous-titre restent dans le code
+     (taille nulle), sans occuper de colonne. */
+  html[data-menu-reduit] body[data-etat-session="connecte"] .entete-nom-sous-titre {
+    font-size: 0;
+  }
+
+  html[data-menu-reduit] body[data-etat-session="connecte"] .entete-nom-produit,
+  html[data-menu-reduit] body[data-etat-session="connecte"] .entete-nom-sous-titre {
+    position: absolute;
   }
 
   /* L'icône garde la même place, réduite ou non : marge de gauche calculée pour la centrer. */
@@ -698,6 +819,11 @@ body {
   body[data-page="connexion"] .entete-nom {
     gap: var(--espace-3);
     font-size: var(--taille-section);
+  }
+
+  /* Sous-titre sur le panneau marine : texte de la nuit (contraste AA). */
+  body[data-page="connexion"] .entete-nom-sous-titre {
+    color: var(--nuit-texte);
   }
 
   body[data-page="connexion"] .entete-nom::before {

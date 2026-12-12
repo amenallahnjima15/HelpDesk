@@ -13,36 +13,41 @@
  * Teintes relevées sur l'image de référence (barre #122240, fond #F0F4FC,
  * bleu des onglets #2959D2), puis foncées ou éclaircies jusqu'au contraste
  * AA. Contrastes : contraste.test.mjs (paires texte/fond, deux thèmes).
+ * Refonte 9 écrans (phase 1) : valeurs remesurées sur la référence en neuf
+ * écrans (docs/refonte-9-ecrans/02-tokens.md) : nuit #031C47, bleu principal
+ * #0B45CF, fond de page bleu froid #EEF3FC, encre bleu marine #0B1838.
  */
 
 :root {
   /* Neutres (thème clair) : encre (texte), ardoise (texte secondaire), brume
      (repères fins), givre (fond de page), surface (cartes), nuit (barre latérale). */
-  --encre: #0F1B33;
-  --ardoise: #546179;
-  --brume: #7A879C;
-  --givre: #F3F6FB;
+  --encre: #0B1838;
+  --ardoise: #4B5A78;
+  --brume: #6F7D96;
+  --givre: #EEF3FC;
   --surface: #FFFFFF;
-  --nuit: #0F1E3D;
+  --nuit: #031C47;
+  /* Bas de la barre latérale : profondeur verticale légère (référence). */
+  --nuit-bas: #021638;
 
   /* Dérivés neutres : traits, surfaces relevées, barre latérale. */
-  --trait: #E3E8F0;
-  --trait-fort: #8792A6;
-  --surface-relevee: #F7F9FC;
-  --surface-survol: #EEF2F8;
+  --trait: #DFE6F2;
+  --trait-fort: #8592AA;
+  --surface-relevee: #F6F8FD;
+  --surface-survol: #EDF2FC;
   --encre-inverse: #FFFFFF;
-  --nuit-texte: #B9C4D9;
+  --nuit-texte: #B4C3E2;
   --nuit-actif: #FFFFFF;
-  --nuit-survol: #1A2B50;
-  --nuit-trait: #243559;
+  --nuit-survol: #0C2A5E;
+  --nuit-trait: #18305C;
 
   /* Couleur principale : interaction et identité (DF-55). */
-  --principal: #1D4ED8;
-  --principal-survol: #1A43B8;
+  --principal: #0B45CF;
+  --principal-survol: #0937A8;
   --sur-principal: #FFFFFF;
   --principal-fond: color-mix(in srgb, var(--principal) 10%, var(--surface));
-  /* Entrée active de la barre latérale : le bleu posé sur la nuit. */
-  --nuit-selection: color-mix(in srgb, var(--principal) 75%, var(--nuit));
+  /* Entrée active de la barre latérale : pastille bleue pleine posée sur la nuit. */
+  --nuit-selection: color-mix(in srgb, var(--principal) 85%, var(--nuit));
   /* Signe (casque) et illustrations sur la nuit : bleu clair, identité. */
   --nuit-marque: #8DB2FF;
 
@@ -94,9 +99,11 @@
   --focus-decalage: 2px;
 
   /* Ombres selon le rôle : carte posée (très légère), couche flottante (menus, dialogues). */
-  --ombre-panneau: 0 1px 2px rgb(15 27 51 / 0.04), 0 4px 12px rgb(15 27 51 / 0.04);
-  --ombre-survol: 0 2px 4px rgb(15 27 51 / 0.06), 0 8px 20px rgb(15 27 51 / 0.08);
-  --ombre-flottant: 0 12px 32px rgb(15 27 51 / 0.16), 0 2px 6px rgb(15 27 51 / 0.08);
+  --ombre-panneau: 0 1px 2px rgb(16 42 96 / 0.05), 0 6px 18px rgb(16 42 96 / 0.06);
+  --ombre-survol: 0 2px 4px rgb(16 42 96 / 0.07), 0 10px 24px rgb(16 42 96 / 0.10);
+  --ombre-flottant: 0 12px 32px rgb(11 24 56 / 0.16), 0 2px 6px rgb(11 24 56 / 0.08);
+  /* Entrée active de la barre latérale : pastille légèrement soulevée (refonte 9 écrans). */
+  --ombre-selection: 0 4px 12px rgb(0 0 0 / 0.18);
 
   /* Polices (DF-56) : Plus Jakarta Sans pour le texte et les chiffres
      (chiffres tabulaires) ; code (noms de jetons sur /styleguide). */
@@ -138,9 +145,9 @@
   /* Rayons selon le rôle : marque (touche), contrôle (champ, bouton), carte
      (environ 12 px, comme la référence), couche flottante, pastille. */
   --rayon-marque: 6px;
-  --rayon-controle: 8px;
-  --rayon-panneau: 12px;
-  --rayon-flottant: 14px;
+  --rayon-controle: 10px;
+  --rayon-panneau: 16px;
+  --rayon-flottant: 16px;
   --rayon-pastille: 999px;
 
   /* Épaisseurs des traits porteurs d'état (refonte R6). */
@@ -157,9 +164,9 @@
   --plan-evitement: 50;
 
   /* Gabarit : barre latérale, rangée d'outils, largeur du contenu, cible minimale. */
-  --largeur-barre: 15rem;
+  --largeur-barre: 16rem;
   --largeur-barre-reduite: 4.5rem;
-  --hauteur-entete: 4rem;
+  --hauteur-entete: 4.5rem;
   --largeur-contenu: 80rem;
   --hauteur-controle: 2.5rem;
   --cible-tactile: 2.75rem;
@@ -190,20 +197,21 @@
    (texte sombre sur le bouton principal), couleurs de sens éclaircies pour l'AA. */
 :root[data-theme="sombre"] {
   --encre: #E6EBF4;
-  --ardoise: #9AA7BD;
+  --ardoise: #9DAAC2;
   --brume: #7A879C;
-  --givre: #0B1220;
-  --surface: #131C2E;
-  --nuit: #0A1426;
-  --trait: #243049;
+  --givre: #0A1222;
+  --surface: #111C31;
+  --nuit: #061229;
+  --trait: #243251;
   --trait-fort: #6B7890;
-  --surface-relevee: #162033;
-  --surface-survol: #1C2740;
-  --encre-inverse: #131C2E;
+  --surface-relevee: #152138;
+  --surface-survol: #1A2944;
+  --encre-inverse: #111C31;
   --nuit-texte: #AEBBD2;
   --nuit-actif: #FFFFFF;
-  --nuit-survol: #16233F;
-  --nuit-trait: #1E2B47;
+  --nuit-survol: #12224A;
+  --nuit-trait: #1A2A4C;
+  --nuit-bas: #040C1D;
   --principal: #7FA4FF;
   --principal-survol: #A3BEFF;
   --sur-principal: #0B1426;
@@ -224,20 +232,21 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="clair"]) {
     --encre: #E6EBF4;
-    --ardoise: #9AA7BD;
+    --ardoise: #9DAAC2;
     --brume: #7A879C;
-    --givre: #0B1220;
-    --surface: #131C2E;
-    --nuit: #0A1426;
-    --trait: #243049;
+    --givre: #0A1222;
+    --surface: #111C31;
+    --nuit: #061229;
+    --trait: #243251;
     --trait-fort: #6B7890;
-    --surface-relevee: #162033;
-    --surface-survol: #1C2740;
-    --encre-inverse: #131C2E;
+    --surface-relevee: #152138;
+    --surface-survol: #1A2944;
+    --encre-inverse: #111C31;
     --nuit-texte: #AEBBD2;
     --nuit-actif: #FFFFFF;
-    --nuit-survol: #16233F;
-    --nuit-trait: #1E2B47;
+    --nuit-survol: #12224A;
+    --nuit-trait: #1A2A4C;
+  --nuit-bas: #040C1D;
     --principal: #7FA4FF;
     --principal-survol: #A3BEFF;
     --sur-principal: #0B1426;

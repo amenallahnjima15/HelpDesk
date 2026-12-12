@@ -47,6 +47,15 @@
   border-radius: var(--rayon-controle);
 }
 
+/* « Rechercher » + « un ticket… » forment un seul texte (référence) : un seul
+   élément de la rangée, l'espace entre les deux mots est un espace ordinaire. */
+.entete-recherche-libelle {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .entete-recherche:hover {
   color: var(--encre);
   background-color: var(--surface);
@@ -165,11 +174,13 @@
 
   /* Le champ de recherche occupe la gauche de la rangée ; les autres outils
      sont poussés à droite (ordre du code et ordre visuel identiques). */
+  /* Refonte 9 écrans : champ plus large et plus haut (≈ 520 px à 1 440 px dans la référence). */
   .entete-recherche {
-    flex: 0 1 26rem;
+    flex: 0 1 30rem;
     min-width: 10rem;
+    min-height: var(--cible-tactile);
     margin-right: auto;
-    padding-inline: var(--espace-3) var(--espace-2);
+    padding-inline: var(--espace-4) var(--espace-2);
   }
 
   /* Cloche et thème : icônes seules à l'écran, libellés gardés pour les

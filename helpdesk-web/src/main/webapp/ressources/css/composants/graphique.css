@@ -127,7 +127,7 @@
 }
 
 .graphique-aire {
-  fill: color-mix(in srgb, var(--principal) 10%, transparent);
+  fill: color-mix(in srgb, var(--principal) 12%, transparent);
 }
 
 .graphique-trait {
@@ -161,6 +161,64 @@
 
 .graphique-point.graphique-serie-2 {
   border-color: var(--encre);
+}
+
+/* Curseur de lecture (refonte 9 écrans) : couvre le plan ; au survol et au
+   focus clavier, un repère vertical et la bulle bleu marine donnent les valeurs
+   de l'abscisse (flèches, Début, Fin). */
+.graphique-courbe-lecture {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--rayon-marque);
+  cursor: crosshair;
+}
+
+.graphique-courbe-lecture:focus-visible {
+  outline: var(--focus-contour);
+  outline-offset: var(--focus-decalage);
+}
+
+.graphique-courbe-repere {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1px dashed var(--trait-fort);
+}
+
+.graphique-courbe-bulle {
+  position: absolute;
+  z-index: 1;
+  max-width: 16rem;
+  padding: var(--espace-1) var(--espace-3);
+  font-size: var(--taille-micro);
+  font-weight: var(--graisse-forte);
+  line-height: var(--interligne-titre);
+  white-space: nowrap;
+  color: var(--encre-inverse);
+  background-color: var(--encre);
+  border-radius: var(--rayon-pastille);
+  box-shadow: var(--ombre-flottant);
+  transform: translate(-50%, calc(-100% - var(--espace-3)));
+}
+
+.graphique-courbe-bulle[data-cote="gauche"] {
+  transform: translate(calc(-100% + var(--espace-4)), calc(-100% - var(--espace-3)));
+}
+
+.graphique-courbe-bulle[data-cote="droite"] {
+  transform: translate(calc(-1 * var(--espace-4)), calc(-100% - var(--espace-3)));
+}
+
+.graphique-courbe-repere[hidden],
+.graphique-courbe-bulle[hidden] {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .graphique-courbe-bulle {
+    border: 1px solid CanvasText;
+  }
 }
 
 .graphique-courbe-abscisses {

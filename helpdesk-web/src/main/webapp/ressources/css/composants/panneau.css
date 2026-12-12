@@ -211,6 +211,13 @@ a.indicateur:focus-visible {
   gap: var(--espace-2);
 }
 
+/* Refonte 9 écrans : l'action principale d'une tête de page est une pilule
+   (référence : « Nouveau ticket + », « Ajouter un utilisateur + »). */
+.entete-page-actions .bouton-principal {
+  padding-inline: var(--espace-5);
+  border-radius: var(--rayon-pastille);
+}
+
 /* ---------- Cartes d'indicateurs (refonte R7, référence « Accueil ») ----------
    <ul class="cartes-indicateurs">
      <li><a class="carte-indicateur" data-ton="principal" href="…">
@@ -250,11 +257,13 @@ a.indicateur:focus-visible {
   align-content: start;
   gap: var(--espace-2) var(--espace-3);
   min-width: 0;
-  padding: var(--espace-4);
+  padding: var(--espace-4) var(--espace-5);
   color: var(--encre);
   text-decoration: none;
-  background-color: var(--surface);
-  border: 1px solid var(--trait);
+  /* Refonte 9 écrans : carte teintée du ton de ce qu'elle compte (référence) :
+     fond à 6 %, bord à 14 % ; une carte sans sens particulier prend le bleu. */
+  background-color: color-mix(in srgb, var(--ton) 6%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--ton) 14%, var(--surface));
   border-radius: var(--rayon-panneau);
   box-shadow: var(--ombre-panneau);
   transition: box-shadow var(--duree-moyenne) var(--courbe-sortie), transform var(--duree-moyenne) var(--courbe-sortie);
@@ -283,7 +292,7 @@ a.carte-indicateur[href]:hover .carte-indicateur-libelle {
   width: var(--taille-pastille-icone);
   height: var(--taille-pastille-icone);
   color: var(--ton);
-  background-color: color-mix(in srgb, var(--ton) 12%, var(--surface));
+  background-color: color-mix(in srgb, var(--ton) 14%, var(--surface));
   border-radius: var(--rayon-pastille);
 }
 

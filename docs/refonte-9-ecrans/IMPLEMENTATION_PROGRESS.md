@@ -18,8 +18,8 @@ Fichier de reprise (section 0, contrôle 6) : à lire en premier après une inte
 
 | Phase | Titre du commit | État |
 |---|---|---|
-| 0 | Refonte 9 écrans — Phase 0 : audit et correspondance | en cours |
-| 1 | Refonte 9 écrans — Phase 1 : système de design et coque | à faire |
+| 0 | Refonte 9 écrans — Phase 0 : audit et correspondance | fait (9ec0130) |
+| 1 | Refonte 9 écrans — Phase 1 : système de design et coque | fait |
 | 2 | Refonte 9 écrans — Phase 2 : connexion et technicien | à faire |
 | 3 | Refonte 9 écrans — Phase 3 : demandeur | à faire |
 | 4 | Refonte 9 écrans — Phase 4 : responsable | à faire |
@@ -42,9 +42,17 @@ Fichier de reprise (section 0, contrôle 6) : à lire en premier après une inte
 
 - [x] Jetons clairs et sombres (02-tokens.md), contraste.test.mjs vert
 - [x] Coque : nom sur deux lignes, dégradé de la barre, entrée active pleine, « Déconnexion » en bas, recherche « Rechercher un ticket… »
-- [ ] Composants : cartes teintées, boutons, champs, onglets, pastilles, tableau, courbe (info-bulle, trous)
-- [ ] Styleguide
-- [ ] Protocole section 9, commit
+- [x] Composants : cartes teintées (fond 6 %, bord 14 %), bouton principal en pastille dans la tête des
+      pages, courbe monotone (trous pour les valeurs absentes, lecture au clavier et au survol, bulle)
+- [x] Domaine : tauxRespectParJour, tauxRespectPeriode, tendance, actifsParPriorite, actifsParEquipe
+      (fonctions pures testées, refonte-9e.test.mjs)
+- [x] Styleguide : seconde courbe « Respect » avec un jour sans donnée
+- [x] Passe visuelle 360/768/1024/1280/1440, deux thèmes (target/refonte/9e/phase-1/controle, 706 captures) ;
+      corrigé : nom débordant du menu réduit, double espace de « Rechercher un ticket… », contraste du
+      sous-titre sur le panneau de connexion. Chevauchements de la liste à 768/1 024 px : présents avant
+      la refonte (captures avant-768), traités en phase 2
+- [x] Planches target/refonte/9e/phase-1
+- [x] Protocole section 9 (test, verifier, audit, recette), commit
 
 ## Décisions appliquées
 
@@ -52,8 +60,16 @@ Voir 03-decisions.md.
 
 ## Blocages
 
-Aucun pour l'instant.
+Aucun.
+
+## Outils de reprise
+
+- Passe visuelle : `LOT=n node target/refonte/9e/outils/captures-9e.mjs <dossier> <largeurs> [filtre] [thèmes]`
+  (lots en parallèle : serveur 5188+10n, Chrome 9391+10n) ; `CIBLE_WEBAPP=<copie>` pour capturer un
+  instantané pendant qu'on continue à modifier la webapp.
+- Tests de la phase 2 écrits d'avance (accueil : taux sur 7 jours, « Tickets prioritaires » ; ordre D-02) :
+  copie dans le bloc-notes de la session, réappliqués au début de la phase 2.
 
 ## Prochaine étape
 
-Terminer les documents de la phase 0, puis commit.
+Phase 2 : connexion et technicien.

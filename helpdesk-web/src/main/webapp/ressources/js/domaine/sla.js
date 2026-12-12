@@ -7,7 +7,7 @@
 // nouvel objet. Instants : chaînes ISO 8601 en UTC, terminées par Z (RG-TRA-05).
 // Transposable en SlaService (méthodes de même nom).
 
-import { Priorite, MotifAttente, estCode } from './enumerations.js';
+import { Priorite, MotifAttente, estCode, estActif } from './enumerations.js';
 
 const MS_PAR_MINUTE = 60000;
 const FORME_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?Z$/;
@@ -467,4 +467,108 @@ export function tauxRespectResolution(tickets, maintenant) {
   }
   const resolus = respectes + nonRespectes;
   return { resolus, respectes, nonRespectes, taux: resolus === 0 ? null : Math.round((respectes / resolus) * 100) };
+}
+
+/* ---------- Agrégats de la refonte « 9 écrans » (fonctions complémentaires, DF-06) ----------
+   docs/refonte-9-ecrans/03-decisions.md : D-03 (tendance), D-05 (taux par jour),
+   « Tickets prioritaires » (accueil) et « Tickets par équipe » (supervision).
+   Même règle que tauxRespectResolution : un ticket compte comme résolu s'il est
+   Résolu ou Clos ; il est rangé au jour civil de Tunis de sa dateResolution. */
+
+/** Ticket résolu ou clos, avec sa date de résolution au plus tard à `limite` (ms). */
+function resoluAvant(t, limite) {
+  return (t.statut === 'RESOLU' || t.statut === 'CLOS') && Boolean(t.dateResolution) && millisecondes(t.dateResolution) <= limite;
+}
+
+/**
+ * Taux de respect de la résolution par jour civil de Tunis (PG-07, RG-ECH-04 ;
+ * D-05, supervision « Performance SLA ») : pour chaque jour des `jours` derniers, les tickets
+ * résolus ce jour-là et ceux dont la résolution a respecté l'échéance. Un jour
+ * sans ticket résolu a un taux null : c'est un trou dans la courbe, jamais 0 %.
+ * @param {object[]} tickets tickets visibles par le rôle
+ * @param {string} maintenant
+ * @param {number} [jours]
+ * @returns {{ jour: string, resolus: number, respectes: number, taux: number|null }[]}
+ */
+export function tauxRespectParJour(tickets, maintenant, jours = JOURS_EVOLUTION) {
+  const liste = derniersJours(maintenant, jours);
+  const limite = millisecondes(maintenant, 'maintenant');
+  const parJour = new Map(liste.map((j) => [j, { jour: j, resolus: 0, respectes: 0, taux: null }]));
+  for (const t of tickets) {
+    if (!resoluAvant(t, limite)) continue;
+    const ligne = parJour.get(jourCivilTunis(t.dateResolution));
+    if (!ligne) continue;
+    ligne.resolus += 1;
+    if (etatResolution(t, maintenant) === 'RESPECTE') ligne.respectes += 1;
+  }
+  return liste.map((j) => {
+    const l = parJour.get(j);
+    return { ...l, taux: l.resolus === 0 ? null : Math.round((l.respectes / l.resolus) * 100) };
+  });
+}
+
+/**
+ * Taux de respect de la résolution sur une période glissante de `jours` jours
+ * civils (PG-02, RG-ECH-04 ; D-03) : `decalage` = 0 pour la période qui finit aujourd'hui, 1 pour
+ * la période de même longueur qui la précède. Aucun ticket résolu : taux null.
+ * @param {object[]} tickets
+ * @param {string} maintenant
+ * @param {number} jours au moins 1
+ * @param {number} [decalage]
+ * @returns {{ du: string, au: string, resolus: number, respectes: number, taux: number|null }}
+ */
+export function tauxRespectPeriode(tickets, maintenant, jours, decalage = 0) {
+  const n = Math.max(1, Math.trunc(jours));
+  const suite = derniersJours(maintenant, n * (decalage + 1));
+  const periode = new Set(suite.slice(0, n));
+  const limite = millisecondes(maintenant, 'maintenant');
+  let resolus = 0;
+  let respectes = 0;
+  for (const t of tickets) {
+    if (!resoluAvant(t, limite) || !periode.has(jourCivilTunis(t.dateResolution))) continue;
+    resolus += 1;
+    if (etatResolution(t, maintenant) === 'RESPECTE') respectes += 1;
+  }
+  return { du: suite[0], au: suite[n - 1], resolus, respectes, taux: resolus === 0 ? null : Math.round((respectes / resolus) * 100) };
+}
+
+/**
+ * Tendance d'un indicateur contre la période précédente de même longueur
+ * (PG-02 ; D-03) : écart actuel − précédent, ou null si l'une des deux valeurs manque
+ * (période sans donnée : aucune tendance n'est montrée).
+ * @param {number|null|undefined} actuel
+ * @param {number|null|undefined} precedent
+ * @returns {number|null}
+ */
+export function tendance(actuel, precedent) {
+  if (!Number.isFinite(actuel) || !Number.isFinite(precedent)) return null;
+  return actuel - precedent;
+}
+
+/**
+ * Tickets actifs par priorité (RG-TIC-09), dans l'ordre Critique, Haute,
+ * Moyenne, Basse (« Tickets prioritaires » de l'accueil).
+ * @param {object[]} tickets tickets de la sélection du rôle
+ * @returns {{ priorite: string, nombre: number }[]}
+ */
+export function actifsParPriorite(tickets) {
+  const comptes = new Map(Object.keys(Priorite).map((p) => [p, 0]));
+  for (const t of tickets) if (estActif(t.statut) && comptes.has(t.priorite)) comptes.set(t.priorite, comptes.get(t.priorite) + 1);
+  return [...comptes].map(([priorite, nombre]) => ({ priorite, nombre }));
+}
+
+/**
+ * Tickets actifs (RG-TIC-09) par équipe (PG-07, « Tickets par équipe »), du
+ * plus grand nombre au plus petit, puis par identifiant ; une équipe sans
+ * ticket actif n'apparaît pas.
+ * @param {object[]} tickets
+ * @returns {{ equipeId: number, nombre: number }[]}
+ */
+export function actifsParEquipe(tickets) {
+  const comptes = new Map();
+  for (const t of tickets) {
+    if (!estActif(t.statut) || t.equipeId === null || t.equipeId === undefined) continue;
+    comptes.set(t.equipeId, (comptes.get(t.equipeId) ?? 0) + 1);
+  }
+  return [...comptes].map(([equipeId, nombre]) => ({ equipeId, nombre })).sort((a, b) => b.nombre - a.nombre || a.equipeId - b.equipeId);
 }
