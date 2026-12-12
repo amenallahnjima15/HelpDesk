@@ -60,7 +60,7 @@
           <!-- Filtres GET (DF-26) : les compteurs de l'accueil mènent ici. -->
           <form class="admin-filtres" method="get" action="/app/admin/utilisateurs" data-filtres>
             <div class="champ">
-              <label for="filtre-role">Rôle</label>
+              <label for="filtre-role" class="visuellement-masque">Rôle</label>
               <span class="champ-select">
                 <select class="champ-controle" id="filtre-role" name="role" data-filtre-role>
                   <option value="">Tous les rôles</option>
@@ -69,7 +69,7 @@
               </span>
             </div>
             <div class="champ">
-              <label for="filtre-etat">État</label>
+              <label for="filtre-etat" class="visuellement-masque">État</label>
               <span class="champ-select">
                 <select class="champ-controle" id="filtre-etat" name="etat" data-filtre-etat>
                   <option value="">Tous les états</option>
@@ -243,7 +243,7 @@
         <td class="admin-nom" data-champ="nom"></td>
         <td data-champ="prenom"></td>
         <td class="admin-adresse admin-col-adresse" data-secondaire data-champ="email"></td>
-        <td data-champ="role"></td>
+        <td><span class="admin-role" data-champ="role"></span></td>
         <td class="admin-col-equipe" data-secondaire data-champ="equipe"></td>
         <td data-emplacement="etat"></td>
         <td class="tableau-nombre admin-col-connexion" data-secondaire data-champ="derniereConnexion"></td>

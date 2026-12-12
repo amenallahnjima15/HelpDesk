@@ -23,7 +23,7 @@ Fichier de reprise (section 0, contrôle 6) : à lire en premier après une inte
 | 2 | Refonte 9 écrans — Phase 2 : connexion et technicien | fait |
 | 3 | Refonte 9 écrans — Phase 3 : demandeur | fait |
 | 4 | Refonte 9 écrans — Phase 4 : responsable | fait |
-| 5 | Refonte 9 écrans — Phase 5 : administrateur | à faire |
+| 5 | Refonte 9 écrans — Phase 5 : administrateur | fait |
 | 6 | Refonte 9 écrans — Phase 6 : transversal et contrôle final | à faire |
 
 ## Phase 0 — tâches
@@ -91,6 +91,13 @@ Fichier de reprise (section 0, contrôle 6) : à lire en premier après une inte
 - [x] Passe visuelle (target/refonte/9e/phase-4/controle, 154 captures), planches, protocole, commit
 - [ ] Phase 6 : audit de chaque onglet des rapports ouvert par son adresse (#sla, #tickets, #equipes)
 
+## Phase 5 — tâches
+
+- [x] Utilisateurs (écran 6) : filtres sur une ligne (libellés pour les lecteurs d'écran), rôle en
+      pastille neutre ; Équipes et Catégories : même ligne de filtre
+- [x] Formulaires et accueil de l'administrateur revus : aucun défaut
+- [x] Passe visuelle (target/refonte/9e/phase-5/controle, 220 captures), planches, protocole, commit
+
 ## Décisions appliquées
 
 Voir 03-decisions.md.
@@ -109,4 +116,4 @@ Aucun.
 
 ## Prochaine étape
 
-Phase 5 : administrateur.
+Phase 6 : transversal et contrôle final.

@@ -124,6 +124,28 @@
   font-weight: var(--graisse-forte);
 }
 
+/* Refonte 9 écrans (référence « Gestion des utilisateurs ») : filtres sur une
+   ligne, libellés réservés aux lecteurs d'écran (la première option, « Tous les
+   rôles », « Tous les états », nomme le filtre). Rôle en pastille neutre : le
+   rôle n'a pas de couleur (DF-55). */
+.admin-filtres {
+  align-items: center;
+}
+
+.admin-role {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.625rem;
+  padding: 0 var(--espace-2);
+  color: var(--encre);
+  font-size: var(--taille-note);
+  font-weight: var(--graisse-moyenne);
+  white-space: nowrap;
+  background-color: var(--surface-relevee);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-pastille);
+}
+
 /* Le bouton « Effacer les filtres » garde son display : hidden doit l'emporter. */
 .admin-filtres [hidden] {
   display: none;

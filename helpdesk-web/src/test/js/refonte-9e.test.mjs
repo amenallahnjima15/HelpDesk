@@ -252,3 +252,14 @@ test('rapports : répartition par priorité des tickets résolus (slaParPriorite
   const css = lire('ressources', 'css', 'composants', 'graphique.css');
   for (const p of ['critique', 'haute', 'moyenne', 'basse']) assert.match(css, new RegExp(`\\.graphique-ton-priorite-${p} \\{ --ton: var\\(--priorite-${p}\\); \\}`));
 });
+
+test('administration : filtres sur une ligne (libellés gardés pour les lecteurs d\'écran), rôle en pastille neutre', () => {
+  for (const page of ['utilisateurs', 'equipes', 'categories']) {
+    const vue = lire('WEB-INF', 'vues', 'admin', `${page}.html`);
+    assert.match(vue, /<label for="filtre-etat" class="visuellement-masque">État<\/label>/, page);
+    assert.match(vue, /<option value="">Tous les états<\/option>/, page);
+  }
+  const utilisateurs = lire('WEB-INF', 'vues', 'admin', 'utilisateurs.html');
+  assert.match(utilisateurs, /<label for="filtre-role" class="visuellement-masque">Rôle<\/label>/);
+  assert.match(utilisateurs, /<td><span class="admin-role" data-champ="role"><\/span><\/td>/);
+});
