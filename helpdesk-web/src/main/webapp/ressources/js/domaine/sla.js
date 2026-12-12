@@ -547,7 +547,9 @@ export function tendance(actuel, precedent) {
 
 /**
  * Tickets actifs par priorité (RG-TIC-09), dans l'ordre Critique, Haute,
- * Moyenne, Basse (« Tickets prioritaires » de l'accueil).
+ * Moyenne, Basse. Définition pure de « Tickets prioritaires » ; l'accueil de
+ * la maquette ne l'appelle pas : chaque nombre y est compté par la sélection
+ * de la liste que son lien ouvre (DF-26, ADRESSES_PRIORITAIRES).
  * @param {object[]} tickets tickets de la sélection du rôle
  * @returns {{ priorite: string, nombre: number }[]}
  */

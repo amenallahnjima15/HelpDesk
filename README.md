@@ -132,18 +132,33 @@ l'identité ; vert, orange et rouge pour les états du temps SLA ; points de
 couleur pour les priorités et les statuts (DF-55). Aucun chiffre, graphique
 ou bouton n'est inventé : tout vient des services et du domaine existants.
 
-- **Accueil** : cartes d'indicateurs à icône (compteurs du rôle), « À traiter
-  en premier », et pour le demandeur, le technicien et le responsable, deux
-  graphiques calculés sur leurs tickets visibles (fonction C).
-- **Liste** : onglets de statut avec leur nombre, « Filtres avancés » (avec le
-  nombre de filtres appliqués), menu « … » par ligne avec les seules actions
-  permises.
-- **Supervision** : synthèse en cartes à icône, chaque file dans une carte.
+Refonte « 9 écrans » (branche `refonte-9-ecrans`, docs/refonte-9-ecrans) : une
+seconde référence en neuf écrans (connexion, tableau de bord du technicien,
+liste, fiche, supervision, utilisateurs, profil, nouveau ticket, rapports)
+est reproduite, avec les mêmes règles : aucune valeur inventée, aucune
+tendance sans période précédente réelle, mêmes adresses et mêmes permissions.
+
+- **Accueil** : cartes d'indicateurs à icône (compteurs du rôle) en grille de
+  quatre colonnes de même largeur, « À traiter en premier », et pour le
+  demandeur, le technicien et le responsable, des graphiques calculés sur
+  leurs tickets visibles (fonction C) : « Performance SLA » (avec le taux des
+  7 derniers jours et son écart aux 7 jours précédents), évolution en courbe ;
+  chez le technicien, « Tickets prioritaires » par priorité.
+- **Liste** : onglets de statut avec leur nombre, filtres Statut, Priorité et
+  Catégorie en ligne, « Plus de filtres » (avec le nombre de filtres appliqués
+  du panneau), menu « … » par ligne avec les seules actions permises.
+- **Fiche** : frise du cycle de vie, puis demandeur, équipe, technicien,
+  échéance et la boîte du temps de l'engagement en cours (état écrit).
+- **Supervision** : synthèse en cartes à icône ; « Performance SLA » par jour
+  (un jour sans résolution est un trou, jamais 0 %), « Tickets par équipe »,
+  « Alertes » (liens vers les files) ; chaque file dans une carte.
 - **Rapports** (C) : raccourcis de période 7 j, 30 j, 90 j (30 j = période par
-  défaut), synthèse en cartes, anneau du respect de la résolution.
-- **Profil** : carte d'identité, onglets Informations (fiche et activité
-  récente), Sécurité (mot de passe, C) et Préférences (thème sombre, menu
-  réduit : les mêmes réglages que l'en-tête).
+  défaut) ; onglets Vue d'ensemble (synthèse en cartes, anneaux du respect de
+  la résolution et de la répartition par priorité), SLA, Tickets et Équipes,
+  ouverts aussi par l'adresse (#sla, #tickets, #equipes).
+- **Profil** : carte d'identité, onglets Informations, Sécurité (mot de passe,
+  C), Préférences (thème sombre, menu réduit : les mêmes réglages que
+  l'en-tête) et Activité (activité récente ; pas pour l'administrateur).
 
 - **Barre latérale** (768 px et plus, une fois connecté) : nom du produit et
   menu du rôle (entrées et ordre du 9.1). « Réduire le menu », en bas de la

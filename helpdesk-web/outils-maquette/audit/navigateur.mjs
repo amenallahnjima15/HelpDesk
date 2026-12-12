@@ -222,6 +222,15 @@ export class Onglet {
 
   /** Charge une adresse et attend la fin du chargement (nouveau document). */
   async aller(url) {
+    // Adresse à fragment (#sla…) sur le même document : Chrome ne recharge pas la
+    // page ; on passe par une page vide pour forcer un vrai chargement.
+    if (url.includes('#')) {
+      const actuelle = await this.evaluer('location.href').catch(() => '');
+      if (String(actuelle).split('#')[0] === url.split('#')[0]) {
+        await this.cdp('Page.navigate', { url: 'about:blank' });
+        await this.attendre('location.href === "about:blank" && document.readyState === "complete"', 15000);
+      }
+    }
     await this.evaluer('window.__auditAncien = true').catch(() => {});
     await this.cdp('Page.navigate', { url });
     await this.attendre('!window.__auditAncien && document.readyState === "complete"', 15000);

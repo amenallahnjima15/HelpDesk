@@ -24,7 +24,7 @@ Fichier de reprise (section 0, contrôle 6) : à lire en premier après une inte
 | 3 | Refonte 9 écrans — Phase 3 : demandeur | fait |
 | 4 | Refonte 9 écrans — Phase 4 : responsable | fait |
 | 5 | Refonte 9 écrans — Phase 5 : administrateur | fait |
-| 6 | Refonte 9 écrans — Phase 6 : transversal et contrôle final | à faire |
+| 6 | Refonte 9 écrans — Phase 6 : transversal et contrôle final | fait |
 
 ## Phase 0 — tâches
 
@@ -89,14 +89,24 @@ Fichier de reprise (section 0, contrôle 6) : à lire en premier après une inte
       ligne à 360 px ; « Tickets par mois » exclu (C-09)
 - [x] Accueil du responsable, Tous les tickets, affectation : revus ; en-têtes de tableau équilibrés
 - [x] Passe visuelle (target/refonte/9e/phase-4/controle, 154 captures), planches, protocole, commit
-- [ ] Phase 6 : audit de chaque onglet des rapports ouvert par son adresse (#sla, #tickets, #equipes)
+- [x] Phase 6 : audit de chaque onglet des rapports ouvert par son adresse (#sla, #tickets, #equipes)
 
 ## Phase 5 — tâches
 
-- [x] Utilisateurs (écran 6) : filtres sur une ligne (libellés pour les lecteurs d'écran), rôle en
+- [x] Utilisateurs (écran 6) : filtres sur une ligne (libellés visibles depuis la revue de la phase 6), rôle en
       pastille neutre ; Équipes et Catégories : même ligne de filtre
 - [x] Formulaires et accueil de l'administrateur revus : aucun défaut
 - [x] Passe visuelle (target/refonte/9e/phase-5/controle, 220 captures), planches, protocole, commit
+
+## Phase 6 — tâches
+
+- [x] Passe complète : chaque page × rôle, 360/768/1024/1280/1440/1920, clair et sombre
+      (target/refonte/9e/phase-6/controle, 848 captures) ; seuls des faux positifs connus relevés
+- [x] Clavier, contraste, moins d'animations, couleurs forcées : contrôlés par l'audit sur chaque page,
+      onglets des rapports et onglet Activité du profil désormais audités par leur adresse
+- [x] Revue indépendante : sept constats, six corrigés, un gardé (rapport-final.md, section 5)
+- [x] README (section Interface) et transposition-jsp.md mis à jour
+- [x] Deux recettes complètes à 0 KO ; rapport final ; commit
 
 ## Décisions appliquées
 
@@ -104,7 +114,9 @@ Voir 03-decisions.md.
 
 ## Blocages
 
-Aucun.
+- C-09 (03-decisions.md) : « Tickets par mois » exclu des rapports : aucune série par mois dans le
+  contrat du § 8.5, pas de donnée inventée ni d'endpoint ajouté. Pour l'afficher, l'architecte doit
+  ajouter au contrat du § 8.5 un endpoint qui rende cette série.
 
 ## Outils de reprise
 
@@ -116,4 +128,4 @@ Aucun.
 
 ## Prochaine étape
 
-Phase 6 : transversal et contrôle final.
+Aucune : refonte terminée. Rapport final : rapport-final.md.

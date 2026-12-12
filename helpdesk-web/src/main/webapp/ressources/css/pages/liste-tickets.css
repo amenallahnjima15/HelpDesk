@@ -123,12 +123,6 @@
   min-width: 0;
 }
 
-/* Catégorie en ligne : même hauteur et même largeur que les menus voisins. */
-.filtre-en-ligne {
-  width: auto;
-  min-width: calc(var(--espace-7) * 4.5);
-}
-
 .filtres-repli {
   flex: 0 1 auto;
   min-width: 0;
@@ -183,6 +177,16 @@
 
 .filtre-texte {
   width: calc(var(--espace-7) * 4);
+}
+
+/* Catégorie en ligne (D-04) : libellé visible à gauche du champ (WCAG 3.3.2),
+   même hauteur que les menus voisins. Placé après .filtre-champ pour l'emporter. */
+.filtre-champ.filtre-en-ligne {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--espace-2);
+  width: auto;
+  min-width: calc(var(--espace-7) * 5.5);
 }
 
 .filtre-champ .champ-controle {

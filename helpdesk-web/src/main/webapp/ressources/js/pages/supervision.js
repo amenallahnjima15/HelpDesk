@@ -15,7 +15,7 @@ import { creerJauge } from '../composants/jauge.js';
 import { creerPastilleSla, creerPastilleStatut, creerPriorite, creerMarqueEscalade } from '../composants/pastille.js';
 import { adresseFiche } from './tickets-liste.js';
 import { adresseAction } from './tickets-detail.js';
-import { creerGraphiqueCourbe } from '../composants/graphique-courbe.js';
+import { poserGraphiqueCourbe } from '../composants/graphique-courbe.js';
 import { creerGraphiqueAnneau } from '../composants/graphique-anneau.js';
 
 /* ---------- Graphiques (refonte 9 écrans, référence « Supervision ») ---------- */
@@ -47,19 +47,18 @@ export function partsEquipes(parEquipe) {
 
 function rendreGraphiques(g, files) {
   const performance = $('[data-graphique-performance]');
-  const focusCourbe = performance.contains(document.activeElement);
   const vide = g.respect.resolus === 0;
   $('[data-vide-performance]').hidden = !vide;
   $('[data-performance-du]').textContent = g.respect.du;
   $('[data-performance-au]').textContent = g.respect.au;
-  performance.replaceChildren(...(vide ? [] : [creerGraphiqueCourbe({
+  // Actualisation (B10) : redessinée seulement si les données changent.
+  poserGraphiqueCourbe(performance, vide ? null : {
     abscisses: g.respect.jours.map((j) => j.libelle),
     series: [{ cle: 'respect', libelle: 'Taux de respect', valeurs: g.respect.jours.map((j) => j.taux) }],
     titre: `Taux de respect de l’échéance de résolution par jour, du ${g.respect.du} au ${g.respect.au}`,
     borne: 100,
     unite: `${String.fromCodePoint(0x202f)}%`,
-  })]));
-  if (focusCourbe) performance.querySelector('.graphique-courbe-lecture')?.focus({ preventScroll: true });
+  });
 
   const equipes = $('[data-graphique-equipes]');
   $('[data-vide-equipes]').hidden = g.actifs > 0;
@@ -73,8 +72,15 @@ function rendreGraphiques(g, files) {
     const lien = $(`[data-alerte="${cle}"]`);
     const nombre = files.find((f) => f.cle === cle)?.nombre ?? 0;
     $('[data-alerte-texte]', lien).textContent = texteAlerte(cle, nombre);
-    if (nombre > 0) lien.href = `#${cle}`;
-    else lien.removeAttribute('href');
+    // Nombre tombé à 0 pendant que le lien a le focus : il reste focalisable
+    // (tabindex -1) pour que le focus ne retombe pas sur la page (B10).
+    if (nombre > 0) {
+      lien.href = `#${cle}`;
+      lien.removeAttribute('tabindex');
+    } else {
+      if (lien === document.activeElement) lien.tabIndex = -1;
+      lien.removeAttribute('href');
+    }
     lien.toggleAttribute('data-positif', nombre > 0);
   }
 }

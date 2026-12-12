@@ -125,11 +125,18 @@
 }
 
 /* Refonte 9 écrans (référence « Gestion des utilisateurs ») : filtres sur une
-   ligne, libellés réservés aux lecteurs d'écran (la première option, « Tous les
-   rôles », « Tous les états », nomme le filtre). Rôle en pastille neutre : le
-   rôle n'a pas de couleur (DF-55). */
+   ligne, chaque libellé visible à gauche de son champ (WCAG 3.3.2). Rôle en
+   pastille neutre : le rôle n'a pas de couleur (DF-55). */
 .admin-filtres {
   align-items: center;
+}
+
+.admin-filtres .champ {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--espace-2);
+  width: auto;
+  min-width: calc(var(--espace-7) * 5);
 }
 
 .admin-role {

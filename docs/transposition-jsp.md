@@ -156,6 +156,8 @@ Objets de vue (attributs de requête) — un seul objet `tableauDeBord` rendu pa
 | | `compteurs` | table clé -> entier ; clés selon le rôle (voir tableau ADRESSES_COMPTEURS) |
 | | `listes` | table clé -> { `lignes` : liste de lignes ticket (5 au plus), `total` : entier } ; clés : DEMANDEUR `aValider`, `dernieresDemandes` ; TECHNICIEN `aTraiter` ; RESPONSABLE `escalades` ; ADMINISTRATEUR aucune |
 | | `repartition` | responsable seulement (Q10, fonction C) : { `total` entier, `parStatut` liste de barres, `parPriorite` liste de barres } |
+| | `graphiques` | demandeur, technicien et responsable (fonction C, refonte R8) : { `evolution` : { `jours` [{ `jour`, `libelle` jj/mm, `crees`, `resolus` }], `du`, `au` (jj/mm/aaaa), `totalCrees`, `totalResolus` }, `respect` : { `taux` (entier ou null), `respectes`, `nonRespectes`, `resolus` }, `periode` (refonte 9 écrans, D-03) : { `actuel` et `precedent` : { `du`, `au` (AAAA-MM-JJ), `resolus`, `respectes`, `taux` (entier ou null) } sur 7 jours, `tendance` : entier signé (points) ou null si l'une des deux périodes n'a aucun résolu } } |
+| | `prioritaires` | technicien seulement (refonte 9 écrans, D-02) : table code de priorité -> entier, nombre de lignes de la liste ouverte par chaque lien (`ADRESSES_PRIORITAIRES`, DF-26) |
 | barre (`repartition.parStatut[]`, `.parPriorite[]`) | `code`, `libelle`, `nombre`, `cle`, `adresse` | code, libellé texte, entier, clé (= code), adresse de liste déjà construite (`adresseDeListe` vue « tous », statut ; ou statuts actifs + priorité) |
 | ligne ticket (`listes.*.lignes[]`, `maquette/services/tickets.js:vueTicket`) | `id`, `reference`, `titre`, `version` | entier, texte, texte, entier |
 | | `type`, `typeLibelle` | code, texte |
@@ -628,6 +630,7 @@ Objets de vue (attributs de requête)
 | vue.files[].lien | { texte, adresse } ou null | files avec liste : « Voir le ticket » / « Voir les N tickets » vers `/app/tickets?vue=tous&…` (escalade=…, etatSla=A_RISQUE / DEPASSE, statut=NOUVEAU, equipe) dès 1 ticket ; files entières : « Afficher les N tickets » vers `/app/supervision?equipe=…&file=<clé>#<clé>` si plus de 20 |
 | vue.charge (Q11) | [{ technicien { nomComplet… }, equipe { id, nom }, affectes, enCours, enAttente, rouverts, total, aRisque, depasses }] | techniciens actifs (de l'équipe filtrée), par équipe puis nom |
 | vue.politiques | [{ priorite, libelle, delaiPriseEnChargeMin, delaiResolutionMin, seuilAlertePct, priseEnChargeTexte, resolutionTexte, seuilTexte }] | textes « 30 min » ou « 4 h (240 min) », seuil « 80 % » |
+| vue.graphiques (refonte 9 écrans, fonction C) | respect { jours [{ jour, libelle jj/mm, resolus, respectes, taux }], du, au, resolus }, parEquipe [{ equipeId, nom, nombre }], actifs | `graphiquesSupervision` sur le périmètre filtré : taux de respect de la résolution par jour des 7 derniers jours (taux null pour un jour sans résolution : trou de la courbe, D-05), tickets actifs par équipe, total des actifs. Les « Alertes » reprennent `vue.files[].nombre` (Dépassés, À risque, En retard de prise en charge) |
 | vue.calculeLe, calculeLeTexte | instant ISO ; jj/mm/aaaa hh:mm | ligne « Chiffres calculés le … » |
 
 Paramètres de formulaire

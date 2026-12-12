@@ -30,8 +30,16 @@ export function textePeriode({ du, au }) {
   return `du ${jour(du)} au ${jour(au)}`;
 }
 
-/** Retour de la fiche ouverte depuis les rapports (DF-32 B9). */
-export const retourDepuisRapports = (recherche) => `/app/rapports${recherche ?? ''}`;
+/**
+ * Retour de la fiche ouverte depuis les rapports (DF-32 B9) ; onglet : celui
+ * qui porte le lien (D-09), rouvert au retour.
+ */
+export const retourDepuisRapports = (recherche, onglet) => `/app/rapports${recherche ?? ''}${fragmentOnglet(onglet)}`;
+
+/** Fragment d'un onglet des rapports : rien pour la vue d'ensemble (onglet par défaut). */
+export function fragmentOnglet(onglet) {
+  return onglet && onglet !== 'vue-ensemble' ? `#${onglet}` : '';
+}
 
 /** Onglets des rapports (D-09), dans l'ordre de la page. */
 export const ONGLETS_RAPPORTS = Object.freeze(['vue-ensemble', 'sla', 'tickets', 'equipes']);
@@ -48,6 +56,24 @@ function preparerOnglets() {
   const choisi = ongletRapports(location.hash);
   for (const o of liste.querySelectorAll('[role="tab"]')) o.setAttribute('aria-selected', String(o.dataset.onglet === choisi));
   initialiserOnglets(liste);
+  // L'onglet choisi reste dans l'adresse (sans nouvelle entrée d'historique) :
+  // changer de période ou revenir d'une fiche le rouvre.
+  liste.addEventListener('click', garderOnglet);
+  liste.addEventListener('keyup', garderOnglet);
+  garderOnglet();
+}
+
+function garderOnglet() {
+  const actif = document.querySelector('[data-onglets] [role="tab"][aria-selected="true"]');
+  const fragment = fragmentOnglet(actif?.dataset.onglet);
+  if (location.hash !== fragment && !(fragment === '' && location.hash === '')) {
+    history.replaceState(history.state, '', `${location.pathname}${location.search}${fragment}`);
+  }
+  const formulaire = document.querySelector('form[data-periode]');
+  if (formulaire) formulaire.setAttribute('action', `/app/rapports${fragment}`);
+  for (const lien of document.querySelectorAll('[data-periodes-rapides] a[href]')) {
+    lien.href = `${lien.getAttribute('href').split('#')[0]}${fragment}`;
+  }
 }
 
 /**
@@ -152,6 +178,7 @@ function rendrePeriodesRapides(courante) {
     texte(li, 'detail', p.detail);
     return li;
   }));
+  garderOnglet();
 }
 
 /** Anneau du respect de la résolution (refonte R9) : parts du reporting, centre écrit. */
@@ -238,7 +265,7 @@ function rendreCharge(charge) {
 
 function rendreARisque(lignes) {
   texte(document, 'nombreARisque', `(${lignes.length})`);
-  const retour = retourDepuisRapports(location.search);
+  const retour = retourDepuisRapports(location.search, 'tickets');
   remplirCorps($('[data-a-risque]'), lignes.map((l) => {
     const tr = cloner('ligne-risque');
     $('[data-champ="lien"]', tr).href = adresseFiche(l.reference, retour);

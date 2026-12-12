@@ -19,7 +19,7 @@ import { session } from '../maquette/session.js';
 import { verifierSessionSansActivite } from '../maquette/gabarit.js';
 import { creerPastilleStatut, creerPriorite, creerTempsSla } from '../composants/pastille.js';
 import { creerGraphiqueBarres } from '../composants/graphique-barres.js';
-import { creerGraphiqueCourbe } from '../composants/graphique-courbe.js';
+import { poserGraphiqueCourbe } from '../composants/graphique-courbe.js';
 import { creerGraphiqueAnneau } from '../composants/graphique-anneau.js';
 import { EtatSla } from '../domaine/enumerations.js';
 import { ADRESSES } from '../noyau/adresse.js';
@@ -259,16 +259,16 @@ function afficherGraphiques(graphiques) {
   evolution.hidden = videE;
   // Refonte 9 écrans (D-02) : deux courbes monotones (Créés, Résolus), lecture
   // par jour au clavier et au survol ; mêmes séries, même tableau accessible.
-  const focusCourbe = evolution.contains(document.activeElement);
-  evolution.replaceChildren(...(videE ? [] : [creerGraphiqueCourbe({
+  // Actualisation (B10) : redessinée seulement si les données changent, en
+  // gardant l'abscisse lue et le focus.
+  poserGraphiqueCourbe(evolution, videE ? null : {
     abscisses: e.jours.map((j) => j.libelle),
     series: [
       { cle: 'crees', libelle: 'Créés', valeurs: e.jours.map((j) => j.crees) },
       { cle: 'resolus', libelle: 'Résolus', valeurs: e.jours.map((j) => j.resolus) },
     ],
     titre: `Tickets créés et résolus par jour, du ${e.du} au ${e.au}`,
-  })]));
-  if (focusCourbe) evolution.querySelector('.graphique-courbe-lecture')?.focus({ preventScroll: true });
+  });
 
   const respect = document.querySelector('[data-graphique-respect]');
   const r = graphiques.respect;

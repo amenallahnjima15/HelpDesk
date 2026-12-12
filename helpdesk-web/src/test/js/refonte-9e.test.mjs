@@ -149,7 +149,9 @@ test('accueil : rangée de trois cartes du technicien et grille de compteurs à 
   assert.match(css, /\.bande-compteurs \{\s*display: grid;\s*grid-template-columns: repeat\(4, minmax\(0, 1fr\)\);/);
   assert.match(css, /grid-template-columns: subgrid;/);
   const accueil = lire('ressources', 'js', 'pages', 'accueil.js');
-  assert.match(accueil, /creerGraphiqueCourbe\(/);
+  // Évolution en courbe (composants/graphique-courbe.js), posée par poserGraphiqueCourbe (revue phase 6).
+  assert.match(accueil, /poserGraphiqueCourbe\(evolution,/);
+  assert.match(accueil, /from '..\/composants\/graphique-courbe.js'/);
 });
 
 test('fiche : la boîte du temps montre la prise en charge tant qu\'elle court, puis la résolution', async () => {
@@ -253,13 +255,42 @@ test('rapports : répartition par priorité des tickets résolus (slaParPriorite
   for (const p of ['critique', 'haute', 'moyenne', 'basse']) assert.match(css, new RegExp(`\\.graphique-ton-priorite-${p} \\{ --ton: var\\(--priorite-${p}\\); \\}`));
 });
 
-test('administration : filtres sur une ligne (libellés gardés pour les lecteurs d\'écran), rôle en pastille neutre', () => {
+test('administration : filtres sur une ligne, libellés visibles (WCAG 3.3.2), rôle en pastille neutre', () => {
   for (const page of ['utilisateurs', 'equipes', 'categories']) {
     const vue = lire('WEB-INF', 'vues', 'admin', `${page}.html`);
-    assert.match(vue, /<label for="filtre-etat" class="visuellement-masque">État<\/label>/, page);
+    assert.match(vue, /<label for="filtre-etat">État<\/label>/, page);
     assert.match(vue, /<option value="">Tous les états<\/option>/, page);
   }
   const utilisateurs = lire('WEB-INF', 'vues', 'admin', 'utilisateurs.html');
-  assert.match(utilisateurs, /<label for="filtre-role" class="visuellement-masque">Rôle<\/label>/);
+  assert.match(utilisateurs, /<label for="filtre-role">Rôle<\/label>/);
   assert.match(utilisateurs, /<td><span class="admin-role" data-champ="role"><\/span><\/td>/);
+  // Aucun libellé de filtre réservé aux lecteurs d'écran (liste comprise).
+  for (const vue of [utilisateurs, lire('WEB-INF', 'vues', 'tickets', 'liste.html')]) {
+    assert.doesNotMatch(vue, /<label for="filtre-[a-z-]+" class="visuellement-masque">/);
+  }
+});
+
+test('revue phase 6 : graphiques de la supervision complémentaires (DF-06), courbes posées sans redessin inutile (B10)', () => {
+  assert.match(lire('WEB-INF', 'vues', 'supervision.html'), /<div class="supervision-graphiques" data-complementaire>/);
+  for (const page of ['accueil.js', 'supervision.js']) {
+    const js = lire('ressources', 'js', 'pages', page);
+    assert.match(js, /poserGraphiqueCourbe\(/, page);
+    assert.doesNotMatch(js, /creerGraphiqueCourbe\(/, page);
+  }
+  const composant = lire('ressources', 'js', 'composants', 'graphique-courbe.js');
+  assert.match(composant, /export function poserGraphiqueCourbe\(conteneur, donnees\)/);
+  assert.match(composant, /conteneur\.dataset\.signature === signature/);
+  // Une alerte tombée à 0 avec le focus reste focalisable.
+  assert.match(lire('ressources', 'js', 'pages', 'supervision.js'), /if \(lien === document\.activeElement\) lien\.tabIndex = -1;/);
+});
+
+test('revue phase 6 : l\'onglet des rapports reste dans l\'adresse (période, retour de fiche)', async () => {
+  const { fragmentOnglet, retourDepuisRapports } = await import('../../main/webapp/ressources/js/pages/rapports.js');
+  assert.equal(fragmentOnglet('vue-ensemble'), '');
+  assert.equal(fragmentOnglet(undefined), '');
+  assert.equal(fragmentOnglet('sla'), '#sla');
+  assert.equal(retourDepuisRapports('?du=2026-12-01&au=2026-12-07'), '/app/rapports?du=2026-12-01&au=2026-12-07');
+  assert.equal(retourDepuisRapports('?du=2026-12-01&au=2026-12-07', 'tickets'), '/app/rapports?du=2026-12-01&au=2026-12-07#tickets');
+  const { nettoyerRetour } = await import('../../main/webapp/ressources/js/noyau/adresse.js');
+  assert.equal(nettoyerRetour('/app/rapports?du=2026-12-01&au=2026-12-07#tickets'), '/app/rapports?du=2026-12-01&au=2026-12-07#tickets');
 });

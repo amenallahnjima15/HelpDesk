@@ -162,12 +162,14 @@ function element(balise, classe, texte) {
  *   titre: string,
  *   borne?: number,
  *   unite?: string,
+ *   indice?: number,
  * }} donnees abscisses : étiquettes (déjà mises en forme) ; une ou deux séries
  *   de même longueur ; titre : légende du tableau accessible ; borne : 100 pour
- *   un pourcentage ; unite : suffixe des valeurs dans le tableau (« % »)
+ *   un pourcentage ; unite : suffixe des valeurs dans le tableau (« % ») ;
+ *   indice : abscisse lue au départ (par défaut la dernière)
  * @returns {HTMLElement} <div class="graphique-courbe">
  */
-export function creerGraphiqueCourbe({ abscisses, series, titre, borne, unite = '' }) {
+export function creerGraphiqueCourbe({ abscisses, series, titre, borne, unite = '', indice: indiceDepart }) {
   const L = 600;
   const H = 200;
   const axe = axeCourbe(series, borne);
@@ -247,7 +249,7 @@ export function creerGraphiqueCourbe({ abscisses, series, titre, borne, unite = 
     bulle.hidden = false;
   };
   const cacher = () => { repere.hidden = true; bulle.hidden = true; };
-  montrer(abscisses.length - 1);
+  montrer(Number.isInteger(indiceDepart) ? indiceDepart : abscisses.length - 1);
   cacher();
   lecture.addEventListener('focus', () => montrer(Number(lecture.dataset.indice)));
   lecture.addEventListener('blur', cacher);
@@ -303,4 +305,27 @@ export function creerGraphiqueCourbe({ abscisses, series, titre, borne, unite = 
 
   racine.append(legende, dessin, masque);
   return racine;
+}
+
+/**
+ * Pose (ou retire, donnees nul) la courbe dans son conteneur, pour une page
+ * actualisée toutes les 30 secondes (B10 : ni focus déplacé ni annonce) :
+ * mêmes données, rien n'est redessiné ; données changées, la courbe est
+ * redessinée en gardant l'abscisse lue et le focus du curseur.
+ * @param {HTMLElement} conteneur
+ * @param {object|null} donnees mêmes données que creerGraphiqueCourbe
+ */
+export function poserGraphiqueCourbe(conteneur, donnees) {
+  const signature = donnees ? JSON.stringify(donnees) : '';
+  if (conteneur.dataset.signature === signature && conteneur.childElementCount === (donnees ? 1 : 0)) return;
+  conteneur.dataset.signature = signature;
+  const ancienne = conteneur.querySelector('.graphique-courbe-lecture');
+  const avaitFocus = Boolean(ancienne) && ancienne === document.activeElement;
+  const indice = ancienne ? Number(ancienne.dataset.indice) : undefined;
+  if (!donnees) {
+    conteneur.replaceChildren();
+    return;
+  }
+  conteneur.replaceChildren(creerGraphiqueCourbe({ ...donnees, indice: Number.isInteger(indice) ? indice : undefined }));
+  if (avaitFocus) conteneur.querySelector('.graphique-courbe-lecture')?.focus({ preventScroll: true });
 }

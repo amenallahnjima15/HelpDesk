@@ -160,11 +160,16 @@ function plan(refs) {
     ajouter('technicien', `/app/tickets/action?ref=${refs.ficheTechnicien}&action=mettreEnAttente`, 'tickets-action');
   }
   ajouter('technicien', '/app/profil', 'profil');
+  // Refonte 9 écrans (D-08) : l'onglet « Activité » du profil, ouvert par son adresse.
+  ajouter('technicien', '/app/profil#activite', 'profil');
 
   ajouter('responsable', '/app/accueil', 'accueil');
   ajouter('responsable', '/app/supervision', 'supervision');
   ajouter('responsable', '/app/tickets?vue=tous', 'tickets-liste');
   ajouter('responsable', '/app/rapports', 'rapports');
+  // Refonte 9 écrans (D-09) : chaque onglet des rapports, ouvert par son adresse,
+  // est audité affiché (un panneau masqué n'est pas contrôlé).
+  for (const onglet of ['sla', 'tickets', 'equipes']) ajouter('responsable', `/app/rapports#${onglet}`, 'rapports');
   ajouter('responsable', '/app/tickets/nouveau', 'tickets-nouveau');
   if (refs.ficheResponsable) ajouter('responsable', `/app/tickets/detail?ref=${refs.ficheResponsable}`, 'tickets-detail');
   if (refs.affecterResponsable) ajouter('responsable', `/app/tickets/action?ref=${refs.affecterResponsable}&action=affecter`, 'tickets-action');
