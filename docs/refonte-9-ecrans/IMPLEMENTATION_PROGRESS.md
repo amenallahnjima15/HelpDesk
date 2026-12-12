@@ -20,7 +20,7 @@ Fichier de reprise (section 0, contrôle 6) : à lire en premier après une inte
 |---|---|---|
 | 0 | Refonte 9 écrans — Phase 0 : audit et correspondance | fait (9ec0130) |
 | 1 | Refonte 9 écrans — Phase 1 : système de design et coque | fait |
-| 2 | Refonte 9 écrans — Phase 2 : connexion et technicien | à faire |
+| 2 | Refonte 9 écrans — Phase 2 : connexion et technicien | fait |
 | 3 | Refonte 9 écrans — Phase 3 : demandeur | à faire |
 | 4 | Refonte 9 écrans — Phase 4 : responsable | à faire |
 | 5 | Refonte 9 écrans — Phase 5 : administrateur | à faire |
@@ -54,6 +54,23 @@ Fichier de reprise (section 0, contrôle 6) : à lire en premier après une inte
 - [x] Planches target/refonte/9e/phase-1
 - [x] Protocole section 9 (test, verifier, audit, recette), commit
 
+## Phase 2 — tâches
+
+- [x] Accueil technicien (D-01, D-02) : compteurs en grille de quatre colonnes (sous-grille), rangée
+      « Performance SLA » (période de 7 jours et tendance, tauxRespectPeriode et tendance), évolution
+      en courbe, « Tickets prioritaires » (ADRESSES_PRIORITAIRES, même sélection que la liste), puis
+      « À traiter en premier » en pleine largeur ; ordre du code = ordre visuel (test R10 2.2 remplacé)
+- [x] Liste (D-04) : Statut, Priorité, Catégorie en ligne ; « Plus de filtres » avec son nombre ;
+      temps SLA sur une ligne ; titres sur deux lignes à 768 px ; icônes seules disparues
+- [x] Fiche : frise avant la rangée d'informations ; boîte du temps de l'engagement en cours
+      (engagementCourant), état écrit, recalculée avec les engagements
+- [x] Nouveau ticket : deux colonnes sur la largeur du contenu ; cartes de réponse côte à côte à partir
+      de 40 rem de section, lignes équilibrées (plus de mot seul)
+- [x] Profil : onglet « Activité » (D-08), absent pour l'administrateur
+- [x] Connexion : formulaire en carte sur fond givré, panneau de nuit dégradé vers le bleu
+- [x] transposition-jsp.md mis à jour (PG-02, PG-03, PG-05, PG-13)
+- [x] Passe visuelle (target/refonte/9e/phase-2/controle, 336 captures), planches, protocole, commit
+
 ## Décisions appliquées
 
 Voir 03-decisions.md.
@@ -67,9 +84,9 @@ Aucun.
 - Passe visuelle : `LOT=n node target/refonte/9e/outils/captures-9e.mjs <dossier> <largeurs> [filtre] [thèmes]`
   (lots en parallèle : serveur 5188+10n, Chrome 9391+10n) ; `CIBLE_WEBAPP=<copie>` pour capturer un
   instantané pendant qu'on continue à modifier la webapp.
-- Tests de la phase 2 écrits d'avance (accueil : taux sur 7 jours, « Tickets prioritaires » ; ordre D-02) :
-  copie dans le bloc-notes de la session, réappliqués au début de la phase 2.
+- Planches : `node target/refonte/9e/outils/planches-9e.mjs <spec.json> <dossier>` (depuis helpdesk-web) ;
+  jamais pendant un audit ou une recette (Chrome).
 
 ## Prochaine étape
 
-Phase 2 : connexion et technicien.
+Phase 3 : demandeur.

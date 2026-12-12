@@ -19,7 +19,7 @@ import { session } from '../maquette/session.js';
 import { verifierSessionSansActivite } from '../maquette/gabarit.js';
 import { creerPastilleStatut, creerPriorite, creerTempsSla } from '../composants/pastille.js';
 import { creerGraphiqueBarres } from '../composants/graphique-barres.js';
-import { creerGraphiqueColonnes } from '../composants/graphique-colonnes.js';
+import { creerGraphiqueCourbe } from '../composants/graphique-courbe.js';
 import { creerGraphiqueAnneau } from '../composants/graphique-anneau.js';
 import { EtatSla } from '../domaine/enumerations.js';
 import { ADRESSES } from '../noyau/adresse.js';
@@ -190,8 +190,63 @@ export function partsRespect(respect) {
 export const texteTaux = (taux) => `${taux}${String.fromCodePoint(0x202f)}%`;
 
 /**
+ * Taux des 7 derniers jours (D-03, pur) : « 7 derniers jours : 80 % », ou la
+ * phrase qui dit qu'aucun ticket n'y a été résolu.
+ */
+export function textePeriode(periode) {
+  return periode.taux === null
+    ? '7 derniers jours : aucun ticket résolu'
+    : `7 derniers jours : ${texteTaux(periode.taux)}`;
+}
+
+/**
+ * Écart aux 7 jours précédents (D-03, pur) : signe et valeur en points (la
+ * pastille), puis la période comparée, toujours écrite ; null quand il n'y a
+ * pas de tendance.
+ * @returns {{ ecart: string, comparaison: string, sens: 'hausse'|'baisse'|'stable' } | null}
+ */
+export function texteTendance(ecart) {
+  if (ecart === null || !Number.isFinite(ecart)) return null;
+  const comparaison = 'par rapport aux 7 jours précédents';
+  if (ecart === 0) return { ecart: 'stable', comparaison, sens: 'stable' };
+  const points = Math.abs(ecart) === 1 ? 'point' : 'points';
+  return ecart > 0
+    ? { ecart: `+${ecart} ${points}`, comparaison, sens: 'hausse' }
+    : { ecart: `−${-ecart} ${points}`, comparaison, sens: 'baisse' };
+}
+
+/** « Performance SLA » : taux des 7 derniers jours et tendance (D-03). */
+function afficherPeriode(periode) {
+  const ligne = document.querySelector('[data-periode]');
+  if (!ligne || !periode) return;
+  ligne.hidden = false;
+  ligne.querySelector('[data-periode-texte]').textContent = textePeriode(periode.actuel);
+  const t = texteTendance(periode.tendance);
+  const bloc = ligne.querySelector('[data-tendance]');
+  bloc.hidden = t === null;
+  if (t) {
+    bloc.dataset.sens = t.sens;
+    bloc.querySelector('[data-tendance-ecart]').textContent = t.ecart;
+    bloc.querySelector('[data-tendance-comparaison]').textContent = ` ${t.comparaison}`;
+  }
+}
+
+/** « Tickets prioritaires » du technicien : libellé de l'énumération et nombre (DF-26). */
+function afficherPrioritaires(prioritaires) {
+  if (!prioritaires) return;
+  for (const lien of document.querySelectorAll('[data-prioritaire]')) {
+    const code = lien.dataset.prioritaire;
+    const emplacement = lien.querySelector('[data-emplacement="priorite"]');
+    if (!emplacement.firstChild) emplacement.append(creerPriorite(code));
+    lien.querySelector('[data-valeur]').textContent = String(prioritaires[code] ?? 0);
+  }
+}
+
+/**
  * Graphiques de l'accueil (refonte R8, complémentaires) : dessinés à chaque
- * calcul, sans élément focalisable ; état vide quand il n'y a rien à montrer.
+ * calcul ; état vide quand il n'y a rien à montrer. La courbe a une zone de
+ * lecture focalisable : si elle avait le focus, la nouvelle le reprend, sans
+ * défilement (rafraîchissement sans perte du focus).
  */
 function afficherGraphiques(graphiques) {
   const evolution = document.querySelector('[data-graphique-evolution]');
@@ -202,9 +257,10 @@ function afficherGraphiques(graphiques) {
   const videE = e.totalCrees + e.totalResolus === 0;
   document.querySelector('[data-vide-evolution]').hidden = !videE;
   evolution.hidden = videE;
-  // Refonte R10 : colonnes groupées par jour (Créés, Résolus) au lieu de deux
-  // courbes ; mêmes séries, mêmes valeurs, même tableau accessible.
-  evolution.replaceChildren(...(videE ? [] : [creerGraphiqueColonnes({
+  // Refonte 9 écrans (D-02) : deux courbes monotones (Créés, Résolus), lecture
+  // par jour au clavier et au survol ; mêmes séries, même tableau accessible.
+  const focusCourbe = evolution.contains(document.activeElement);
+  evolution.replaceChildren(...(videE ? [] : [creerGraphiqueCourbe({
     abscisses: e.jours.map((j) => j.libelle),
     series: [
       { cle: 'crees', libelle: 'Créés', valeurs: e.jours.map((j) => j.crees) },
@@ -212,6 +268,7 @@ function afficherGraphiques(graphiques) {
     ],
     titre: `Tickets créés et résolus par jour, du ${e.du} au ${e.au}`,
   })]));
+  if (focusCourbe) evolution.querySelector('.graphique-courbe-lecture')?.focus({ preventScroll: true });
 
   const respect = document.querySelector('[data-graphique-respect]');
   const r = graphiques.respect;
@@ -223,6 +280,7 @@ function afficherGraphiques(graphiques) {
     centre: { valeur: texteTaux(r.taux), libelle: `${r.respectes} sur ${r.resolus}` },
     etiquette: 'Tickets résolus ou clos selon le respect de l’échéance de résolution',
   })]));
+  afficherPeriode(graphiques.periode);
 }
 
 function afficher(resultat) {
@@ -235,6 +293,7 @@ function afficher(resultat) {
   afficherListes(resultat.listes);
   afficherRepartition(resultat.repartition);
   afficherGraphiques(resultat.graphiques);
+  afficherPrioritaires(resultat.prioritaires);
   document.querySelector('[data-calcul]').textContent = texteCalcul(resultat.calculeLeTexte);
   t.setAttribute('aria-busy', 'false');
 }

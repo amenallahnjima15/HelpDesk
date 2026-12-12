@@ -156,6 +156,36 @@ export function texteEngagement(e) {
   return e.tempsRestantTexte ?? e.constatTexte ?? e.etatLibelle;
 }
 
+/**
+ * Engagement montré dans la boîte « temps » du bandeau (refonte 9 écrans,
+ * référence « Détail d'un ticket ») : la prise en charge tant qu'elle court
+ * (temps restant ou retard calculé), sinon la résolution (RG-ECH-04).
+ * @param {{ priseEnCharge: { tempsRestantTexte: string|null }, resolution: object }} t
+ * @returns {{ cle: 'priseEnCharge'|'resolution', libelle: string }}
+ */
+export function engagementCourant(t) {
+  return t.priseEnCharge.tempsRestantTexte
+    ? { cle: 'priseEnCharge', libelle: 'Prise en charge' }
+    : { cle: 'resolution', libelle: 'Résolution' };
+}
+
+/** Modificateur de couleur de la boîte « temps » : celui de l'état SLA écrit. */
+const MODIFICATEURS_ETAT = Object.freeze({
+  DANS_LES_DELAIS: 'delais', A_RISQUE: 'risque', DEPASSE: 'depasse', RESPECTE: 'delais', NON_RESPECTE: 'depasse',
+});
+
+/** Boîte « temps » du bandeau : engagement courant, grand texte et état écrit. */
+function rendreTempsCourant(t) {
+  const boite = $('[data-temps-courant]');
+  if (!boite) return;
+  const { cle, libelle } = engagementCourant(t);
+  const e = t[cle];
+  boite.dataset.ton = MODIFICATEURS_ETAT[e.etat] ?? 'neutre';
+  texte(boite, 'tempsLibelle', libelle);
+  texte(boite, 'tempsTexte', texteEngagement(e));
+  remplacer(boite, 'tempsEtat', creerPastilleSla(e.etat));
+}
+
 /* ---------- Outils ---------- */
 
 const $ = (selecteur, racine = document) => racine.querySelector(selecteur);
@@ -252,6 +282,7 @@ function rendreEngagements(t, { rafraichi = false } = {}) {
   if (rafraichi) panneau.dataset.rafraichi = '';
   rendreEngagement('priseEnCharge', 'Prise en charge', t.priseEnCharge);
   rendreEngagement('resolution', 'Résolution', t.resolution);
+  rendreTempsCourant(t);
   texte(panneau, 'suspension', t.suspensionCumuleeTexte);
   const attente = $('[data-bloc-attente]', panneau);
   attente.hidden = !t.motifAttenteLibelle;

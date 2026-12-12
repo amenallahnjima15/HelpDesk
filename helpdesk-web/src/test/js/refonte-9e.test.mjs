@@ -123,3 +123,60 @@ test('coque : cartes de chiffres teintées du ton qu\'elles comptent (référenc
   assert.match(css, /\.carte-indicateur \{[^}]*background-color: color-mix\(in srgb, var\(--ton\) 6%, var\(--surface\)\);/);
   assert.match(css, /\.carte-indicateur \{[^}]*border: 1px solid color-mix\(in srgb, var\(--ton\) 14%, var\(--surface\)\);/);
 });
+
+/* ---------- Phase 2 : accueil (D-02, D-03) ---------- */
+
+test('accueil : taux des 7 derniers jours et écart aux 7 jours précédents écrits en toutes lettres (D-03)', async () => {
+  const { textePeriode, texteTendance } = await import('../../main/webapp/ressources/js/pages/accueil.js');
+  const fine = String.fromCodePoint(0x202f);
+  assert.equal(textePeriode({ taux: 80 }), `7 derniers jours : 80${fine}%`);
+  assert.equal(textePeriode({ taux: null }), '7 derniers jours : aucun ticket résolu');
+  const comparaison = 'par rapport aux 7 jours précédents';
+  assert.deepEqual(texteTendance(12), { ecart: '+12 points', comparaison, sens: 'hausse' });
+  assert.deepEqual(texteTendance(-1), { ecart: '−1 point', comparaison, sens: 'baisse' });
+  assert.deepEqual(texteTendance(0), { ecart: 'stable', comparaison, sens: 'stable' });
+  assert.equal(texteTendance(null), null);
+});
+
+test('accueil : rangée de trois cartes du technicien et grille de compteurs à quatre colonnes (D-01, D-02)', () => {
+  const vue = lire('WEB-INF', 'vues', 'accueil.html');
+  const bloc = vue.slice(vue.indexOf('<div class="accueil-graphiques"'), vue.indexOf('<div class="accueil-listes" data-roles="TECHNICIEN"'));
+  const ordre = ['accueil-respect', 'accueil-evolution', 'accueil-prioritaires'].map((c) => bloc.indexOf(`carte-graphique ${c}`));
+  assert.ok(ordre.every((i, n) => i > 0 && (n === 0 || i > ordre[n - 1])), 'Performance SLA, Évolution, Tickets prioritaires');
+  assert.match(bloc, /id="accueil-respect-titre">Performance SLA</);
+  assert.match(bloc, /<section class="carte-graphique accueil-prioritaires" data-roles="TECHNICIEN"/);
+  const css = lire('ressources', 'css', 'pages', 'accueil.css');
+  assert.match(css, /\.bande-compteurs \{\s*display: grid;\s*grid-template-columns: repeat\(4, minmax\(0, 1fr\)\);/);
+  assert.match(css, /grid-template-columns: subgrid;/);
+  const accueil = lire('ressources', 'js', 'pages', 'accueil.js');
+  assert.match(accueil, /creerGraphiqueCourbe\(/);
+});
+
+test('fiche : la boîte du temps montre la prise en charge tant qu\'elle court, puis la résolution', async () => {
+  const { engagementCourant } = await import('../../main/webapp/ressources/js/pages/tickets-detail.js');
+  assert.deepEqual(engagementCourant({ priseEnCharge: { tempsRestantTexte: '25 min restantes' }, resolution: {} }), { cle: 'priseEnCharge', libelle: 'Prise en charge' });
+  assert.deepEqual(engagementCourant({ priseEnCharge: { tempsRestantTexte: null }, resolution: {} }), { cle: 'resolution', libelle: 'Résolution' });
+  const vue = lire('WEB-INF', 'vues', 'tickets', 'detail.html');
+  assert.ok(vue.indexOf('<ol class="frise" data-frise>') < vue.indexOf('<dl class="fiche-infos">'), 'frise avant la rangée d\'informations');
+  assert.match(vue, /<div class="fiche-info fiche-temps" data-temps-courant>/);
+});
+
+test('profil : « Activité » est un onglet (D-08), absent pour l\'administrateur comme le fil d\'activité', () => {
+  const vue = lire('WEB-INF', 'vues', 'profil.html');
+  assert.match(vue, /role="tab" id="onglet-activite" aria-controls="panneau-activite-profil"[^>]*data-onglet="activite" data-roles="DEMANDEUR TECHNICIEN RESPONSABLE">Activité</);
+  const panneau = vue.slice(vue.indexOf('id="panneau-activite-profil"'));
+  assert.match(panneau, /^id="panneau-activite-profil" aria-labelledby="onglet-activite" tabindex="0" data-roles="DEMANDEUR TECHNICIEN RESPONSABLE" hidden>/);
+  assert.ok(panneau.indexOf('data-activite-profil>') > 0 && panneau.indexOf('data-activite-profil>') < panneau.indexOf('</div>'));
+});
+
+test('liste : Statut, Priorité et Catégorie en ligne ; « Plus de filtres » pour les autres (D-04)', () => {
+  const vue = lire('WEB-INF', 'vues', 'tickets', 'liste.html');
+  const ligne = vue.slice(vue.indexOf('<div class="filtres-ligne">'), vue.indexOf('<div class="filtres-actions">'));
+  const repli = ligne.indexOf('<details class="filtres-repli"');
+  for (const nom of ['data-filtre-menu="statut"', 'data-filtre-menu="priorite"', 'name="categorie"']) {
+    const i = ligne.indexOf(nom);
+    assert.ok(i > 0 && i < repli, `${nom} en ligne`);
+  }
+  for (const nom of ['name="texte"', 'name="equipe"', 'name="technicien"', 'name="etatSla"']) assert.ok(ligne.indexOf(nom) > repli, `${nom} dans le panneau`);
+  assert.match(ligne, />Plus de filtres<span class="filtre-nombre chiffres" data-nombre-filtres><\/span>/);
+});

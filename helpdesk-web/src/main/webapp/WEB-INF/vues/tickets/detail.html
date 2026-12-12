@@ -75,9 +75,26 @@
         <div class="fiche-actions" data-actions></div>
 
         <!--
+          Frise du cycle de vie (DF-52, refonte R3), en lecture seule : étapes calculées
+          par etapesDuCycle (domaine/cycle-de-vie.js) à partir du statut et, pour le
+          support, de l'historique (2.4). Statuts écrits en toutes lettres ; l'étape
+          courante porte aria-current="step" ; l'état de chaque étape est écrit pour
+          les lecteurs d'écran. Future boucle <c:forEach> sur l'objet de vue.
+          Refonte 9 écrans (référence « Détail d'un ticket ») : avant la rangée
+          d'informations, dans le code comme à l'écran.
+        -->
+        <section class="fiche-cycle" aria-labelledby="cycle-titre">
+          <h2 class="visuellement-masque" id="cycle-titre">Cycle de vie</h2>
+          <ol class="frise" data-frise></ol>
+        </section>
+
+        <!--
           Rangée d'informations à icônes (refonte R8, référence « Fiche ») :
           demandeur (et service), équipe, technicien assigné, échéance de
           résolution. Sorties du panneau Qualification, sans doublon.
+          Refonte 9 écrans : boîte du temps de l'engagement en cours (prise en
+          charge tant qu'elle court, puis résolution), teintée de son état SLA,
+          état écrit ; recalculée avec la carte Engagements (30 s, DF-32 B3).
         -->
         <dl class="fiche-infos">
           <div class="fiche-info">
@@ -96,19 +113,11 @@
             <dt><span class="fiche-info-icone" aria-hidden="true"><svg class="icone" focusable="false"><use href="/ressources/icones/sprite.svg#calendrier"></use></svg></span>Échéance</dt>
             <dd class="chiffres" data-champ="echeanceResolution"></dd>
           </div>
+          <div class="fiche-info fiche-temps" data-temps-courant>
+            <dt><span data-champ="tempsLibelle"></span></dt>
+            <dd><span class="fiche-temps-texte chiffres" data-champ="tempsTexte"></span> <span data-emplacement="tempsEtat"></span></dd>
+          </div>
         </dl>
-
-        <!--
-          Frise du cycle de vie (DF-52, refonte R3), en lecture seule : étapes calculées
-          par etapesDuCycle (domaine/cycle-de-vie.js) à partir du statut et, pour le
-          support, de l'historique (2.4). Statuts écrits en toutes lettres ; l'étape
-          courante porte aria-current="step" ; l'état de chaque étape est écrit pour
-          les lecteurs d'écran. Future boucle <c:forEach> sur l'objet de vue.
-        -->
-        <section class="fiche-cycle" aria-labelledby="cycle-titre">
-          <h2 class="visuellement-masque" id="cycle-titre">Cycle de vie</h2>
-          <ol class="frise" data-frise></ol>
-        </section>
       </header>
 
       <!-- Panneaux de côté : à droite à partir de 1 024 px, sous le bandeau en dessous (B2). -->

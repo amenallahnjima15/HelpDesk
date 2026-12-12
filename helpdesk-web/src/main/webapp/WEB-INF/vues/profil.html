@@ -81,6 +81,7 @@
           <button type="button" class="onglet" role="tab" id="onglet-informations" aria-controls="panneau-informations" aria-selected="true" data-onglet="informations">Informations</button>
           <button type="button" class="onglet" role="tab" id="onglet-securite" aria-controls="panneau-securite" aria-selected="false" data-onglet="securite" data-complementaire>Sécurité</button>
           <button type="button" class="onglet" role="tab" id="onglet-preferences" aria-controls="panneau-preferences" aria-selected="false" data-onglet="preferences">Préférences</button>
+          <button type="button" class="onglet" role="tab" id="onglet-activite" aria-controls="panneau-activite-profil" aria-selected="false" data-onglet="activite" data-roles="DEMANDEUR TECHNICIEN RESPONSABLE">Activité</button>
         </div>
 
         <div class="profil-panneau profil-informations" role="tabpanel" id="panneau-informations" aria-labelledby="onglet-informations" tabindex="0">
@@ -95,11 +96,15 @@
               <div><dt>Service</dt><dd data-champ="service"></dd></div>
             </dl>
           </section>
+        </div>
 
-          <!-- Activité récente (refonte R9) : cinq premiers événements du fil
-               d'activité (service activite, H-04 : calculé sur l'historique),
-               liens vers la fiche ; dates au format jj/mm/aaaa hh:mm. -->
-          <section class="profil-activite" aria-labelledby="profil-activite-titre" data-roles="DEMANDEUR TECHNICIEN RESPONSABLE" data-activite-profil>
+        <!-- Activité récente (refonte R9) : cinq premiers événements du fil
+             d'activité (service activite, H-04 : calculé sur l'historique),
+             liens vers la fiche ; dates au format jj/mm/aaaa hh:mm. Refonte
+             9 écrans (D-08) : onglet « Activité » (référence « Mon profil »),
+             absent pour l'administrateur comme le fil d'activité. -->
+        <div class="profil-panneau" role="tabpanel" id="panneau-activite-profil" aria-labelledby="onglet-activite" tabindex="0" data-roles="DEMANDEUR TECHNICIEN RESPONSABLE" hidden>
+          <section class="profil-activite" aria-labelledby="profil-activite-titre" data-activite-profil>
             <h2 class="profil-titre" id="profil-activite-titre">Activité récente</h2>
             <ol class="profil-activite-liste" data-activite-profil-liste></ol>
             <p class="profil-activite-note" data-activite-profil-vide hidden>Aucune activité récente.</p>

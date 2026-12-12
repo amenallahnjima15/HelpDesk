@@ -75,17 +75,15 @@
       <input type="hidden" name="escalade" value="oui" data-champ-escalade disabled>
 
       <!--
-        DF-50, étendu à toutes les largeurs en refonte R8 (référence : bouton
-        « Filtres avancés ») : les filtres se replient derrière « Filtres
-        avancés », avec le nombre de filtres appliqués ; repliés même si un
-        filtre est appliqué (les résultats d'abord ; les onglets de statut et
-        les filtres rapides restent visibles), ouverts d'office seulement si la
-        recherche est refusée (message près du champ). Les champs, l'envoi en
-        GET et les adresses ne changent pas.
+        Refonte 9 écrans (D-04, référence « Liste des tickets ») : Statut,
+        Priorité et Catégorie en ligne ; les autres filtres (recherche, équipe,
+        technicien, état SLA) dans le panneau « Plus de filtres », avec le
+        nombre de ces filtres appliqués (DF-50 : replié même si un filtre est
+        appliqué, ouvert d'office seulement si la recherche est refusée).
+        Aucun filtre ne disparaît ; les champs, l'envoi en GET et les adresses
+        ne changent pas.
       -->
-      <details class="filtres-repli" data-filtres-repli>
-        <summary class="filtres-repli-bouton"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#filtre"></use></svg><span>Filtres avancés<span class="filtre-nombre chiffres" data-nombre-filtres></span></span><svg class="icone filtres-repli-chevron" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg></summary>
-        <div class="filtres-grille">
+      <div class="filtres-ligne">
 
       <details class="filtre-menu" data-filtre-menu="statut" data-vues="mes-demandes mes-tickets tous">
         <summary class="filtre-bouton"><span>Statut<span class="filtre-nombre chiffres" data-nombre-coches></span></span><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg></summary>
@@ -103,20 +101,25 @@
         </fieldset>
       </details>
 
+      <!-- Catégorie en ligne (D-04) : libellé gardé pour les lecteurs d'écran, la première option le dit à l'écran. -->
+      <div class="filtre-champ filtre-en-ligne" data-complementaire>
+        <label for="filtre-categorie" class="visuellement-masque">Catégorie</label>
+        <span class="champ-select">
+          <select class="champ-controle" id="filtre-categorie" name="categorie" data-options="categories">
+            <option value="">Toutes les catégories</option>
+          </select>
+          <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg>
+        </span>
+      </div>
+
+      <details class="filtres-repli" data-filtres-repli>
+        <summary class="filtres-repli-bouton"><svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#filtre"></use></svg><span>Plus de filtres<span class="filtre-nombre chiffres" data-nombre-filtres></span></span><svg class="icone filtres-repli-chevron" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg></summary>
+        <div class="filtres-grille">
+
       <div class="filtre-champ filtre-texte" data-complementaire>
         <label for="filtre-texte">Rechercher</label>
         <input class="champ-controle" type="search" id="filtre-texte" name="texte" placeholder="Référence ou mot du titre" aria-describedby="filtre-texte-erreur">
         <p class="champ-erreur filtre-erreur" id="filtre-texte-erreur" data-erreur-champ="texte" hidden></p>
-      </div>
-
-      <div class="filtre-champ" data-complementaire>
-        <label for="filtre-categorie">Catégorie</label>
-        <span class="champ-select">
-          <select class="champ-controle" id="filtre-categorie" name="categorie" data-options="categories">
-            <option value="">Toutes</option>
-          </select>
-          <svg class="icone" aria-hidden="true" focusable="false"><use href="/ressources/icones/sprite.svg#chevron-bas"></use></svg>
-        </span>
       </div>
 
       <div class="filtre-champ" data-complementaire data-vues="tous">
@@ -151,6 +154,7 @@
 
         </div>
       </details>
+      </div>
 
       <!-- Hors de la bascule (DF-50, refonte R4) : « Effacer les filtres » reste visible bascule repliée. -->
       <div class="filtres-actions">

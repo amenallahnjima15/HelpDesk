@@ -43,16 +43,20 @@
 
 /* Grand écran : formulaire à gauche, aperçu de la priorité collant à droite. */
 @media (min-width: 1024px) {
+  /* Refonte 9 écrans (référence « Nouveau ticket ») : deux colonnes sur toute
+     la largeur du contenu (72 rem au plus) ; la colonne de droite (aperçu de la
+     priorité) fait de 17 à 21 rem. Les cartes de réponse ont ainsi la place de
+     garder leurs mots ensemble. */
   .resume-erreurs,
   .nouveau-indisponible {
-    max-width: calc(var(--espace-4) * 40 + var(--espace-7) * 6 + var(--espace-5));
+    max-width: 72rem;
   }
 
   .formulaire-ticket {
-    grid-template-columns: minmax(0, calc(var(--espace-4) * 40)) calc(var(--espace-7) * 6);
+    grid-template-columns: minmax(0, 1fr) minmax(17rem, 21rem);
     align-items: start;
     column-gap: var(--espace-5);
-    max-width: none;
+    max-width: 72rem;
   }
 
   .formulaire-ticket > * {
@@ -123,7 +127,14 @@
   container: section-nouveau / inline-size;
 }
 
-@container section-nouveau (min-width: 34rem) {
+/* Refonte 9 écrans : les cartes passent côte à côte seulement quand chacune a
+   la place de garder ses mots ensemble (40 rem de section ; en deçà, l'une sous
+   l'autre) ; les lignes de la réponse sont équilibrées (pas de mot seul). */
+.question .choix-titre {
+  text-wrap: balance;
+}
+
+@container section-nouveau (min-width: 40rem) {
   .question .choix-options {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

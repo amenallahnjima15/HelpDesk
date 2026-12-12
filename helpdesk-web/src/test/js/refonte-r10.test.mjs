@@ -93,23 +93,30 @@ test('Refonte R10 (2.2) : colonnes groupées, hauteurs en pourcentage de la born
 const WEBAPP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'main', 'webapp');
 const sansCommentaires = (texte) => texte.replace(/\/\*[\s\S]*?\*\//g, '');
 
-test('Refonte R10 (2.2) : chez le technicien, « À traiter en premier » suit les compteurs et précède les graphiques, dans le code comme à l\'écran', () => {
+// Refonte 9 écrans, décision D-02 : l'ordre de R10 (2.2) est annulé à dessein
+// (référence « Dashboard Technicien ») : compteurs, rangée de trois cartes
+// (Performance SLA, Évolution des tickets, Tickets prioritaires), puis la liste
+// en pleine largeur. Ce test vérifie le nouvel ordre ; les lignes compactes de
+// R10 restent.
+test('Refonte 9 écrans (D-02, remplace R10 2.2) : chez le technicien, compteurs, graphiques puis « À traiter en premier », dans le code comme à l\'écran', () => {
   const vue = readFileSync(path.join(WEBAPP, 'WEB-INF', 'vues', 'accueil.html'), 'utf8');
   const compteurs = vue.indexOf('<div class="bande-compteurs" data-roles="TECHNICIEN">');
   const liste = vue.indexOf('<div class="accueil-listes" data-roles="TECHNICIEN" data-liste-seule>');
   const graphiques = vue.indexOf('<div class="accueil-graphiques"');
-  assert.ok(compteurs >= 0 && liste > compteurs && graphiques > liste, 'ordre du code : compteurs, liste, graphiques');
+  assert.ok(compteurs >= 0 && graphiques > compteurs && liste > graphiques, 'ordre du code : compteurs, graphiques, liste');
   assert.equal(vue.indexOf('<div class="accueil-graphiques"', graphiques + 1), -1, 'un seul bloc de graphiques');
-  assert.match(vue.slice(liste, graphiques), /data-liste="aTraiter"/);
+  assert.match(vue.slice(liste), /data-liste="aTraiter"/);
+  // Les listes des autres rôles précèdent le bloc de graphiques : chez eux aussi l'ordre affiché est celui du code.
+  for (const role of ['DEMANDEUR', 'RESPONSABLE']) {
+    const l = vue.indexOf(`<div class="accueil-listes" data-roles="${role}"`);
+    assert.ok(l >= 0 && l < graphiques, role);
+  }
 
   const css = sansCommentaires(readFileSync(path.join(WEBAPP, 'ressources', 'css', 'pages', 'accueil.css'), 'utf8'));
-  // À l'écran, les graphiques ne remontent pas au-dessus de la liste du technicien (ordre du code)...
-  assert.match(css, /\.accueil-tableau:has\(> \.accueil-listes\[data-liste-seule\]\) > \.accueil-graphiques \{\s*grid-row: auto;\s*\}/);
-  // ... et leurs deux cartes prennent la hauteur de leur rangée.
-  assert.match(css, /\.accueil-tableau:has\(> \.accueil-listes\[data-liste-seule\]\) > \.accueil-graphiques > \* \{\s*align-self: stretch;\s*\}/);
-  // La liste n'est placée nulle part ailleurs : plus de rangée de trois cartes (pleine largeur).
-  assert.doesNotMatch(css, /\.accueil-listes\[data-liste-seule\]\s*\{/);
-  assert.doesNotMatch(css, /\[data-liste-seule\] > \.liste-accueil-prioritaire\s*\{/);
+  // Aucun bloc n'est déplacé par la grille : ordre affiché = ordre du code.
+  assert.doesNotMatch(css, /\.accueil-graphiques \{[^}]*grid-row/);
+  assert.doesNotMatch(css, /\.accueil-listes[^{]*\{[^}]*grid-row/);
+  assert.doesNotMatch(css, /\border:\s*-/);
   // Lignes compactes à partir de 1 024 px, pour cette liste seulement ; chaque élément de la deuxième ligne est insécable.
   const debut = css.search(/@media \(min-width: 1024px\) \{\s*\[data-liste="aTraiter"\] > \.ligne-accueil-ticket \{/);
   assert.ok(debut >= 0, 'lignes compactes à partir de 1 024 px, liste du technicien seulement');

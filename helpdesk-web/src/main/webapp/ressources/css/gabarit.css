@@ -846,6 +846,7 @@ body {
     grid-row: 2;
     justify-content: center;
     padding: var(--espace-4) var(--espace-6) var(--espace-5);
+    background-color: var(--givre);
     border: 0;
   }
 
@@ -866,7 +867,11 @@ body {
     padding: calc(var(--espace-7) * 2.25) var(--espace-7) var(--espace-7);
     color: var(--nuit-texte);
     background-color: var(--nuit);
-    background-image: radial-gradient(ellipse 50% 40% at 50% 45%, var(--nuit-survol), transparent 68%);
+    /* Refonte 9 écrans (référence « Connexion ») : la nuit s'éclaircit vers le
+       bleu de l'identité en bas à droite, halo derrière l'illustration. */
+    background-image:
+      radial-gradient(ellipse 50% 40% at 50% 45%, var(--nuit-survol), transparent 68%),
+      linear-gradient(160deg, var(--nuit) 40%, color-mix(in srgb, var(--principal) 35%, var(--nuit)));
   }
 
   .connexion-accroche {
@@ -1014,6 +1019,8 @@ body {
     align-content: center;
     justify-items: center;
     padding: var(--espace-7) var(--espace-6) calc(var(--espace-7) * 1.5);
+    /* Fond givré, comme la référence ; le formulaire garde sa surface. */
+    background-color: var(--givre);
   }
 
   .connexion-colonne > * {
@@ -1021,12 +1028,14 @@ body {
   }
 
   /* Dans la vitrine, le formulaire n'a plus son propre cadre. */
+  /* Refonte 9 écrans : le formulaire en carte claire sur le fond givré. */
   .connexion-vitrine .connexion {
     gap: var(--espace-5);
-    padding: 0;
-    background: none;
-    border: 0;
-    box-shadow: none;
+    padding: var(--espace-6);
+    background-color: var(--surface);
+    border: 1px solid var(--trait);
+    border-radius: var(--rayon-panneau);
+    box-shadow: var(--ombre-panneau);
   }
 
   .connexion h1 {

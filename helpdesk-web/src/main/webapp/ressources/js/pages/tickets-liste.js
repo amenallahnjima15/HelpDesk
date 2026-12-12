@@ -17,10 +17,11 @@
 // - B10 : actualisation toutes les 30 s, au retour sur l'onglet et sur signal
 //   de changement ; en pause quand l'onglet est caché ; ni focus déplacé ni
 //   annonce ; échec : lignes conservées et note ; session non prolongée.
-// Décision DF-50 (refonte R3, étendue en R8) : à toutes les largeurs, les
-// filtres se replient derrière « Filtres avancés (n) », n = nombre de filtres
-// appliqués ; repliés même avec un filtre appliqué (réponse du 11/12/2026, R4),
-// ouverts d'office seulement si la recherche est refusée.
+// Décision DF-50 (refonte R3, étendue en R8), refonte 9 écrans (D-04) :
+// Statut, Priorité et Catégorie en ligne ; les autres filtres se replient
+// derrière « Plus de filtres (n) », n = nombre de ces filtres appliqués ;
+// repliés même avec un filtre appliqué (réponse du 11/12/2026, R4), ouverts
+// d'office seulement si la recherche est refusée.
 // Refonte R8 (référence « Liste des tickets ») : onglets de statut avec leur
 // nombre (service, DF-26), colonne SLA (temps et état écrits), menu « … » par
 // ligne avec les seules actions permises (ENF-ERG-06), liens vers PG-06.
@@ -166,7 +167,10 @@ function remplirFiltres(resultat) {
   remplirFiltresRapides(resultat.filtresRapides);
   afficherErreurTexte(resultat.erreurs.texte ?? null);
   for (const menu of formulaire.querySelectorAll('[data-filtre-menu]')) compterCoches(menu);
-  const n = nombreFiltresAppliques(f, (nom) => Boolean(formulaire.elements.namedItem(nom)));
+  // « Plus de filtres (n) » (D-04) : n compte les filtres appliqués du panneau
+  // seulement ; Statut, Priorité et Catégorie sont visibles en ligne.
+  const panneau = $('[data-filtres-repli]', formulaire);
+  const n = nombreFiltresAppliques(f, (nom) => Boolean(panneau?.querySelector(`[name="${nom}"]`)));
   $('[data-nombre-filtres]', formulaire).textContent = n > 0 ? ` (${n})` : '';
   ouvrirFiltresDOffice(Boolean(resultat.erreurs.texte));
 }

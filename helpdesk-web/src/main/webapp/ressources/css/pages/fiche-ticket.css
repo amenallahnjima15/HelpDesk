@@ -204,6 +204,55 @@
   overflow-wrap: anywhere;
 }
 
+/* Boîte du temps de l'engagement en cours (refonte 9 écrans, référence
+   « 12 min restantes ») : teintée de l'état SLA (data-ton, posé par la page),
+   état toujours écrit dans sa pastille. */
+.fiche-temps {
+  --ton: var(--gris);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: var(--espace-1);
+  padding: var(--espace-2) var(--espace-4);
+  background-color: color-mix(in srgb, var(--ton) 8%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--ton) 22%, var(--surface));
+  border-radius: var(--rayon-controle);
+}
+
+/* Grand écran : les quatre informations et la boîte du temps sur une rangée. */
+@media (min-width: 1440px) {
+  .fiche-infos:has(> .fiche-temps) {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(12rem, 16rem);
+  }
+}
+
+.fiche-temps[data-ton="delais"] { --ton: var(--temps-delais); }
+.fiche-temps[data-ton="risque"] { --ton: var(--temps-risque); }
+.fiche-temps[data-ton="depasse"] { --ton: var(--temps-depasse); }
+
+.fiche-temps dt {
+  display: block;
+}
+
+.fiche-temps dd {
+  grid-column: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-1) var(--espace-2);
+}
+
+.fiche-temps-texte {
+  color: var(--ton);
+  font-size: var(--taille-section);
+  font-weight: var(--graisse-titre);
+  line-height: var(--interligne-titre);
+}
+
+.fiche-temps[data-ton="neutre"] .fiche-temps-texte {
+  color: var(--encre);
+}
+
 /* ---------- Frise du cycle de vie (DF-52) ----------
    Le dessin de la frise est un composant (composants/frise.css, refonte R7) ;
    la fiche ne garde que sa place sous le titre. */

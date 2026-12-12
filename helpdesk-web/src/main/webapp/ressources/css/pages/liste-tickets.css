@@ -101,21 +101,42 @@
 
 /* ---------- Barre de filtres ---------- */
 
-/* Bascule « Filtres avancés » et actions sur une rangée ; ouverte, les champs
-   prennent toute la largeur et les actions passent dessous, à droite. Les
-   actions restent hors de la bascule (DF-50, étendu à toutes les largeurs en R8). */
+/* Refonte 9 écrans (D-04, référence « Liste des tickets ») : Statut,
+   Priorité, Catégorie et « Plus de filtres » en ligne, actions à droite.
+   Ouvert, le panneau prend toute la largeur de la rangée, sous les filtres
+   en ligne. Les actions restent hors du panneau (DF-50). */
 .filtres {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: var(--espace-3) var(--espace-2);
   padding: var(--espace-3) var(--espace-4);
   border-bottom: 1px solid var(--trait);
 }
 
+.filtres-ligne {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--espace-3) var(--espace-2);
+  min-width: 0;
+}
+
+/* Catégorie en ligne : même hauteur et même largeur que les menus voisins. */
+.filtre-en-ligne {
+  width: auto;
+  min-width: calc(var(--espace-7) * 4.5);
+}
+
 .filtres-repli {
   flex: 0 1 auto;
   min-width: 0;
+}
+
+/* Aucun champ du panneau dans cette vue ou ce réglage (DF-06) : pas de bouton. */
+.filtres-repli:not(:has(.filtre-champ:not([hidden]))) {
+  display: none;
 }
 
 .filtres-repli[open] {
@@ -128,11 +149,10 @@
 
 .filtres-repli[open] > .filtres-grille {
   margin-top: var(--espace-3);
-}
-
-/* Repliée : « Filtrer » n'a rien de nouveau à envoyer tant que les champs sont cachés. */
-.filtres-repli:not([open]) ~ .filtres-actions [type="submit"] {
-  display: none;
+  padding: var(--espace-3);
+  background-color: var(--surface-relevee);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-controle);
 }
 
 .filtres-grille {
@@ -405,6 +425,7 @@
    colonne prend leur largeur et laisse le reste au sujet. */
 .liste-sla .temps-sla {
   display: flex;
+  flex-wrap: nowrap; /* refonte 9 écrans : l'horloge reste devant la durée */
   margin-bottom: var(--espace-1);
   white-space: nowrap;
 }
@@ -604,16 +625,12 @@
     }
   }
 
-  /* Tableau étroit (768 à 1 023 px) : le sujet sur une ligne. */
+  /* Tableau étroit (768 à 1 023 px). Refonte 9 écrans : le sujet garde ses
+     deux lignes (au lieu d'une ligne coupée après deux mots), la colonne du
+     ticket reçoit plus de largeur ; titre complet dans title et dans la fiche. */
   @container cadre-liste (max-width: 50rem) {
-    .liste-titre {
-      display: block;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
     .liste-ticket {
-      min-width: 8rem;
+      min-width: 9rem;
     }
 
     .liste-sla,
@@ -688,17 +705,19 @@
     box-shadow: none;
   }
 
-  /* Bascule repliée : « Filtres avancés (n) » et « Effacer les filtres » sur une
-     ligne. Ouverte : champs puis actions, chacun sur toute la largeur. */
-  .filtres-repli:not([open]) {
-    flex: 1 0 auto;
-  }
-
-  .filtres-repli[open] ~ .filtres-actions {
+  /* Filtres en ligne sur toute la largeur, deux par rangée ; « Plus de
+     filtres (n) » sur sa rangée ; actions dessous. */
+  .filtres-ligne {
     flex-basis: 100%;
   }
 
+  .filtres-repli,
+  .filtre-en-ligne {
+    flex: 1 1 100%;
+  }
+
   .filtres-actions {
+    flex-basis: 100%;
     justify-content: flex-start;
     margin-left: 0;
   }
