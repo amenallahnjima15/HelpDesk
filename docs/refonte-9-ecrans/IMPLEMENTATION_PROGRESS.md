@@ -21,7 +21,7 @@ Fichier de reprise (section 0, contrôle 6) : à lire en premier après une inte
 | 0 | Refonte 9 écrans — Phase 0 : audit et correspondance | fait (9ec0130) |
 | 1 | Refonte 9 écrans — Phase 1 : système de design et coque | fait |
 | 2 | Refonte 9 écrans — Phase 2 : connexion et technicien | fait |
-| 3 | Refonte 9 écrans — Phase 3 : demandeur | à faire |
+| 3 | Refonte 9 écrans — Phase 3 : demandeur | fait |
 | 4 | Refonte 9 écrans — Phase 4 : responsable | à faire |
 | 5 | Refonte 9 écrans — Phase 5 : administrateur | à faire |
 | 6 | Refonte 9 écrans — Phase 6 : transversal et contrôle final | à faire |
@@ -71,6 +71,15 @@ Fichier de reprise (section 0, contrôle 6) : à lire en premier après une inte
 - [x] transposition-jsp.md mis à jour (PG-02, PG-03, PG-05, PG-13)
 - [x] Passe visuelle (target/refonte/9e/phase-2/controle, 336 captures), planches, protocole, commit
 
+## Phase 3 — tâches
+
+- [x] Pages du demandeur passées en revue (accueil, Mes demandes, nouveau ticket, fiche, Retirer,
+      profil) : composants des phases 1 et 2 déjà en place
+- [x] Fiche : constat d'un engagement fini à la taille du texte ; boîte du temps sur toute la rangée
+      en deçà de 1 440 px
+- [x] Liste : titres sans mot seul sur la dernière ligne (text-wrap: pretty)
+- [x] Passe visuelle (target/refonte/9e/phase-3/controle, 160 captures), planches, protocole, commit
+
 ## Décisions appliquées
 
 Voir 03-decisions.md.
@@ -89,4 +98,4 @@ Aucun.
 
 ## Prochaine étape
 
-Phase 3 : demandeur.
+Phase 4 : responsable (supervision : graphiques commencés, fichiers dans le bloc-notes de la session, restaurés après le commit de la phase 3).

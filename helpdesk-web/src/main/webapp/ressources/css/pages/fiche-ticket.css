@@ -249,6 +249,18 @@
   line-height: var(--interligne-titre);
 }
 
+.fiche-temps[data-constat] .fiche-temps-texte {
+  font-size: var(--taille-fort);
+  font-weight: var(--graisse-forte);
+}
+
+/* En deçà de 1 440 px, la boîte occupe toute la rangée sous les informations. */
+@media (max-width: 1439.98px) {
+  .fiche-temps {
+    grid-column: 1 / -1;
+  }
+}
+
 .fiche-temps[data-ton="neutre"] .fiche-temps-texte {
   color: var(--encre);
 }

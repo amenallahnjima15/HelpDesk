@@ -181,6 +181,8 @@ function rendreTempsCourant(t) {
   const { cle, libelle } = engagementCourant(t);
   const e = t[cle];
   boite.dataset.ton = MODIFICATEURS_ETAT[e.etat] ?? 'neutre';
+  // Grand texte pour un décompte qui court ; un constat (engagement fini) reste à la taille du texte.
+  boite.toggleAttribute('data-constat', !e.tempsRestantTexte);
   texte(boite, 'tempsLibelle', libelle);
   texte(boite, 'tempsTexte', texteEngagement(e));
   remplacer(boite, 'tempsEtat', creerPastilleSla(e.etat));

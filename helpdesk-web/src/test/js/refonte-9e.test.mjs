@@ -180,3 +180,10 @@ test('liste : Statut, Priorité et Catégorie en ligne ; « Plus de filtres » p
   for (const nom of ['name="texte"', 'name="equipe"', 'name="technicien"', 'name="etatSla"']) assert.ok(ligne.indexOf(nom) > repli, `${nom} dans le panneau`);
   assert.match(ligne, />Plus de filtres<span class="filtre-nombre chiffres" data-nombre-filtres><\/span>/);
 });
+
+test('fiche : un constat (engagement fini) reste à la taille du texte dans la boîte du temps', () => {
+  const js = lire('ressources', 'js', 'pages', 'tickets-detail.js');
+  assert.match(js, /boite\.toggleAttribute\('data-constat', !e\.tempsRestantTexte\)/);
+  const css = lire('ressources', 'css', 'pages', 'fiche-ticket.css');
+  assert.match(css, /\.fiche-temps\[data-constat\] \.fiche-temps-texte \{\s*font-size: var\(--taille-fort\);/);
+});

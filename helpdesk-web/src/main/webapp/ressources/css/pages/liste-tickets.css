@@ -401,6 +401,8 @@
   overflow: hidden;
   font-weight: var(--graisse-forte);
   overflow-wrap: anywhere;
+  /* Refonte 9 écrans : pas de mot seul sur la dernière ligne du titre. */
+  text-wrap: pretty;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
